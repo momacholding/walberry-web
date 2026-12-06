@@ -308,6 +308,14 @@ h2{color:var(--azul)}
 @media (max-width:1080px){.slots{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:720px){.slots{grid-template-columns:repeat(2,1fr)}}
 
+
+/* tres servicios en la sección */
+.serv .dos{grid-template-columns:repeat(3,1fr);gap:clamp(32px,3.4vw,56px)}
+.serv .dos>div:nth-child(3){border-top-color:var(--oro)}
+.serv h2{max-width:20ch}
+@media (max-width:1080px){.serv .dos{grid-template-columns:1fr 1fr}}
+@media (max-width:720px){.serv .dos{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -442,7 +450,7 @@ h2{color:var(--azul)}
   <section class="serv" id="servicios">
     <img src="assets/img/ph-hero.jpg" alt="" aria-hidden="true">
     <div class="wrap">
-      <h2>Marketing y asesoría empresarial.</h2>
+      <h2>Marketing, asesoría y tecnología.</h2>
       <div class="dos">
         <div>
           <h3>Marketing</h3>
@@ -454,6 +462,12 @@ h2{color:var(--azul)}
           <h3>Business Advisory</h3>
           <p>Cuando el reto es elegir entre opciones de crecimiento o decidir qué hacer primero, evaluamos alternativas, riesgos y próximos pasos.</p>
           <a class="flecha" href="#contacto" data-proto="1">Conoce Business Advisory
+            <svg viewBox="0 0 22 10" fill="none" aria-hidden="true"><path d="M0 5h20M15 1l5 4-5 4" stroke="currentColor" stroke-width="1.3"/></svg></a>
+        </div>
+        <div>
+          <h3>Technology Development</h3>
+          <p>Cuando el reto es llevar una idea a un producto digital, definimos el alcance, la arquitectura y las primeras entregas.</p>
+          <a class="flecha" href="#contacto" data-proto="1">Conoce Technology Development
             <svg viewBox="0 0 22 10" fill="none" aria-hidden="true"><path d="M0 5h20M15 1l5 4-5 4" stroke="currentColor" stroke-width="1.3"/></svg></a>
         </div>
       </div>
@@ -469,7 +483,7 @@ h2{color:var(--azul)}
         <p class="desc">Family Office Holding Group</p>
       </div>
       <div><h4>El grupo</h4><ul><li><a href="#quienes">Quiénes somos</a></li><li><a href="#lineas">Nuestras líneas</a></li></ul></div>
-      <div><h4>Servicios</h4><ul><li><a href="#servicios">Marketing</a></li><li><a href="#servicios">Business Advisory</a></li></ul></div>
+      <div><h4>Servicios</h4><ul><li><a href="#servicios">Marketing</a></li><li><a href="#servicios">Business Advisory</a></li><li><a href="#servicios">Technology Development</a></li></ul></div>
       <div><h4>Contacto</h4><ul><li><a href="mailto:info@walberryholdings.com">info@walberryholdings.com</a></li><li><a href="#contacto">Formulario</a></li></ul></div>
     </div>
     <div class="legal"><span>© Walberry. Todos los derechos reservados.</span><span><a href="mailto:info@walberryholdings.com">info@walberryholdings.com</a></span><span>Diseño del prototipo: Yeison Cortez</span></div>
