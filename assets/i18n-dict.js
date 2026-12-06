@@ -1,4 +1,4 @@
-const WALBERRY_I18N={
+window.WALBERRY_I18N={
 "Ir al contenido": {
 "en": "Skip to content",
 "ar": "تخطَّ إلى المحتوى",
