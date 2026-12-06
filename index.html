@@ -489,7 +489,7 @@ if(slides.length>1){
   if(!lento){
     let i=0, t=null;
     const paso=()=>{ slides[i].classList.remove('is-on'); i=(i+1)%slides.length; slides[i].classList.add('is-on'); };
-    const arranca=()=>{ if(t===null && slides.every(im=>im.getAttribute('src'))) t=setInterval(paso,3000); };
+    const arranca=()=>{ if(t===null && slides.every(im=>im.getAttribute('src'))) t=setInterval(paso,4000); };
     const reloj=setInterval(()=>{ if(slides.every(im=>im.getAttribute('src'))){arranca();clearInterval(reloj);} },200);
     document.addEventListener('visibilitychange',()=>{
       if(document.hidden){ clearInterval(t); t=null; } else if(slides.every(im=>im.getAttribute('src'))) arranca();
