@@ -318,6 +318,32 @@ h2{color:var(--azul)}
 
 
 .slot-logo .sector{font-size:10.5px;color:#7C8794;letter-spacing:.04em;margin-top:-8px}
+
+/* botón Walberry AI-OS */
+.ai{position:relative}
+.ai-btn{display:flex;align-items:center;gap:10px;background:transparent;border:1px solid rgba(233,239,246,.28);
+  border-radius:999px;padding:7px 15px 7px 11px;color:#E9EFF6;cursor:pointer;font:inherit;
+  transition:border-color .25s ease,background .25s ease}
+.ai-btn:hover{border-color:var(--oro);background:rgba(168,137,79,.10)}
+.ai-btn:focus-visible{outline:2px solid var(--oro);outline-offset:3px}
+.berries{width:32px;height:23px;flex:none}
+.ai-txt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.ai-min{font-size:8.5px;letter-spacing:.24em;text-transform:uppercase;color:#A8894F}
+.ai-nom{font-size:13px;letter-spacing:.02em;white-space:nowrap}
+.ai-menu{position:absolute;right:0;top:calc(100% + 10px);width:290px;background:#0E1A28;
+  border:1px solid rgba(255,255,255,.14);padding:20px 20px 16px;z-index:40;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.ai-menu[hidden]{display:none}
+.ai-h{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--oro);margin:0 0 10px}
+.ai-d{font-size:13.5px;line-height:1.5;color:#B9C6D4;margin:0 0 16px}
+.ai-menu a{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#E9EFF6;
+  padding:10px 0;border-top:1px solid rgba(255,255,255,.10)}
+.ai-menu a:hover{color:var(--oro)}
+@media (max-width:720px){
+  .ai-btn{padding:6px 12px 6px 9px;gap:8px}
+  .ai-nom{font-size:12px}
+  .ai-menu{right:-6px;width:min(88vw,300px)}
+}
+
 </style>
 </head>
 <body>
@@ -334,6 +360,25 @@ h2{color:var(--azul)}
       <a href="#cartera">Cartera</a>
       <a class="cta" href="#contacto">Contacto</a>
     </nav>
+    <div class="ai">
+      <button class="ai-btn" id="aiBtn" aria-expanded="false" aria-controls="aiMenu" aria-label="Menú Walberry AI-OS">
+        <svg class="berries" viewBox="0 0 34 24" aria-hidden="true">
+          <path d="M17 10 C15.5 6 18 3 21.5 3.6" stroke="#2E6B58" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <path d="M17 10 C20 7 24.5 7.6 25.4 10.6 C22.4 12.6 18 11.8 17 10 Z" fill="#2E6B58"/>
+          <circle cx="12" cy="15.5" r="6.3" fill="#8E2A33"/>
+          <circle cx="22" cy="17.2" r="5.2" fill="#7B2D3A"/>
+          <circle cx="9.8" cy="13.2" r="1.5" fill="#FFFFFF" opacity=".26"/>
+          <circle cx="20.4" cy="15.4" r="1.2" fill="#FFFFFF" opacity=".20"/>
+        </svg>
+        <span class="ai-txt"><span class="ai-min">Menú</span><span class="ai-nom">Walberry AI-OS</span></span>
+      </button>
+      <div class="ai-menu" id="aiMenu" hidden>
+        <p class="ai-h">Walberry AI-OS</p>
+        <p class="ai-d">El sistema interno del grupo: cartera, documentos y decisiones en un solo lugar.</p>
+        <a href="#contacto" data-proto="1">Abrir el panel</a>
+        <a href="mailto:info@walberryholdings.com">Solicitar acceso</a>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -512,6 +557,17 @@ if(slides.length>1){
     });
   }
 }
+
+/* menú Walberry AI-OS */
+const aiBtn=document.getElementById('aiBtn'), aiMenu=document.getElementById('aiMenu');
+if(aiBtn&&aiMenu){
+  const cerrar=()=>{aiMenu.hidden=true;aiBtn.setAttribute('aria-expanded','false');};
+  aiBtn.addEventListener('click',e=>{e.stopPropagation();
+    const abierto=!aiMenu.hidden; aiMenu.hidden=abierto; aiBtn.setAttribute('aria-expanded',String(!abierto));});
+  document.addEventListener('click',e=>{ if(!aiMenu.hidden && !aiMenu.contains(e.target) && e.target!==aiBtn) cerrar(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') cerrar(); });
+}
+
 </script>
 </body>
 </html>
