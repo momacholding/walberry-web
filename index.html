@@ -37,7 +37,9 @@ nav.principal a.cta:hover{background:var(--oro);color:#08131F;border-color:var(-
 
 /* ---------- hero ---------- */
 .hero{position:relative;min-height:clamp(600px,86vh,860px);display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:var(--azul)}
-.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.72}
+.hero .slides{position:absolute;inset:0}
+.hero .slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.8s ease-in-out;will-change:opacity}
+.hero .slides img.is-on{opacity:1}
 .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(95deg,rgba(6,16,26,.86) 0%,rgba(6,16,26,.62) 38%,rgba(6,16,26,.22) 68%,rgba(6,16,26,.10) 100%),linear-gradient(180deg,rgba(6,16,26,.15),rgba(6,16,26,.55))}
 .hero .inner{position:relative;z-index:2;width:100%;padding:96px 0 74px}
 .kicker{font-size:11.5px;letter-spacing:.34em;text-transform:uppercase;color:#A8894F;margin:0 0 26px}
@@ -292,7 +294,14 @@ h2{color:var(--azul)}
 
 <main id="main">
   <section class="hero" id="top">
-    <img src="assets/img/hero-londres.jpg" alt="Silueta de Londres al anochecer" >
+    <div class="slides" aria-hidden="true">
+      <img class="is-on" src="assets/img/hero-londres.jpg" alt="" width="1759" height="894" fetchpriority="high">
+      <img data-src="assets/img/ciudad-dubai.jpg" alt="" width="2000" height="857">
+      <img data-src="assets/img/ciudad-kuwait.jpg" alt="" width="2000" height="857">
+      <img data-src="assets/img/ciudad-doha.jpg" alt="" width="2000" height="857">
+      <img data-src="assets/img/ciudad-shanghai.jpg" alt="" width="2000" height="857">
+      <img data-src="assets/img/ciudad-santiago.jpg" alt="" width="2000" height="857">
+    </div>
     <div class="wrap inner">
       <p class="kicker">Family Office Holding Group</p>
       <h1>Una visión de largo plazo para el patrimonio y los negocios.</h1>
@@ -424,6 +433,23 @@ h2{color:var(--azul)}
 <script>
 const b=document.querySelector('.burger'),n=document.getElementById('nav');
 b.addEventListener('click',()=>{const o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!o));n.classList.toggle('abierto',!o)});
+
+/* Portada: ciudades en desvanecencia lenta */
+const slides=[...document.querySelectorAll('.hero .slides img')];
+const cargar=()=>slides.forEach(im=>{if(im.dataset.src){im.src=im.dataset.src;delete im.dataset.src}});
+if(slides.length>1){
+  window.addEventListener('load',()=>{ if('requestIdleCallback' in window) requestIdleCallback(cargar,{timeout:2500}); else setTimeout(cargar,800); },{once:true});
+  const lento=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!lento){
+    let i=0, t=null;
+    const paso=()=>{ slides[i].classList.remove('is-on'); i=(i+1)%slides.length; slides[i].classList.add('is-on'); };
+    const arranca=()=>{ if(t===null && slides.every(im=>im.getAttribute('src'))) t=setInterval(paso,3000); };
+    const reloj=setInterval(()=>{ if(slides.every(im=>im.getAttribute('src'))){arranca();clearInterval(reloj);} },200);
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden){ clearInterval(t); t=null; } else if(slides.every(im=>im.getAttribute('src'))) arranca();
+    });
+  }
+}
 </script>
 </body>
 </html>

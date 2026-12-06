@@ -28,6 +28,12 @@ python3 -m http.server 8000
 # http://localhost:8000
 ```
 
+## Portada
+
+El fondo alterna seis ciudades cada 3 s con un desvanecimiento de 1,8 s.
+Londres va primera. Las cinco restantes se cargan después del `load`, así que
+no retrasan la primera pintura. Con `prefers-reduced-motion` activo no rota.
+
 ## Publicar en GitHub Pages
 
 1. Crea el repositorio y sube el contenido:
