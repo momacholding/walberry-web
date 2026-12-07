@@ -82,6 +82,7 @@ button.btn[disabled]{opacity:.5}
     </div>
     <div class="campo"><label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:13px">
       <input id="seguro" type="checkbox" checked style="width:auto"> Conexión segura (TLS, puerto 993)</label></div>
+    <div class="aviso" id="presetAviso" style="display:none"></div>
     <button class="btn" type="submit" id="btnConectar">Conectar y probar</button>
     <div class="msg" id="msg"></div>
     <p class="sub" style="margin:14px 0 0">Se guarda cifrada en el servidor y nunca se vuelve a mostrar. Gmail exige una <b>contraseña de aplicación</b> (con verificación en dos pasos activada).</p>
@@ -94,6 +95,43 @@ if(!token){ location.replace('https://walberryholdings.com/acceso.html'); }
 const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fecha=t=>new Date(t).toLocaleDateString('es-ES',{day:'2-digit',month:'short'});
+const PRESETS={
+  'gmail.com':{host:'imap.gmail.com',puerto:993,seguro:true,nota:'Gmail exige contraseña de aplicación (con verificación en dos pasos).'},
+  'googlemail.com':{host:'imap.gmail.com',puerto:993,seguro:true,nota:'Gmail exige contraseña de aplicación.'},
+  'outlook.com':{host:'outlook.office365.com',puerto:993,seguro:true,nota:'Microsoft ya no admite contraseña en IMAP: hace falta OAuth o reenvío.'},
+  'hotmail.com':{host:'outlook.office365.com',puerto:993,seguro:true,nota:'Microsoft ya no admite contraseña en IMAP: hace falta OAuth o reenvío.'},
+  'live.com':{host:'outlook.office365.com',puerto:993,seguro:true,nota:'Microsoft ya no admite contraseña en IMAP: hace falta OAuth o reenvío.'},
+  'zoho.com':{host:'imap.zoho.com',puerto:993,seguro:true,nota:'Zoho pide contraseña de aplicación.'},
+  'zoho.eu':{host:'imap.zoho.eu',puerto:993,seguro:true,nota:'Zoho pide contraseña de aplicación.'},
+  'icloud.com':{host:'imap.mail.me.com',puerto:993,seguro:true,nota:'iCloud pide contraseña de aplicación.'},
+  'me.com':{host:'imap.mail.me.com',puerto:993,seguro:true,nota:'iCloud pide contraseña de aplicación.'},
+  'yahoo.com':{host:'imap.mail.yahoo.com',puerto:993,seguro:true,nota:'Yahoo pide contraseña de aplicación.'},
+  'gmx.com':{host:'imap.gmx.com',puerto:993,seguro:true,nota:''},
+  'ionos.es':{host:'imap.ionos.es',puerto:993,seguro:true,nota:''},
+  'arsys.es':{host:'imap.arsys.es',puerto:993,seguro:true,nota:''}
+};
+function preset(){
+  const mail=$('#email').value.trim().toLowerCase();
+  const dom=mail.split('@')[1]||'';
+  const p=PRESETS[dom];
+  const aviso=$('#presetAviso');
+  if(p){
+    if(!$('#host').value || $('#host').dataset.auto==='1'){
+      $('#host').value=p.host; $('#puerto').value=p.puerto; $('#seguro').checked=p.seguro;
+      $('#host').dataset.auto='1';
+      if(!$('#usuario').value) $('#usuario').value=mail;
+    }
+    aviso.style.display=p.nota?'block':'none'; aviso.textContent=p.nota||'';
+  } else {
+    aviso.style.display='none';
+    // dominio propio: probamos imap.dominio
+    if(dom && $('#host').dataset.auto==='1'){
+      $('#host').value='imap.'+dom; $('#puerto').value=993; $('#seguro').checked=true;
+      if(!$('#usuario').value) $('#usuario').value=mail;
+    }
+  }
+}
+
 async function pide(ruta,opciones={}){
   const r=await fetch(API+ruta,{...opciones,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(opciones.headers||{})}});
   if(r.status===401){ sessionStorage.removeItem('wb-token'); location.replace('https://walberryholdings.com/acceso.html'); throw new Error('sesión'); }
@@ -127,6 +165,9 @@ function pinta(d){
 async function carga(){
   try{ pinta(await pide('/api/correo')); }catch(e){ $('#msg').style.display='block'; $('#msg').textContent=e.message; }
 }
+$('#email').addEventListener('input',preset);
+$('#email').addEventListener('blur',preset);
+$('#host').addEventListener('input',function(){ this.dataset.auto='0'; });
 $('#form').onsubmit=async e=>{
   e.preventDefault();
   const b=$('#btnConectar'); b.disabled=true; $('#msg').style.display='none';
