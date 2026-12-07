@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Administración · Walberry AI-OS</title>
+<meta name="theme-color" content="#0E2947">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<style>
+:root{--azul:#0E2947;--negro:#08131F;--marfil:#F6F3EC;--oro:#A8894F;--vino:#7B2D3A;--verde:#1F4A3F;
+ --linea:rgba(14,41,71,.14);--sans:"Inter","Helvetica Neue",Arial,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--marfil);color:#1B2733;font-family:var(--sans);font-size:15px}
+a{color:inherit}
+header{background:var(--negro);color:#fff;padding:14px clamp(16px,4vw,40px);display:flex;align-items:center;gap:18px}
+header img{width:132px;filter:none}
+header h1{font-size:14px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;margin:0;color:#C9D6E4}
+header nav{margin-left:auto;display:flex;gap:16px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+header nav a{opacity:.8;text-decoration:none;padding:8px 0}
+header nav a:hover{opacity:1;border-bottom:1px solid var(--oro)}
+main{max-width:1080px;margin:0 auto;padding:clamp(20px,4vw,40px) clamp(16px,4vw,28px) 60px}
+.tabs{display:flex;gap:8px;border-bottom:1px solid var(--linea);margin-bottom:26px;flex-wrap:wrap}
+.tabs button{background:none;border:0;padding:12px 14px;font:inherit;font-size:11.5px;letter-spacing:.16em;
+ text-transform:uppercase;color:#5C6674;cursor:pointer;border-bottom:2px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--azul);border-bottom-color:var(--oro);font-weight:600}
+.tabs button b{font-weight:600;color:var(--vino);margin-left:6px}
+h2{font-size:22px;font-weight:400;margin:0 0 4px;color:var(--azul)}
+.sub{color:#5C6674;font-size:13.5px;margin:0 0 22px}
+.vacio{color:#7B8794;font-size:14px;padding:28px 0}
+.card{background:#fff;border:1px solid var(--linea);padding:18px;margin-bottom:12px}
+.card .top{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.card b{font-size:16px;color:var(--azul)}
+.card .mail{font-size:13px;color:#5C6674}
+.card .fecha{margin-left:auto;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8A94A0}
+.card p{margin:10px 0 14px;font-size:14px;color:#3F4A57;line-height:1.55}
+.acc{display:flex;gap:10px;flex-wrap:wrap}
+button.btn{padding:10px 16px;border:1px solid var(--azul);background:var(--azul);color:#fff;border-radius:2px;
+ font:inherit;font-size:11px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+button.btn:hover{background:var(--verde);border-color:var(--verde)}
+button.ghost{background:none;color:var(--vino);border-color:rgba(123,45,58,.4)}
+button.ghost:hover{background:rgba(123,45,58,.08);color:var(--vino);border-color:var(--vino)}
+.chip{font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid}
+.chip.ok{color:#1F6B4F;border-color:rgba(31,107,79,.4)}
+.chip.pen{color:#8A6A2A;border-color:rgba(168,137,79,.5)}
+.chip.no{color:#8A3947;border-color:rgba(138,57,71,.4)}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid var(--linea)}
+th{text-align:left;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#6B7684;
+ padding:12px 14px;border-bottom:1px solid var(--linea)}
+td{padding:12px 14px;border-bottom:1px solid rgba(14,41,71,.07)}
+.clave{margin-top:12px;padding:12px 14px;background:rgba(31,74,63,.06);border-left:3px solid var(--verde);font-size:13.5px}
+.clave code{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:#fff;padding:3px 7px;border:1px solid var(--linea)}
+.clave .nota{display:block;color:#5C6674;font-size:12px;margin-top:6px}
+.aviso{margin:0 0 18px;padding:12px 14px;border-left:3px solid var(--vino);background:rgba(123,45,58,.07);font-size:14px;color:#5B2230}
+@media (max-width:640px){
+ header{flex-wrap:wrap;gap:10px}
+ header nav{width:100%;justify-content:flex-start}
+ td,th{padding:10px}
+ table{font-size:13px}
+}
+</style>
+</head>
+<body>
+<header>
+  <img src="../assets/img/logo-blanco.png" alt="Walberry">
+  <h1>Administración</h1>
+  <nav>
+    <a href="./">Panel</a>
+    <a href="#" id="salir">Salir</a>
+  </nav>
+</header>
+<main>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="solicitudes">Solicitudes <b id="nSol"></b></button>
+    <button role="tab" aria-selected="false" data-t="mensajes">Mensajes <b id="nMsg"></b></button>
+    <button role="tab" aria-selected="false" data-t="usuarios">Usuarios <b id="nUsr"></b></button>
+  </div>
+  <section id="vista"></section>
+</main>
+<script>
+const API=(location.hostname==='localhost'||location.hostname==='127.0.0.1')?'http://localhost:8787':'https://locations-span-banner-hello.trycloudflare.com';
+const token=sessionStorage.getItem('wb-token')||sessionStorage.getItem('walberry-token');
+if(!token){ location.replace('../acceso.html?next=/panel/admin.html'); }
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fecha=t=>new Date(t).toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'});
+async function pide(ruta,opciones={}){
+  const r=await fetch(API+ruta,{...opciones,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(opciones.headers||{})}});
+  if(r.status===401){ location.replace('../acceso.html?next=/panel/admin.html'); throw new Error('sesión'); }
+  if(r.status===403){ throw new Error('Solo administración puede abrir esta pantalla.'); }
+  if(!r.ok) throw new Error((await r.json().catch(()=>({}))).message||'Error '+r.status);
+  return r.json();
+}
+let vista='solicitudes';
+$('#salir').onclick=e=>{e.preventDefault();
+  fetch(API+'/api/auth/salir',{method:'POST',headers:{Authorization:'Bearer '+token}}).catch(()=>{});
+  sessionStorage.removeItem('wb-token'); sessionStorage.removeItem('walberry-token');
+  location.href='../acceso.html';};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected','false'));
+  b.setAttribute('aria-selected','true'); vista=b.dataset.t; pinta();
+});
+function bloqueClave(email,password){
+  return `<div class="clave"><b>Cuenta lista para ${esc(email)}</b><br>Contraseña temporal: <code>${esc(password)}</code>
+  <span class="nota">Se muestra una sola vez. La persona puede cambiarla después; guárdala en el gestor de secretos.</span></div>`;
+}
+async function pinta(){
+  const v=$('#vista');
+  try{
+    if(vista==='solicitudes'){
+      const l=await pide('/api/admin/solicitudes');
+      $('#nSol').textContent=l.filter(x=>x.estado==='pendiente').length||'';
+      v.innerHTML='<h2>Solicitudes de acceso</h2><p class="sub">Aprueba quien entra. Al aprobar se crea la cuenta y se genera su contraseña temporal.</p>'+
+        (l.length?'':'<div class="vacio">No hay solicitudes.</div>')+
+        l.map(s=>`<div class="card" data-id="${s.id}">
+          <div class="top"><b>${esc(s.nombre)}</b><span class="mail">${esc(s.email)}</span>
+          ${s.empresa?'<span class="mail">· '+esc(s.empresa)+'</span>':''}
+          <span class="fecha">${fecha(s.creado)}</span>
+          <span class="chip ${s.estado==='pendiente'?'pen':(s.estado==='aprobada'?'ok':'no')}">${esc(s.estado)}</span></div>
+          <p>${esc(s.motivo)}</p>
+          ${s.estado==='pendiente'?`<div class="acc">
+            <button class="btn" data-aprobar="${s.id}">Aprobar</button>
+            <button class="btn ghost" data-rechazar="${s.id}">Rechazar</button></div>`:''}
+        </div>`).join('');
+    }
+    if(vista==='mensajes'){
+      const l=await pide('/api/admin/mensajes');
+      $('#nMsg').textContent=l.length||'';
+      v.innerHTML='<h2>Mensajes de la web</h2><p class="sub">Lo que llega por el formulario de contacto.</p>'+
+        (l.length?'':'<div class="vacio">Sin mensajes.</div>')+
+        l.map(m=>`<div class="card"><div class="top"><b>${esc(m.nombre)}</b>
+          <span class="mail">${esc(m.email)}</span>${m.empresa?'<span class="mail">· '+esc(m.empresa)+'</span>':''}
+          <span class="fecha">${fecha(m.creado)}</span>
+          ${m.tema?'<span class="chip pen">'+esc(m.tema)+'</span>':''}</div>
+          <p>${esc(m.cuerpo)}</p></div>`).join('');
+    }
+    if(vista==='usuarios'){
+      const l=await pide('/api/admin/usuarios');
+      $('#nUsr').textContent=l.length||'';
+      v.innerHTML='<h2>Usuarios</h2><p class="sub">Quién tiene cuenta y con qué papel.</p>'+
+        `<table><thead><tr><th>Nombre</th><th>Correo</th><th>Papel</th><th>Desde</th><th></th></tr></thead><tbody>`+
+        l.map(u=>`<tr><td>${esc(u.nombre)}</td><td>${esc(u.email)}</td>
+          <td>${esc(u.rol)}</td><td>${fecha(u.creado)}</td>
+          <td><button class="btn ghost" data-clave="${u.id}">Nueva clave</button></td></tr>`).join('')+
+        '</tbody></table>';
+    }
+  }catch(e){ v.innerHTML='<div class="aviso">'+esc(e.message)+'</div>'; }
+}
+document.addEventListener('click',async e=>{
+  const a=e.target.closest('[data-aprobar]'), r=e.target.closest('[data-rechazar]'), c=e.target.closest('[data-clave]');
+  try{
+    if(a){ a.disabled=true;
+      const id=a.dataset.aprobar;
+      const d=await pide('/api/admin/solicitudes/'+id+'/aprobar',{method:'POST',body:'{}'});
+      await pinta();                                   // primero el estado nuevo
+      const card=[...document.querySelectorAll('.card')].find(c=>c.dataset.id===String(id));
+      if(card) card.insertAdjacentHTML('beforeend', bloqueClave(d.email,d.password)); }
+    if(r){ r.disabled=true;
+      await pide('/api/admin/solicitudes/'+r.dataset.rechazar+'/rechazar',{method:'POST',body:'{}'});
+      await pinta(); }
+    if(c){ c.disabled=true;
+      const d=await pide('/api/admin/usuarios/'+c.dataset.clave+'/clave',{method:'POST',body:'{}'});
+      c.closest('tr').insertAdjacentHTML('afterend','<tr><td colspan="5">'+bloqueClave(d.email,d.password)+'</td></tr>');
+      c.disabled=false; }
+  }catch(err){ alert(err.message); }
+});
+pinta();
+</script>
+</body>
+</html>

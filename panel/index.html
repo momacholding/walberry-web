@@ -3311,6 +3311,15 @@ window.addEventListener("error", function (ev) {
   var y = window.__SEED && window.__SEED.__yo;
   var a = document.getElementById('salirPanel');
   if (y && y.email) { a.textContent = 'Salir · ' + y.email; a.title = (y.nombre || '') + (y.rol ? ' · ' + y.rol : ''); }
+  if (y && y.rol === 'admin') {
+    var adm = document.createElement('a');
+    adm.href = 'admin.html'; adm.textContent = 'Administración';
+    adm.style.cssText = 'position:fixed;right:16px;bottom:60px;z-index:80;background:rgba(246,243,236,.94);' +
+      'color:#0E2947;border:1px solid rgba(14,41,71,.35);border-radius:999px;padding:8px 14px;' +
+      'font:600 11px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;' +
+      'text-decoration:none;backdrop-filter:blur(6px)';
+    document.body.appendChild(adm);
+  }
 })();
 document.getElementById('salirPanel').addEventListener('click',function(e){
   e.preventDefault();
