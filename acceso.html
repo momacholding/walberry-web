@@ -170,7 +170,8 @@ textarea{min-height:96px;resize:vertical}
    ============================================================ */
 const API = (location.hostname==='localhost'||location.hostname==='127.0.0.1')
   ? 'http://localhost:8787' : 'https://locations-span-banner-hello.trycloudflare.com';
-const PANEL = "panel/app.html";        // destino tras un ingreso correcto
+const PARAM = new URLSearchParams(location.search).get("next");
+const PANEL = PARAM && PARAM.startsWith("/") ? PARAM : "panel/";   // destino tras un ingreso correcto
 
 const $ = (s)=>document.querySelector(s);
 const msg = $("#msg");
