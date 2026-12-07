@@ -419,8 +419,10 @@ nav.principal a.cta{padding:8px 12px}
 
 /* el logo arranca alineado con el texto y un 20% más adentro */
 header .bar{--borde:max(clamp(26px,6.5vw,120px), (100vw - 1160px)/2);
-  padding-left:calc(var(--borde)*1.2);padding-right:clamp(16px,2vw,28px)}
-@media (max-width:900px){header .bar{--borde:24px;padding-left:calc(var(--borde)*1.2)}}
+  padding-left:calc(var(--borde)*1.08);
+  padding-right:calc(clamp(16px,2vw,28px) + var(--borde)*0.12)}
+@media (max-width:900px){header .bar{--borde:24px;padding-left:calc(var(--borde)*1.08);
+  padding-right:calc(16px + var(--borde)*0.12)}}
 
 </style>
 </head>
