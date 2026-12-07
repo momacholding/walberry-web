@@ -3420,6 +3420,8 @@ window.addEventListener("error", function (ev) {
     }
     var eq=document.createElement('a'); eq.href='equipo.html'; eq.textContent='Mi equipo';
     caja.appendChild(eq);
+    var co=document.createElement('a'); co.href='correo.html'; co.textContent='Mi correo';
+    caja.appendChild(co);
     var cuenta=document.createElement('a'); cuenta.href='#'; cuenta.textContent='Mi cuenta';
     cuenta.addEventListener('click',function(ev){ ev.preventDefault(); abrirCuenta(); });
     caja.appendChild(cuenta);
