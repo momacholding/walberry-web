@@ -87,7 +87,7 @@ nav .sep{margin:14px 10px 6px;font-size:10.5px;letter-spacing:.04em;color:var(--
    ============================================================ */
 
 .app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
-.burbuja{max-width:min(560px,86%);padding:9px 12px;border-radius:10px;font-size:13px;line-height:1.5;
+.burbuja{max-width:min(560px,86%);padding:9px 12px;border-radius:10px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;
   border:1px solid var(--linea);background:var(--blanco);align-self:flex-start}
 .burbuja .au{font-size:11px;color:var(--acento);font-weight:600;margin-bottom:3px}
 .burbuja .h{font-size:10.5px;color:var(--tenue);margin-top:4px}
@@ -2996,9 +2996,44 @@ window.addEventListener("error", function (ev) {
       var nAdj = S.pend.length;
       S.borrador = ""; S.pend = []; S.errAdj = "";
       if (S.chat === "asistente") {
+        var tk = null;
+        try { tk = sessionStorage.getItem("wb-token") || sessionStorage.getItem("walberry-token"); } catch (e) {}
+        var hist = S.mensajes.asistente.slice(-9).map(function (m) {
+          return (m.de === "yo" ? "Usuario: " : "Asistente: ") + String(m.t || "");
+        }).join("\n");
+        var hueco = S.mensajes.asistente.length;
         S.mensajes.asistente.push({ de: "bot", t: nAdj
-          ? "He recibido " + nAdj + (nAdj === 1 ? " adjunto" : " adjuntos") + ". En la maqueta no se procesan: quedan solo en tu navegador."
-          : "Anotado. Lo dejo en la bandeja del asistente para que lo confirmes antes de que toque nada.", h: "ahora" });
+          ? "He recibido " + nAdj + (nAdj === 1 ? " adjunto" : " adjuntos") + ". Un momento."
+          : "…", h: "ahora" });
+        (function () {
+          var api = window.__API || "";
+          var pinta = function (txt) {
+            S.mensajes.asistente[hueco].t = txt;
+            try { render(); } catch (e) {}
+            var h = document.getElementById("hilo"); if (h) h.scrollTop = h.scrollHeight;
+          };
+          if (!tk || !api) { pinta("Sin conexión con el agente."); return; }
+          fetch(api + "/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk },
+            body: JSON.stringify({ mensaje: txt, historial: hist })
+          }).then(function (r) {
+            return r.json().then(function (d) {
+              if (!r.ok) throw new Error(d.message || ("Error " + r.status));
+              return d;
+            });
+          }).then(function (d) {
+            var t = d.respuesta || "(sin respuesta)";
+            if (d.fuentes && d.fuentes.length) {
+              t += "\n\nFuentes: " + d.fuentes.map(function (x) {
+                return String(x).replace(/^https?:\/\//, "");
+              }).join(" · ");
+            }
+            pinta(t);
+          }).catch(function (e) {
+            pinta("No he podido responder: " + e.message);
+          });
+        })();
       } else if (S.chat === "bottopexpo") {
         S.mensajes.bottopexpo.push({ de: "bot", t: "Consulta registrada (simulación). En la maqueta solo está resuelta la pregunta de ejemplo; la respuesta real se construye con permisos en servidor y solo lectura.", h: "ahora" });
       }
@@ -3326,6 +3361,28 @@ window.addEventListener("error", function (ev) {
 </script>
 <script>
 (function(){
+  function mostrarCodigo(d){
+    var capa=document.createElement('div');
+    capa.style.cssText='position:fixed;inset:0;background:rgba(8,19,31,.55);display:flex;align-items:center;justify-content:center;z-index:99999';
+    var c=document.createElement('div');
+    c.style.cssText='background:#F6F3EC;color:#112A46;padding:26px 30px;border-radius:14px;max-width:400px;box-shadow:0 20px 50px rgba(0,0,0,.35)';
+    c.innerHTML='<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">Vincular Telegram</div>'
+      +'<div style="font-size:34px;letter-spacing:.18em;font-weight:600;margin:12px 0 8px">'+d.codigo+'</div>'
+      +'<div style="font-size:13px;line-height:1.55">Abre el bot'+(d.bot?(' @'+d.bot):'')+' y mándale:<br><b style="font-family:ui-monospace,monospace">/vincular '+d.codigo+'</b></div>'
+      +'<div style="font-size:12px;margin-top:10px;color:#6b6b6b">El código caduca en '+d.minutos+' minutos.</div>'
+      +'<button style="margin-top:18px;padding:9px 16px;border:0;border-radius:8px;background:#112A46;color:#F6F3EC;cursor:pointer">Cerrar</button>';
+    capa.appendChild(c); document.body.appendChild(capa);
+    capa.addEventListener('click',function(ev){ if(ev.target===capa||ev.target.tagName==='BUTTON') capa.remove(); });
+  }
+  function abrirCodigo(){
+    var tk=null; try{ tk=sessionStorage.getItem('wb-token')||sessionStorage.getItem('walberry-token'); }catch(e){}
+    var api=window.__API||'';
+    if(!tk||!api){ alert('Sesión no válida: vuelve a entrar.'); return; }
+    fetch(api+'/api/telegram/codigo',{method:'POST',headers:{'Authorization':'Bearer '+tk}})
+      .then(function(r){ return r.json().then(function(d){ if(!r.ok) throw new Error(d.message||r.status); return d; }); })
+      .then(function(d){ if(d.codigo) mostrarCodigo(d); else alert('No se pudo generar el código.'); })
+      .catch(function(e){ alert('No se pudo generar el código: '+e.message); });
+  }
   function monta(){
     var rail=document.querySelector('aside.rail');
     if(!rail || rail.querySelector('.rail-acciones')) return !!rail;
@@ -3335,6 +3392,11 @@ window.addEventListener("error", function (ev) {
       var a=document.createElement('a'); a.href='admin.html'; a.textContent='Administración';
       caja.appendChild(a);
     }
+    var eq=document.createElement('a'); eq.href='equipo.html'; eq.textContent='Mi equipo';
+    caja.appendChild(eq);
+    var tg=document.createElement('a'); tg.href='#'; tg.textContent='Vincular Telegram';
+    tg.addEventListener('click', function (e) { e.preventDefault(); abrirCodigo(); });
+    caja.appendChild(tg);
     var s=document.createElement('a'); s.href='#'; s.id='salirPanel';
     s.textContent = (y && y.email) ? ('Salir · ' + y.email) : 'Salir';
     if(y && y.nombre) s.title = y.nombre + (y.rol ? ' · ' + y.rol : '');
