@@ -170,10 +170,8 @@ textarea{min-height:96px;resize:vertical}
    ============================================================ */
 const API = (location.hostname==='localhost'||location.hostname==='127.0.0.1')
   ? 'http://localhost:8787' : 'https://api.walberryholdings.com';
-const PARAM = new URLSearchParams(location.search).get("next");
 const LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
-const PANEL = PARAM && PARAM.startsWith("/") ? PARAM
-            : (LOCAL ? "panel/" : "https://panel.walberryholdings.com/");
+const PANEL = LOCAL ? "panel/" : "https://panel.walberryholdings.com/";
 
 const $ = (s)=>document.querySelector(s);
 const msg = $("#msg");

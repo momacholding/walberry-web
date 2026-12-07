@@ -988,7 +988,7 @@ td.r,th.r{text-align:right}
 <script>
 (function(){
   var t=null; try{ t=sessionStorage.getItem('wb-token')||sessionStorage.getItem('walberry-token'); }catch(e){}
-  if(!t){ location.replace('../acceso.html?next=/panel/'); }
+  if(!t){ location.replace('https://walberryholdings.com/acceso.html'); }
 })();
 </script>
 
@@ -3324,7 +3324,7 @@ window.addEventListener("error", function (ev) {
 document.getElementById('salirPanel').addEventListener('click',function(e){
   e.preventDefault();
   try{ sessionStorage.removeItem('wb-token'); sessionStorage.removeItem('walberry-token'); }catch(_){}
-  location.href='../acceso.html';
+  location.href='https://walberryholdings.com/acceso.html';
 });
 </script>
 </body>
