@@ -3307,6 +3307,11 @@ window.addEventListener("error", function (ev) {
  padding:8px 14px;font:500 11px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;
  text-decoration:none;backdrop-filter:blur(6px)">Salir</a>
 <script>
+(function(){
+  var y = window.__SEED && window.__SEED.__yo;
+  var a = document.getElementById('salirPanel');
+  if (y && y.email) { a.textContent = 'Salir · ' + y.email; a.title = (y.nombre || '') + (y.rol ? ' · ' + y.rol : ''); }
+})();
 document.getElementById('salirPanel').addEventListener('click',function(e){
   e.preventDefault();
   try{ sessionStorage.removeItem('wb-token'); sessionStorage.removeItem('walberry-token'); }catch(_){}
