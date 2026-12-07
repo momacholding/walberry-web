@@ -424,6 +424,41 @@ header .bar{--borde:max(clamp(26px,6.5vw,120px), (100vw - 1160px)/2);
 @media (max-width:900px){header .bar{--borde:24px;padding-left:calc(var(--borde)*1.08);
   padding-right:calc(16px + var(--borde)*0.12)}}
 
+
+/* ---- contacto ---- */
+.contacto{background:var(--marfil);padding:var(--sec) 0}
+.contacto-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(32px,5vw,84px);align-items:start}
+.contacto-txt h2{max-width:14ch;margin-bottom:20px}
+.lead-c{color:#46505C;font-size:16.5px;max-width:44ch;margin:0 0 26px}
+.dato{display:flex;gap:14px;align-items:baseline;margin:0 0 12px;font-size:15px;color:var(--azul)}
+.dato span{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--oro);min-width:86px}
+.dato a{border-bottom:1px solid rgba(17,42,70,.35);padding-bottom:2px}
+.dato a:hover{border-color:var(--azul)}
+.form-c{background:#fff;border:1px solid rgba(17,42,70,.12);padding:clamp(22px,2.6vw,34px)}
+.fila2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-c .campo{margin-bottom:16px}
+.form-c label{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#4A5563;margin-bottom:7px}
+.form-c label em{font-style:normal;color:#8A94A0;letter-spacing:.06em;text-transform:none}
+.form-c input,.form-c select,.form-c textarea{width:100%;padding:11px 13px;border:1px solid rgba(17,42,70,.22);
+ background:#fff;font:inherit;font-size:15px;color:#1B2530;border-radius:2px}
+.form-c textarea{min-height:118px;resize:vertical}
+.form-c input:focus,.form-c select:focus,.form-c textarea:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 3px rgba(45,95,139,.15)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:#5C6674;margin:4px 0 18px;letter-spacing:0;text-transform:none}
+.check input{width:16px;height:16px;margin-top:3px;accent-color:#112A46}
+.btn-c{width:100%;padding:13px 18px;background:var(--azul);color:var(--marfil);border:0;border-radius:2px;
+ font:inherit;font-size:12px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:background .25s ease}
+.btn-c:hover{background:var(--verde)}
+.btn-c[disabled]{opacity:.55;cursor:not-allowed}
+.msg-c{margin:16px 0 0;padding:12px 14px;font-size:14px;border-left:3px solid var(--verde);background:rgba(31,74,63,.07);color:#24423A}
+.msg-c.err{border-color:var(--vino);background:rgba(123,45,58,.07);color:#5B2230}
+.msg-c a{color:var(--vino);text-decoration:underline}
+.nota-c{font-size:11.5px;color:#8A94A0;margin:14px 0 0;line-height:1.5}
+@media (max-width:900px){
+ .contacto-grid{grid-template-columns:1fr}
+ .fila2{grid-template-columns:1fr}
+ .dato{flex-direction:column;gap:2px}
+}
+
 </style>
 </head>
 <body>
@@ -616,7 +651,65 @@ header .bar{--borde:max(clamp(26px,6.5vw,120px), (100vw - 1160px)/2);
   </section>
 </main>
 
-<footer id="contacto">
+
+  <section class="contacto" id="contacto">
+    <div class="wrap">
+      <div class="contacto-grid">
+        <div class="contacto-txt">
+          <p class="kicker">Contacto</p>
+          <h2>Hablemos de lo que necesitas.</h2>
+          <p class="lead-c">Escríbenos si quieres conocer el grupo, plantear una colaboración o contratar Marketing, Business Advisory o Technology Development.</p>
+          <p class="dato"><span>Correo</span><a href="mailto:info@walberryholdings.com">info@walberryholdings.com</a></p>
+          <p class="dato"><span>Base</span>Dubái, Emiratos Árabes Unidos</p>
+          <p class="dato"><span>Respuesta</span>En dos días laborables</p>
+        </div>
+
+        <form class="form-c" id="formContacto" novalidate>
+          <div class="fila2">
+            <div class="campo">
+              <label for="c-nombre">Nombre</label>
+              <input id="c-nombre" name="nombre" type="text" autocomplete="name" required>
+            </div>
+            <div class="campo">
+              <label for="c-email">Correo</label>
+              <input id="c-email" name="email" type="email" autocomplete="email" required placeholder="nombre@empresa.com">
+            </div>
+          </div>
+          <div class="fila2">
+            <div class="campo">
+              <label for="c-empresa">Empresa <em>(opcional)</em></label>
+              <input id="c-empresa" name="empresa" type="text" autocomplete="organization">
+            </div>
+            <div class="campo">
+              <label for="c-tema">Motivo</label>
+              <select id="c-tema" name="tema" required>
+                <option value="">Elige una opción</option>
+                <option>Información del grupo</option>
+                <option>Marketing</option>
+                <option>Business Advisory</option>
+                <option>Technology Development</option>
+                <option>Inversión y cartera</option>
+                <option>Otro</option>
+              </select>
+            </div>
+          </div>
+          <div class="campo">
+            <label for="c-mensaje">Mensaje</label>
+            <textarea id="c-mensaje" name="mensaje" required maxlength="1200" placeholder="Cuéntanos brevemente qué necesitas."></textarea>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="c-priv" required>
+            <span>He leído y acepto que Walberry use estos datos para responderme.</span>
+          </label>
+          <button class="btn-c" type="submit" id="btnContacto">Enviar mensaje</button>
+          <p class="msg-c" id="msgContacto" role="status" aria-live="polite" hidden></p>
+          <p class="nota-c">Tus datos no se usan para enviarte comunicaciones comerciales ni se ceden a terceros.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+<footer>
   <div class="wrap">
     <div class="cols">
       <div>
@@ -675,6 +768,7 @@ if(aiBtn&&aiMenu){
   document.addEventListener('click',e=>{ if(!aiMenu.hidden && !aiMenu.contains(e.target) && e.target!==aiBtn) cerrar(); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') cerrar(); });
 }
+
 
 </script>
 <script>
@@ -1028,7 +1122,45 @@ window.WALBERRY_I18N={
 "ru": "© Walberry. Все права защищены."
 },
 };
+
 </script>
-<script src="assets/i18n.js"></script>
+<script src="assets/i18n.js">
+
+/* contacto */
+const fC=document.getElementById('formContacto'), mC=document.getElementById('msgContacto');
+if(fC){
+  const avisoC=(t,err=false)=>{mC.innerHTML=t;mC.classList.toggle('err',err);mC.hidden=false;};
+  fC.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const d={nombre:document.getElementById('c-nombre').value.trim(),
+             email:document.getElementById('c-email').value.trim(),
+             empresa:document.getElementById('c-empresa').value.trim(),
+             tema:document.getElementById('c-tema').value,
+             mensaje:document.getElementById('c-mensaje').value.trim()};
+    const priv=document.getElementById('c-priv').checked;
+    if(d.nombre.length<2) return avisoC('Escribe tu nombre.',true);
+    if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(d.email)) return avisoC('Revisa el correo.',true);
+    if(!d.tema) return avisoC('Elige un motivo.',true);
+    if(d.mensaje.length<10) return avisoC('Cuéntanos algo más en el mensaje.',true);
+    if(!priv) return avisoC('Necesitamos tu consentimiento para responderte.',true);
+    const b=document.getElementById('btnContacto'); b.disabled=true; b.textContent='Enviando…';
+    try{
+      if(typeof API!=='undefined' && API){
+        const r=await fetch(API+'/contacto',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+        if(!r.ok) throw new Error('No se pudo enviar. Inténtalo más tarde.');
+        avisoC('Mensaje enviado. Te responderemos a '+d.email+' en dos días laborables.');
+        fC.reset();
+      }else{
+        const asunto=encodeURIComponent('Contacto web · '+d.tema);
+        const cuerpo=encodeURIComponent(`Nombre: ${d.nombre}\nCorreo: ${d.email}\nEmpresa: ${d.empresa||'—'}\nMotivo: ${d.tema}\n\n${d.mensaje}`);
+        avisoC('Mensaje preparado. Se abre tu correo con todo escrito: solo tienes que enviarlo. Si no se abre, <a href="mailto:info@walberryholdings.com?subject='+asunto+'&body='+cuerpo+'">pulsa aquí</a>.');
+        setTimeout(()=>{ location.href='mailto:info@walberryholdings.com?subject='+asunto+'&body='+cuerpo; },400);
+      }
+    }catch(err){ avisoC(err.message,true); }
+    finally{ b.disabled=false; b.textContent='Enviar mensaje'; }
+  });
+}
+
+</script>
 </body>
 </html>
