@@ -3494,47 +3494,31 @@ window.addEventListener("error", function (ev) {
       return buf;
     }
 
-    function unTramo() {
+    function aWav(flotantes, muestra) {
+      var n = flotantes.length;
+      var buf = new ArrayBuffer(44 + n * 2);
+      var v = new DataView(buf);
+      var w = function (p, t) { for (var i = 0; i < t.length; i++) v.setUint8(p + i, t.charCodeAt(i)); };
+      w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, muestra, true); v.setUint32(28, muestra * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      w(36, 'data'); v.setUint32(40, n * 2, true);
+      var o = 44;
+      for (var i = 0; i < n; i++) { var x = Math.max(-1, Math.min(1, flotantes[i])); v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7FFF, true); o += 2; }
+      return buf;
+    }
+
+    function a16k(flotantes, muestra) {
       return new Promise(function (resolve) {
-        var seg = Number(window.__trozoSegundos || 60);
-        var ctx = window.__audioCtx;
-        if (!ctx) { resolve(null); return; }
-        var fuente = ctx.createMediaStreamSource(flujoGlobal);
-        var proc = ctx.createScriptProcessor(4096, 1, 1);
-        var mudo = ctx.createGain(); mudo.gain.value = 0;
-        var trozos = [];
-        var muestras = 0;
-        var limite = Math.floor(seg * ctx.sampleRate);
-        var listo = false;
-
-        var terminar = function () {
-          if (listo) return; listo = true;
-          try { proc.onaudioprocess = null; proc.disconnect(); fuente.disconnect(); mudo.disconnect(); } catch (e) {}
-          if (!trozos.length) { resolve(null); return; }
-          var total = new Float32Array(muestras);
-          var pos = 0;
-          trozos.forEach(function (t) { total.set(t, pos); pos += t.length; });
-          // remuestreo a 16 kHz con OfflineAudioContext
-          try {
-            var destino = Math.max(1, Math.round(total.length * 16000 / ctx.sampleRate));
-            var off = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, destino, 16000);
-            var buffer = off.createBuffer(1, total.length, ctx.sampleRate);
-            buffer.copyToChannel(total, 0);
-            var src = off.createBufferSource(); src.buffer = buffer; src.connect(off.destination); src.start();
-            off.startRendering().then(function (r) {
-              resolve(wavDesde(r.getChannelData(0), 16000));
-            }).catch(function () { resolve(wavDesde(total, ctx.sampleRate)); });
-          } catch (e) { resolve(wavDesde(total, ctx.sampleRate)); }
-        };
-
-        proc.onaudioprocess = function (e) {
-          var d = e.inputBuffer.getChannelData(0);
-          trozos.push(new Float32Array(d));
-          muestras += d.length;
-          if (muestras >= limite || parado) terminar();
-        };
-        fuente.connect(proc); proc.connect(mudo); mudo.connect(ctx.destination);
-        setTimeout(function () { if (!listo) terminar(); }, seg * 1000 + 800);
+        try {
+          var destino = Math.max(1, Math.round(flotantes.length * 16000 / muestra));
+          var off = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, destino, 16000);
+          var b = off.createBuffer(1, flotantes.length, muestra);
+          b.copyToChannel(flotantes, 0);
+          var src = off.createBufferSource(); src.buffer = b; src.connect(off.destination); src.start();
+          off.startRendering().then(function (r) { resolve(aWav(r.getChannelData(0), 16000)); })
+             .catch(function () { resolve(aWav(flotantes, muestra)); });
+        } catch (e) { resolve(aWav(flotantes, muestra)); }
       });
     }
 
@@ -3548,76 +3532,110 @@ window.addEventListener("error", function (ev) {
       });
     }
 
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flujo) {
+    navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (flujo) {
       flujoGlobal = flujo;
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      window.__audioCtx = ctx;
+      if (ctx.state === 'suspended') ctx.resume();
+
       try {
-        var ctx = new (window.AudioContext || window.webkitAudioContext)();
-        window.__audioCtx = ctx;
         var anal = ctx.createAnalyser(); anal.fftSize = 512;
         ctx.createMediaStreamSource(flujo).connect(anal);
-        var flotantes = new Float32Array(anal.fftSize);
-        var bytes = new Uint8Array(anal.fftSize);
+        var flot = new Float32Array(anal.fftSize);
         var usaFloat = typeof anal.getFloatTimeDomainData === 'function';
         setInterval(function () {
           try {
             var suma = 0, i, v;
-            if (usaFloat) {
-              anal.getFloatTimeDomainData(flotantes);
-              for (i = 0; i < flotantes.length; i++) { v = flotantes[i]; suma += v * v; }
-              v = Math.sqrt(suma / flotantes.length);
-            } else {
-              anal.getByteTimeDomainData(bytes);
-              for (i = 0; i < bytes.length; i++) { var x = (bytes[i] - 128) / 128; suma += x * x; }
-              v = Math.sqrt(suma / bytes.length);
-            }
-            var barraN = document.getElementById('wbNivelBar');
-            if (barraN) barraN.style.width = Math.min(100, Math.round(v * 900)) + '%';
+            anal.getFloatTimeDomainData(flot);
+            for (i = 0; i < flot.length; i++) { v = flot[i]; suma += v * v; }
+            v = Math.sqrt(suma / flot.length);
+            var b2 = document.getElementById('wbNivelBar');
+            if (b2) b2.style.width = Math.min(100, Math.round(v * 900)) + '%';
           } catch (e) {}
         }, 150);
       } catch (e) {}
-      if (boton) { boton.style.color = '#B00020'; boton.title = 'Grabando… pulsa para parar'; }
+
+      // captura continua: nunca se deja de grabar mientras se transcribe
+      var fuente = ctx.createMediaStreamSource(flujo);
+      var proc = ctx.createScriptProcessor(4096, 1, 1);
+      var mudo = ctx.createGain(); mudo.gain.value = 0;
+      var trozos = [], muestras = 0;
+      proc.onaudioprocess = function (e) {
+        var d = e.inputBuffer.getChannelData(0);
+        trozos.push(new Float32Array(d));
+        muestras += d.length;
+      };
+      fuente.connect(proc); proc.connect(mudo); mudo.connect(ctx.destination);
+
+      var cola = [], subiendo = false, cerrando = false;
+      var SEG = Number(window.__trozoSegundos || 60);
+
+      function tomarTramo() {
+        if (!muestras) return null;
+        var total = new Float32Array(muestras), pos = 0;
+        trozos.forEach(function (t) { total.set(t, pos); pos += t.length; });
+        trozos = []; muestras = 0;
+        return { datos: total, tasa: ctx.sampleRate };
+      }
+
+      function procesarCola() {
+        if (subiendo) return;
+        if (!cola.length) { if (cerrando) finalizar(); return; }
+        subiendo = true;
+        var t = cola.shift();
+        a16k(t.datos, t.tasa).then(function (wav) {
+          var bytes = new Uint8Array(wav), bin = '';
+          for (var i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+          var url = 'data:audio/wav;base64,' + btoa(bin);
+          return subir(url);
+        }).then(function (r) {
+          tramos = r.tramo || (tramos + 1);
+          if (r.silencio) { silencios++; estado(silencios >= 3 ? 'no llega voz · revisa el micrófono' : 'tramo sin voz'); }
+          else if (r.descartado) { silencios = 0; estado('tramo descartado'); }
+          else { silencios = 0; estado('transcritos ' + tramos + ' tramos' + (cola.length ? ' · cola ' + cola.length : '')); }
+        }).catch(function (e) { estado('error: ' + e.message); })
+          .then(function () { subiendo = false; procesarCola(); });
+      }
+
+      function cortar() {
+        var t = tomarTramo();
+        if (t && t.datos.length > 1600) cola.push(t);
+        estado(cola.length || subiendo ? 'transcribiendo · cola ' + cola.length : 'grabando');
+        procesarCola();
+      }
+
+      var relojTramos = setInterval(function () { if (!parado) cortar(); }, SEG * 1000);
+
+      function finalizar() {
+        clearInterval(relojTramos);
+        clearInterval(reloj);
+        try { proc.onaudioprocess = null; proc.disconnect(); fuente.disconnect(); } catch (e) {}
+        estado('cerrando…');
+        fetch(api + '/api/audio/sesion/' + sesionId + '/cerrar', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk }, body: '{}'
+        }).then(function (r) { return r.json().then(function (x) { if (!r.ok) throw new Error(x.message || r.status); return x; }); })
+          .then(function (acta) { cerrarTodo(); mostrarActa(acta); })
+          .catch(function (e) { cerrarTodo(); alert('No se pudo cerrar la grabación: ' + e.message); });
+      }
+
+      window.__sesionAudio = { parar: function () {
+        if (parado) return;
+        parado = true;
+        cortar();
+        cerrando = true;
+        if (!cola.length && !subiendo) finalizar();
+        else procesarCola();
+      } };
+
       return fetch(api + '/api/audio/sesion', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
         body: JSON.stringify({ titulo: 'Reunión ' + new Date().toLocaleString('es-ES'), modo: modo })
-      }).then(function (r) { return r.json(); });
-    }).then(function (d) {
-      sesionId = d.id;
-      window.__sesionAudio = { parar: function () { parado = true; } };
-      estado('grabando');
-      (function bucle() {
-        if (parado) {
-          estado('cerrando…');
-          return fetch(api + '/api/audio/sesion/' + sesionId + '/cerrar', {
-            method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
-            body: '{}'
-          }).then(function (r) { return r.json().then(function (x) { if (!r.ok) throw new Error(x.message || r.status); return x; }); })
-            .then(function (acta) { cerrarTodo(); mostrarActa(acta); })
-            .catch(function (e) { cerrarTodo(); alert('No se pudo cerrar la grabación: ' + e.message); });
-        }
-        unTramo().then(function (wavBuf) {
-          if (!wavBuf || wavBuf.byteLength < 8000) { if (!parado) setTimeout(bucle, 200); else bucle(); return; }
-          var bytes = new Uint8Array(wavBuf);
-          var bin = '';
-          for (var i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
-          var dataUrl = 'data:audio/wav;base64,' + btoa(bin);
-          estado('transcribiendo tramo ' + (tramos + 1) + '…');
-          subir(dataUrl).then(function (r) {
-            tramos = r.tramo || (tramos + 1);
-            if (r.silencio) {
-              silencios++;
-              estado(silencios >= 2 ? 'no llega sonido · revisa el micrófono' : 'tramo sin voz');
-              if (silencios === 3) alert('No está entrando audio suficiente. Habla más cerca del micro y comprueba el dispositivo de entrada.');
-            } else if (r.descartado) {
-              silencios = 0;
-              estado('tramo descartado (' + r.descartado + ')');
-            } else {
-              silencios = 0;
-              estado('transcritos ' + tramos + ' tramos');
-            }
-            if (!parado) setTimeout(bucle, 50); else bucle();
-          }).catch(function (e) { estado('error: ' + e.message); if (!parado) setTimeout(bucle, 2000); else bucle(); });
-        });
-      })();
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        sesionId = d.id;
+        if (boton) { boton.style.color = '#B00020'; boton.title = 'Grabando… pulsa para parar'; }
+        estado('grabando');
+        procesarCola();
+      });
     }).catch(function () { cerrarTodo(); alert('No pude acceder al micrófono. Revisa el permiso del navegador.'); });
   }
 
