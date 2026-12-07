@@ -154,8 +154,9 @@ async function pinta(){
         `<table><thead><tr><th>Nombre</th><th>Correo</th><th>Papel</th><th>Sociedad</th><th>Desde</th><th></th></tr></thead><tbody>`+
         l.map(u=>`<tr><td>${esc(u.nombre)}</td><td>${esc(u.email)}</td>
           <td><select data-rol="${u.id}">
-            <option value="admin" ${u.rol==='admin'?'selected':''}>admin</option>
-            <option value="miembro" ${u.rol==='miembro'?'selected':''}>miembro</option></select></td>
+            ${[['holding','holding'],['owner','owner'],['finanzas','finanzas'],['direccion','dirección'],['colaborador','colaborador'],['auditor','auditor']]
+              .map(([v,t])=>`<option value="${v}" ${(u.rol===v||(u.rol==='admin'&&v==='holding'))?'selected':''}>${t}</option>`).join('')}
+            </select></td>
           <td><select data-soc="${u.id}">${ops(u.sociedad)}</select></td>
           <td>${fecha(u.creado)}</td>
           <td><button class="btn ghost" data-clave="${u.id}">Nueva clave</button></td></tr>`).join('')+

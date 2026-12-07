@@ -75,6 +75,13 @@ button.ghost:hover{border-color:var(--azul)}
     <div class="campo"><label for="nombre">Nombre y apellidos</label><input id="nombre" required maxlength="80"></div>
     <div class="campo"><label for="email">Correo</label><input id="email" type="email" required maxlength="120"></div>
     <div class="campo" id="campoEmpresa" hidden><label for="sociedad">Sociedad</label><select id="sociedad"></select></div>
+    <div class="campo" id="campoRol"><label for="rol">Rol</label><select id="rol">
+      <option value="colaborador">Colaborador</option>
+      <option value="direccion">Dirección</option>
+      <option value="finanzas">Finanzas</option>
+      <option value="owner">Owner (CEO de la empresa)</option>
+    </select></div>
+    <div class="campo"><label for="telefono">Teléfono (opcional, para verificar en Telegram)</label><input id="telefono" placeholder="+971 50 000 0000" maxlength="24"></div>
     <button class="btn" type="submit" id="btn">Crear cuenta</button>
     <div id="salida"></div>
     <p class="nota">Se genera una contraseña temporal que verás una sola vez. La persona entra en el panel y la cambia.</p>
@@ -150,6 +157,8 @@ $('#alta').onsubmit=async e=>{
   try{
     const cuerpo={nombre:$('#nombre').value.trim(),email:$('#email').value.trim()};
     if(!$('#campoEmpresa').hidden) cuerpo.sociedad=$('#sociedad').value;
+    if($('#rol').value) cuerpo.rol=$('#rol').value;
+    if($('#telefono').value.trim()) cuerpo.telefono=$('#telefono').value.trim();
     const d=await pide('/api/equipo',{method:'POST',body:JSON.stringify(cuerpo)});
     $('#salida').innerHTML=`<div class="clave"><b>Cuenta creada para ${esc(d.email)}</b><br>
       Contraseña temporal: <code>${esc(d.password)}</code>

@@ -3369,6 +3369,7 @@ window.addEventListener("error", function (ev) {
     c.innerHTML='<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">Vincular Telegram</div>'
       +'<div style="font-size:34px;letter-spacing:.18em;font-weight:600;margin:12px 0 8px">'+d.codigo+'</div>'
       +'<div style="font-size:13px;line-height:1.55">Abre el bot'+(d.bot?(' @'+d.bot):'')+' y mándale:<br><b style="font-family:ui-monospace,monospace">/vincular '+d.codigo+'</b></div>'
+      +(d.enlace? '<div style="text-align:center;margin-top:12px"><img alt="QR" src="'+(window.__API||'')+'/api/telegram/qr?codigo='+encodeURIComponent(d.codigo)+'&t='+encodeURIComponent((sessionStorage.getItem('wb-token')||sessionStorage.getItem('walberry-token')||''))+'" style="width:170px;height:170px;border:1px solid #e2ddd0;border-radius:8px;background:#fff;padding:6px"></div>' : '')
       +(d.enlace? '<div style="font-size:12.5px;margin-top:10px">O abre el enlace directo:<br><a href="'+d.enlace+'" target="_blank" rel="noopener" style="color:#112A46;word-break:break-all">'+d.enlace.replace(/^https?:\/\//,'')+'</a></div>' : '')
       +'<div style="font-size:12px;margin-top:10px;color:#6b6b6b">El código caduca en '+d.minutos+' minutos.</div>'
       +'<button style="margin-top:18px;padding:9px 16px;border:0;border-radius:8px;background:#112A46;color:#F6F3EC;cursor:pointer">Cerrar</button>';
@@ -3384,6 +3385,30 @@ window.addEventListener("error", function (ev) {
       .then(function(d){ if(d.codigo) mostrarCodigo(d); else alert('No se pudo generar el código.'); })
       .catch(function(e){ alert('No se pudo generar el código: '+e.message); });
   }
+  function abrirCuenta(){
+    var capa=document.createElement('div');
+    capa.style.cssText='position:fixed;inset:0;background:rgba(8,19,31,.55);display:flex;align-items:center;justify-content:center;z-index:99999';
+    var c=document.createElement('div');
+    c.style.cssText='background:#F6F3EC;color:#112A46;padding:24px 26px;border-radius:14px;max-width:360px;width:92%;box-shadow:0 20px 50px rgba(0,0,0,.35)';
+    c.innerHTML='<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">Mi cuenta</div>'
+      +'<div style="font-size:17px;margin:8px 0 14px">Cambiar contraseña</div>'
+      +'<input id="cAct" type="password" placeholder="Contraseña actual" style="width:100%;padding:10px;border:1px solid #d8d3c6;border-radius:6px;margin-bottom:10px;font:inherit">'
+      +'<input id="cNue" type="password" placeholder="Nueva (mínimo 10)" style="width:100%;padding:10px;border:1px solid #d8d3c6;border-radius:6px;margin-bottom:10px;font:inherit">'
+      +'<div id="cMsg" style="font-size:12.5px;color:#7B2D3A;min-height:18px;margin-bottom:6px"></div>'
+      +'<button id="cOk" style="width:100%;padding:10px;border:0;border-radius:8px;background:#112A46;color:#F6F3EC;cursor:pointer">Guardar</button>';
+    capa.appendChild(c); document.body.appendChild(capa);
+    capa.addEventListener('click',function(e){ if(e.target===capa) capa.remove(); });
+    c.querySelector('#cOk').onclick=function(){
+      var tk=sessionStorage.getItem('wb-token')||sessionStorage.getItem('walberry-token');
+      fetch((window.__API||'')+'/api/clave',{method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},
+        body:JSON.stringify({actual:c.querySelector('#cAct').value,nueva:c.querySelector('#cNue').value})})
+        .then(function(r){ return r.json().then(function(d){ if(!r.ok) throw new Error(d.message||r.status); return d; }); })
+        .then(function(){ var m=c.querySelector('#cMsg'); m.style.color='#1F4A3F'; m.textContent='Cambiada. Vuelve a entrar con la nueva.'; })
+        .catch(function(e){ c.querySelector('#cMsg').textContent=e.message; });
+    };
+  }
+
   function monta(){
     var rail=document.querySelector('aside.rail');
     if(!rail || rail.querySelector('.rail-acciones')) return !!rail;
@@ -3395,6 +3420,9 @@ window.addEventListener("error", function (ev) {
     }
     var eq=document.createElement('a'); eq.href='equipo.html'; eq.textContent='Mi equipo';
     caja.appendChild(eq);
+    var cuenta=document.createElement('a'); cuenta.href='#'; cuenta.textContent='Mi cuenta';
+    cuenta.addEventListener('click',function(ev){ ev.preventDefault(); abrirCuenta(); });
+    caja.appendChild(cuenta);
     var tg=document.createElement('a'); tg.href='#'; tg.textContent='Vincular Telegram';
     tg.addEventListener('click', function (e) { e.preventDefault(); abrirCodigo(); });
     caja.appendChild(tg);
@@ -3408,6 +3436,26 @@ window.addEventListener("error", function (ev) {
     });
     caja.appendChild(s);
     rail.appendChild(caja);
+    try {
+      var tk2=sessionStorage.getItem('wb-token')||sessionStorage.getItem('walberry-token');
+      fetch((window.__API||'')+'/api/ambitos',{headers:{'Authorization':'Bearer '+tk2}})
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if(!d || !d.ambitos || d.ambitos.length < 2) return;
+          var sel=document.createElement('select');
+          sel.style.cssText='margin-top:8px;width:100%;font-size:10.5px;padding:5px;border:1px solid rgba(255,255,255,.2);background:transparent;color:inherit';
+          sel.innerHTML=d.ambitos.map(function(a){
+            return '<option value="'+a.sociedad+'"'+(a.sociedad===d.activa?' selected':'')+'>'+a.sociedad+' · '+a.rol+'</option>';
+          }).join('');
+          sel.onchange=function(){
+            fetch((window.__API||'')+'/api/ambitos/activo',{method:'POST',
+              headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk2},
+              body:JSON.stringify({sociedad:sel.value})})
+              .then(function(r){ if(r.ok) location.reload(); else alert('No se pudo cambiar de ámbito.'); });
+          };
+          caja.appendChild(sel);
+        }).catch(function(){});
+    } catch(e){}
     return true;
   }
   if(!monta()){ var n=0, t=setInterval(function(){ if(monta()||++n>60) clearInterval(t); },150); }
