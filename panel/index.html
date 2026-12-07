@@ -2875,7 +2875,7 @@ window.addEventListener("error", function (ev) {
   ["click","change","input","keyup"].forEach(function(ev){ document.addEventListener(ev, __programar, true); });
   window.__guardarPanel = __guardar;
 
-  CHATS.forEach(function (c) { S.mensajes[c.id] = c.msgs.slice(); });
+  CHATS.forEach(function (c) { if (!S.mensajes[c.id] || !S.mensajes[c.id].length) S.mensajes[c.id] = c.msgs.slice(); });
 
   function tam(n) {
     if (n >= 1048576) return (n / 1048576).toFixed(1).replace(".", ",") + " MB";
