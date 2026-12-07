@@ -3436,6 +3436,75 @@ window.addEventListener("error", function (ev) {
     });
     caja.appendChild(s);
     rail.appendChild(caja);
+
+    /* --- identidad y permisos reales: el rol del servidor manda --- */
+    (function () {
+      var tk = null;
+      try { tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {}
+      var api = window.__API || '';
+      if (!tk || !api) return;
+      var cab = { 'Authorization': 'Bearer ' + tk };
+            var aplicarTodo = function (yo, amb) {
+        var rol = (amb && amb.rol) ? amb.rol : (yo && yo.rol ? yo.rol : null);
+        if (rol === 'admin') rol = 'holding';
+        if (!rol) return;
+        var empresa = (amb && amb.activa) ? amb.activa : ((yo && yo.sociedad) || null);
+        var nrm = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+
+        var ponerRol = function () {
+          var s2 = document.getElementById('rol');
+          if (s2 && s2.value !== rol) { s2.value = rol; s2.dispatchEvent(new Event('change', { bubbles: true })); }
+          var caja = document.querySelector('.rol-sel');
+          if (caja) {
+            if (rol !== 'holding') { caja.style.display = 'none'; }
+            else { caja.style.display = ''; var l = caja.querySelector('label'); if (l) l.textContent = 'Ver como (solo vista)'; }
+          }
+        };
+
+        var ponerAmbito = function () {
+          var a = document.getElementById('ambito');
+          if (!a) return;
+          if (rol === 'holding') { a.disabled = false; return; }
+          var obj = nrm(empresa);
+          var opt = [].slice.call(a.options).filter(function (o) { return o.value !== 'grupo'; }).find(function (o) {
+            return nrm(o.value) === obj || nrm(o.textContent) === obj ||
+              nrm(o.textContent).indexOf(obj) === 0 || obj.indexOf(nrm(o.textContent)) === 0;
+          });
+          if (opt && a.value !== opt.value) { a.value = opt.value; a.dispatchEvent(new Event('change', { bubbles: true })); }
+          [].slice.call(a.options).forEach(function (o) { if (!opt || o.value !== opt.value) o.remove(); });
+          var cajaTop = a.closest('.der');
+          a.style.display = 'none';
+          if (cajaTop) { var et = cajaTop.querySelector('label[for=ambito]'); if (et) et.style.display = 'none'; }
+        };
+
+        var ponerPie = function () {
+          if (!yo || !yo.nombre) return;
+          var pie = document.querySelector('.rail a.pie');
+          if (!pie) return;
+          var b = pie.querySelector('b'), sm = pie.querySelector('small'), av = pie.querySelector('.av');
+          if (b) b.textContent = yo.nombre;
+          var etiqueta = (empresa ? empresa : 'holding') + ' \u00b7 ' + rol;
+          if (sm) sm.textContent = etiqueta;
+          if (av && !av.querySelector('img')) {
+            av.textContent = yo.nombre.split(' ').filter(Boolean).map(function (x) { return x[0]; }).join('').slice(0, 2).toUpperCase();
+          }
+        };
+
+        var aplicar = function () { ponerRol(); ponerAmbito(); ponerPie(); };
+        aplicar();
+        [300, 900, 1800].forEach(function (t) { setTimeout(aplicar, t); });
+        var pendiente = null;
+        var obs = new MutationObserver(function () {
+          clearTimeout(pendiente); pendiente = setTimeout(aplicar, 180);
+        });
+        obs.observe(document.body, { childList: true, subtree: true });
+      };
+
+Promise.all([
+        fetch(api + '/api/auth/me', { headers: cab }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+        fetch(api + '/api/ambitos', { headers: cab }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      ]).then(function (res) { aplicarTodo(res[0], res[1]); }).catch(function () {});
+    })();
     try {
       var tk2=sessionStorage.getItem('wb-token')||sessionStorage.getItem('walberry-token');
       fetch((window.__API||'')+'/api/ambitos',{headers:{'Authorization':'Bearer '+tk2}})

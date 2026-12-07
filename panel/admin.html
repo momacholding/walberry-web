@@ -166,7 +166,8 @@ async function pinta(){
     if(vista==='conversaciones'){
       const l=await pide('/api/admin/conversaciones?limite=80');
       $('#nCon').textContent=l.length||'';
-      v.innerHTML='<h2>Conversaciones</h2><p class="sub">Lo que se ha preguntado al asistente, desde el panel y desde Telegram.</p>'+
+      v.innerHTML='<h2>Conversaciones</h2><p class="sub">Lo que se ha preguntado al asistente, desde el panel y desde Telegram. '
+        +'<a href="#" id="csvAud" style="color:#0E2947;border-bottom:1px solid #A8894F">Descargar CSV</a></p>'+
       (l.length? l.map(c=>`<div class="card conv"><div class="top"><b>${esc(c.nombre||'—')}</b>
         <span class="mail">${esc(c.email||'')}</span>
         <span class="chip">${esc(c.origen)}</span>
@@ -177,6 +178,15 @@ async function pinta(){
     }
   }catch(e){ v.innerHTML='<div class="aviso">'+esc(e.message)+'</div>'; }
 }
+document.addEventListener('click',async e=>{
+  if(e.target.id==='csvAud'){
+    e.preventDefault();
+    const r=await fetch(API+'/api/admin/auditoria.csv',{headers:{Authorization:'Bearer '+token}});
+    if(!r.ok){ alert('No se pudo descargar.'); return; }
+    const b=await r.blob(); const u=URL.createObjectURL(b);
+    const a=document.createElement('a'); a.href=u; a.download='auditoria-walberry.csv'; a.click(); URL.revokeObjectURL(u);
+  }
+});
 document.addEventListener('change',async e=>{
   const soc=e.target.closest('[data-soc]'), rol=e.target.closest('[data-rol]');
   try{
