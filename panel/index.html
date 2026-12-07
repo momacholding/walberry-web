@@ -991,6 +991,19 @@ td.r,th.r{text-align:right}
 }
 .card h2 .live{font-size:11px;font-weight:500;letter-spacing:0}
 
+
+/* el hilo queda encerrado en su caja */
+.chat{overflow:hidden}
+.chat-panel{min-height:0;overflow:hidden}
+.chat-hilo{min-height:0;overscroll-behavior:contain}
+@media (max-width:1080px){
+  .chat{height:auto;overflow:visible}
+  .chat-hilo{max-height:62vh}
+}
+/* sesión, en la barra lateral */
+.rail-acciones{display:flex;flex-direction:column;gap:2px;padding:10px 8px 2px;border-top:1px solid var(--linea2);margin-top:10px}
+.rail-acciones a{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);text-decoration:none;padding:5px 0}
+.rail-acciones a:hover{color:var(--acento)}
 </style>
 </head>
 <body>
@@ -3311,30 +3324,38 @@ window.addEventListener("error", function (ev) {
 
 })();
 </script>
-<a id="salirPanel" href="#" style="position:fixed;right:16px;bottom:16px;z-index:80;
- background:rgba(16,43,73,.9);color:#F6F3EC;border:1px solid rgba(246,243,236,.35);border-radius:999px;
- padding:8px 14px;font:500 11px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;
- text-decoration:none;backdrop-filter:blur(6px)">Salir</a>
 <script>
 (function(){
-  var y = window.__SEED && window.__SEED.__yo;
-  var a = document.getElementById('salirPanel');
-  if (y && y.email) { a.textContent = 'Salir · ' + y.email; a.title = (y.nombre || '') + (y.rol ? ' · ' + y.rol : ''); }
-  if (y && y.rol === 'admin') {
-    var adm = document.createElement('a');
-    adm.href = 'admin.html'; adm.textContent = 'Administración';
-    adm.style.cssText = 'position:fixed;right:16px;bottom:60px;z-index:80;background:rgba(246,243,236,.94);' +
-      'color:#0E2947;border:1px solid rgba(14,41,71,.35);border-radius:999px;padding:8px 14px;' +
-      'font:600 11px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;' +
-      'text-decoration:none;backdrop-filter:blur(6px)';
-    document.body.appendChild(adm);
+  function monta(){
+    var rail=document.querySelector('aside.rail');
+    if(!rail || rail.querySelector('.rail-acciones')) return !!rail;
+    var y=window.__SEED&&window.__SEED.__yo;
+    var caja=document.createElement('div'); caja.className='rail-acciones';
+    if(y && y.rol==='admin'){
+      var a=document.createElement('a'); a.href='admin.html'; a.textContent='Administración';
+      caja.appendChild(a);
+    }
+    var s=document.createElement('a'); s.href='#'; s.id='salirPanel';
+    s.textContent = (y && y.email) ? ('Salir · ' + y.email) : 'Salir';
+    if(y && y.nombre) s.title = y.nombre + (y.rol ? ' · ' + y.rol : '');
+    s.addEventListener('click', function(e){
+      e.preventDefault();
+      try{ sessionStorage.removeItem('wb-token'); sessionStorage.removeItem('walberry-token'); }catch(_){}
+      location.href='https://walberryholdings.com/acceso.html';
+    });
+    caja.appendChild(s);
+    rail.appendChild(caja);
+    return true;
   }
+  if(!monta()){ var n=0, t=setInterval(function(){ if(monta()||++n>60) clearInterval(t); },150); }
+  /* el panel se repinta al navegar: se repone el bloque de sesión */
+  var obs = new MutationObserver(function(){
+    if(document.querySelector('.rail-acciones')) return;
+    clearTimeout(obs._t);
+    obs._t = setTimeout(monta, 60);
+  });
+  obs.observe(document.body, {childList:true, subtree:true});
 })();
-document.getElementById('salirPanel').addEventListener('click',function(e){
-  e.preventDefault();
-  try{ sessionStorage.removeItem('wb-token'); sessionStorage.removeItem('walberry-token'); }catch(_){}
-  location.href='https://walberryholdings.com/acceso.html';
-});
 </script>
 </body>
 </html>
