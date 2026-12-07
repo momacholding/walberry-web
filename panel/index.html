@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<script>
+/* carga del estado guardado en el servidor antes de arrancar el panel */
+(function(){
+  var t=null; try{ t=sessionStorage.getItem('wb-token')||sessionStorage.getItem('walberry-token'); }catch(e){}
+  if(!t) return;
+  var api=(location.hostname==='localhost'||location.hostname==='127.0.0.1')?'http://localhost:8787':'https://locations-span-banner-hello.trycloudflare.com';
+  window.__API=api;
+  document.write('<scr'+'ipt src="'+api+'/api/panel/estado.js?token='+encodeURIComponent(t)+'"><\/scr'+'ipt>');
+})();
+</script>
+<script>
+window.SEED=function(k,def){ var s=window.__SEED; return (s&&s.datos&&s.datos[k])||def; };
+</script>
 <title>Walberry AI-OS · panel de dirección</title>
 <!-- Generado por build.py · maqueta privada con datos ficticios, sin red ni IA real -->
 <style>
@@ -2796,6 +2809,30 @@ window.addEventListener("error", function (ev) {
 
 
   /* ------------------------------------------------------------------ estado */
+
+  /* datos del servidor (si hay) sustituyen a los de la maqueta */
+  EMPRESAS = SEED('EMPRESAS', EMPRESAS);
+  PERSONAS = SEED('PERSONAS', PERSONAS);
+  BOTS = SEED('BOTS', BOTS);
+  CHATS = SEED('CHATS', CHATS);
+  AGENDA = SEED('AGENDA', AGENDA);
+  TAREAS = SEED('TAREAS', TAREAS);
+  ORDENES = SEED('ORDENES', ORDENES);
+  LISTO = SEED('LISTO', LISTO);
+  CARPETAS = SEED('CARPETAS', CARPETAS);
+  TRABAJOS = SEED('TRABAJOS', TRABAJOS);
+  FINANZAS = SEED('FINANZAS', FINANZAS);
+  DOCS = SEED('DOCS', DOCS);
+  HERRAMIENTAS = SEED('HERRAMIENTAS', HERRAMIENTAS);
+  CONEXIONES = SEED('CONEXIONES', CONEXIONES);
+  GRABACIONES = SEED('GRABACIONES', GRABACIONES);
+  FUENTES = SEED('FUENTES', FUENTES);
+  CATALOGO = SEED('CATALOGO', CATALOGO);
+  CONECTORES = SEED('CONECTORES', CONECTORES);
+  ROLES = SEED('ROLES', ROLES);
+  ITEMS_HOY = SEED('ITEMS_HOY', ITEMS_HOY);
+  INCID = SEED('INCID', INCID);
+
   var S = {
     sec: "main", chat: "asistente", borrador: "",
     usuario: "valeria",
@@ -2808,6 +2845,36 @@ window.addEventListener("error", function (ev) {
     perfil: null, seguridad: {}, fotos: {}, busca: "", rango: 12, item: "h1", ventana: "semana", resueltos: {}, filtroTrab: "todos", menu: false,
     grab: "g1", tabGrab: "transcripcion", grabFiltro: "todas", buscaGrab: "", creadas: {}
   };
+  /* ---------- persistencia en el servidor ---------- */
+  var __clave = "wb-token";
+  function __token(){ try{ return sessionStorage.getItem(__clave)||sessionStorage.getItem("walberry-token"); }catch(e){ return null; } }
+  if (window.__SEED && window.__SEED.estado) {
+    try { Object.keys(window.__SEED.estado).forEach(function(k){ S[k] = window.__SEED.estado[k]; }); } catch(e) {}
+  }
+  window.__volcar = function(){
+    return { datos: { EMPRESAS:EMPRESAS, PERSONAS:PERSONAS, BOTS:BOTS, CHATS:CHATS, AGENDA:AGENDA,
+      TAREAS:TAREAS, ORDENES:ORDENES, LISTO:LISTO, CARPETAS:CARPETAS, TRABAJOS:TRABAJOS,
+      FINANZAS:FINANZAS, DOCS:DOCS, HERRAMIENTAS:HERRAMIENTAS, CONEXIONES:CONEXIONES,
+      GRABACIONES:GRABACIONES, FUENTES:FUENTES, CATALOGO:CATALOGO, CONECTORES:CONECTORES,
+      ROLES:ROLES, ITEMS_HOY:ITEMS_HOY, INCID:INCID }, estado: S };
+  };
+  var __ultimo = "", __temporizador = null, __guardando = false;
+  function __guardar(){
+    var t = __token(); if (!t || !window.__API) return;
+    var cuerpo;
+    try { cuerpo = JSON.stringify(window.__volcar()); } catch(e) { return; }
+    if (cuerpo === __ultimo) return;
+    __ultimo = cuerpo;
+    fetch(window.__API + "/api/panel/estado", { method:"PUT",
+      headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + t }, body: cuerpo })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){ var el = document.getElementById("estado-guardado"); if (el) el.textContent = d ? "Guardado" : "Sin guardar"; })
+      .catch(function(){});
+  }
+  function __programar(){ clearTimeout(__temporizador); __temporizador = setTimeout(__guardar, 700); }
+  ["click","change","input","keyup"].forEach(function(ev){ document.addEventListener(ev, __programar, true); });
+  window.__guardarPanel = __guardar;
+
   CHATS.forEach(function (c) { S.mensajes[c.id] = c.msgs.slice(); });
 
   function tam(n) {
