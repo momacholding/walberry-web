@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>Gastos · Walberry AI-OS</title>
+<meta name="theme-color" content="#0E2947">
+<link rel="icon" href="./assets/favicon-32.png" sizes="32x32" type="image/png">
+<style>
+:root{--azul:#0E2947;--negro:#08131F;--marfil:#F6F3EC;--oro:#A8894F;--vino:#7B2D3A;--verde:#1F4A3F;--linea:rgba(14,41,71,.14);
+ --sans:"Inter","Helvetica Neue",Arial,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--marfil);color:#1B2733;font-family:var(--sans);font-size:15px}a{color:inherit}
+header{background:var(--negro);color:#fff;padding:14px clamp(16px,4vw,40px);display:flex;align-items:center;gap:18px}
+header img{width:132px}header h1{font-size:14px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;margin:0;color:#C9D6E4}
+header nav{margin-left:auto;display:flex;gap:16px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+header nav a{opacity:.8;text-decoration:none;padding:8px 0}header nav a:hover{opacity:1;border-bottom:1px solid var(--oro)}
+main{max-width:920px;margin:0 auto;padding:clamp(20px,4vw,44px) clamp(16px,4vw,28px) 70px}
+h2{font-size:24px;font-weight:400;margin:0 0 4px;color:var(--azul)}.sub{color:#5C6674;font-size:13.5px;margin:0 0 22px}
+.resumen{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.dato{background:#fff;border:1px solid var(--linea);padding:14px 18px;min-width:170px}
+.dato b{display:block;font-size:24px;color:var(--azul);font-weight:400}.dato span{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8A94A0}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--linea)}
+th{text-align:left;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8A94A0;font-weight:500;padding:12px;border-bottom:1px solid var(--linea)}
+td{padding:12px;border-bottom:1px solid var(--linea);font-size:13.5px}
+.num{text-align:right;white-space:nowrap}
+.vacio{color:#7B8794;padding:24px 0}
+</style></head><body>
+<header><img src="./assets/logo-blanco.png" alt="Walberry"><h1>Gastos</h1>
+<nav><a href="./">Panel</a><a href="#" id="salir">Salir</a></nav></header>
+<main>
+  <h2>Gastos</h2>
+  <p class="sub">Lo que el asistente registra desde el chat, con su cliente y motivo.</p>
+  <div class="resumen">
+    <div class="dato"><b id="tMes">—</b><span>Total del mes</span></div>
+    <div class="dato"><b id="nMes">—</b><span>Movimientos</span></div>
+    <div class="dato" id="dMonedas" hidden><b id="tOtras" style="font-size:16px"></b><span>Otras monedas</span></div>
+  </div>
+  <div id="lista"><div class="vacio">Cargando…</div></div>
+</main>
+<script>
+const API=(location.hostname==='localhost'||location.hostname==='127.0.0.1')?'http://localhost:8787':'https://api.walberryholdings.com';
+const token=sessionStorage.getItem('wb-token')||sessionStorage.getItem('walberry-token');
+if(!token){ location.replace('https://walberryholdings.com/acceso.html'); }
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eur=n=>Number(n||0).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const eurv=v=>eur(v);
+$('#salir').onclick=e=>{e.preventDefault();
+  fetch(API+'/api/auth/salir',{method:'POST',headers:{Authorization:'Bearer '+token}}).catch(()=>{});
+  sessionStorage.removeItem('wb-token'); sessionStorage.removeItem('walberry-token');
+  location.href='https://walberryholdings.com/acceso.html';};
+(async()=>{
+  try{
+    const r=await fetch(API+'/api/gastos',{headers:{Authorization:'Bearer '+token}});
+    if(r.status===401){ location.replace('https://walberryholdings.com/acceso.html'); return; }
+    const d=await r.json();
+    const g=d.gastos||[];
+    const delMes=g.filter(x=>String(x.fecha).startsWith(d.mes));
+    const tot=(d.totales||[]);
+    const soloEur=tot.find(x=>x.moneda==='EUR');
+    const otras=tot.filter(x=>x.moneda!=='EUR');
+    $('#tMes').textContent = soloEur ? eur(soloEur.total) : '0,00 €';
+    $('#nMes').textContent = d.movimientos!=null ? d.movimientos : delMes.length;
+    if(otras.length){ $('#dMonedas').hidden=false;
+      $('#tOtras').textContent = otras.map(x=>Number(x.total).toLocaleString('es-ES',{minimumFractionDigits:2})+' '+x.moneda).join(' · '); }
+    $('#lista').innerHTML = g.length ? ('<table><thead><tr><th>Fecha</th><th>Proveedor</th><th>Cliente</th><th>Motivo</th><th class="num">Importe</th><th>Sociedad</th></tr></thead><tbody>'+
+      g.map(x=>`<tr><td>${esc(x.fecha)}</td><td>${esc(x.proveedor)}</td><td>${esc(x.cliente)}</td><td>${esc(x.motivo)}</td>
+        <td class="num">${esc(eur(x.importe))}</td><td>${esc(x.sociedad||'')}</td></tr>`).join('')+'</tbody></table>')
+      : '<div class="vacio">Todavía no hay gastos registrados.</div>';
+  }catch(e){ $('#lista').innerHTML='<div class="vacio">'+esc(e.message)+'</div>'; }
+})();
+</script></body></html>

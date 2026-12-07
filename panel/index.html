@@ -3414,6 +3414,75 @@ window.addEventListener("error", function (ev) {
     };
   }
 
+  function grabarReunion() {
+    if (window.__grabando) { try { window.__grabando.stop(); } catch(e){} return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { alert('Este navegador no permite grabar audio.'); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flujo) {
+      var trozos = []; var rec = new MediaRecorder(flujo, { mimeType: MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '' });
+      window.__grabando = rec;
+      var boton = document.getElementById('wbMicro');
+      if (boton) { boton.style.color = '#B00020'; boton.title = 'Grabando… pulsa para parar'; }
+      rec.ondataavailable = function (e) { if (e.data.size) trozos.push(e.data); };
+      rec.onstop = function () {
+        window.__grabando = null;
+        flujo.getTracks().forEach(function (t) { t.stop(); });
+        if (boton) { boton.style.color = '#7B2D3A'; boton.title = 'Grabar reunión'; }
+        var blob = new Blob(trozos, { type: trozos[0] ? trozos[0].type : 'audio/webm' });
+        if (blob.size < 4000) { alert('La grabación es demasiado corta.'); return; }
+        var lector = new FileReader();
+        lector.onload = function () {
+          var tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token');
+          var aviso = document.createElement('div');
+          aviso.textContent = 'Transcribiendo…';
+          aviso.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#112A46;color:#F6F3EC;padding:10px 16px;border-radius:8px;font-size:13px;z-index:99999';
+          document.body.appendChild(aviso);
+          fetch((window.__API || '') + '/api/audio', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
+            body: JSON.stringify({ nombre: 'reunion-' + new Date().toISOString().slice(0, 16), titulo: 'Reunión', data: lector.result })
+          }).then(function (r) {
+            return r.json().then(function (d) { if (!r.ok) throw new Error(d.message || r.status); return d; });
+          }).then(function (d) {
+            aviso.remove();
+            mostrarActa(d);
+          }).catch(function (e) { aviso.remove(); alert('No se pudo transcribir: ' + e.message); });
+        };
+        lector.readAsDataURL(blob);
+      };
+      rec.start();
+    }).catch(function () { alert('No pude acceder al micrófono. Revisa el permiso del navegador.'); });
+  }
+
+  function mostrarActa(d) {
+    var a = d.acuerdos || {};
+    var lista = function (t, arr) {
+      if (!arr || !arr.length) return '';
+      return '<div style="margin-top:12px"><div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a8578">' + t + '</div>'
+        + arr.map(function (x) { return '<div style="font-size:13.5px;line-height:1.5">· ' + String(x.tarea || x) + (x.responsable ? ' — ' + x.responsable : '') + (x.fecha ? ' (' + x.fecha + ')' : '') + '</div>'; }).join('')
+        + '</div>';
+    };
+    var capa = document.createElement('div');
+    capa.style.cssText = 'position:fixed;inset:0;background:rgba(8,19,31,.6);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px';
+    var c = document.createElement('div');
+    c.style.cssText = 'background:#F6F3EC;color:#112A46;padding:24px 26px;border-radius:14px;max-width:520px;width:100%;max-height:88vh;overflow:auto';
+    c.innerHTML = '<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">Acta de la reunión · ' + (d.segundos || 0) + ' s</div>'
+      + '<div style="font-size:16px;margin:10px 0 6px;line-height:1.45">' + (a.resumen || '') + '</div>'
+      + lista('Acuerdos', a.acuerdos) + lista('Próximos pasos', a.proximos_pasos) + lista('Riesgos', a.riesgos)
+      + '<div style="margin-top:14px;font-size:12px;color:#6b6b6b">Transcripción: ' + String(d.texto || '').slice(0, 220) + '…</div>'
+      + '<div style="display:flex;gap:10px;margin-top:18px"><button id="wbEnviarActa" style="flex:1;padding:10px;border:0;border-radius:8px;background:#112A46;color:#F6F3EC;cursor:pointer">Llevar al chat</button>'
+      + '<button id="wbCerrarActa" style="padding:10px 14px;border:1px solid #d8d3c6;background:transparent;border-radius:8px;cursor:pointer">Cerrar</button></div>';
+    capa.appendChild(c); document.body.appendChild(capa);
+    c.querySelector('#wbCerrarActa').onclick = function () { capa.remove(); };
+    c.querySelector('#wbEnviarActa').onclick = function () {
+      capa.remove();
+      var ta = document.getElementById('comp');
+      if (ta) {
+        ta.value = 'Acta de la reunión: ' + (a.resumen || '') + '\nAcuerdos: ' + (a.acuerdos || []).join('; ') + '\nPróximos pasos: ' + (a.proximos_pasos || []).map(function (p) { return (p.tarea || p) + (p.responsable ? ' (' + p.responsable + ')' : ''); }).join('; ');
+        ta.focus();
+      }
+    };
+  }
+
   function monta(){
     var rail=document.querySelector('aside.rail');
     if(!rail || rail.querySelector('.rail-acciones')) return !!rail;
@@ -3429,6 +3498,8 @@ window.addEventListener("error", function (ev) {
     caja.appendChild(co);
     var cn=document.createElement('a'); cn.href='conectores.html'; cn.id='lnkConectores'; cn.textContent='Conectores';
     caja.appendChild(cn);
+    var ga=document.createElement('a'); ga.href='gastos.html'; ga.textContent='Gastos';
+    caja.appendChild(ga);
     var cuenta=document.createElement('a'); cuenta.href='#'; cuenta.textContent='Mi cuenta';
     cuenta.addEventListener('click',function(ev){ ev.preventDefault(); abrirCuenta(); });
     caja.appendChild(cuenta);
@@ -3499,8 +3570,18 @@ window.addEventListener("error", function (ev) {
           }
         };
 
+        var ponerMicro = function () {
+          var comp = document.querySelector('.composer');
+          if (!comp || comp.querySelector('#wbMicro')) return;
+          var b = document.createElement('button');
+          b.id = 'wbMicro'; b.type = 'button'; b.className = 'clip'; b.title = 'Grabar reunión';
+          b.textContent = '\u25CF';
+          b.style.color = '#7B2D3A';
+          b.onclick = function () { grabarReunion(); };
+          comp.insertBefore(b, comp.firstChild);
+        };
         var aplicar = function () {
-          ponerRol(); ponerAmbito(); ponerPie();
+          ponerRol(); ponerAmbito(); ponerPie(); ponerMicro();
           var lc = document.getElementById('lnkConectores');
           if (lc) lc.style.display = (rol === 'colaborador') ? 'none' : '';
         };
