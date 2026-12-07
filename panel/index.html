@@ -3417,6 +3417,34 @@ window.addEventListener("error", function (ev) {
   function grabarReunion() {
     if (window.__sesionAudio) { try { window.__sesionAudio.parar(); } catch (e) {} return; }
     if (!navigator.mediaDevices || !window.MediaRecorder) { alert('Este navegador no permite grabar audio.'); return; }
+    elegirModo(function (modo) {
+      if (!modo) return;
+      arrancarGrabacion(modo);
+    });
+  }
+
+  function elegirModo(cb) {
+    var capa = document.createElement('div');
+    capa.style.cssText = 'position:fixed;inset:0;background:rgba(8,19,31,.6);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px';
+    var c = document.createElement('div');
+    c.style.cssText = 'background:#F6F3EC;color:#112A46;padding:24px 26px;border-radius:14px;max-width:430px;width:100%';
+    c.innerHTML = '<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">Grabar reunión</div>'
+      + '<div style="font-size:19px;margin:8px 0 6px">¿Cómo quieres la transcripción?</div>'
+      + '<div style="font-size:13px;color:#5C6B78;margin-bottom:14px">Puedes parar cuando quieras; los tramos se guardan sobre la marcha.</div>'
+      + '<button data-modo="rapido" style="width:100%;text-align:left;padding:12px 14px;border:1px solid #d8d3c6;background:#fff;border-radius:10px;cursor:pointer;margin-bottom:10px">'
+      + '<b style="display:block;font-size:14px">Rápido</b><span style="font-size:12.5px;color:#5C6B78">Transcribe al vuelo mientras hablas. Puede fallar en nombres propios.</span></button>'
+      + '<button data-modo="preciso" style="width:100%;text-align:left;padding:12px 14px;border:1px solid #d8d3c6;background:#fff;border-radius:10px;cursor:pointer">'
+      + '<b style="display:block;font-size:14px">Preciso</b><span style="font-size:12.5px;color:#5C6B78">Más lento, pero acierta nombres y cifras. Recomendado para clientes.</span></button>'
+      + '<button id="wbCancelarModo" style="width:100%;margin-top:12px;padding:8px;border:0;background:transparent;color:#8a8578;cursor:pointer;font-size:12px">Cancelar</button>';
+    capa.appendChild(c); document.body.appendChild(capa);
+    capa.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-modo]');
+      if (b) { capa.remove(); cb(b.dataset.modo); return; }
+      if (e.target.id === 'wbCancelarModo' || e.target === capa) { capa.remove(); cb(null); }
+    });
+  }
+
+  function arrancarGrabacion(modo) {
     var tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token');
     var api = window.__API || '';
     var boton = document.getElementById('wbMicro');
@@ -3485,7 +3513,7 @@ window.addEventListener("error", function (ev) {
       if (boton) { boton.style.color = '#B00020'; boton.title = 'Grabando… pulsa para parar'; }
       return fetch(api + '/api/audio/sesion', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
-        body: JSON.stringify({ titulo: 'Reunión ' + new Date().toLocaleString('es-ES') })
+        body: JSON.stringify({ titulo: 'Reunión ' + new Date().toLocaleString('es-ES'), modo: modo })
       }).then(function (r) { return r.json(); });
     }).then(function (d) {
       sesionId = d.id;
