@@ -3661,6 +3661,26 @@ window.addEventListener("error", function (ev) {
     };
   }
 
+  function ajustarComp(el) {
+    if (!el) el = document.getElementById('comp');
+    if (!el) return;
+    var cs = getComputedStyle(el);
+    var lh = parseFloat(cs.lineHeight);
+    if (!lh || isNaN(lh)) lh = parseFloat(cs.fontSize) * 1.45;
+    var pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 2;
+    var max = Math.round(lh * 3 + pad);
+    el.style.maxHeight = max + 'px';
+    el.style.height = 'auto';
+    var alto = Math.min(el.scrollHeight, max);
+    el.style.height = alto + 'px';
+    el.style.overflowY = el.scrollHeight > max + 1 ? 'auto' : 'hidden';
+  }
+
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'comp') ajustarComp(e.target);
+  });
+  window.addEventListener('resize', function () { ajustarComp(); });
+
   function monta(){
     var rail=document.querySelector('aside.rail');
     if(!rail || rail.querySelector('.rail-acciones')) return !!rail;
@@ -3762,6 +3782,7 @@ window.addEventListener("error", function (ev) {
           ponerRol(); ponerAmbito(); ponerPie(); ponerMicro();
           var lc = document.getElementById('lnkConectores');
           if (lc) lc.style.display = (rol === 'colaborador') ? 'none' : '';
+          ajustarComp();
         };
         aplicar();
         [300, 900, 1800].forEach(function (t) { setTimeout(aplicar, t); });
