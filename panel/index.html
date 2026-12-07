@@ -3422,6 +3422,8 @@ window.addEventListener("error", function (ev) {
     caja.appendChild(eq);
     var co=document.createElement('a'); co.href='correo.html'; co.textContent='Mi correo';
     caja.appendChild(co);
+    var cn=document.createElement('a'); cn.href='conectores.html'; cn.id='lnkConectores'; cn.textContent='Conectores';
+    caja.appendChild(cn);
     var cuenta=document.createElement('a'); cuenta.href='#'; cuenta.textContent='Mi cuenta';
     cuenta.addEventListener('click',function(ev){ ev.preventDefault(); abrirCuenta(); });
     caja.appendChild(cuenta);
@@ -3492,7 +3494,11 @@ window.addEventListener("error", function (ev) {
           }
         };
 
-        var aplicar = function () { ponerRol(); ponerAmbito(); ponerPie(); };
+        var aplicar = function () {
+          ponerRol(); ponerAmbito(); ponerPie();
+          var lc = document.getElementById('lnkConectores');
+          if (lc) lc.style.display = (rol === 'colaborador') ? 'none' : '';
+        };
         aplicar();
         [300, 900, 1800].forEach(function (t) { setTimeout(aplicar, t); });
         var pendiente = null;
