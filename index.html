@@ -1147,17 +1147,22 @@ if(fC){
     try{
       const API=(location.hostname==='localhost'||location.hostname==='127.0.0.1')
         ? 'http://localhost:8787' : 'https://api.walberryholdings.com';
-      if(API){
-        const r=await fetch(API+'/api/contacto',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
-        if(!r.ok) throw new Error('No se pudo enviar. Inténtalo más tarde.');
-        avisoC('Mensaje enviado. Te responderemos a '+d.email+' en dos días laborables.');
-        fC.reset();
-      }else{
-        const asunto=encodeURIComponent('Contacto web · '+d.tema);
-        const cuerpo=encodeURIComponent(`Nombre: ${d.nombre}\nCorreo: ${d.email}\nEmpresa: ${d.empresa||'—'}\nMotivo: ${d.tema}\n\n${d.mensaje}`);
-        avisoC('Mensaje preparado. Se abre tu correo con todo escrito: solo tienes que enviarlo. Si no se abre, <a href="mailto:info@walberryholdings.com?subject='+asunto+'&body='+cuerpo+'">pulsa aquí</a>.');
+      const asunto=encodeURIComponent('Contacto web · '+d.tema);
+      const cuerpo=encodeURIComponent(`Nombre: ${d.nombre}\nCorreo: ${d.email}\nEmpresa: ${d.empresa||'—'}\nMotivo: ${d.tema}\n\n${d.mensaje}`);
+      const porCorreo=()=>{
+        avisoC('Te hemos preparado el mensaje en tu correo: solo falta enviarlo. Si no se abre, <a href="mailto:info@walberryholdings.com?subject='+asunto+'&body='+cuerpo+'">pulsa aquí</a>.');
         setTimeout(()=>{ location.href='mailto:info@walberryholdings.com?subject='+asunto+'&body='+cuerpo; },400);
+      };
+      let enviado=false;
+      if(API){
+        try{
+          const r=await fetch(API+'/api/contacto',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+          if(!r.ok) throw new Error('servicio');
+          enviado=true;
+        }catch(_){ enviado=false; }
       }
+      if(enviado){ avisoC('Mensaje enviado. Te responderemos a '+d.email+' en dos días laborables.'); fC.reset(); }
+      else porCorreo();
     }catch(err){ avisoC(err.message,true); }
     finally{ b.disabled=false; b.textContent='Enviar mensaje'; }
   });
