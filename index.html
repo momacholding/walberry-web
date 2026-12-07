@@ -397,6 +397,23 @@ header .bar{width:calc(100% - 56px);max-width:none;margin-inline:auto}
 .soc svg{width:18px;height:18px}
 .soc:hover{border-color:var(--oro);color:#fff}
 
+
+/* ---- cabecera: una sola fila, sin desbordes ---- */
+header{padding:16px 0}
+header .bar{width:100%;max-width:none;margin:0;padding-inline:clamp(16px,2vw,28px);
+  display:flex;align-items:center;gap:clamp(10px,1.1vw,18px);justify-content:flex-start;flex-wrap:nowrap}
+header .bar>a{flex:0 0 auto}
+header img{height:clamp(32px,2.9vw,40px)}
+nav.principal{margin-left:auto;display:flex;align-items:center;gap:clamp(10px,1.1vw,20px);flex:0 1 auto;min-width:0}
+nav.principal a{white-space:nowrap;font-size:clamp(9.6px,0.78vw,11.5px);letter-spacing:.08em}
+nav.principal a.cta{padding:8px 12px}
+.lang,.ai{flex:0 0 auto}
+.ai-btn{padding:6px 12px 6px 9px;gap:8px}
+.berries{width:28px;height:20px}
+.ai-nom{font-size:clamp(11px,0.85vw,12.5px)}
+.ai-min{font-size:8.5px;letter-spacing:.16em}
+@media (max-width:1120px){.ai-min{display:none}.ai-min:after{content:""}}
+
 </style>
 </head>
 <body>
