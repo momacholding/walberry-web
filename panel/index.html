@@ -1004,6 +1004,8 @@ td.r,th.r{text-align:right}
 .rail-acciones{display:flex;flex-direction:column;gap:2px;padding:10px 8px 2px;border-top:1px solid var(--linea2);margin-top:10px}
 .rail-acciones a{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);text-decoration:none;padding:5px 0}
 .rail-acciones a:hover{color:var(--acento)}
+@keyframes wbGira { to { transform: rotate(360deg); } }
+.wbSpin{width:18px;height:18px;border:2px solid rgba(255,255,255,.25);border-top-color:#F6F3EC;border-radius:50%;animation:wbGira .9s linear infinite;display:inline-block;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -3455,7 +3457,7 @@ window.addEventListener("error", function (ev) {
       + '<span style="opacity:.7" id="wbEstado">conectando…</span>'
       + '<button id="wbParar" style="background:#7B2D3A;border:0;color:#fff;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px">Detener</button>';
     document.body.appendChild(barra);
-    var inicio = Date.now(), parado = false;
+    var inicio = Date.now(), parado = false, enCierre = false;
     var reloj = setInterval(function () {
       var s = Math.floor((Date.now() - inicio) / 1000);
       var t = document.getElementById('wbTiempo');
@@ -3471,7 +3473,12 @@ window.addEventListener("error", function (ev) {
     var sesionId = null;
     var tramos = 0;
 
-    function estado(txt) { var e = document.getElementById('wbEstado'); if (e) e.textContent = txt; }
+    function estado(txt) {
+      var e = document.getElementById('wbEstado');
+      if (!e) return;
+      if (enCierre) e.innerHTML = '<span class="wbSpin"></span> ' + txt;
+      else e.textContent = txt;
+    }
 
     function cerrarTodo() {
       clearInterval(reloj);
@@ -3610,14 +3617,17 @@ window.addEventListener("error", function (ev) {
         fetch(api + '/api/audio/sesion/' + sesionId + '/cerrar', {
           method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk }, body: '{}'
         }).then(function (r) { return r.json().then(function (x) { if (!r.ok) throw new Error(x.message || r.status); return x; }); })
-          .then(function (acta) { cerrarTodo(); mostrarActa(acta); })
+          .then(function (acta) { cerrarTodo(); alCerrarReunion(acta); })
           .catch(function (e) { cerrarTodo(); alert('No se pudo cerrar la grabación: ' + e.message); });
       }
 
       window.__sesionAudio = { parar: function () {
         if (parado) return;
-        parado = true;
-        estado('cerrando…');
+        parado = true; enCierre = true;
+        var e2 = document.getElementById('wbEstado');
+        if (e2) e2.innerHTML = '<span class="wbSpin"></span> transcribiendo la reunión…';
+        var bar2 = document.getElementById('wbParar');
+        if (bar2) { bar2.disabled = true; bar2.textContent = 'Cerrando…'; }
         if (!sesionId) { cerrarTodo(); return; }
         cortar();
         cerrando = true;
@@ -3635,6 +3645,75 @@ window.addEventListener("error", function (ev) {
         procesarCola();
       });
     }).catch(function () { cerrarTodo(); alert('No pude acceder al micrófono. Revisa el permiso del navegador.'); });
+  }
+
+  function alCerrarReunion(d) {
+    var vacia = !String((d.acuerdos || {}).resumen || '').trim() && !(d.texto || '').trim();
+    if (vacia) { mostrarActa(d); return; }
+    // el acta entra en el chat para que el asistente la lea
+    var ta = document.getElementById('comp');
+    var a = d.acuerdos || {};
+    if (ta) {
+      ta.value = 'Acta de la reunión (' + (d.segundos || 0) + ' s): ' + (a.resumen || d.texto || '').slice(0, 600)
+        + '\nAcuerdos: ' + ((a.acuerdos || []).join('; ') || '—')
+        + '\nPróximos pasos: ' + ((a.proximos_pasos || []).map(function (p) { return (p.tarea || p) + (p.responsable ? ' (' + p.responsable + ')' : ''); }).join('; ') || '—');
+      var enviar = document.querySelector('[data-act="enviar"]');
+      if (enviar) setTimeout(function () { enviar.click(); }, 150);
+    }
+    if (d.propuestas && d.propuestas.length) setTimeout(function () { abrirPropuestas(d.propuestas, d); }, 400);
+    else mostrarAviso('Acta guardada. No he detectado tareas nuevas.');
+  }
+
+  function mostrarAviso(txt) {
+    var caja = document.createElement('div');
+    caja.textContent = txt;
+    caja.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#112A46;color:#F6F3EC;padding:11px 18px;border-radius:8px;font-size:13px;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,.25)';
+    document.body.appendChild(caja);
+    setTimeout(function () { caja.remove(); }, 4200);
+  }
+
+  function abrirPropuestas(lista, acta) {
+    var tipos = { tarea: 'Tarea', recordatorio: 'Recordatorio', reunion: 'Reunión' };
+    var capa = document.createElement('div');
+    capa.style.cssText = 'position:fixed;inset:0;background:rgba(8,19,31,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px';
+    var c = document.createElement('div');
+    c.style.cssText = 'background:#F6F3EC;color:#112A46;padding:22px 24px;border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)';
+    var filas = lista.map(function (p, i) {
+      return '<label style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #e2ddd0;cursor:pointer">'
+        + '<input type="checkbox" data-prop="' + p.id + '" checked style="margin-top:3px;width:16px;height:16px">'
+        + '<span style="flex:1"><b style="font-size:14px">' + (p.titulo || '') + '</b>'
+        + '<span style="font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a8578;margin-left:8px">' + (tipos[p.tipo] || p.tipo) + '</span>'
+        + ((p.fecha || p.responsable) ? '<div style="font-size:12px;color:#5C6B78;margin-top:3px">' + [p.fecha, p.responsable].filter(Boolean).join(' · ') + '</div>' : '')
+        + (p.detalle ? '<div style="font-size:12.5px;color:#5C6B78;margin-top:2px">' + p.detalle + '</div>' : '')
+        + '</span></label>';
+    }).join('');
+    c.innerHTML = '<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">Reunión de ' + (acta && acta.segundos ? acta.segundos + ' s' : 'hoy') + '</div>'
+      + '<div style="font-size:19px;margin:6px 0 4px">Esto he entendido de la reunión</div>'
+      + '<div style="font-size:13px;color:#5C6B78;margin-bottom:6px">Desmarca lo que no quieras guardar.</div>'
+      + filas
+      + '<div style="display:flex;gap:10px;margin-top:18px">'
+      + '<button id="wbPropOk" style="flex:1;padding:11px;border:0;border-radius:8px;background:#112A46;color:#F6F3EC;cursor:pointer">Guardar seleccionadas</button>'
+      + '<button id="wbPropNo" style="padding:11px 16px;border:1px solid #d8d3c6;background:transparent;border-radius:8px;cursor:pointer">Ahora no</button></div>';
+    capa.appendChild(c); document.body.appendChild(capa);
+    var cerrar = function () { capa.remove(); };
+    c.querySelector('#wbPropNo').onclick = function () {
+      var ids = [].slice.call(c.querySelectorAll('[data-prop]')).map(function (x) { return Number(x.dataset.prop); });
+      fetch((window.__API || '') + '/api/propuestas/decidir', { method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token')) },
+        body: JSON.stringify({ aceptar: [], descartar: ids }) }).catch(function () {});
+      cerrar();
+    };
+    c.querySelector('#wbPropOk').onclick = function () {
+      var cajas = [].slice.call(c.querySelectorAll('[data-prop]'));
+      var aceptar = cajas.filter(function (x) { return x.checked; }).map(function (x) { return Number(x.dataset.prop); });
+      var descartar = cajas.filter(function (x) { return !x.checked; }).map(function (x) { return Number(x.dataset.prop); });
+      fetch((window.__API || '') + '/api/propuestas/decidir', { method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token')) },
+        body: JSON.stringify({ aceptar: aceptar, descartar: descartar }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { cerrar(); mostrarAviso(d.guardadas + ' guardadas · ' + (d.descartadas || 0) + ' descartadas'); })
+        .catch(function () { cerrar(); mostrarAviso('No se pudieron guardar las propuestas.'); });
+    };
   }
 
   function mostrarActa(d) {
