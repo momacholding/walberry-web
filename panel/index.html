@@ -3415,42 +3415,104 @@ window.addEventListener("error", function (ev) {
   }
 
   function grabarReunion() {
-    if (window.__grabando) { try { window.__grabando.stop(); } catch(e){} return; }
+    if (window.__sesionAudio) { try { window.__sesionAudio.parar(); } catch (e) {} return; }
     if (!navigator.mediaDevices || !window.MediaRecorder) { alert('Este navegador no permite grabar audio.'); return; }
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flujo) {
-      var trozos = []; var rec = new MediaRecorder(flujo, { mimeType: MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '' });
-      window.__grabando = rec;
-      var boton = document.getElementById('wbMicro');
-      if (boton) { boton.style.color = '#B00020'; boton.title = 'Grabando… pulsa para parar'; }
-      rec.ondataavailable = function (e) { if (e.data.size) trozos.push(e.data); };
-      rec.onstop = function () {
-        window.__grabando = null;
-        flujo.getTracks().forEach(function (t) { t.stop(); });
-        if (boton) { boton.style.color = '#7B2D3A'; boton.title = 'Grabar reunión'; }
-        var blob = new Blob(trozos, { type: trozos[0] ? trozos[0].type : 'audio/webm' });
-        if (blob.size < 4000) { alert('La grabación es demasiado corta.'); return; }
+    var tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token');
+    var api = window.__API || '';
+    var boton = document.getElementById('wbMicro');
+    var barra = document.createElement('div');
+    barra.style.cssText = 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0E2947;color:#F6F3EC;padding:12px 18px;border-radius:10px;display:flex;gap:14px;align-items:center;font-size:13px;z-index:99998;box-shadow:0 10px 30px rgba(0,0,0,.35)';
+    barra.innerHTML = '<span id="wbTiempo">00:00</span><span style="opacity:.7" id="wbEstado">conectando…</span>'
+      + '<button id="wbParar" style="background:#7B2D3A;border:0;color:#fff;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px">Detener</button>';
+    document.body.appendChild(barra);
+    var inicio = Date.now(), parado = false;
+    var reloj = setInterval(function () {
+      var s = Math.floor((Date.now() - inicio) / 1000);
+      var t = document.getElementById('wbTiempo');
+      if (t) t.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }, 1000);
+    document.getElementById('wbParar').onclick = function () { parado = true; };
+
+    var flujoGlobal = null;
+    var sesionId = null;
+    var tramos = 0;
+
+    function estado(txt) { var e = document.getElementById('wbEstado'); if (e) e.textContent = txt; }
+
+    function cerrarTodo() {
+      clearInterval(reloj);
+      if (barra.parentNode) barra.remove();
+      if (flujoGlobal) flujoGlobal.getTracks().forEach(function (t) { t.stop(); });
+      window.__sesionAudio = null;
+      if (boton) { boton.style.color = '#7B2D3A'; boton.title = 'Grabar reunión'; }
+    }
+
+    function unTramo() {
+      return new Promise(function (resolve) {
+        var trozos = [];
+        var rec = new MediaRecorder(flujoGlobal, { audioBitsPerSecond: 24000,
+          mimeType: MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '' });
+        rec.ondataavailable = function (e) { if (e.data.size) trozos.push(e.data); };
+        rec.onstop = function () {
+          resolve(trozos.length ? new Blob(trozos, { type: 'audio/webm' }) : null);
+        };
+        rec.start();
+        var fin = setTimeout(function () { try { rec.stop(); } catch (e) {} }, 60000);
+        var mirando = setInterval(function () {
+          if (parado) { clearTimeout(fin); clearInterval(mirando); try { rec.stop(); } catch (e) {} }
+        }, 250);
+      });
+    }
+
+    function subir(blob) {
+      return new Promise(function (resolve, reject) {
         var lector = new FileReader();
         lector.onload = function () {
-          var tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token');
-          var aviso = document.createElement('div');
-          aviso.textContent = 'Transcribiendo…';
-          aviso.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#112A46;color:#F6F3EC;padding:10px 16px;border-radius:8px;font-size:13px;z-index:99999';
-          document.body.appendChild(aviso);
-          fetch((window.__API || '') + '/api/audio', {
+          fetch(api + '/api/audio/sesion/' + sesionId + '/trozo', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
-            body: JSON.stringify({ nombre: 'reunion-' + new Date().toISOString().slice(0, 16), titulo: 'Reunión', data: lector.result })
+            body: JSON.stringify({ data: lector.result })
           }).then(function (r) {
             return r.json().then(function (d) { if (!r.ok) throw new Error(d.message || r.status); return d; });
-          }).then(function (d) {
-            aviso.remove();
-            mostrarActa(d);
-          }).catch(function (e) { aviso.remove(); alert('No se pudo transcribir: ' + e.message); });
+          }).then(resolve).catch(reject);
         };
         lector.readAsDataURL(blob);
-      };
-      rec.start();
-    }).catch(function () { alert('No pude acceder al micrófono. Revisa el permiso del navegador.'); });
+      });
+    }
+
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flujo) {
+      flujoGlobal = flujo;
+      if (boton) { boton.style.color = '#B00020'; boton.title = 'Grabando… pulsa para parar'; }
+      return fetch(api + '/api/audio/sesion', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
+        body: JSON.stringify({ titulo: 'Reunión ' + new Date().toLocaleString('es-ES') })
+      }).then(function (r) { return r.json(); });
+    }).then(function (d) {
+      sesionId = d.id;
+      window.__sesionAudio = { parar: function () { parado = true; } };
+      estado('grabando');
+      (function bucle() {
+        if (parado) {
+          estado('cerrando…');
+          return fetch(api + '/api/audio/sesion/' + sesionId + '/cerrar', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
+            body: '{}'
+          }).then(function (r) { return r.json().then(function (x) { if (!r.ok) throw new Error(x.message || r.status); return x; }); })
+            .then(function (acta) { cerrarTodo(); mostrarActa(acta); })
+            .catch(function (e) { cerrarTodo(); alert('No se pudo cerrar la grabación: ' + e.message); });
+        }
+        unTramo().then(function (blob) {
+          if (!blob || blob.size < 2000) { return setTimeout(bucle, 200); }
+          estado('transcribiendo tramo ' + (tramos + 1) + '…');
+          return subir(blob).then(function (r) {
+            tramos = r.tramo || (tramos + 1);
+            estado('transcritos ' + tramos + ' tramos');
+            if (!parado) setTimeout(bucle, 50);
+            else bucle();
+          }).catch(function (e) { estado('error: ' + e.message); if (!parado) setTimeout(bucle, 2000); else bucle(); });
+        });
+      })();
+    }).catch(function () { cerrarTodo(); alert('No pude acceder al micrófono. Revisa el permiso del navegador.'); });
   }
 
   function mostrarActa(d) {
