@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ingreso · Walberry AI-OS</title>
+<meta name="theme-color" content="#08131F">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="ingreso">
+  <div class="marca">
+    <img src="assets/logo-blanco.png" alt="Walberry — Holding Group">
+    <p>Walberry AI-OS · Acceso restringido</p>
+  </div>
+  <div class="caja">
+    <form id="f" novalidate>
+      <p class="k">Walberry AI-OS</p>
+      <h1>Entra en el panel</h1>
+      <p class="sub">Correo corporativo y contraseña. Si no tienes cuenta, solicita acceso desde la web.</p>
+      <div class="campo">
+        <label for="mail">Correo</label>
+        <input id="mail" type="email" autocomplete="username" required placeholder="nombre@walberryholdings.com">
+      </div>
+      <div class="campo">
+        <label for="pass">Contraseña</label>
+        <div class="con-ojo">
+          <input id="pass" type="password" autocomplete="current-password" required minlength="8">
+          <button type="button" class="ojo" id="ojo" aria-label="Mostrar contraseña" aria-pressed="false">
+            <svg class="ver" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3.1" stroke="currentColor" stroke-width="1.5"/></svg>
+            <svg class="oculto" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 3l18 18" stroke="currentColor" stroke-width="1.5"/><path d="M9.9 5.9A9.9 9.9 0 0 1 12 5.8c6 0 9.5 6.2 9.5 6.2a16.6 16.6 0 0 1-3.2 3.9M6.2 7.9A16.4 16.4 0 0 0 2.5 12S6 18.2 12 18.2c1.2 0 2.3-.2 3.3-.6" stroke="currentColor" stroke-width="1.5"/><path d="M9.8 9.9a3.1 3.1 0 0 0 4.3 4.3" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+        </div>
+      </div>
+      <button class="btn" id="b" type="submit">Entrar</button>
+      <p class="msg" id="m" role="status" aria-live="polite" hidden></p>
+      <p class="nota">Acceso solo para personal autorizado del grupo. Solicita una cuenta a <a href="mailto:info@walberryholdings.com" style="text-decoration:underline">info@walberryholdings.com</a>.</p>
+    </form>
+  </div>
+</div>
+<script>
+/* Backend del panel. En local apunta al servidor; en producción, al subdominio de la API. */
+const API = (location.hostname==='localhost'||location.hostname==='127.0.0.1')
+  ? 'http://localhost:8787' : 'https://locations-span-banner-hello.trycloudflare.com';
+const PANEL = "app.html";
+const ojo=document.getElementById('ojo'), cajaPass=document.getElementById('pass');
+ojo.addEventListener('click',()=>{
+  const mostrar=cajaPass.type==='password';
+  cajaPass.type=mostrar?'text':'password';
+  ojo.setAttribute('aria-pressed',String(mostrar));
+  ojo.setAttribute('aria-label',mostrar?'Ocultar contraseña':'Mostrar contraseña');
+  cajaPass.focus({preventScroll:true});
+});
+const f=document.getElementById('f'), m=document.getElementById('m'), b=document.getElementById('b');
+const aviso=(t,err)=>{m.textContent=t;m.classList.toggle('err',!!err);m.hidden=false;};
+f.addEventListener('submit', async e=>{
+  e.preventDefault();
+  const email=document.getElementById('mail').value.trim(), pass=document.getElementById('pass').value;
+  if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return aviso('Escribe un correo válido.',true);
+  if(pass.length<8) return aviso('La contraseña necesita 8 caracteres o más.',true);
+  b.disabled=true; b.textContent='Comprobando…';
+  try{
+    {
+      const r=await fetch(API+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass})});
+      if(!r.ok) throw new Error('Correo o contraseña incorrectos.');
+      const d=await r.json(); sessionStorage.setItem('wb-token', d.token||'');
+      location.href=PANEL;
+    }
+  }catch(err){ aviso(err.message||'No se pudo conectar con el servidor.',true); }
+  finally{ b.disabled=false; b.textContent='Entrar'; }
+});
+</script>
+</body>
+</html>
