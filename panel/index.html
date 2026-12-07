@@ -3461,7 +3461,11 @@ window.addEventListener("error", function (ev) {
       var t = document.getElementById('wbTiempo');
       if (t) t.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
     }, 1000);
-    document.getElementById('wbParar').onclick = function () { parado = true; };
+    document.getElementById('wbParar').onclick = function () {
+      this.disabled = true; this.textContent = 'Cerrando…';
+      this.style.opacity = '.6';
+      if (window.__sesionAudio) window.__sesionAudio.parar(); else parado = true;
+    };
 
     var flujoGlobal = null;
     var sesionId = null;
@@ -3538,32 +3542,23 @@ window.addEventListener("error", function (ev) {
       window.__audioCtx = ctx;
       if (ctx.state === 'suspended') ctx.resume();
 
-      try {
-        var anal = ctx.createAnalyser(); anal.fftSize = 512;
-        ctx.createMediaStreamSource(flujo).connect(anal);
-        var flot = new Float32Array(anal.fftSize);
-        var usaFloat = typeof anal.getFloatTimeDomainData === 'function';
-        setInterval(function () {
-          try {
-            var suma = 0, i, v;
-            anal.getFloatTimeDomainData(flot);
-            for (i = 0; i < flot.length; i++) { v = flot[i]; suma += v * v; }
-            v = Math.sqrt(suma / flot.length);
-            var b2 = document.getElementById('wbNivelBar');
-            if (b2) b2.style.width = Math.min(100, Math.round(v * 900)) + '%';
-          } catch (e) {}
-        }, 150);
-      } catch (e) {}
-
       // captura continua: nunca se deja de grabar mientras se transcribe
       var fuente = ctx.createMediaStreamSource(flujo);
       var proc = ctx.createScriptProcessor(4096, 1, 1);
       var mudo = ctx.createGain(); mudo.gain.value = 0;
       var trozos = [], muestras = 0;
+      var cuentaNivel = 0;
       proc.onaudioprocess = function (e) {
         var d = e.inputBuffer.getChannelData(0);
         trozos.push(new Float32Array(d));
         muestras += d.length;
+        if (++cuentaNivel % 4 === 0) {
+          var suma = 0;
+          for (var i = 0; i < d.length; i += 8) suma += d[i] * d[i];
+          var rms = Math.sqrt(suma / (d.length / 8));
+          var barraN = document.getElementById('wbNivelBar');
+          if (barraN) barraN.style.width = Math.min(100, Math.round(rms * 900)) + '%';
+        }
       };
       fuente.connect(proc); proc.connect(mudo); mudo.connect(ctx.destination);
 
@@ -3592,7 +3587,7 @@ window.addEventListener("error", function (ev) {
           tramos = r.tramo || (tramos + 1);
           if (r.silencio) { silencios++; estado(silencios >= 3 ? 'no llega voz · revisa el micrófono' : 'tramo sin voz'); }
           else if (r.descartado) { silencios = 0; estado('tramo descartado'); }
-          else { silencios = 0; estado('transcritos ' + tramos + ' tramos' + (cola.length ? ' · cola ' + cola.length : '')); }
+          else { silencios = 0; estado((parado ? 'cerrando · ' : 'transcritos ') + tramos + ' tramos' + (cola.length ? ' · cola ' + cola.length : '')); }
         }).catch(function (e) { estado('error: ' + e.message); })
           .then(function () { subiendo = false; procesarCola(); });
       }
@@ -3600,7 +3595,8 @@ window.addEventListener("error", function (ev) {
       function cortar() {
         var t = tomarTramo();
         if (t && t.datos.length > 1600) cola.push(t);
-        estado(cola.length || subiendo ? 'transcribiendo · cola ' + cola.length : 'grabando');
+        estado(parado ? 'cerrando · quedan ' + (cola.length + (subiendo ? 1 : 0)) + ' tramos'
+                      : (cola.length || subiendo ? 'transcribiendo · cola ' + cola.length : 'grabando'));
         procesarCola();
       }
 
@@ -3621,6 +3617,8 @@ window.addEventListener("error", function (ev) {
       window.__sesionAudio = { parar: function () {
         if (parado) return;
         parado = true;
+        estado('cerrando…');
+        if (!sesionId) { cerrarTodo(); return; }
         cortar();
         cerrando = true;
         if (!cola.length && !subiendo) finalizar();
