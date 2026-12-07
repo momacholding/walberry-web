@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel · Walberry AI-OS</title>
+<meta name="theme-color" content="#08131F">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<style>
+:root{--azul:#112A46;--negro:#08131F;--marfil:#F6F3EC;--oro:#A8894F;
+--sans:"Interstate","Inter","Helvetica Neue",Arial,"Noto Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--negro);color:var(--marfil);font-family:var(--sans);
+ display:flex;align-items:center;justify-content:center;padding:24px}
+.caja{width:min(520px,100%);text-align:center}
+img{width:220px;height:auto;margin:0 auto 30px;display:block}
+.k{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--oro);margin:0 0 12px}
+h1{font-size:26px;font-weight:400;margin:0 0 14px;line-height:1.25}
+p{color:#A9B8C8;font-size:15px;line-height:1.6;margin:0 0 8px}
+a{display:inline-block;margin-top:26px;color:var(--marfil);text-decoration:none;font-size:12px;
+ letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.5);padding-bottom:6px}
+a:hover{border-color:#fff}
+</style>
+</head>
+<body>
+<div class="caja">
+  <img src="assets/img/logo-blanco.png" alt="Walberry — Holding Group">
+  <p class="k" id="estado">Comprobando sesión</p>
+  <h1 id="t">Panel en preparación</h1>
+  <p id="d">La sesión se ha abierto correctamente. El tablero —cartera, documentos y decisiones— se conectará aquí.</p>
+  <a href="acceso.html" id="salir">Volver al acceso</a>
+</div>
+<script>
+try{
+  const t=sessionStorage.getItem("walberry-token");
+  if(!t){
+    document.getElementById("estado").textContent="Sin sesión";
+    document.getElementById("t").textContent="Necesitas iniciar sesión";
+    document.getElementById("d").textContent="Este panel es privado. Entra con tu correo corporativo.";
+    document.getElementById("salir").textContent="Ir al acceso";
+  }else{
+    document.getElementById("estado").textContent="Sesión iniciada";
+  }
+}catch(_){}
+document.getElementById("salir").addEventListener("click",()=>{ try{sessionStorage.removeItem("walberry-token")}catch(_){} });
+</script>
+</body>
+</html>
