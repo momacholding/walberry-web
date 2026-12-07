@@ -2911,7 +2911,6 @@ window.addEventListener("error", function (ev) {
       if (f.size > 8 * 1048576) { S.errAdj = "«" + f.name + "» supera 8 MB."; return; }
       var tipo = f.type.indexOf("image/") === 0 ? "imagen" : (f.type.indexOf("video/") === 0 ? "video" : "archivo");
       var item = { tipo: tipo, nombre: f.name, tam: tam(f.size) };
-      if (tipo === "archivo") { S.pend.push(item); return; }
       var lector = new FileReader();
       lector.onload = function (ev) { item.url = ev.target.result; S.pend.push(item); render(); };
       lector.readAsDataURL(f);
@@ -3016,7 +3015,13 @@ window.addEventListener("error", function (ev) {
           fetch(api + "/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk },
-            body: JSON.stringify({ mensaje: txt, historial: hist })
+            body: JSON.stringify({
+              mensaje: txt,
+              historial: hist,
+              archivos: (msg.adj || []).filter(function (a) { return a.url; }).map(function (a) {
+                return { nombre: a.nombre, tipo: a.tipo, data: a.url };
+              })
+            })
           }).then(function (r) {
             return r.json().then(function (d) {
               if (!r.ok) throw new Error(d.message || ("Error " + r.status));
