@@ -3450,7 +3450,9 @@ window.addEventListener("error", function (ev) {
     var boton = document.getElementById('wbMicro');
     var barra = document.createElement('div');
     barra.style.cssText = 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0E2947;color:#F6F3EC;padding:12px 18px;border-radius:10px;display:flex;gap:14px;align-items:center;font-size:13px;z-index:99998;box-shadow:0 10px 30px rgba(0,0,0,.35)';
-    barra.innerHTML = '<span id="wbTiempo">00:00</span><span style="opacity:.7" id="wbEstado">conectando…</span>'
+    barra.innerHTML = '<span id="wbTiempo">00:00</span>'
+      + '<span id="wbNivel" style="display:inline-block;width:70px;height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden"><i id="wbNivelBar" style="display:block;height:100%;width:0%;background:#7FB77E;transition:width .1s"></i></span>'
+      + '<span style="opacity:.7" id="wbEstado">conectando…</span>'
       + '<button id="wbParar" style="background:#7B2D3A;border:0;color:#fff;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px">Detener</button>';
     document.body.appendChild(barra);
     var inicio = Date.now(), parado = false;
@@ -3485,7 +3487,8 @@ window.addEventListener("error", function (ev) {
           resolve(trozos.length ? new Blob(trozos, { type: 'audio/webm' }) : null);
         };
         rec.start();
-        var fin = setTimeout(function () { try { rec.stop(); } catch (e) {} }, 60000);
+        var seg = Number(window.__trozoSegundos || 60);
+        var fin = setTimeout(function () { try { rec.stop(); } catch (e) {} }, seg * 1000);
         var mirando = setInterval(function () {
           if (parado) { clearTimeout(fin); clearInterval(mirando); try { rec.stop(); } catch (e) {} }
         }, 250);
@@ -3508,8 +3511,33 @@ window.addEventListener("error", function (ev) {
       });
     }
 
+    var silencios = 0;
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flujo) {
       flujoGlobal = flujo;
+      try {
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        var anal = ctx.createAnalyser(); anal.fftSize = 512;
+        ctx.createMediaStreamSource(flujo).connect(anal);
+        var flotantes = new Float32Array(anal.fftSize);
+        var bytes = new Uint8Array(anal.fftSize);
+        var usaFloat = typeof anal.getFloatTimeDomainData === 'function';
+        setInterval(function () {
+          try {
+            var suma = 0, i, v;
+            if (usaFloat) {
+              anal.getFloatTimeDomainData(flotantes);
+              for (i = 0; i < flotantes.length; i++) { v = flotantes[i]; suma += v * v; }
+              v = Math.sqrt(suma / flotantes.length);
+            } else {
+              anal.getByteTimeDomainData(bytes);
+              for (i = 0; i < bytes.length; i++) { var x = (bytes[i] - 128) / 128; suma += x * x; }
+              v = Math.sqrt(suma / bytes.length);
+            }
+            var barraN = document.getElementById('wbNivelBar');
+            if (barraN) barraN.style.width = Math.min(100, Math.round(v * 900)) + '%';
+          } catch (e) {}
+        }, 150);
+      } catch (e) {}
       if (boton) { boton.style.color = '#B00020'; boton.title = 'Grabando… pulsa para parar'; }
       return fetch(api + '/api/audio/sesion', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
@@ -3534,7 +3562,17 @@ window.addEventListener("error", function (ev) {
           estado('transcribiendo tramo ' + (tramos + 1) + '…');
           return subir(blob).then(function (r) {
             tramos = r.tramo || (tramos + 1);
-            estado('transcritos ' + tramos + ' tramos');
+            if (r.silencio) {
+              silencios++;
+              estado(silencios >= 2 ? 'no llega sonido · revisa el micrófono' : 'tramo sin voz');
+              if (silencios === 3) alert('No está entrando audio: revisa que el micrófono no esté silenciado y que sea el dispositivo correcto.\n\nMira el medidor verde de la barra: si no se mueve al hablar, el navegador no está captando sonido.');
+            } else if (r.descartado) {
+              silencios = 0;
+              estado('tramo descartado (' + r.descartado + ')');
+            } else {
+              silencios = 0;
+              estado('transcritos ' + tramos + ' tramos');
+            }
             if (!parado) setTimeout(bucle, 50);
             else bucle();
           }).catch(function (e) { estado('error: ' + e.message); if (!parado) setTimeout(bucle, 2000); else bucle(); });
@@ -3545,6 +3583,7 @@ window.addEventListener("error", function (ev) {
 
   function mostrarActa(d) {
     var a = d.acuerdos || {};
+    var vacia = !String(a.resumen || '').trim() && !(a.acuerdos || []).length && !(a.proximos_pasos || []).length;
     var lista = function (t, arr) {
       if (!arr || !arr.length) return '';
       return '<div style="margin-top:12px"><div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a8578">' + t + '</div>'
@@ -3555,6 +3594,15 @@ window.addEventListener("error", function (ev) {
     capa.style.cssText = 'position:fixed;inset:0;background:rgba(8,19,31,.6);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px';
     var c = document.createElement('div');
     c.style.cssText = 'background:#F6F3EC;color:#112A46;padding:24px 26px;border-radius:14px;max-width:520px;width:100%;max-height:88vh;overflow:auto';
+    if (vacia) {
+      c.innerHTML = '<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">Grabación · ' + (d.segundos || 0) + ' s</div>'
+        + '<div style="font-size:17px;margin:10px 0 8px">No se reconoció voz en la grabación</div>'
+        + '<div style="font-size:13.5px;color:#5C6B78;line-height:1.55">No se ha inventado nada: el audio no tenía voz suficiente. Revisa el micrófono (mira el medidor verde al grabar) y vuelve a intentarlo.</div>'
+        + '<button id="wbCerrarActa" style="margin-top:18px;padding:10px 16px;border:1px solid #d8d3c6;background:transparent;border-radius:8px;cursor:pointer">Cerrar</button>';
+      capa.appendChild(c); document.body.appendChild(capa);
+      c.querySelector('#wbCerrarActa').onclick = function () { capa.remove(); };
+      return;
+    }
     c.innerHTML = '<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">Acta de la reunión · ' + (d.segundos || 0) + ' s</div>'
       + '<div style="font-size:16px;margin:10px 0 6px;line-height:1.45">' + (a.resumen || '') + '</div>'
       + lista('Acuerdos', a.acuerdos) + lista('Próximos pasos', a.proximos_pasos) + lista('Riesgos', a.riesgos)
