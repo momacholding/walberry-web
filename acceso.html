@@ -172,6 +172,7 @@ const API = (location.hostname==='localhost'||location.hostname==='127.0.0.1')
   ? 'http://localhost:8787' : 'https://api.walberryholdings.com';
 const LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
 const PANEL = LOCAL ? "panel/" : "https://panel.walberryholdings.com/";
+const conToken = (t) => LOCAL ? PANEL : "https://panel.walberryholdings.com/#t=" + encodeURIComponent(t);
 
 const $ = (s)=>document.querySelector(s);
 const msg = $("#msg");
@@ -220,7 +221,7 @@ $("#panel-login").addEventListener("submit", async (e)=>{
     if(!r.ok){ const t=await r.json().catch(()=>({})); throw new Error(t.message||"Correo o contraseña incorrectos."); }
     const d=await r.json();
     try{ sessionStorage.setItem("walberry-token", d.token||""); sessionStorage.setItem("wb-token", d.token||""); }catch(_){}
-    location.href = PANEL;
+    location.href = conToken(d.token || "");
   }catch(err){
     aviso(err.message||"No se pudo conectar. Inténtalo de nuevo.", true);
   }finally{ if(API){ btn.disabled=false; btn.textContent="Entrar"; } }
