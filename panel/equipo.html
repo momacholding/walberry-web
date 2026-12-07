@@ -47,6 +47,12 @@ button.btn[disabled]{opacity:.5;cursor:default}
 .clave code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:#fff;padding:3px 7px;border:1px solid var(--linea)}
 .aviso{border-left:3px solid var(--vino);background:#FBF3F4;padding:12px 14px;font-size:13.5px;color:#5A2B33;margin-top:14px}
 .nota{font-size:12px;color:#8A94A0;margin-top:10px}
+.acc{display:flex;gap:8px;margin-left:auto}
+button.ghost{background:transparent;color:var(--azul);border:1px solid var(--linea);padding:6px 10px;font-size:10.5px;
+ letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-family:inherit}
+button.ghost:hover{border-color:var(--azul)}
+.estado{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;padding:3px 7px;border:1px solid var(--linea)}
+.estado.revocado{color:var(--vino);border-color:rgba(123,45,58,.4);background:#FBF3F4}
 </style>
 </head>
 <body>
@@ -96,7 +102,20 @@ function pintaArbol(d){
   const fila=(n,prof)=>{
     const li=document.createElement('li');
     const div=document.createElement('div'); div.className='ficha';
-    div.innerHTML=`<b>${esc(n.nombre)}</b><span class="mail">${esc(n.email)}</span><span class="rol">${esc(n.rol)}</span>`;
+    const rev=n.estado&&n.estado!=='activo';
+    div.innerHTML=`<b>${esc(n.nombre)}</b><span class="mail">${esc(n.email)}</span>`
+      +(rev?`<span class="estado revocado">${esc(n.estado)}</span>`:'')
+      +`<span class="rol">${esc(n.rol)}</span>`;
+    const acc=document.createElement('div'); acc.className='acc';
+    const b=document.createElement('button'); b.className='ghost'; b.textContent = rev?'Reactivar':'Revocar';
+    b.onclick=async()=>{
+      const accion = rev?'reactivar':'revocar';
+      if(accion==='revocar' && !confirm('¿Dar de baja a '+n.nombre+'?\n\nSe corta su acceso al panel y se desvincula su Telegram. Podrás reactivarle después.')) return;
+      b.disabled=true;
+      try{ await pide('/api/equipo/'+n.id+'/'+accion,{method:'POST',body:'{}'}); await carga(); }
+      catch(e){ alert(e.message); b.disabled=false; }
+    };
+    acc.appendChild(b); div.appendChild(acc);
     li.appendChild(div);
     if(n.hijos&&n.hijos.length){ const sub=document.createElement('ul'); sub.className='arbol';
       n.hijos.forEach(h=>sub.appendChild(fila(h,prof+1))); li.appendChild(sub); }

@@ -3369,6 +3369,7 @@ window.addEventListener("error", function (ev) {
     c.innerHTML='<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">Vincular Telegram</div>'
       +'<div style="font-size:34px;letter-spacing:.18em;font-weight:600;margin:12px 0 8px">'+d.codigo+'</div>'
       +'<div style="font-size:13px;line-height:1.55">Abre el bot'+(d.bot?(' @'+d.bot):'')+' y mándale:<br><b style="font-family:ui-monospace,monospace">/vincular '+d.codigo+'</b></div>'
+      +(d.enlace? '<div style="font-size:12.5px;margin-top:10px">O abre el enlace directo:<br><a href="'+d.enlace+'" target="_blank" rel="noopener" style="color:#112A46;word-break:break-all">'+d.enlace.replace(/^https?:\/\//,'')+'</a></div>' : '')
       +'<div style="font-size:12px;margin-top:10px;color:#6b6b6b">El código caduca en '+d.minutos+' minutos.</div>'
       +'<button style="margin-top:18px;padding:9px 16px;border:0;border-radius:8px;background:#112A46;color:#F6F3EC;cursor:pointer">Cerrar</button>';
     capa.appendChild(c); document.body.appendChild(capa);
