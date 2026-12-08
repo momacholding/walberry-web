@@ -1090,6 +1090,36 @@ td.r,th.r{text-align:right}
 .logo{overflow:hidden;padding:0;background:none}
 .logo img{width:100%;height:100%;object-fit:cover;display:block}
 
+
+
+.appx-cab{background:#fff;border:0;padding:14px 20px 8px}
+.appx-cab h1{font-size:20px;font-weight:700;letter-spacing:-.02em;color:#112A46}
+.appx-cab .m{font-size:11.5px;color:#8A8578}
+.appx-cab .ico{width:40px;height:40px;border-radius:12px;background:#fff;border:1px solid #EFEAE2}
+.appx-cuerpo{padding-top:2px}
+
+/* ---------- app: sistema visual ---------- */
+.wm-cab{display:flex;align-items:flex-start;gap:10px;margin:0 20px 14px}
+.wm-cab h2{font-size:26px;font-weight:700;letter-spacing:-.03em;color:#112A46;margin:0}
+.wm-cab .n{font-size:12px;color:#8A8578;margin-top:4px}
+.m-sec,.wm-sec{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8A8578;margin:20px 20px 10px;font-weight:700}
+.m-card,.wm-card{background:#F6F3EC;border:1px solid #EFEAE0;border-radius:20px;padding:16px;margin:0 20px}
+.m-row,.wm-row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #F0ECE4;border-radius:16px;padding:13px 14px;margin:0 20px 9px;min-height:58px}
+.m-row .t,.wm-row .t{flex:1;min-width:0}
+.m-row b,.wm-row b{display:block;font-size:13.5px;color:#112A46;font-weight:600;line-height:1.3}
+.m-row small,.wm-row small{font-size:11.5px;color:#8A8578;display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-row.hecha{opacity:.55}
+.m-chip,.wm-chip{font-size:10.5px;padding:3px 9px;border-radius:999px;background:#F2EEE5;color:#5C6B78;white-space:nowrap}
+.m-chip.al{background:#F7E9EA;color:#7B2D3A}
+.m-kpi{font-size:32px;font-weight:700;color:#112A46;letter-spacing:-.02em;line-height:1.05;margin-top:8px}
+.m-empty,.wm-empty{margin:0 20px;padding:26px 16px;text-align:center;color:#8A8578;font-size:12.5px;border:1px dashed #E4DDCE;border-radius:18px}
+.m-av,.wm-av{width:40px;height:40px;border-radius:50%;background:#112A46;color:#F6F3EC;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.m-chk{width:28px;height:28px;border-radius:50%;border:1.8px solid #D5D2C8;background:#fff;flex:none;cursor:pointer;transition:background .12s,border-color .12s}
+.m-chk:active{background:#1F4A3F;border-color:#1F4A3F}
+.m-dot{width:8px;height:8px;border-radius:50%;background:#D5D9D3;flex:none}
+.m-dot.ok{background:#1F8A5B}
+.m-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border-radius:14px;border:1px solid #EFEAE0;background:#fff;font:inherit;font-size:13px;color:#112A46;cursor:pointer}
+
 /* ---------- herramientas: tarjetas ---------- */
 .herr-top{display:flex;align-items:flex-end;gap:16px;margin-bottom:14px;flex-wrap:wrap}
 .herr-busca{margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--borde);border-radius:11px;padding:0 11px;height:38px;min-width:240px}
@@ -1226,6 +1256,14 @@ td.r,th.r{text-align:right}
 
 
 /* hoja de cuenta en la app */
+.appx-lista{display:flex;flex-direction:column;gap:9px;padding:0 20px}
+.appx-item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #F0ECE4;border-radius:16px;padding:13px 14px;cursor:pointer;min-height:60px}
+.appx-item .i{width:40px;height:40px;border-radius:12px;background:#F6F3EC;color:#112A46;display:grid;place-items:center;font-size:15px;flex:none}
+.appx-item .t{flex:1;min-width:0}
+.appx-item .t b{display:block;font-size:13.5px;color:#112A46}
+.appx-item .t span{font-size:11.5px;color:#8A8578;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appx-item .r{font-size:12px;color:#1F4A3F;font-weight:600}
+.appx-vacio{margin:0 20px;padding:26px;text-align:center;color:#8A8578;font-size:12.5px;border:1px dashed #E4DDCE;border-radius:18px}
 .app-seccion{direction:ltr}
 .app-seccion table{max-width:100%}
 .app-seccion .card,.app-seccion .panel{border-radius:14px}
@@ -3428,7 +3466,7 @@ window.addEventListener("error", function (ev) {
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   }
   function mCab(titulo, sub, accion) {
-    return '<div class="m-cab"><div style="flex:1"><h2>' + esc(titulo) + "</h2>" + (sub ? '<div class="n">' + esc(sub) + "</div>" : "") + "</div>" + (accion || "") + "</div>";
+    return '<div class="wm-cab"><div style="flex:1"><h2>' + esc(titulo) + "</h2>" + (sub ? '<div class="n">' + esc(sub) + "</div>" : "") + "</div>" + (accion || "") + "</div>";
   }
   function mChip(t) { return '<span class="m-chip">' + esc(t) + "</span>"; }
   function mVacio(t) { return '<div class="m-empty">' + esc(t) + "</div>"; }
@@ -3452,7 +3490,10 @@ window.addEventListener("error", function (ev) {
         '<div class="t"><b>' + esc(t.titulo) + "</b><small>" + esc(venc) + (t.detalle ? " · " + esc(String(t.detalle).slice(0, 40)) : "") + "</small></div>" +
         (t.prioridad === "alta" ? '<span class="m-chip al">' + (en ? "high" : "alta") + "</span>" : "") + "</div>";
     };
-    return mCab(en ? "Tasks" : "Tareas", ab.length + (en ? " open" : " abiertas"), '<button class="m-btn" data-act="mt-recargar">↻</button>') +
+    return '<div class="wa-top"><button class="wa-menu" data-act="app-menu" aria-label="Menú">☰</button>' +
+      '<div class="der"><button class="wa-menu" data-act="mt-recargar" aria-label="Actualizar">↻</button></div></div>' +
+      '<h1 class="wa-h1">' + (en ? "Tasks" : "Tareas") + '</h1>' +
+      '<div class="wa-sub"><span><b>' + ab.length + "</b> " + (en ? "open" : "abiertas") + "</span><span>·</span><span><b>" + he.length + "</b> " + (en ? "done" : "hechas") + "</span></div>" +
       '<div class="m-sec">' + (en ? "Open" : "Abiertas") + "</div>" + (ab.length ? ab.map(fila).join("") : mVacio(en ? "Nothing pending." : "Nada pendiente.")) +
       (rec.length ? '<div class="m-sec">' + (en ? "Reminders" : "Recordatorios") + "</div>" +
         rec.filter(function (r) { return r.estado !== "hecho"; }).map(function (r) {
@@ -3613,16 +3654,14 @@ window.addEventListener("error", function (ev) {
     if (!window.__appTab) window.__appTab = 'inicio';
     var tab = window.__appTab;
     if (tab === 'mas') { window.__appMas = true; tab = 'inicio'; }
-    var cuerpo = tab === 'inicio' ? appInicio(D) : tab === 'actas' ? appActas(D) : tab === 'asistente' ? appInicio(D) : appPerfil(D);
+    var cuerpo = tab === "actas" ? appActas(D) : tab === "tareas" ? appTareas() : tab === "perfil" ? appPerfil(D) : appInicio(D);
     var nombre = (D.me && D.me.nombre) || 'Walberry';
     var ini = String(nombre).split(' ').filter(Boolean).map(function (p) { return p[0]; }).join('').slice(0, 2).toUpperCase();
     var locales = { es: 'es-ES', en: 'en-GB', ar: 'ar', zh: 'zh-CN' };
     var hoy = new Date().toLocaleDateString(locales[(typeof S !== 'undefined' && S.lang) || 'en'] || 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
     return '<div class="appx">' +
-      '<div class="appx-cab"><span class="av">' + esc(ini) + '</span><div><h1>' + esc(nombre.split(' ')[0]) + '</h1><div class="m">' + esc(hoy) + '</div></div>' +
-      '<div class="der"><a class="ico" href="#" data-act="app-chat" aria-label="Asistente">✉</a>' +
-      '<a class="ico" href="#" data-act="app-cuenta" aria-label="Cuenta">⚙</a></div></div>' +
-      '<div class="appx-cuerpo">' + cuerpo + '</div>' + hojaSecciones() + '<input id="camara" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">' + appTabs(tab) +
+      '<div class="appx-cuerpo">' + cuerpo + '</div>' + hojaSecciones() +
+      '<input id="camara" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">' + appTabs(tab) +
       (window.__menu === "cuenta" ? '<div class="hoja-capa" data-act="menu-cerrar"><div class="hoja" data-act="menu-nada"><div class="hoja-asa"></div>' + panelCuenta() + "</div></div>" : "") + '</div>';
   }
 
@@ -3637,56 +3676,56 @@ window.addEventListener("error", function (ev) {
   }
 
   function appInicio(D) {
-    var W = palabras();
-    var t = D.tareas || {}, abiertas = t.abiertas || [], recs = (t.recordatorios || []).filter(function (r) { return r.estado !== 'hecho'; });
+    var en = S.lang === "en";
+    var t = D.tareas || {}, abiertas = t.abiertas || [], recs = (t.recordatorios || []).filter(function (r) { return r.estado !== "hecho"; });
     var actas = D.actas || [];
     var mes = new Date().toISOString().slice(0, 7);
     var delMes = actas.filter(function (a) { return String(a.creado).slice(0, 7) === mes; }).length;
-    var gasto = (D.informe && D.informe.gastos || []).map(function (g) { return g.total + ' ' + g.moneda; }).join(' · ') || '—';
+    var total = abiertas.length + (t.hechas || []).length;
+    var pct = total ? Math.round(((t.hechas || []).length / total) * 100) : 0;
+    var nombre = (D.me && D.me.nombre) || "Walberry";
+    var loc = { es: "es-ES", en: "en-GB", ar: "ar", zh: "zh-CN" }[S.lang || "en"] || "en-GB";
+    var hoy = new Date().toLocaleDateString(loc, { day: "numeric", month: "long" });
 
-    var recientes = actas.slice(0, 3).map(function (a) {
-      return '<div class="appx-item" data-act="app-ver" data-id="' + a.id + '">' +
-        '<span class="i">≡</span><div class="t"><b>' + esc(a.numero) + '</b><span>' + esc(String(a.creado).slice(0, 10)) + '</span></div>' +
-        '<span class="r">' + (a.propuestas ? a.aceptadas + '/' + a.propuestas : '') + '</span></div>';
-    }).join('');
+    var recientes = actas.slice(0, 5).map(function (a) {
+      return '<button class="wa-hcard" data-act="app-ver" data-id="' + a.id + '" style="text-align:left;border:1px solid #EFEAE0">' +
+        '<span class="k">' + esc(a.numero || "") + '</span>' +
+        '<span class="t" style="font-size:12.5px;color:#112A46;font-weight:600;line-height:1.3;display:block">' +
+        esc(String(a.resumen || a.titulo || "").slice(0, 48)) + "</span>" +
+        '<span style="font-size:10.5px;color:#8A8578">' + esc(String(a.creado).slice(0, 10)) + "</span></button>";
+    }).join("");
 
-    var vencen = abiertas.filter(function (x) { return x.vence; }).slice(0, 4).map(function (x) {
-      return '<div class="appx-item"><span class="i" style="background:#F6EEE0;color:#A8894F">⏱</span>' +
-        '<div class="t"><b>' + esc(x.titulo) + '</b><span>' + esc(x.vence) + '</span></div></div>';
-    }).join('');
-
-    if (!appPuede('grabaciones')) {
-      return '<div class="appx-hero"><div class="k">Este mes</div><div class="n">' + esc(gasto) + '</div>' +
-        '<div class="s">' + abiertas.length + ' ' + W.tareas + ' ' + W.abiertas + '</div>' +
-        '<div class="pie"><div>Recordatorios<b>' + recs.length + '</b></div><div>' + W.actas.charAt(0).toUpperCase() + W.actas.slice(1) + '<b>' + actas.length + '</b></div></div></div>' +
-        '<div class="appx-acciones">' +
-        '<button data-act="app-tareas"><i>✓</i>Tareas</button>' +
-        (appPuede('chat') ? '<button data-act="app-chat"><i>✉</i>Asistente</button>' : '') +
-        '</div>' +
-        '<div class="appx-titulo"><b>Lo que vence</b></div><div class="appx-lista">' +
-        (vencen || '<div class="appx-vacio">Nada pendiente.</div>') + '</div>';
-    }
-    return '<div class="appx-hero"><div class="k">Este mes</div><div class="n">' + delMes + ' ' + W.actas + '</div>' +
-      '<div class="s">' + abiertas.length + ' ' + W.tareas + ' ' + W.abiertas + '</div>' +
-      '<div class="pie"><div>Gasto<b>' + esc(gasto) + '</b></div><div>Recordatorios<b>' + recs.length + '</b></div><div>' + W.actas.charAt(0).toUpperCase() + W.actas.slice(1) + '<b>' + actas.length + '</b></div></div></div>' +
-      '<div class="appx-acciones">' +
-      (appGraba() ? '<button data-act="grabar"><i style="background:#7B2D3A;color:#fff;border-color:#7B2D3A">●</i>Grabar</button>' : '') +
-      (appPuede('chat') ? '<button data-act="camara"><i>◎</i>Foto</button>' : '') +
-      '<button data-act="app-tareas"><i>✓</i>Tareas</button>' +
-      (appPuede('chat') ? '<button data-act="app-chat"><i>✉</i>Asistente</button>' : '') +
-      '</div>' +
-      '<div class="appx-titulo"><b>Últimas actas</b><a href="#" data-act="app-actas">Ver todas</a></div>' +
-      '<div class="appx-lista">' + (recientes || '<div class="appx-vacio">Aún no hay actas. Pulsa Grabar.</div>') + '</div>' +
-      (vencen ? '<div class="appx-titulo"><b>Lo que vence</b></div><div class="appx-lista">' + vencen + '</div>' : '') +
-      '<div class="appx-titulo"><b>Facturas y cobros</b><a href="#" data-act="app-facturas">Ver</a></div>' +
-      '<div style="padding-bottom:6px">' + bloqueFacturas(true) + '</div>';
+    return '<div class="wa-top"><button class="wa-menu" data-act="app-menu" aria-label="Menú">☰</button>' +
+      '<div class="der"><button class="wa-menu" data-act="app-chat" aria-label="Asistente">✉</button></div></div>' +
+      '<h1 class="wa-h1">' + (en ? "Hello, " : "Hola, ") + esc(nombre.split(" ")[0]) + "</h1>" +
+      '<div class="wa-sub"><span>' + esc(hoy) + "</span><span>·</span><span><b>" + actas.length + "</b> " + (en ? "minutes" : "actas") + "</span>" +
+      "<span><b>" + abiertas.length + "</b> " + (en ? "open" : "abiertas") + "</span></div>" +
+      '<div class="wa-sec">' + (en ? "My progress" : "Mi progreso") + "</div>" +
+      '<div class="wa-grid2">' +
+      '<div class="wa-tile"><div><b>' + delMes + "</b><div style=\"font-size:11.5px;color:#8A8578;margin-top:2px\">" + (en ? "minutes this month" : "actas este mes") + "</div></div>" +
+      '<div class="bar"><i style="width:' + Math.min(100, delMes * 8) + '%"></i></div></div>' +
+      '<div class="wa-tile"><div><b>' + pct + "%</b><div style=\"font-size:11.5px;color:#8A8578;margin-top:2px\">" + (en ? "tasks done" : "tareas hechas") + "</div></div>" +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div></div></div>' +
+      '<div class="wa-sec">' + (en ? "Quick action" : "Acción rápida") + "</div>" +
+      '<div style="padding:0 20px"><button class="wa-btn wine" data-act="grabar">● ' + (en ? "Record meeting" : "Grabar reunión") + "</button></div>" +
+      '<div class="wa-sec">' + (en ? "Latest minutes" : "Últimas actas") + "</div>" +
+      (recientes ? '<div class="wa-h">' + recientes + "</div>" : '<div class="m-empty">' + (en ? "No minutes yet." : "Aún no hay actas.") + "</div>") +
+      '<div class="wa-sec">' + (en ? "Invoices" : "Facturas") + "</div>" + '<div style="padding:0 20px">' + bloqueFacturas(true) + "</div>" +
+      (recs.length ? '<div class="wa-sec">' + (en ? "Due soon" : "Lo que vence") + "</div>" + recs.slice(0, 3).map(function (r) {
+        return '<div class="m-row"><span class="m-dot"></span><div class="t"><b>' + esc(r.texto) + "</b><small>" + esc(r.vence || "") + "</small></div></div>";
+      }).join("") : "");
   }
 
   function appActas(D) {
     var actas = D.actas || [];
+    var en = S.lang === "en";
     var q = (S.appQ || '').toLowerCase();
     var lista = actas.filter(function (a) { return !q || (a.numero + ' ' + (a.resumen || '')).toLowerCase().indexOf(q) >= 0; });
-    return '<div style="display:flex;gap:8px;margin-bottom:12px"><input id="appBusca" placeholder="Buscar acta" value="' + esc(S.appQ || '') + '" style="flex:1;padding:12px 14px;border-radius:14px;border:1px solid #e6e1d5;font:inherit;background:#fff"></div>' +
+    return '<div class="wa-top"><button class="wa-menu" data-act="app-menu" aria-label="Menú">☰</button></div>' +
+      '<h1 class="wa-h1">' + (en ? "Minutes" : "Actas") + '</h1>' +
+      '<div class="wa-sub"><span><b>' + actas.length + "</b> " + (en ? "total" : "en total") + '</span><span>·</span><span><b>' + lista.length + "</b> " + (en ? "shown" : "mostradas") + "</span></div>" +
+      '<div style="padding:14px 20px 6px"><input id="appBusca" placeholder="' + (en ? "Search minutes" : "Buscar acta") + '" value="' + esc(S.appQ || '') + '" style="width:100%;height:46px;padding:0 16px;border-radius:23px;border:1px solid #EFEAE0;background:#fff;font:inherit;font-size:13px"></div>' +
+      '<div style="display:flex;gap:8px;margin-bottom:12px"><input id="appBusca" placeholder="Buscar acta" value="' + esc(S.appQ || '') + '" style="flex:1;padding:12px 14px;border-radius:14px;border:1px solid #e6e1d5;font:inherit;background:#fff"></div>' +
       '<div class="appx-lista">' + (lista.length ? lista.map(function (a) {
         return '<div class="appx-item" data-act="app-ver" data-id="' + a.id + '"><span class="i">≡</span>' +
           '<div class="t"><b>' + esc(a.numero) + '</b><span>' + esc((a.resumen || '').slice(0, 46)) + '</span></div>' +
@@ -3719,29 +3758,43 @@ window.addEventListener("error", function (ev) {
   }
 
   function appPerfil(D) {
+    var en = S.lang === "en";
+    var t = D.tareas || {}, hechas = (t.hechas || []).length, abiertas = (t.abiertas || []).length;
+    var total = hechas + abiertas, pct = total ? Math.round((hechas / total) * 100) : 0;
     var me = D.me || {};
-    return '<div class="appx-hero" style="text-align:center"><div style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center;margin:0 auto 10px;font-size:20px">' +
-      esc(String(me.nombre || 'W').split(' ').map(function (p) { return p[0]; }).join('').slice(0, 2).toUpperCase()) + '</div>' +
-      '<div class="n" style="font-size:20px">' + esc(me.nombre || '') + '</div><div class="s">' + esc(me.rol || '') + (me.sociedad ? ' · ' + esc(me.sociedad) : '') + '</div></div>' +
-      '<div class="appx-titulo"><b>Cuenta</b></div><div class="appx-lista">' +
-      '<div class="appx-item" data-act="app-cuenta"><span class="i">🔒</span><div class="t"><b>Seguridad</b><span>Contraseña y doble factor</span></div></div>' +
-      '<div class="appx-item" data-act="app-sesiones"><span class="i">◫</span><div class="t"><b>Sesiones</b><span>Dónde estás conectado</span></div></div>' +
-      '<div class="appx-item" data-act="app-datos"><span class="i">↓</span><div class="t"><b>Mis datos</b><span>Descargar o borrar</span></div></div>' +
-      '<div class="appx-item" data-act="instalar"><span class="i">＋</span><div class="t"><b>Instalar app</b><span>Añadir a la pantalla de inicio</span></div></div>' +
-      '</div><div class="appx-titulo"><b>Sesión</b></div><div class="appx-lista">' +
-      '<div class="appx-item" data-act="app-salir"><span class="i" style="background:#F7E9EA;color:#7B2D3A">⎋</span><div class="t"><b>Salir</b><span>Cerrar sesión en este teléfono</span></div></div></div>';
+    var fila = function (act, t1, sub) {
+      return '<button class="m-row" data-act="' + act + '" style="width:100%;text-align:left;cursor:pointer">' +
+        '<div class="t"><b>' + esc(t1) + "</b><small>" + esc(sub) + "</small></div>" +
+        '<span style="color:#C9C3B6;font-size:18px">›</span></button>';
+    };
+    var anillo = '<div style="width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#1F4A3F ' + (pct * 3.6) + 'deg,#F1EDE3 0)">' +
+      '<div style="width:108px;height:108px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center">' +
+      '<div><div style="font-size:28px;font-weight:700;color:#112A46;line-height:1">' + pct + "%</div>" +
+      '<div style="font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#8A8578;margin-top:4px">' +
+      (en ? "tasks done" : "hechas") + "</div></div></div></div>";
+    return '<div class="wa-top"><button class="wa-menu" data-act="app-menu" aria-label="Menú">☰</button></div>' +
+      '<h1 class="wa-h1">' + (en ? "My profile" : "Mi perfil") + "</h1>" +
+      '<div style="display:flex;flex-direction:column;align-items:center;margin:18px 0 6px">' + anillo +
+      '<div style="font-size:15px;font-weight:600;color:#112A46;margin-top:14px">' + esc(me.nombre || "") + "</div>" +
+      '<div style="font-size:12px;color:#8A8578">' + esc((me.rol || "") + (me.sociedad ? " · " + me.sociedad : "")) + "</div></div>" +
+      '<div class="wa-sec">' + (en ? "Account" : "Cuenta") + "</div>" +
+      fila("app-cuenta", en ? "Account and security" : "Cuenta y seguridad", en ? "Password, two-factor, sessions" : "Contraseña, doble factor, sesiones") +
+      fila("app-ir-herr", en ? "Tools" : "Herramientas", en ? "Your skills" : "Tus skills") +
+      fila("app-ir-red", en ? "Team network" : "Red del equipo", en ? "Who works with whom" : "Quién trabaja con quién") +
+      fila("app-idioma", en ? "Language" : "Idioma", en ? "English" : "Español") +
+      '<div class="wa-sec">' + (en ? "Session" : "Sesión") + "</div>" +
+      '<div style="padding:0 20px 10px"><button class="wa-btn soft" data-act="salir">' + (en ? "Sign out" : "Salir") + "</button></div>";
   }
 
   function appTabs(tab) {
-    var b = function (id, ico, txt) {
-      return '<button class="' + (tab === id ? 'on' : '') + '" data-act="app-tab" data-t="' + id + '"><i>' + ico + '</i>' + txt + '</button>';
-    };
     var en = S.lang === "en";
-    return '<div class="appx-tabs">' + b('inicio', '⌂', en ? 'Home' : 'Inicio') +
-      (appPuede('grabaciones') ? b('actas', '≡', en ? 'Minutes' : 'Actas') : '') +
-      (appGraba() ? '<button class="appx-rec" data-act="grabar" aria-label="' + (en ? 'Record' : 'Grabar') + '">●</button>' : '') +
-      (appPuede('chat') ? b('asistente', '✉', en ? 'Assistant' : 'Asistente') : '') +
-      b('mas', '☰', en ? 'More' : 'Más') + '</div>';
+    var b = function (id, ico, txt) {
+      return '<button class="' + (tab === id ? "on" : "") + '" data-act="app-tab" data-t="' + id + '"><i>' + ico + '</i>' + txt + "</button>";
+    };
+    return '<nav class="wa-nav">' + b("inicio", "⌂", en ? "Home" : "Inicio") +
+      (appPuede("grabaciones") ? b("actas", "≡", en ? "Minutes" : "Actas") : "") +
+      b("tareas", "✓", en ? "Tasks" : "Tareas") +
+      b("perfil", "☺", en ? "Profile" : "Perfil") + "</nav>";
   }
 
   function hojaSecciones() {
@@ -5180,7 +5233,15 @@ window.addEventListener("error", function (ev) {
     if (act === "app-actas") { e.preventDefault(); window.__appTab = "actas"; render(); return; }
     if (act === "app-informe") { e.preventDefault(); window.__appTab = "informe"; render(); return; }
     if (act === "app-tareas") { e.preventDefault(); S.sec = "tareas"; window.__appTab = "inicio"; render(); return; }
-    if (act === "app-chat") { e.preventDefault(); window.__appChat = true; render(); return; }
+    if (act === "app-chat") { e.preventDefault(); window.__appChat = true; S.sec = "chat"; render(); return; }
+    if (act === "app-menu") { e.preventDefault(); window.__appMas = true; render(); return; }
+    if (act === "app-ir-herr") { e.preventDefault(); S.sec = "herramientas"; render(); return; }
+    if (act === "app-ir-red") { e.preventDefault(); S.sec = "conexiones"; render(); return; }
+    if (act === "app-idioma") {
+      e.preventDefault();
+      S.lang = (S.lang === "en") ? "es" : "en";
+      render(); return;
+    }
     if (act === "app-ir") { e.preventDefault(); window.__appMas = false; window.__appTab = "inicio"; S.sec = el.dataset.s; render(); return; }
     if (act === "app-mas-cerrar") { e.preventDefault(); window.__appMas = false; render(); return; }
     if (act === "app-cerrar-hoja") {
