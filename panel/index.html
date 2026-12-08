@@ -1954,6 +1954,41 @@ html,body{max-width:100%;overflow-x:hidden}
 .resumen .r{color:#D97706}
 .card:has(> .resumen){padding:14px}
 
+
+/* ====== pantalla 5: grabar ====== */
+.rec{min-height:100vh;background:#F7F4EF;padding:0 0 40px;display:block}
+.rec-top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 0}
+.rec-top .k{font-size:14px;color:#6B7280}
+.rec-top .t{font-size:26px;font-weight:800;color:#14284B;letter-spacing:-.03em;margin-top:2px}
+.rec-centro{display:flex;flex-direction:column;align-items:center;padding:26px 20px 0}
+.rec-aro{width:210px;height:210px;border-radius:50%;background:#fff;border:1px solid #EAE5DC;box-shadow:0 10px 30px rgba(20,40,75,.07);display:grid;place-items:center;position:relative}
+.rec-aro.live{border-color:rgba(139,50,59,.25);box-shadow:0 10px 34px rgba(139,50,59,.16)}
+.rec-aro .t{font-size:46px;font-weight:800;color:#14284B;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.rec-aro .s{font-size:12px;color:#6B7280;margin-top:4px}
+.rec-pulso{position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(139,50,59,.18);opacity:0}
+.rec-aro.live .rec-pulso{animation:recPulso 2s ease-out infinite}
+@keyframes recPulso{0%{transform:scale(.96);opacity:.7}100%{transform:scale(1.12);opacity:0}}
+.rec-ondas{display:flex;align-items:center;gap:4px;height:34px;margin-top:20px}
+.rec-ondas i{width:4px;border-radius:3px;background:#CBD8CE;height:8px;display:block}
+.rec-ondas.live i{background:#1F4A3F;animation:recBar 1s ease-in-out infinite}
+@keyframes recBar{0%,100%{height:8px}50%{height:26px}}
+.rec-ondas i:nth-child(2n){animation-delay:.1s}.rec-ondas i:nth-child(3n){animation-delay:.2s}.rec-ondas i:nth-child(4n){animation-delay:.3s}
+.rec-estado{font-size:13px;color:#6B7280;margin-top:14px;min-height:18px}
+.rec-card{background:#fff;border:1px solid #EAE5DC;border-radius:20px;box-shadow:0 2px 8px rgba(20,40,75,.04);margin:18px 20px 0;padding:16px}
+.rec-card h3{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:#8A8578;margin:0 0 10px;font-weight:700}
+.rec-linea{display:flex;gap:10px;font-size:13px;color:#26374F;line-height:1.55;margin-bottom:8px}
+.rec-linea b{font-size:11px;color:#9AA3AC;font-weight:600;min-width:38px}
+.rec-acciones{display:flex;align-items:center;justify-content:center;gap:14px;padding:22px 20px 0}
+.rec-btn{width:58px;height:58px;border-radius:50%;background:#fff;border:1px solid #EAE5DC;display:grid;place-items:center;color:#14284B;cursor:pointer;box-shadow:0 2px 8px rgba(20,40,75,.05)}
+.rec-btn svg{width:22px;height:22px}
+.rec-main{width:76px;height:76px;border-radius:50%;background:#8B323B;color:#fff;border:0;display:grid;place-items:center;cursor:pointer;box-shadow:0 12px 26px rgba(139,50,59,.3)}
+.rec-main svg{width:30px;height:30px}
+.rec-main.stop{background:#1F4A3F;box-shadow:0 12px 26px rgba(31,74,63,.3)}
+.rec-hint{text-align:center;font-size:12px;color:#8A8578;padding:12px 30px 0;line-height:1.5}
+.seg3{display:flex;gap:8px;margin-top:4px}
+.seg3 button{flex:1;border:1px solid #EAE5DC;background:#fff;border-radius:12px;padding:10px 8px;font:inherit;font-size:12.5px;font-weight:600;color:#14284B;cursor:pointer}
+.seg3 button.on{background:#EDF3EF;border-color:#BCD2C5;color:#1F4A3F}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#112A46">
@@ -2683,7 +2718,10 @@ window.addEventListener("error", function (ev) {
     ajustes: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6h.09A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
     equipo: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M15 20a5 5 0 0 1 6-4"/>',
     globo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/>',
-    salir: '<path d="M15 12H4m0 0l3.5-3.5M4 12l3.5 3.5"/><path d="M10 4h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-8"/>'
+    salir: '<path d="M15 12H4m0 0l3.5-3.5M4 12l3.5 3.5"/><path d="M10 4h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-8"/>',
+    pausa: '<path d="M9 5v14M15 5v14"/>',
+    stop: '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/>',
+    marca: '<path d="M6 4h12v16l-6-4-6 4z"/>'
   };
   function fic(k) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (FIC[k] || "") + "</svg>";
@@ -4296,6 +4334,9 @@ window.addEventListener("error", function (ev) {
   function vApp() {
     var D = datosApp();
     var secApp = seccionesApp().filter(function (x) { return x.id === S.sec && !(x.id === "chat" && window.__appChat); })[0];
+    if (window.__rec) {
+      return '<div class="appx" style="padding:0">' + vRecord() + "</div>";
+    }
     if (secApp) {
       var en2 = S.lang === "en";
       window.__seccionActual = true;
@@ -4343,6 +4384,51 @@ window.addEventListener("error", function (ev) {
     return '<header class="hdr"><div><p class="k">' + esc(kicker) + '</p><h1 class="t">' + esc(titulo) + "</h1></div>" +
       '<div class="hdr-acc">' + (accion || "") + '<button class="ico-btn" data-act="app-sec-volver" aria-label="Volver">←</button></div></header>';
   }
+  function vRecord() {
+    var en = S.lang === "en";
+    var rec = !!window.__recRec;
+    var modo = window.__recModo || "rapido";
+    var ondas = "";
+    for (var i = 0; i < 26; i++) ondas += "<i></i>";
+    return '<div class="rec">' +
+      '<div class="rec-top"><button class="wa-volver" data-act="rec-cerrar" aria-label="' + (en ? "Back" : "Volver") + '">‹</button>' +
+      '<div><div class="k">' + (en ? "Recording" : "Grabación") + '</div><div class="t">' + (en ? "New meeting" : "Nueva reunión") + "</div></div></div>" +
+      '<div class="rec-centro"><div class="rec-aro' + (rec ? " live" : "") + '"><span class="rec-pulso"></span>' +
+      '<div style="text-align:center"><div class="t" id="wbTiempo">' + (rec ? "00:00" : "00:00") + '</div>' +
+      '<div class="s">' + (rec ? (en ? "Recording" : "Grabando") : (en ? "Ready" : "Lista")) + "</div></div></div>" +
+      '<div class="rec-ondas' + (rec ? " live" : "") + '" id="wbNivel">' + ondas + '</div>' +
+      '<span id="wbNivelBar" style="display:none"></span><div class="rec-estado" id="wbEstado">' + (rec ? (en ? "Listening…" : "Escuchando…") : (en ? "Tap to start. Nothing is saved until you stop." : "Toca para empezar. No se guarda nada hasta que pares.")) + "</div></div>" +
+      '<div class="rec-card"><h3>' + (en ? "Transcription" : "Transcripción") + '</h3>' +
+      (rec ? '<div class="rec-linea"><b>0:02</b><span>' + (en ? "Live transcription starts as soon as the audio arrives." : "La transcripción aparece en cuanto llega el audio.") + "</span></div>"
+           : '<div class="rec-linea"><b>—</b><span>' + (en ? "Summary, agreements and tasks will be created automatically when you finish." : "El resumen, los acuerdos y las tareas se crearán solos al terminar.") + "</span></div>") + "</div>" +
+      '<div class="rec-card"><h3>' + (en ? "Quality" : "Calidad") + '</h3><div class="seg3">' +
+      '<button class="' + (modo === "rapido" ? "on" : "") + '" data-act="rec-modo" data-m="rapido">' + (en ? "Fast" : "Rápido") + "</button>" +
+      '<button class="' + (modo === "preciso" ? "on" : "") + '" data-act="rec-modo" data-m="preciso">' + (en ? "Accurate" : "Preciso") + "</button></div>" +
+      '<p style="font-size:11.5px;color:#6B7280;margin:10px 0 0;line-height:1.45">' +
+      (en ? "Fast transcribes on the fly. Accurate is slower but gets names and figures right." : "Rápido transcribe al vuelo. Preciso tarda más pero acierta nombres y cifras.") + "</p></div>" +
+      '<div class="rec-acciones">' +
+      (rec
+        ? '<button class="rec-btn" data-act="rec-pausa" aria-label="' + (en ? "Pause" : "Pausar") + '">' + fic("pausa") + "</button>" +
+          '<button class="rec-main stop" id="recParar" data-act="rec-stop" aria-label="' + (en ? "Stop" : "Detener") + '">' + fic("stop") + "</button>" +
+          '<button class="rec-btn" data-act="rec-marca" aria-label="' + (en ? "Mark" : "Marcar") + '">' + fic("marca") + "</button>"
+        : '<button class="rec-main" data-act="rec-start" aria-label="' + (en ? "Start" : "Empezar") + '">' + fic("micro") + "</button>") +
+      "</div>" +
+      '<p class="rec-hint">' + (en ? "Keep the screen on while recording. iOS pauses the microphone if you lock it." : "No bloquees la pantalla mientras grabas. iOS pausa el micrófono si la bloqueas.") + "</p></div>";
+  }
+
+  window.__recIniciar = function () {
+    var modo = window.__recModo || "rapido";
+    window.__recOn = true;
+    try { window.__arrancarGrabacion(modo); window.__recErr = ""; } catch (e) { window.__recErr = String(e && e.message || e); }
+    window.__recRec = true;
+    render();
+    setInterval(function () {
+      var t = document.getElementById("wbTiempo");
+      var l = document.getElementById("wbNivel");
+      if (!t) return;
+      if (l) l.className = "rec-ondas" + (window.__sesionAudio ? " live" : "");
+    }, 800);
+  };
   function appInicio(D) {
     var en = S.lang === "en";
     var t = D.tareas || {}, abiertas = t.abiertas || [], hechas = t.hechas || [];
@@ -4447,7 +4533,7 @@ window.addEventListener("error", function (ev) {
       '<p style="font-size:11.5px;color:#6B7280;margin:2px 0 0">' + (en ? "Meetings per day" : "Reuniones por día") + "</p></div>" +
       '<div class="seg2"><button class="on">' + (en ? "Week" : "Semana") + '</button><button data-act="wa-mes">' + (en ? "Month" : "Mes") + "</button></div></div>" +
       '<div class="barras2">' + barras + "</div>" +
-      (appGraba() ? '<div class="cta-fila"><button class="cta" data-act="grabar">' + fic("micro") + (en ? " Record meeting" : " Grabar reunión") + "</button></div>" : "") + "</div>";
+      (appGraba() ? '<div class="cta-fila"><button class="cta" data-act="rec-abrir">' + fic("micro") + (en ? " Record meeting" : " Grabar reunión") + "</button></div>" : "") + "</div>";
   }
 
   function appActas(D) {
@@ -4495,7 +4581,7 @@ window.addEventListener("error", function (ev) {
     return '<header class="hdr"><div><p class="k">' + kickerMin + '</p><h1 class="t">' + (en ? "Minutes" : "Actas") + "</h1></div>" +
       '<div class="hdr-acc">' + (soloLee ? '<span class="badge neutral" style="align-self:center">' + (en ? "Read-only" : "Solo lectura") + "</span>" : "") +
       '<button class="ico-btn" data-act="min-orden" aria-label="' + (en ? "Sort" : "Ordenar") + '">' + fic("orden") + "</button>" +
-      (appGraba() ? '<button class="ico-btn solido" data-act="grabar" aria-label="' + (en ? "New" : "Nueva") + '">' + fic("mas") + "</button>" : "") + "</div></header>" +
+      (appGraba() ? '<button class="ico-btn solido" data-act="rec-abrir" aria-label="' + (en ? "New" : "Nueva") + '">' + fic("mas") + "</button>" : "") + "</div></header>" +
       '<div class="buscador">' + fic("lupa") + '<input id="appBusca" placeholder="' + (en ? "Search minutes..." : "Buscar actas...") + '" value="' + esc(S.appQ || "") + '"></div>' +
       '<div class="chips-wrap"><div class="chips">' + chips.map(function (c) {
         return '<button class="chip' + (filtro === c[0] ? " on" : "") + '" data-act="min-filtro" data-f="' + c[0] + '">' + c[1] + "</button>";
@@ -5981,6 +6067,23 @@ window.addEventListener("error", function (ev) {
     if (!el) return;
     var act = el.getAttribute("data-act");
     if (act === "grabar") { e.preventDefault(); return grabarReunion(); }
+    if (act === "rec-abrir") { e.preventDefault(); window.__rec = true; window.__recRec = false; render(); return; }
+    if (act === "rec-cerrar") {
+      e.preventDefault();
+      if (window.__recRec) { if (window.aviso) window.aviso(S.lang === "en" ? "Stop the recording first." : "Detén la grabación primero."); return; }
+      window.__rec = false; render(); return;
+    }
+    if (act === "rec-modo") { e.preventDefault(); window.__recModo = el.getAttribute("data-m") || "rapido"; render(); return; }
+    if (act === "rec-start") { e.preventDefault(); window.__recIniciar(); return; }
+    if (act === "rec-stop") {
+      e.preventDefault();
+      var bpar = document.getElementById("recParar") || document.getElementById("wbParar");
+      if (bpar) bpar.click();
+      setTimeout(function () { window.__recRec = false; window.__rec = false; window.__recOn = false; render(); }, 1200);
+      return;
+    }
+    if (act === "rec-marca") { e.preventDefault(); if (window.aviso) window.aviso(S.lang === "en" ? "Marked." : "Marcado."); return; }
+    if (act === "rec-pausa") { e.preventDefault(); if (window.aviso) window.aviso(S.lang === "en" ? "Pause is not available in this build." : "La pausa no está en esta versión."); return; }
     if (act === "app-tab") {
       e.preventDefault();
       var t = el.dataset.t;
@@ -6438,6 +6541,7 @@ window.addEventListener("error", function (ev) {
     });
   }
   window.grabarReunion = grabarReunion;
+  window.__arrancarGrabacion = function (m) { return arrancarGrabacion(m); };
 
   function elegirModo(cb) {
     var capa = document.createElement('div');
@@ -6465,17 +6569,20 @@ window.addEventListener("error", function (ev) {
     var api = window.__API || '';
     var boton = document.getElementById('wbMicro');
     if (boton) boton.dataset.grabando = '1';
-    var barra = document.createElement('div');
+    var barra = null;
+    if (!window.__recOn) barra = document.createElement('div');
     var movil = window.matchMedia && window.matchMedia('(max-width:640px)').matches;
-    barra.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));' +
-      'background:#0E2947;color:#F6F3EC;border-radius:10px;display:flex;gap:' + (movil ? '10px' : '14px') + ';align-items:center;' +
-      'font-size:' + (movil ? '12.5px' : '13px') + ';z-index:99998;box-shadow:0 10px 30px rgba(0,0,0,.35);' +
-      'padding:' + (movil ? '10px 12px' : '12px 18px') + ';max-width:' + (movil ? 'calc(100vw - 20px)' : 'none') + ';flex-wrap:wrap;justify-content:center';
-    barra.innerHTML = '<span id="wbTiempo">00:00</span>'
-      + '<span id="wbNivel" style="display:inline-block;width:70px;height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden"><i id="wbNivelBar" style="display:block;height:100%;width:0%;background:#7FB77E;transition:width .1s"></i></span>'
-      + '<span style="opacity:.7" id="wbEstado">conectando…</span>'
-      + '<button id="wbParar" style="background:#7B2D3A;border:0;color:#fff;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px">Detener</button>';
-    document.body.appendChild(barra);
+    if (barra) {
+      barra.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));' +
+        'background:#0E2947;color:#F6F3EC;border-radius:10px;display:flex;gap:' + (movil ? '10px' : '14px') + ';align-items:center;' +
+        'font-size:' + (movil ? '12.5px' : '13px') + ';z-index:99998;box-shadow:0 10px 30px rgba(0,0,0,.35);' +
+        'padding:' + (movil ? '10px 12px' : '12px 18px') + ';max-width:' + (movil ? 'calc(100vw - 20px)' : 'none') + ';flex-wrap:wrap;justify-content:center';
+      barra.innerHTML = '<span id="wbTiempo">00:00</span>'
+        + '<span id="wbNivel" style="display:inline-block;width:70px;height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden"><i id="wbNivelBar" style="display:block;height:100%;width:0%;background:#7FB77E;transition:width .1s"></i></span>'
+        + '<span style="opacity:.7" id="wbEstado">conectando…</span>'
+        + '<button id="wbParar" style="background:#7B2D3A;border:0;color:#fff;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px">Detener</button>';
+      document.body.appendChild(barra);
+    }
     var inicio = Date.now(), parado = false, enCierre = false;
     var reloj = setInterval(function () {
       var s = Math.floor((Date.now() - inicio) / 1000);
@@ -6495,7 +6602,8 @@ window.addEventListener("error", function (ev) {
     if ('wakeLock' in navigator) {
       navigator.wakeLock.request('screen').then(function (w) { vigilia = w; }).catch(function () {});
     }
-    document.getElementById('wbParar').onclick = function () {
+    var bStop = document.getElementById('wbParar') || document.getElementById('recParar');
+    if (bStop) bStop.onclick = function () {
       this.disabled = true; this.textContent = 'Cerrando…';
       this.style.opacity = '.6';
       if (window.__sesionAudio) window.__sesionAudio.parar(); else parado = true;
@@ -6508,6 +6616,13 @@ window.addEventListener("error", function (ev) {
     function estado(txt) {
       var e = document.getElementById('wbEstado');
       if (!e) return;
+      if (typeof S !== "undefined" && S.lang === "en") {
+        var ES = { "grabando": "Recording", "conectando…": "Connecting…", "conectando...": "Connecting…",
+          "guardando": "Saving…", "guardando…": "Saving…", "cerrando…": "Finishing…", "procesando": "Processing…" };
+        txt = ES[txt] || txt
+          .replace(/^transcribiendo · cola (\d+)$/, "Transcribing · queue $1")
+          .replace(/^transcribiendo$/, "Transcribing…");
+      }
       if (enCierre) e.innerHTML = '<span class="wbSpin"></span> ' + txt;
       else e.textContent = txt;
     }
@@ -6516,7 +6631,7 @@ window.addEventListener("error", function (ev) {
     try { if (vigilia && vigilia.release) vigilia.release(); } catch (e) {}
     var bm = document.getElementById('wbMicro'); if (bm) delete bm.dataset.grabando;
       clearInterval(reloj);
-      if (barra.parentNode) barra.remove();
+      if (barra && barra.parentNode) barra.remove();
       if (flujoGlobal) flujoGlobal.getTracks().forEach(function (t) { t.stop(); });
       window.__sesionAudio = null;
       if (boton) { boton.style.color = '#7B2D3A'; boton.title = 'Grabar reunión'; }
