@@ -24,6 +24,19 @@
 })();
 </script>
 <script>
+(function(){
+  var t=null; try{ t=sessionStorage.getItem('wb-token')||sessionStorage.getItem('walberry-token'); }catch(e){}
+  if(!t){ location.replace('https://walberryholdings.com/acceso.html'); return; }
+  var api=(location.hostname==='localhost'||location.hostname==='127.0.0.1')?'http://localhost:8787':'https://api.walberryholdings.com';
+  fetch(api+'/api/auth/me',{headers:{'Authorization':'Bearer '+t}}).then(function(r){
+    if(r.status===401||r.status===403){
+      try{ sessionStorage.removeItem('wb-token'); sessionStorage.removeItem('walberry-token'); }catch(e){}
+      location.replace('https://walberryholdings.com/acceso.html?caducada=1');
+    }
+  }).catch(function(){});
+})();
+</script>
+<script>
 window.SEED=function(k,def){ var s=window.__SEED; return (s&&s.datos&&s.datos[k])||def; };
 </script>
 <title>Walberry AI-OS · panel de dirección</title>
