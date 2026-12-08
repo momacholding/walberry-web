@@ -1067,6 +1067,35 @@ td.r,th.r{text-align:right}
 @media (max-width:640px){
   .menu-sel .panel{position:fixed;left:12px;right:12px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));min-width:0;border-radius:16px}
 }
+
+/* menú de cuenta en la cabecera */
+.menu-sel.cuenta .usuario{display:flex;align-items:center;gap:9px;background:none;border:0;padding:4px 7px 4px 4px;border-radius:12px;cursor:pointer;font:inherit;color:inherit}
+.menu-sel.cuenta .usuario:hover{background:var(--suave)}
+.menu-sel.cuenta .usuario[aria-expanded="true"]{background:var(--suave)}
+.menu-sel.cuenta .usuario .chev{opacity:.4}
+.cuenta-panel{min-width:320px;padding:8px}
+.c-cab{display:flex;gap:11px;align-items:center;padding:10px 10px 13px;border-bottom:1px solid var(--linea2)}
+.c-cab .av.lg{width:40px;height:40px;font-size:13px;flex:none}
+.c-cab b{display:block;font-size:13.5px;line-height:1.25}
+.c-cab .m{display:block;font-size:11.5px;color:var(--mute)}
+.c-cab .mail{color:var(--tenue);font-size:11px}
+.c-sec{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue);padding:12px 10px 5px;font-weight:600}
+.cuenta-panel a.opt{text-decoration:none}
+.c-pie{border-top:1px solid var(--linea2);margin-top:8px;padding:7px 0 2px;display:flex;flex-direction:column;gap:3px}
+.c-pie .salir{color:var(--alerta);font-weight:500}
+.c-pie .salir:hover{background:rgba(164,48,42,.07)}
+.c-pie .mail{padding:2px 10px 6px;font-size:11px;color:var(--tenue)}
+
+
+/* hoja de cuenta en la app */
+.hoja-capa{position:fixed;inset:0;background:rgba(9,16,26,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:200;display:flex;align-items:flex-end;animation:capaIn .16s ease-out}
+.hoja{width:100%;background:#fff;border-radius:20px 20px 0 0;padding:10px 10px calc(18px + env(safe-area-inset-bottom,0px));max-height:86vh;overflow:auto;animation:hojaIn .2s cubic-bezier(.2,.8,.25,1);display:flex;flex-direction:column}
+.hoja .c-cab{border-bottom:1px solid var(--linea2)}
+.hoja .opt{display:flex;align-items:center;gap:10px;width:100%;padding:12px 10px;border:0;background:none;border-radius:10px;font:inherit;font-size:14px;color:var(--tinta);text-align:left;text-decoration:none;cursor:pointer}
+.hoja .opt:hover,.hoja .opt:active{background:var(--suave)}
+.hoja .c-sec{padding:14px 10px 6px}
+.hoja-asa{width:38px;height:4px;border-radius:2px;background:#dcd7ca;margin:4px auto 10px}
+@keyframes hojaIn{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 /* ---------- capa y ventanas ---------- */
 .capa{background:rgba(9,16,26,.52);-webkit-backdrop-filter:blur(3px) saturate(.92);backdrop-filter:blur(3px) saturate(.92);animation:capaIn .16s ease-out}
 @keyframes capaIn{from{opacity:0}to{opacity:1}}
@@ -1975,6 +2004,48 @@ window.addEventListener("error", function (ev) {
           TILDE + "</button>";
       }).join("") + "</div>" : "") + "</div>";
   }
+  function panelCuenta() {
+    var y = (window.__SEED && window.__SEED.__yo) || {};
+    var rol = window.__rolActual || (typeof S !== "undefined" && S.rol) || "holding";
+    var nombre = y.nombre || "Mi cuenta";
+    var correo = y.email || "";
+    var ini = String(nombre).split(" ").filter(Boolean).map(function (p) { return p[0]; }).join("").slice(0, 2).toUpperCase();
+    var dePie = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+    var fila = function (o) {
+      var etiqueta = '<span class="opt-t">' + esc(o.t) + (o.sub ? '<span class="sub">' + esc(o.sub) + "</span>" : "") + "</span>";
+      if (o.href) return '<a class="opt" href="' + o.href + '">' + etiqueta + "</a>";
+      return '<button type="button" class="opt" data-act="' + o.act + '">' + etiqueta + "</button>";
+    };
+    return '<div class="c-cab"><span class="av lg">' + esc(ini) + "</span><div><b>" + esc(nombre) + "</b>" +
+      '<span class="m">' + esc((y.rol || rol) + (y.sociedad ? " · " + y.sociedad : "")) + "</span>" +
+      (correo ? '<span class="m mail">' + esc(correo) + "</span>" : "") + "</div></div>" +
+      '<div class="c-sec">' + (y.rol === "admin" || rol === "holding" ? "Administración" : "Módulos") + "</div>" +
+      [].concat((y.rol === "admin" || rol === "holding") ? [{ href: "admin.html", t: "Administración", sub: "Cuentas, roles y auditoría" }] : [], [
+        { href: "equipo.html", t: "Mi equipo" },
+        { href: "correo.html", t: "Mi correo" },
+        { href: "conectores.html", t: "Conectores" },
+        { href: "gastos.html", t: "Gastos" }
+      ]).map(fila).join("") +
+      '<div class="c-sec">Cuenta</div>' +
+      [{ act: "perfil", t: "Mi cuenta", sub: "Datos, contraseña y doble factor" },
+       { act: "tg-vincular", t: "Vincular Telegram" }].concat(dePie ? [] : [{ act: "instalar", t: "Instalar app" }]).map(fila).join("") +
+      '<div class="c-pie"><button type="button" class="opt salir" data-act="salir">Salir</button>' +
+      (correo ? '<span class="m mail">' + esc(correo) + "</span>" : "") + "</div>";
+  }
+
+  function menuCuenta() {
+    var y = (window.__SEED && window.__SEED.__yo) || {};
+    var rol = window.__rolActual || (typeof S !== "undefined" && S.rol) || "holding";
+    var nombre = y.nombre || "Mi cuenta";
+    var ini = String(nombre).split(" ").filter(Boolean).map(function (p) { return p[0]; }).join("").slice(0, 2).toUpperCase();
+    var abierto = window.__menu === "cuenta";
+    return '<div class="menu-sel cuenta">' +
+      '<button type="button" class="usuario" data-act="menu-abrir" data-id="cuenta" aria-haspopup="menu" aria-expanded="' + (abierto ? "true" : "false") + '">' +
+      (S.fotos && S.fotos.lucia ? '<img class="av" src="' + S.fotos.lucia + '" alt="">' : '<span class="av">' + esc(ini) + "</span>") +
+      '<span class="quien"><b>' + esc(nombre) + '</b><small>' + esc((y.rol || rol) + (y.sociedad ? " · " + y.sociedad : "")) + "</small></span>" +
+      FLECHA + "</button>" +
+      (abierto ? '<div class="panel cuenta-panel" role="menu">' + panelCuenta() + "</div>" : "") + "</div>";
+  }
   function menuIdioma() {
     return menuSel({ id: "lang", titulo: "Idioma", valor: S.lang, opciones: IDIOMAS.map(function (l) {
       return { v: l[0], t: l[1], flag: BANDERAS[l[0]] };
@@ -2015,9 +2086,7 @@ window.addEventListener("error", function (ev) {
       menuAmbito() + menuIdioma() +
       '<button class="icono-btn" data-act="ir" data-s="chat" aria-label="Avisos">' + ico("bell", 17) +
       (CHATS.reduce(function (a, c) { return a + c.noLeidos; }, 0) ? '<i class="punto-aviso"></i>' : "") + "</button>" +
-      '<button class="usuario" data-act="perfil" data-u="lucia">' +
-      (S.fotos.lucia ? '<img class="av" src="' + S.fotos.lucia + '" alt="">' : '<span class="av">LM</span>') +
-      '<span class="quien"><b>Lucía Marín</b><small>CEO · holding</small></span></button>' +
+      menuCuenta() +
       "</div></div>";
   }
 
@@ -3153,7 +3222,8 @@ window.addEventListener("error", function (ev) {
       '<div class="appx-cab"><span class="av">' + esc(ini) + '</span><div><h1>' + esc(nombre.split(' ')[0]) + '</h1><div class="m">' + esc(hoy) + '</div></div>' +
       '<div class="der"><a class="ico" href="#" data-act="app-chat" aria-label="Asistente">✉</a>' +
       '<a class="ico" href="#" data-act="app-cuenta" aria-label="Cuenta">⚙</a></div></div>' +
-      '<div class="appx-cuerpo">' + cuerpo + '</div><input id="camara" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">' + appTabs(tab) + '</div>';
+      '<div class="appx-cuerpo">' + cuerpo + '</div><input id="camara" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">' + appTabs(tab) +
+      (window.__menu === "cuenta" ? '<div class="hoja-capa" data-act="menu-cerrar"><div class="hoja" data-act="menu-nada"><div class="hoja-asa"></div>' + panelCuenta() + "</div></div>" : "") + '</div>';
   }
 
   function palabras() {
@@ -3800,6 +3870,7 @@ window.addEventListener("error", function (ev) {
   window.__guardarPanel = __guardar;
 
   S.pend = []; S.errAdj = "";
+  S.perfil = null; S.onb = null; S.conn = null; S.menu = false; window.__menu = null;
   CHATS.forEach(function (c) { if (!S.mensajes[c.id] || !S.mensajes[c.id].length) S.mensajes[c.id] = c.msgs.slice(); });
 
   function tam(n) {
@@ -4015,6 +4086,11 @@ window.addEventListener("error", function (ev) {
       S.mensajes.asistente = [{ de: "bot", t: "Nueva conversación. ¿En qué te ayudo?", h: "ahora" }];
       S.borrador = ""; S.pend = []; render();
     },
+    salir: function () {
+      try { sessionStorage.removeItem("wb-token"); sessionStorage.removeItem("walberry-token"); sessionStorage.clear(); } catch (e) {}
+      location.href = "https://walberryholdings.com/acceso.html";
+    },
+    "tg-vincular": function () { window.__menu = null; if (typeof abrirCodigo === "function") abrirCodigo(); else render(); },
     "menu-abrir": function (d) { window.__menu = (window.__menu === d.id) ? null : d.id; render(); },
     "menu-elegir": function (d) {
       var v = d.v;
@@ -4211,6 +4287,7 @@ window.addEventListener("error", function (ev) {
       S.conn = null; render();
     },
     perfil: function (d) {
+      window.__menu = null;
       S.perfil = { id: d.u || "lucia", tab: "datos", qr: false }; render();
     },
     "tab-perfil": function (d) { S.perfil.tab = d.t; S.perfil.qr = false; render(); },
@@ -4296,7 +4373,9 @@ window.addEventListener("error", function (ev) {
     if (act === "app-chat") { e.preventDefault(); window.__appChat = true; render(); return; }
     if (act === "app-chat-volver") { e.preventDefault(); window.__appChat = false; render(); return; }
     if (act === "app-ver") { e.preventDefault(); return hojaActa(el.dataset.id); }
-    if (act === "app-cuenta") { e.preventDefault(); if (window.abrirCuenta) window.abrirCuenta(); return; }
+    if (act === "app-cuenta") { e.preventDefault(); window.__menu = "cuenta"; render(); return; }
+    if (act === "menu-cerrar") { window.__menu = null; render(); return; }
+    if (act === "menu-nada") { e.preventDefault(); return; }
     if (act === "app-sesiones") { e.preventDefault(); if (window.abrirCuenta) window.abrirCuenta(); return; }
     if (act === "app-datos") { e.preventDefault(); if (window.abrirCuenta) window.abrirCuenta(); return; }
     if (act === "instalar") { e.preventDefault(); if (window.instalarApp) window.instalarApp(); return; }
@@ -4666,30 +4745,9 @@ window.addEventListener("error", function (ev) {
   }
   function abrirCuenta(){
     window.abrirCuenta = abrirCuenta;
-    var capa=document.createElement('div');
-    capa.style.cssText='position:fixed;inset:0;background:rgba(8,19,31,.55);display:flex;align-items:center;justify-content:center;z-index:99999';
-    var c=document.createElement('div');
-    c.style.cssText='background:#F6F3EC;color:#112A46;padding:24px 26px;border-radius:14px;max-width:520px;width:94%;max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)';
-    c.innerHTML='<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">Mi cuenta</div>'
-      +'<div style="font-size:17px;margin:8px 0 14px">Cambiar contraseña</div>'
-      +'<input id="cAct" type="password" placeholder="Contraseña actual" style="width:100%;padding:10px;border:1px solid #d8d3c6;border-radius:6px;margin-bottom:10px;font:inherit">'
-      +'<input id="cNue" type="password" placeholder="Nueva (mínimo 10)" style="width:100%;padding:10px;border:1px solid #d8d3c6;border-radius:6px;margin-bottom:10px;font:inherit">'
-      +'<div id="cMsg" style="font-size:12.5px;color:#7B2D3A;min-height:18px;margin-bottom:6px"></div>'
-      +'<button id="cOk" style="width:100%;padding:10px;border:0;border-radius:8px;background:#112A46;color:#F6F3EC;cursor:pointer">Guardar</button>'
-      +'<div id="segReal" style="margin-top:18px;border-top:1px solid #d8d3c6;padding-top:14px"><div style="font-size:12px;color:#8a8578">Cargando seguridad…</div></div>';
-    c.style.maxWidth='520px';
-    capa.appendChild(c); document.body.appendChild(capa);
-    setTimeout(function(){ if (window.cargarSeguridad) window.cargarSeguridad(); }, 60);
-    capa.addEventListener('click',function(e){ if(e.target===capa) capa.remove(); });
-    c.querySelector('#cOk').onclick=function(){
-      var tk=sessionStorage.getItem('wb-token')||sessionStorage.getItem('walberry-token');
-      fetch((window.__API||'')+'/api/clave',{method:'POST',
-        headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},
-        body:JSON.stringify({actual:c.querySelector('#cAct').value,nueva:c.querySelector('#cNue').value})})
-        .then(function(r){ return r.json().then(function(d){ if(!r.ok) throw new Error(d.message||r.status); return d; }); })
-        .then(function(){ var m=c.querySelector('#cMsg'); m.style.color='#1F4A3F'; m.textContent='Cambiada. Vuelve a entrar con la nueva.'; })
-        .catch(function(e){ c.querySelector('#cMsg').textContent=e.message; });
-    };
+    window.__menu = null;
+    S.perfil = { id: "lucia", tab: "datos", qr: false };
+    render();
   }
 
   function grabarReunion() {
@@ -5159,7 +5217,7 @@ window.addEventListener("error", function (ev) {
     var previo=rail.querySelector('.rail-acciones'); if(previo) previo.remove();
     var y=window.__SEED&&window.__SEED.__yo;
     var rolVista = window.__rolActual || (document.getElementById('rol') && document.getElementById('rol').value) || 'holding';
-    var caja=document.createElement('div'); caja.className='rail-acciones';
+    var caja=document.createElement('div'); caja.className='rail-acciones'; caja.style.display='none';
     var enlaceRail=function(href,txt,id){
       var a=document.createElement('a'); a.href=href; a.textContent=txt; if(id) a.id=id; caja.appendChild(a); return a;
     };
