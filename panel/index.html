@@ -2236,6 +2236,18 @@ window.addEventListener("error", function (ev) {
   }
 
   /* ------------------------------------------------------------------ tareas */
+  function vence(iso, texto) {
+    var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    var d = new Date(iso + 'T00:00:00');
+    var dias = Math.round((d - hoy) / 86400000);
+    var etiqueta = dias < 0 ? 'vencida hace ' + Math.abs(dias) + ' d'
+      : dias === 0 ? 'vence hoy'
+      : dias === 1 ? 'vence mañana'
+      : 'vence en ' + dias + ' d';
+    var color = dias < 0 ? '#7B2D3A' : (dias <= 1 ? '#A8894F' : '#5C6B78');
+    return '<span style="color:' + color + '">' + etiqueta + '</span>' + (texto ? ' · ' + esc(texto) : '');
+  }
+
   function vTareas() {
     var T = window.__TAREAS || (window.__TAREAS = { datos: null, cargando: false, filtro: 'abiertas' });
     if (!T.datos && !T.cargando) cargarTareas();
@@ -2246,7 +2258,7 @@ window.addEventListener("error", function (ev) {
         '<input type="checkbox" data-act="tarea-hecha" data-id="' + t.id + '" aria-label="Marcar hecha" style="margin-top:4px;width:16px;height:16px">' +
         '<div class="crece"><b>' + esc(t.titulo) + '</b>' +
         (t.detalle ? '<div class="m">' + esc(t.detalle) + '</div>' : '') +
-        '<div class="m">' + (t.fecha ? esc(t.fecha) : 'sin fecha') + (t.sociedad ? ' · ' + esc(t.sociedad) : '') +
+        '<div class="m">' + (t.vence ? vence(t.vence, t.fecha) : (t.fecha ? esc(t.fecha) : 'sin fecha')) + (t.sociedad ? ' · ' + esc(t.sociedad) : '') +
         ' · <span class="mono" style="font-size:10.5px">' + esc(t.origen || 'manual') + '</span></div></div></div>';
     };
     var hecho = function (t) {
