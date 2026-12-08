@@ -1040,7 +1040,16 @@ td.r,th.r{text-align:right}
   .chat-hilo{max-height:62vh}
 }
 /* sesión, en la barra lateral */
-.rail-acciones{display:flex;flex-direction:column;gap:2px;padding:10px 8px 2px;border-top:1px solid var(--linea2);margin-top:10px}
+.rail{overflow:hidden}
+.rail nav{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px;margin-right:-2px}
+.rail nav::-webkit-scrollbar{width:6px}
+.rail nav::-webkit-scrollbar-thumb{background:rgba(17,42,70,.18);border-radius:3px}
+.rail nav::-webkit-scrollbar-track{background:transparent}
+.rail .rol-sel,.rail .pie,.rail-acciones{flex:none}
+.rail .pie{max-width:100%}
+.rail .pie span{min-width:0;overflow:hidden}
+.rail .pie small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.rail-acciones{display:flex;flex-direction:column;gap:2px;padding:10px 8px 2px;border-top:1px solid var(--linea2);margin-top:10px;flex:none}
 .rail-acciones a{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);text-decoration:none;padding:5px 0}
 .rail-acciones a:hover{color:var(--acento)}
 @keyframes wbGira { to { transform: rotate(360deg); } }
