@@ -1924,6 +1924,22 @@ td.r,th.r{text-align:right}
 .wa-nav button{font-weight:600}
 .wa-nav button.on{font-weight:800}
 
+
+/* ====== chips: nunca se salen del marco ====== */
+html,body{max-width:100%;overflow-x:hidden}
+.appx{overflow-x:hidden;max-width:100%}
+.chips{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:14px 20px 6px;max-width:100%;width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.chips::-webkit-scrollbar{display:none}
+.chips:after{content:"";flex:0 0 8px}
+.chip{flex:0 0 auto;white-space:nowrap;max-width:none}
+.chips .chip:last-child{margin-right:4px}
+@media (max-width:360px){.chip{font-size:13.5px;padding:0 14px}}
+
+
+.chips-wrap{position:relative;max-width:100%;overflow:hidden}
+.chips-wrap:after{content:"";position:absolute;right:0;top:0;bottom:0;width:28px;background:linear-gradient(90deg,rgba(247,244,239,0),#F7F4EF 75%);pointer-events:none}
+.chips{padding-right:28px}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#112A46">
@@ -4465,9 +4481,9 @@ window.addEventListener("error", function (ev) {
       '<button class="ico-btn" data-act="min-orden" aria-label="' + (en ? "Sort" : "Ordenar") + '">' + fic("orden") + "</button>" +
       (appGraba() ? '<button class="ico-btn solido" data-act="grabar" aria-label="' + (en ? "New" : "Nueva") + '">' + fic("mas") + "</button>" : "") + "</div></header>" +
       '<div class="buscador">' + fic("lupa") + '<input id="appBusca" placeholder="' + (en ? "Search minutes..." : "Buscar actas...") + '" value="' + esc(S.appQ || "") + '"></div>' +
-      '<div class="chips">' + chips.map(function (c) {
+      '<div class="chips-wrap"><div class="chips">' + chips.map(function (c) {
         return '<button class="chip' + (filtro === c[0] ? " on" : "") + '" data-act="min-filtro" data-f="' + c[0] + '">' + c[1] + "</button>";
-      }).join("") + "</div>" +
+      }).join("") + "</div></div>" +
       (filas ? '<div class="lista">' + filas + "</div>" : '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px;padding:28px">' + (en ? "No minutes match." : "Ninguna acta coincide.") + "</div>");
   }
 
@@ -5957,7 +5973,17 @@ window.addEventListener("error", function (ev) {
     if (act === "app-ir-herr") { e.preventDefault(); S.sec = "herramientas"; render(); return; }
     if (act === "app-ir-red") { e.preventDefault(); S.sec = "conexiones"; render(); return; }
     if (act === "wa-mes") { e.preventDefault(); if (window.aviso) window.aviso(S.lang === "en" ? "Monthly view coming next." : "La vista mensual llega en la siguiente iteración."); return; }
-    if (act === "min-filtro") { e.preventDefault(); window.__minFiltro = el.getAttribute("data-f") || "all"; render(); return; }
+    if (act === "min-filtro") {
+      e.preventDefault();
+      window.__minFiltro = el.getAttribute("data-f") || "all";
+      var f = window.__minFiltro;
+      render();
+      setTimeout(function () {
+        var b2 = document.querySelector(".chips .chip.on");
+        if (b2 && b2.scrollIntoView) b2.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+      }, 40);
+      return;
+    }
     if (act === "min-orden") { e.preventDefault(); window.__minOrden = window.__minOrden === "viejo" ? "nuevo" : "viejo"; render(); return; }
     if (act === "task-tab") { e.preventDefault(); window.__taskTab = el.getAttribute("data-t") || "today"; render(); return; }
     if (act === "tarea-nueva") { e.preventDefault(); if (window.aviso) window.aviso(S.lang === "en" ? "New task: tell the assistant what to do." : "Nueva tarea: díselo al asistente."); S.sec = "chat"; S.chat = "asistente"; window.__appChat = true; render(); return; }
