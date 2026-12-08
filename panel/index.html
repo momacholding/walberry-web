@@ -1040,6 +1040,56 @@ td.r,th.r{text-align:right}
   .chat-hilo{max-height:62vh}
 }
 
+
+/* ---------- quién trabaja con quién ---------- */
+.red-cab{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--linea2)}
+.red-cab b{font-size:14px}
+.red-cab .m{font-size:12px;color:var(--mute);margin-top:2px}
+.red-hora{font-size:11.5px;color:var(--tenue);font-variant-numeric:tabular-nums}
+.red-wrap{position:relative;display:grid;grid-template-columns:1fr 232px 1fr;gap:38px;padding:18px 22px 10px}
+.red-svg{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:0}
+.red-svg .linea{fill:none;stroke:#d3ddd7;stroke-width:1.4;stroke-dasharray:2 6;stroke-linecap:round}
+.red-svg .linea.viva{stroke:#1F4A3F;stroke-width:1.7;animation:flujo 1.4s linear infinite}
+@keyframes flujo{to{stroke-dashoffset:-16}}
+.red-tit{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue);margin-bottom:2px}
+.red-col{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px}
+.red-cen{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px}
+.red-persona,.red-trabajo{background:#fff;border:1px solid var(--borde);border-radius:13px;padding:11px 13px;position:relative}
+.red-persona.viva{border-color:#bcd3c9;box-shadow:0 3px 14px rgba(31,74,63,.08)}
+.rp-cab{display:flex;align-items:center;gap:7px}
+.rp-cab b{font-size:13px}
+.rp-hace{margin-left:auto;font-size:10.5px;color:var(--tenue);white-space:nowrap}
+.rp-sub{font-size:11.5px;color:var(--mute);margin-top:2px}
+.rp-accion{font-size:11.5px;color:var(--tinta2);margin-top:6px;line-height:1.35}
+.rp-accion.vacia{color:var(--tenue);font-style:italic}
+.rp-datos{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px;font-size:10.5px;color:var(--tenue)}
+.punto{width:7px;height:7px;border-radius:50%;background:#cfd6d0;display:inline-block;flex:none}
+.punto.on{background:#1F8A5B;box-shadow:0 0 0 3px rgba(31,138,91,.16)}
+.red-brain{background:linear-gradient(150deg,#EAF2EE,#F6F9F7);border:1px solid #cadcd4;border-radius:16px;padding:16px 16px 14px;text-align:center}
+.red-brain>b{display:block;font-size:16px;color:#1F4A3F;font-weight:700}
+.red-brain>span{font-size:11.5px;color:var(--mute)}
+.rb-num{margin:10px 0 6px;font-size:27px;font-weight:600;color:#112A46;line-height:1.05}
+.rb-num small{display:block;font-size:11px;font-weight:400;color:var(--mute);margin-top:2px}
+.red-brain ul{list-style:none;padding:9px 0 0;margin:0;border-top:1px solid #d7e4de;text-align:left;font-size:11.5px;color:var(--tinta2);display:flex;flex-direction:column;gap:5px}
+.red-brain li b{font-size:12px;color:#112A46}
+.red-trabajo b{font-size:12.5px;line-height:1.32;display:block}
+.rt-sub{font-size:11px;color:var(--mute);margin-top:3px}
+.rt-vence{font-size:10.5px;color:#8a5a12;margin-top:3px}
+.red-trabajo.hecho{opacity:.62}
+.red-pie{padding:10px 22px 16px;font-size:11px;color:var(--tenue)}
+.red-mov{padding:6px 22px 4px;border-top:1px solid var(--linea2)}
+.rm-lista{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.rm-fila{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:9px;font-size:12px;color:var(--tinta2)}
+.rm-fila:hover{background:var(--suave)}
+.rm-quien{font-weight:600;color:var(--tinta);min-width:110px}
+.rm-que{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm-hace{font-size:10.5px;color:var(--tenue);white-space:nowrap}
+@media (max-width:1080px){
+  .red-wrap{grid-template-columns:1fr;gap:16px}
+  .red-svg{display:none}
+  .red-cen{order:0}
+}
+
 /* ---------- menús desplegables (modelo común) ---------- */
 .menu-sel{position:relative;display:inline-block}
 .menu-sel .sel-btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 11px;border:1px solid var(--borde);
@@ -2034,7 +2084,8 @@ window.addEventListener("error", function (ev) {
         { href: "correo.html", t: "Mi correo" },
         { href: "conectores.html", t: "Conectores" },
         { href: "gastos.html", t: "Gastos" },
-        { act: "ir-vistas", t: "Vistas por rol", sub: "Qué ve cada rol al entrar" }
+        { act: "ir-vistas", t: "Vistas por rol", sub: "Qué ve cada rol al entrar" },
+        { act: "ir-red", t: "Red del equipo", sub: "Quién trabaja con quién, en vivo" }
       ]).map(fila).join("") +
       '<div class="c-sec">Cuenta</div>' +
       [{ act: "perfil", t: "Mi cuenta", sub: "Datos, contraseña y doble factor" },
@@ -3214,6 +3265,12 @@ window.addEventListener("error", function (ev) {
 
   function vApp() {
     var D = datosApp();
+    if (S.sec === "conexiones") {
+      return '<div class="appx" style="padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))">' +
+        '<div class="appx-cab" style="padding-bottom:8px"><button class="ico" data-act="app-red-volver" aria-label="Volver" style="border:1px solid #e6e1d5">←</button>' +
+        '<div><h1>Red del equipo</h1><div class="m">Quién trabaja con quién</div></div></div>' +
+        '<div class="appx-cuerpo">' + vConexiones() + "</div></div>";
+    }
     if (window.__appChat) {
       var nom0 = (D.me && D.me.nombre) || '';
       return '<div class="appx" style="padding-bottom:0">' +
@@ -3573,75 +3630,117 @@ window.addEventListener("error", function (ev) {
       '<rect width="25" height="25" fill="#fff"/><path d="' + d + '" fill="#141c2b"/></svg>';
   }
 
-  function vConexiones() {
-    var act = CONEXIONES.filter(function (c) { return c.est === "activa"; }).length;
-    var esp = CONEXIONES.length - act;
-    var filas = CONEXIONES.map(function (c, i) {
-      var p = per(c.p), e = emp(p.empresa), y = 34 + i * 70, cy = y + 26;
-      var by = Math.max(132, Math.min(268, cy));
-      var on = c.est === "activa";
-      var op = on ? "1" : ".45";
-      var a1 = "M210 " + cy + " C290 " + cy + ",320 " + by + ",380 " + by;
-      var a2 = "M520 " + by + " C580 " + by + ",610 " + cy + ",650 " + cy;
-      var tarea = c.tarea.length > 32 ? c.tarea.slice(0, 31) + "…" : c.tarea;
-      var via = function (d, k) {
-        return '<path class="via' + (on ? " on" : "") + '" d="' + d + '" aria-hidden="true"/>' +
-          (on ? '<path class="flujo" pathLength="100" d="' + d + '" style="animation-delay:-' + k + 's" aria-hidden="true"/>' +
-            '<path class="flujo paq" pathLength="100" d="' + d + '" style="animation-delay:-' + (k * 2) + 's" aria-hidden="true"/>' : "");
-      };
-      return via(a1, i * 0.35) + via(a2, i * 0.35 + 0.5) +
-        '<g><rect x="20" y="' + y + '" width="190" height="52" rx="7" fill="#fff" stroke="#dfe4e9"/>' +
-        '<circle class="latido" cx="34" cy="' + (y + 17) + '" r="3.4" fill="' + (on ? "#0b5c4d" : "#c3ccd2") +
-        '" style="animation-delay:-' + (i * 0.4) + 's"/>' +
-        '<text x="46" y="' + (y + 21) + '" font-size="12" font-weight="600" fill="#141c2b">' + esc(p.nom) + "</text>" +
-        '<text x="34" y="' + (y + 38) + '" font-size="10.5" fill="#93a0ad">' + esc(e.nom) + " · " + esc(c.h) + "</text></g>" +
-        '<g><rect x="650" y="' + y + '" width="230" height="52" rx="7" fill="#fff" stroke="#dfe4e9"/>' +
-        '<text x="664" y="' + (y + 21) + '" font-size="11.5" fill="#3b4757">' + esc(tarea) + "</text>" +
-        '<text x="664" y="' + (y + 38) + '" font-size="10.5" fill="' + (on ? "#0b5c4d" : "#93a0ad") + '">' +
-        (on ? "trabajando · " : "en espera · ") + esc(c.hace) + "</text></g>";
-    }).join("");
-
-    var lista = CONEXIONES.map(function (c) {
-      var p = per(c.p), on = c.est === "activa";
-      return '<div class="fila"><span class="av' + (on ? "" : " g") + '">' + esc(p.ini) + "</span>" +
-        '<div class="crece"><b>' + esc(p.nom) + '</b><div class="m">' + esc(c.tarea) + "</div></div>" +
-        '<span class="chip">' + esc(c.h) + "</span>" +
-        '<span class="chip ' + (on ? "ok" : "") + '">' + (on ? "activo" : "en espera") + "</span>" +
-        '<span class="m" style="width:74px;text-align:right">' + esc(c.hace) + "</span></div>";
-    }).join("");
-
-    return '<div class="sim"><i class="punto"></i>Mapa simulado: muestra quién trabaja con qué, sin conexión real a ningún modelo.</div>' +
-      '<div class="kpis" style="margin-bottom:14px">' +
-      '<div class="kpi"><div class="k">Agentes activos</div><div class="v num">' + act + '</div><div class="d">de ' + PERSONAS.length + " personas</div></div>" +
-      '<div class="kpi"><div class="k">En espera</div><div class="v num">' + esp + '</div><div class="d">sin bloqueo, sin turno</div></div>' +
-      '<div class="kpi"><div class="k">Herramientas conectadas</div><div class="v num">' +
-      HERRAMIENTAS.filter(function (h) { return h.estado === "conectada"; }).length + '</div><div class="d">de ' + HERRAMIENTAS.length + " en el catálogo</div></div>" +
-      '<div class="kpi"><div class="k">Trabajos en curso</div><div class="v num">' + TRABAJOS.length + '</div><div class="d">con avance declarado</div></div>' +
-      "</div>" +
-      '<div class="card"><h2>Quién trabaja con quién <span class="live"><i></i>en vivo · simulado</span></h2>' +
-      '<div class="cuerpo" style="padding:6px 10px 10px">' +
-      '<svg viewBox="0 0 900 400" role="img" aria-label="Mapa de conexiones entre personas, el Brain y los trabajos" style="width:100%;height:auto;display:block">' +
-      '<rect width="900" height="400" fill="#fff"/>' +
-      '<text x="20" y="20" font-size="10.5" fill="#93a0ad">Personas y agente</text>' +
-      '<text x="380" y="20" font-size="10.5" fill="#93a0ad">Brain del grupo</text>' +
-      '<text x="650" y="20" font-size="10.5" fill="#93a0ad">Trabajo en curso</text>' +
-      '<rect class="halo" x="372" y="102" width="156" height="196" rx="16" fill="#eef6f3" aria-hidden="true"/>' +
-      '<rect x="380" y="110" width="140" height="180" rx="10" fill="#eef6f3" stroke="#cfe4de"/>' +
-      '<text x="450" y="188" text-anchor="middle" font-size="13" font-weight="600" fill="#0b5c4d">Brain</text>' +
-      '<text x="450" y="205" text-anchor="middle" font-size="10.5" fill="#5c6b73">modelo del grupo</text>' +
-      '<text x="450" y="226" text-anchor="middle" font-size="10.5" fill="#0b5c4d">' + act + " activos</text>" +
-      filas +
-      '<text x="650" y="386" font-size="9.5" fill="#93a0ad">el trazo que corre son datos en tránsito</text>' +
-      "</svg></div></div>" +
-      '<div class="card" style="margin-top:16px"><h2>Ahora mismo <span style="font-weight:400;color:var(--tenue)"> · ' +
-      CONEXIONES.length + " conexiones</span></h2><div class=\"cuerpo\" style=\"padding:0\">" + lista + "</div></div>" +
-      '<div class="card" style="margin-top:16px"><h2>Qué significa cada línea</h2><div class="cuerpo" style="font-size:12.5px;color:var(--mute)">' +
-      "Una conexión activa quiere decir que el agente tiene una concesión vigente sobre esa herramienta y un trabajo abierto. " +
-      "La línea no transporta contenido: el agente lee la ficha y las fuentes autorizadas, y cada acción se comprueba en servidor. " +
-      "Un agente recién creado no aparece aquí hasta que reporta su primera actividad.</div></div>";
+  /* --- quién trabaja con quién (datos reales) --- */
+  function cargarRed(silencioso) {
+    var X = window.__RED || (window.__RED = { datos: null, cargando: false });
+    if (X.cargando) return;
+    X.cargando = true;
+    if (!silencioso) render();
+    fetch((window.__API || "") + "/api/conexiones", { headers: { "Authorization": "Bearer " + tokenPanel() } })
+      .then(function (r) { return r.ok ? r.json() : { error: "No se pudo leer la actividad." }; })
+      .then(function (d) {
+        X.datos = d; X.cargando = false; X.visto = Date.now();
+        if (S.sec === "conexiones") { render(); setTimeout(dibujarRed, 40); }
+      })
+      .catch(function () { X.cargando = false; X.datos = { error: "Sin conexión con el servidor." }; render(); });
   }
 
-  /* ------------------------------------------------------------------ herramientas */
+  function vConexiones() {
+    var X = window.__RED || (window.__RED = { datos: null, cargando: false });
+    if (!X.datos && !X.cargando) { cargarRed(); }
+    if (!X.dibujado) {
+      X.dibujado = setInterval(function () {
+        if (S.sec === "conexiones") cargarRed(true); else { clearInterval(X.dibujado); X.dibujado = null; }
+      }, 20000);
+    }
+    if (!X.datos) return '<div class="card"><div class="cuerpo" style="display:flex;gap:10px;align-items:center"><span class="girando"></span><b>Leyendo la actividad del grupo…</b></div></div>';
+    if (X.datos.error) return '<div class="card"><div class="cuerpo"><b>No se pudo cargar.</b> ' + esc(X.datos.error) +
+      ' <button class="btn btn-sm" data-act="red-refresh">Reintentar</button></div></div>';
+
+    var d = X.datos, b = d.brain || {}, gente = d.personas || [], trabajos = d.trabajos || [];
+    var hora = new Date(d.actualizado || Date.now()).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+    var personas = gente.map(function (p) {
+      return '<div class="red-persona' + (p.activo ? " viva" : "") + '" data-id="' + p.id + '">' +
+        '<div class="rp-cab"><span class="punto' + (p.activo ? " on" : "") + '"></span><b>' + esc(p.nombre) + "</b>" +
+        '<span class="rp-hace">' + esc(p.hace) + "</span></div>" +
+        '<div class="rp-sub">' + esc(p.sociedad) + " · " + esc(p.rol) + "</div>" +
+        (p.accion ? '<div class="rp-accion">' + esc(p.accion) + "</div>" : '<div class="rp-accion vacia">Sin actividad propia</div>') +
+        (!p.accion && p.sociedadDatos ? '<div class="rp-accion" style="color:var(--mute)">Su sociedad: ' +
+          p.sociedadDatos.actas + ' actas · ' + p.sociedadDatos.tareas + ' tareas · ' + p.sociedadDatos.docs + ' docs</div>' : '') +
+        '<div class="rp-datos">' +
+        '<span title="Tareas abiertas">' + p.tareasAbiertas + " tareas</span>" +
+        '<span title="Actas">' + p.actas + " actas</span>" +
+        '<span title="Preguntas al modelo">' + p.mensajes + " consultas</span>" +
+        '<span title="Documentos">' + p.documentos + " docs</span>" +
+        "</div></div>";
+    }).join("");
+
+    var derecha = trabajos.map(function (t) {
+      return '<div class="red-trabajo' + (t.estado === "hecha" ? " hecho" : "") + '" data-persona="' + t.personaId + '">' +
+        '<b>' + esc(t.titulo) + "</b>" +
+        '<div class="rt-sub">' + esc(t.persona) + " · " + esc(t.estado) + " · " + esc(t.desde) + "</div>" +
+        (t.vence ? '<div class="rt-vence">vence ' + esc(String(t.vence).slice(0, 10)) + "</div>" : "") + "</div>";
+    }).join("");
+
+    return '<div class="card" style="padding:0;overflow:hidden">' +
+      '<div class="red-cab"><div><b>Quién trabaja con quién</b>' +
+      '<div class="m">Actividad real del grupo: quién está trabajando, en qué y qué consume.</div></div>' +
+      '<span class="chip ok" style="display:inline-flex;gap:6px;align-items:center"><span class="punto on"></span>en vivo</span>' +
+      '<span class="red-hora">' + esc(hora) + '</span>' +
+      '<button class="btn btn-sm" data-act="red-refresh" style="margin-left:auto">Actualizar</button></div>' +
+      '<div class="red-wrap" id="redWrap"><svg class="red-svg" id="redSvg"></svg>' +
+      '<div class="red-col"><div class="red-tit">Personas</div>' + (personas || '<div class="empty">Sin personas.</div>') + "</div>" +
+      '<div class="red-cen"><div class="red-tit">Brain del grupo</div>' +
+      '<div class="red-brain" id="redBrain"><b>Brain</b><span>modelo del grupo</span>' +
+      '<div class="rb-num">' + (b.activas || 0) + " activos<small>de " + (b.personas || 0) + "</small></div>" +
+      '<ul><li><b>' + (b.mensajes || 0) + "</b> consultas al modelo</li>" +
+      "<li><b>" + (b.actas || 0) + "</b> actas · " + (b.minutos || 0) + " min de audio</li>" +
+      "<li><b>" + (b.documentos || 0) + "</b> documentos · " + (b.imagenes || 0) + " facturas</li>" +
+      "<li><b>" + (b.tareasAbiertas || 0) + "</b> tareas abiertas</li>" +
+      "<li><b>" + (b.msMedio || 0) + "</b> ms de respuesta media</li></ul></div></div>" +
+      '<div class="red-col"><div class="red-tit">Trabajo en curso</div>' + (derecha || '<div class="empty">Nada en marcha.</div>') + "</div>" +
+      "</div>" +
+      (d.movimientos && d.movimientos.length ? '<div class="red-mov"><div class="red-tit">Últimos movimientos</div><div class="rm-lista">' +
+        d.movimientos.map(function (m) {
+          return '<div class="rm-fila"><span class="punto on"></span><span class="rm-quien">' + esc(m.quien) + "</span>" +
+            '<span class="rm-que">' + esc(m.que) + "</span><span class=\"rm-hace\">" + esc(m.hace) + "</span></div>";
+        }).join("") + "</div></div>" : "") +
+      '<div class="red-pie">El trazo que corre son datos en tránsito · se actualiza cada 20 s · ' +
+      (b.almacenamientoMB || 0) + " MB guardados</div></div>";
+  }
+
+  window.__dibujarRed = function () { dibujarRed(); };
+  function dibujarRed() {
+    var wrap = document.getElementById("redWrap"), svg = document.getElementById("redSvg"), brain = document.getElementById("redBrain");
+    if (!wrap || !svg || !brain) return;
+    var W = wrap.clientWidth, H = wrap.clientHeight;
+    if (!W || !H) return;
+    var base = wrap.getBoundingClientRect(), bR = brain.getBoundingClientRect();
+    var centro = { x: bR.left - base.left, y: bR.top - base.top, w: bR.width, h: bR.height };
+    var piezas = [];
+    var curva = function (x1, y1, x2, y2, viva) {
+      var mx = (x1 + x2) / 2;
+      return '<path d="M' + x1 + " " + y1 + " C" + mx + " " + y1 + "," + mx + " " + y2 + "," + x2 + " " + y2 + '" class="linea' + (viva ? " viva" : "") + '"/>';
+    };
+    Array.prototype.forEach.call(wrap.querySelectorAll(".red-persona"), function (el) {
+      var r = el.getBoundingClientRect();
+      var y1 = r.top - base.top + r.height / 2;
+      piezas.push(curva(r.right - base.left, y1, centro.x, centro.y + centro.h * 0.5, el.classList.contains("viva")));
+    });
+    Array.prototype.forEach.call(wrap.querySelectorAll(".red-trabajo"), function (el) {
+      var r = el.getBoundingClientRect();
+      var y2 = r.top - base.top + r.height / 2;
+      var dueño = document.querySelector('.red-persona[data-id="' + el.getAttribute("data-persona") + '"]');
+      var viva = dueño && dueño.classList.contains("viva");
+      piezas.push(curva(centro.x + centro.w, centro.y + centro.h * 0.5, r.left - base.left, y2, viva));
+    });
+    window.__redPiezas = piezas.length;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.style.width = W + "px"; svg.style.height = H + "px";
+    svg.innerHTML = piezas.join("");
+  }
+
   function vHerramientas() {
     var cuenta = { conectada: 0, simulada: 0, "no disponible": 0 };
     HERRAMIENTAS.forEach(function (h) { cuenta[h.estado]++; });
@@ -3990,6 +4089,9 @@ window.addEventListener("error", function (ev) {
     } catch (e) {}
     try { window.__rolActual = S.rol; } catch (e) {}
     try { if (typeof monta === 'function') monta(); } catch (e) {}
+    if (S.sec === "conexiones") {
+      requestAnimationFrame(function () { setTimeout(function () { try { dibujarRed(); } catch (e) {} }, 30); });
+    }
     try {
       var hilo = document.getElementById("hilo");
       var enChat = (S.sec === "chat" || S.sec === "asistente" || window.__appChat);
@@ -4107,6 +4209,8 @@ window.addEventListener("error", function (ev) {
       S.mensajes.asistente = [{ de: "bot", t: "Nueva conversación. ¿En qué te ayudo?", h: "ahora" }];
       S.borrador = ""; S.pend = []; render();
     },
+    "ir-red": function () { window.__menu = null; S.sec = "conexiones"; render(); },
+    "app-red-volver": function () { S.sec = "main"; render(); },
     "ir-vistas": function () { window.__menu = null; S.sec = "vistas"; window.__claveHilo = null; render(); },
     "nom-editar": function () { window.__editNombre = true; render(); var i = document.getElementById("nomYo"); if (i) { i.focus(); i.select(); } },
     "nom-cancelar": function () { window.__editNombre = false; render(); },
@@ -4147,6 +4251,7 @@ window.addEventListener("error", function (ev) {
       }
       window.__menu = null; render();
     },
+    "red-refresh": function () { window.__RED.datos = null; cargarRed(); },
     asisttab: function (d) { S.asistTab = d.t; if (d.t === 'chat') S.chat = 'asistente'; render(); },
     emp: function (d) { S.empresaData = d.e; S.editEmpresa = false; render(); },
     "emp-editar": function () { S.editEmpresa = true; render(); },
