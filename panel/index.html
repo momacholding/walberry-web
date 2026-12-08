@@ -1921,7 +1921,7 @@ window.addEventListener("error", function (ev) {
     var permitidos = ROLES[S.rol].mods;
     var orden = MODULOS.map(function (m) { return m[0]; });
     var porOrden = function (a, b) { return orden.indexOf(a) - orden.indexOf(b); };
-    var items = permitidos.filter(function (k) { return ["conexiones", "herramientas", "modelo"].indexOf(k) < 0; })
+    var items = permitidos.filter(function (k) { return ["conexiones", "herramientas", "modelo", "vistas"].indexOf(k) < 0; })
       .sort(porOrden).map(function (k) { return todos[k]; });
     var sistema = permitidos.filter(function (k) { return ["conexiones", "herramientas", "modelo"].indexOf(k) >= 0; })
       .sort(porOrden).map(function (k) { return todos[k]; });
@@ -2033,7 +2033,8 @@ window.addEventListener("error", function (ev) {
         { href: "equipo.html", t: "Mi equipo" },
         { href: "correo.html", t: "Mi correo" },
         { href: "conectores.html", t: "Conectores" },
-        { href: "gastos.html", t: "Gastos" }
+        { href: "gastos.html", t: "Gastos" },
+        { act: "ir-vistas", t: "Vistas por rol", sub: "Qué ve cada rol al entrar" }
       ]).map(fila).join("") +
       '<div class="c-sec">Cuenta</div>' +
       [{ act: "perfil", t: "Mi cuenta", sub: "Datos, contraseña y doble factor" },
@@ -4106,6 +4107,7 @@ window.addEventListener("error", function (ev) {
       S.mensajes.asistente = [{ de: "bot", t: "Nueva conversación. ¿En qué te ayudo?", h: "ahora" }];
       S.borrador = ""; S.pend = []; render();
     },
+    "ir-vistas": function () { window.__menu = null; S.sec = "vistas"; window.__claveHilo = null; render(); },
     "nom-editar": function () { window.__editNombre = true; render(); var i = document.getElementById("nomYo"); if (i) { i.focus(); i.select(); } },
     "nom-cancelar": function () { window.__editNombre = false; render(); },
     "nom-guardar": function () {
