@@ -4107,9 +4107,10 @@ window.addEventListener("error", function (ev) {
       var m = String(t.detalle || "").match(/cliente\s+([A-Za-zÁÉÍÓÚÑ][\wáéíóúñ]+)/i);
       return m ? m[1] : "";
     };
+    var soloLeeT = appRol() === "auditor";
     var tarjetas = visibles.map(function (t) {
       var chip = cliente(t);
-      return '<div class="tarea"><button class="check" data-act="mt-marcar" data-id="' + t.id + '" aria-label="' + (en ? "Complete" : "Completar") + '"></button>' +
+      return '<div class="tarea">' + (soloLeeT ? '<span class="m-dot" style="margin-top:8px"></span>' : '<button class="check" data-act="mt-marcar" data-id="' + t.id + '" aria-label="' + (en ? "Complete" : "Completar") + '"></button>') +
         '<div class="cuerpo"><b>' + esc(t.titulo) + "</b>" +
         '<div class="linea">' + (t.vence ? "📅 " + fechaCorta(t.vence) : "") + (chip ? " • " + esc(chip) : "") +
         (t.detalle ? " • " + esc(String(t.detalle).slice(0, 54)) : "") + "</div>" +
@@ -4120,9 +4121,9 @@ window.addEventListener("error", function (ev) {
     }).join("");
     var tabs = [["today", en ? "Today" : "Hoy"], ["upcoming", en ? "Upcoming" : "Próximas"], ["overdue", en ? "Overdue" : "Vencidas"], ["all", en ? "All" : "Todas"]];
 
-    return '<header class="hdr"><div><p class="k">' + (en ? "What is pending" : "Lo que queda") + '</p><h1 class="t">' + (en ? "Tasks" : "Tareas") + "</h1></div>" +
+    return '<header class="hdr"><div><p class="k">' + (soloLeeT ? (en ? "Read-only" : "Solo lectura") : (en ? "What is pending" : "Lo que queda")) + '</p><h1 class="t">' + (en ? "Tasks" : "Tareas") + "</h1></div>" +
       '<div class="hdr-acc"><button class="ico-btn" data-act="mt-recargar" aria-label="' + (en ? "Sync" : "Sincronizar") + '">' + fic("sync") + "</button>" +
-      '<button class="ico-btn solido" data-act="tarea-nueva" aria-label="' + (en ? "Add task" : "Nueva tarea") + '">' + fic("mas") + "</button></div></header>" +
+      (soloLeeT ? "" : '<button class="ico-btn solido" data-act="tarea-nueva" aria-label="' + (en ? "Add task" : "Nueva tarea") + '">' + fic("mas") + "</button>") + "</div></header>" +
       '<div class="card"><div class="resumen"><div><b>' + ab.length + '</b><span><span class="p">●</span> ' + (en ? "Open" : "Abiertas") + "</span></div>" +
       "<div><b>" + he.length + '</b><span><span class="ok">✓</span> ' + (en ? "Done" : "Hechas") + "</span></div>" +
       "<div><b>" + rec.length + "</b><span>🔔 " + (en ? "Reminders" : "Avisos") + "</span></div></div></div>" +
