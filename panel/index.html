@@ -2590,6 +2590,48 @@ window.addEventListener("error", function (ev) {
       "<tbody>" + cuentas + "</tbody></table></div>";
   }
 
+  function cargarSeguridad() {
+    var caja = document.getElementById('segReal');
+    if (!caja) return;
+    var tk = null; try { tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {}
+    Promise.all([
+      fetch((window.__API || '') + '/api/2fa/estado', { headers: { 'Authorization': 'Bearer ' + tk } }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+      fetch((window.__API || '') + '/api/sesiones', { headers: { 'Authorization': 'Bearer ' + tk } }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+    ]).then(function (res) {
+      var dos = res[0] || {}, ses = res[1] || [];
+      var sesiones = ses.map(function (x) {
+        return '<div class="sesion"><div class="crece"><b>' + (x.actual ? 'Este dispositivo' : (x.agente || 'Sesión')) + '</b>' +
+          '<div class="m">' + esc((x.ip || '').replace('::ffff:', '') || 'sin IP') + ' · desde ' + esc(String(x.inicio).slice(0, 16).replace('T', ' ')) + '</div></div>' +
+          (x.actual ? '<span class="chip ok">actual</span>' : '<button class="btn btn-sm" data-act="ses-cerrar" data-ref="' + esc(x.referencia) + '">Cerrar</button>') + '</div>';
+      }).join('');
+      caja.innerHTML =
+        '<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578;margin-bottom:8px">Seguridad</div>' +
+        '<div class="bloque" style="margin:0 0 12px"><h3 style="font-size:14px;margin:0 0 6px">Doble factor <span class="chip ' + (dos.activo ? 'ok' : 'av') + '">' + (dos.activo ? 'Activo' : 'Sin activar') + '</span></h3>' +
+        (dos.activo
+          ? '<p>Se pide un código de 6 dígitos al entrar. Te quedan ' + (dos.codigosRestantes || 0) + ' códigos de recuperación.</p>' +
+            '<div class="acciones-fila"><button class="btn" data-act="2fa-quitar">Desactivar</button></div>'
+          : '<p>Sin doble factor, una contraseña filtrada basta para entrar.</p>' +
+            '<div class="acciones-fila"><button class="btn btn-p" data-act="2fa-empezar">Activar</button></div>') +
+        '<div id="seg2fa"></div></div>' +
+        '<div class="bloque"><h3>Sesiones <span class="chip">' + ses.length + '</span></h3>' + (sesiones || '<p class="m">Sin sesiones.</p>') +
+        (ses.length > 1 ? '<div class="acciones-fila"><button class="btn btn-sm" data-act="ses-todas">Cerrar las demás</button></div>' : '') + '</div>' +
+        '<div class="bloque"><h3>Tus datos</h3>' +
+        '<p>Puedes descargar todo lo que el sistema guarda de ti, o borrarlo.</p>' +
+        '<div class="acciones-fila"><button class="btn btn-sm" data-act="datos-bajar">Descargar mis datos</button>' +
+        '<button class="btn btn-sm btn-peligro" data-act="datos-borrar">Borrar mi contenido</button></div></div>';
+    });
+  }
+
+  window.cargarSeguridad = cargarSeguridad;
+  function pasos2fa(d) {
+    var caja = document.getElementById('seg2fa');
+    if (!caja) return;
+    caja.innerHTML = '<div class="asignacion" style="margin-top:10px"><div>' + (d.qr ? '<img src="' + d.qr + '" alt="Código QR para el autenticador" style="width:150px;height:150px">' : '') + '</div>' +
+      '<div><span class="k">Escanea o escribe la clave</span><b class="cod mono" style="font-size:12px">' + esc(d.secreto) + '</b>' +
+      '<label class="campo" style="margin-top:8px"><span>Código de 6 dígitos</span><input id="cod2fa" inputmode="numeric" maxlength="6" placeholder="000000"></label>' +
+      '<button class="btn btn-p btn-sm" data-act="2fa-confirmar">Confirmar</button></div></div>';
+  }
+
   function modalPerfil() {
     if (!S.perfil) return "";
     var u = per(S.perfil.id), e = emp(u.empresa);
@@ -2624,31 +2666,10 @@ window.addEventListener("error", function (ev) {
           : '<p>El administrador no puede ver la contraseña de ' + esc(u.nom) + '. Última actualización: ' + esc(seg.clave) + ".</p>" +
             '<div class="acciones-fila"><button class="btn" data-act="reset">Enviar restablecimiento</button></div>') +
         "</div>" +
-        '<div class="bloque"><h3>Doble factor <span class="chip ' + (seg.doble ? "ok" : "av") + '">' +
-        (seg.doble ? "Activo" : "Sin activar") + "</span></h3>" +
-        (seg.doble
-          ? '<p>Se pide un código de 6 dígitos al entrar. Guarda los códigos de recuperación.</p>' +
-            '<div class="acciones-fila"><button class="btn" data-act="2fa-off">Desactivar</button>' +
-            '<button class="btn" data-act="nada">Ver códigos</button></div>'
-          : '<p>Sin doble factor, una contraseña filtrada es suficiente para entrar.</p>' +
-            '<div class="acciones-fila"><button class="btn btn-p" data-act="2fa-on">' +
-            (propio ? "Activar" : "Exigir al usuario") + "</button></div>") +
-        (S.perfil.qr ? '<div class="asignacion" style="margin-top:10px"><div>' + qrMini(u.id + "2fa") + "</div><div>" +
-          '<span class="k">Escanea y confirma</span><b class="cod mono">JBSW Y3DP EHPK 3PXP</b>' +
-          '<label class="campo" style="margin-top:6px"><span>Código de 6 dígitos</span>' +
-          '<input id="cod2fa" inputmode="numeric" maxlength="6" placeholder="000000"></label>' +
-          '<p class="nota-campo">En la maqueta, cualquier código de 6 cifras vale.</p>' +
-          '<button class="btn btn-p btn-sm" data-act="2fa-conf">Confirmar</button></div></div>' : "") +
-        "</div>" +
-        '<div class="bloque"><h3>Sesiones <span class="chip">' + seg.sesiones.length + "</span></h3>" +
-        seg.sesiones.map(function (x, i) {
-          return '<div class="sesion"><div class="crece"><b>' + esc(x[0]) + '</b><div class="m">Último acceso: ' + esc(x[1]) + "</div></div>" +
-            '<button class="btn btn-sm" data-act="sesion-off" data-k="' + i + '">Cerrar</button></div>';
-        }).join("") +
-        (propio ? "" : '<div class="acciones-fila"><button class="btn btn-peligro" data-act="reset">Revocar todas</button></div>') +
-        "</div>";
+                '<div id="segReal"><div class="m">Cargando seguridad…</div></div>';
     }
 
+    setTimeout(function () { if (S.perfil && S.perfil.tab === 'seguridad' && window.cargarSeguridad) window.cargarSeguridad(); }, 0);
     return '<div class="capa" data-act="capa-perfil"><div class="modal" role="dialog" aria-modal="true" aria-label="Cuenta">' +
       '<div class="m-cab"><div><h2>' + (propio ? "Tu cuenta" : esc(u.nom)) + "</h2>" +
       '<div class="m">' + (propio ? "Datos, contraseña y seguridad" : esc(u.rol + " · " + e.nom)) + "</div></div>" +
@@ -3520,6 +3541,59 @@ window.addEventListener("error", function (ev) {
     if (!el) return;
     var act = el.getAttribute("data-act");
     if (act === "grabar") { e.preventDefault(); return grabarReunion(); }
+    if (act === "2fa-empezar") {
+      e.preventDefault();
+      var tkA = null; try { tkA = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (err3) {}
+      return fetch((window.__API || '') + '/api/2fa/iniciar', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tkA }, body: '{}' })
+        .then(function (r) { return r.json(); }).then(pasos2fa);
+    }
+    if (act === "2fa-confirmar") {
+      e.preventDefault();
+      var cod = (document.getElementById('cod2fa') || {}).value || '';
+      var tkB = null; try { tkB = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (err4) {}
+      return fetch((window.__API || '') + '/api/2fa/activar', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tkB }, body: JSON.stringify({ codigo: cod }) })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (x) {
+          var c2 = document.getElementById('seg2fa');
+          if (!x.ok) { if (c2) c2.insertAdjacentHTML('beforeend', '<p class="m" style="color:#7B2D3A">' + esc(x.d.message || 'No se pudo activar.') + '</p>'); return; }
+          if (c2) c2.innerHTML = '<p><b>Guarda estos códigos de recuperación.</b> No se vuelven a mostrar.</p>' +
+            '<div class="cod mono" style="font-size:13px;line-height:1.9">' + (x.d.codigos || []).join('<br>') + '</div>';
+          if (window.aviso) window.aviso('Doble factor activado.');
+        });
+    }
+    if (act === "2fa-quitar") {
+      e.preventDefault();
+      var c3 = window.prompt('Escribe un código actual de tu autenticador para desactivar:');
+      if (!c3) return;
+      var tkC = null; try { tkC = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (err5) {}
+      return fetch((window.__API || '') + '/api/2fa/desactivar', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tkC }, body: JSON.stringify({ codigo: c3 }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (window.aviso) window.aviso(d.ok ? 'Doble factor desactivado.' : (d.message || 'No se pudo desactivar.')); cargarSeguridad(); });
+    }
+    if (act === "ses-cerrar" || act === "ses-todas") {
+      e.preventDefault();
+      var tkD = null; try { tkD = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (err6) {}
+      var cuerpoS = act === "ses-todas" ? { todas: true } : { referencia: el.dataset.ref };
+      return fetch((window.__API || '') + '/api/sesiones/cerrar', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tkD }, body: JSON.stringify(cuerpoS) })
+        .then(function () { cargarSeguridad(); });
+    }
+    if (act === "datos-bajar") {
+      e.preventDefault();
+      var tkE2 = null; try { tkE2 = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (err7) {}
+      return fetch((window.__API || '') + '/api/mis-datos', { headers: { 'Authorization': 'Bearer ' + tkE2 } })
+        .then(function (r) { return r.blob(); })
+        .then(function (b) { var a3 = document.createElement('a'); a3.href = URL.createObjectURL(b); a3.download = 'mis-datos.json'; a3.click(); });
+    }
+    if (act === "datos-borrar") {
+      e.preventDefault();
+      if (!window.confirm('Se borrarán tus actas, tareas, gastos y conversaciones. No se puede deshacer.')) return;
+      var clave = window.prompt('Escribe tu contraseña para confirmar:');
+      if (!clave) return;
+      var tkF = null; try { tkF = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (err8) {}
+      return fetch((window.__API || '') + '/api/mis-datos', { method: 'DELETE', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tkF }, body: JSON.stringify({ password: clave }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (window.aviso) window.aviso(d.ok ? 'Contenido borrado.' : (d.message || 'No se pudo borrar.')); cargarSeguridad(); });
+    }
     if (act === "purgar-docs") {
       e.preventDefault();
       var tkP = null; try { tkP = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (err2) {}
@@ -3723,14 +3797,17 @@ window.addEventListener("error", function (ev) {
     var capa=document.createElement('div');
     capa.style.cssText='position:fixed;inset:0;background:rgba(8,19,31,.55);display:flex;align-items:center;justify-content:center;z-index:99999';
     var c=document.createElement('div');
-    c.style.cssText='background:#F6F3EC;color:#112A46;padding:24px 26px;border-radius:14px;max-width:360px;width:92%;box-shadow:0 20px 50px rgba(0,0,0,.35)';
+    c.style.cssText='background:#F6F3EC;color:#112A46;padding:24px 26px;border-radius:14px;max-width:520px;width:94%;max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)';
     c.innerHTML='<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">Mi cuenta</div>'
       +'<div style="font-size:17px;margin:8px 0 14px">Cambiar contraseña</div>'
       +'<input id="cAct" type="password" placeholder="Contraseña actual" style="width:100%;padding:10px;border:1px solid #d8d3c6;border-radius:6px;margin-bottom:10px;font:inherit">'
       +'<input id="cNue" type="password" placeholder="Nueva (mínimo 10)" style="width:100%;padding:10px;border:1px solid #d8d3c6;border-radius:6px;margin-bottom:10px;font:inherit">'
       +'<div id="cMsg" style="font-size:12.5px;color:#7B2D3A;min-height:18px;margin-bottom:6px"></div>'
-      +'<button id="cOk" style="width:100%;padding:10px;border:0;border-radius:8px;background:#112A46;color:#F6F3EC;cursor:pointer">Guardar</button>';
+      +'<button id="cOk" style="width:100%;padding:10px;border:0;border-radius:8px;background:#112A46;color:#F6F3EC;cursor:pointer">Guardar</button>'
+      +'<div id="segReal" style="margin-top:18px;border-top:1px solid #d8d3c6;padding-top:14px"><div style="font-size:12px;color:#8a8578">Cargando seguridad…</div></div>';
+    c.style.maxWidth='520px';
     capa.appendChild(c); document.body.appendChild(capa);
+    setTimeout(function(){ if (window.cargarSeguridad) window.cargarSeguridad(); }, 60);
     capa.addEventListener('click',function(e){ if(e.target===capa) capa.remove(); });
     c.querySelector('#cOk').onclick=function(){
       var tk=sessionStorage.getItem('wb-token')||sessionStorage.getItem('walberry-token');

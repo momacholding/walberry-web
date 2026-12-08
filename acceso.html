@@ -220,12 +220,46 @@ $("#panel-login").addEventListener("submit", async (e)=>{
       body:JSON.stringify({email,password:pass})});
     if(!r.ok){ const t=await r.json().catch(()=>({})); throw new Error(t.message||"Correo o contraseña incorrectos."); }
     const d=await r.json();
+    if(d.necesita2fa){
+      pedirCodigo2fa(d.reto);
+      return;
+    }
     try{ sessionStorage.setItem("walberry-token", d.token||""); sessionStorage.setItem("wb-token", d.token||""); }catch(_){}
     location.href = conToken(d.token || "");
   }catch(err){
     aviso(err.message||"No se pudo conectar. Inténtalo de nuevo.", true);
   }finally{ if(API){ btn.disabled=false; btn.textContent="Entrar"; } }
 });
+
+/* segundo factor */
+function pedirCodigo2fa(reto){
+  const form=$("#panel-login");
+  const cab=document.createElement("div");
+  cab.className="aviso"; cab.style.marginBottom="12px";
+  cab.innerHTML="<b>Falta un paso.</b> Escribe el código de 6 dígitos de tu aplicación de autenticación.";
+  const campo=document.createElement("label"); campo.className="campo";
+  campo.innerHTML='<span>Código de 6 dígitos</span><input id="cod2fa" inputmode="numeric" maxlength="9" autocomplete="one-time-code" placeholder="000000" style="letter-spacing:.35em;font-size:20px;text-align:center">';
+  const ayuda=document.createElement("p"); ayuda.className="nota-campo";
+  ayuda.textContent="¿Perdiste el teléfono? Puedes usar uno de tus códigos de recuperación.";
+  form.innerHTML=""; form.appendChild(cab); form.appendChild(campo); form.appendChild(ayuda);
+  const b=document.createElement("button"); b.className="btn btn-p"; b.type="submit"; b.textContent="Verificar"; form.appendChild(b);
+  const cod=$("#cod2fa"); cod.focus();
+  form.addEventListener("submit", async (ev)=>{
+    ev.preventDefault();
+    b.disabled=true; b.textContent="Comprobando…";
+    try{
+      const r=await fetch(API+"/api/auth/2fa",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({reto, codigo:cod.value.replace(/\s/g,"").toUpperCase()})});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(d.message||"Código incorrecto.");
+      try{ sessionStorage.setItem("walberry-token", d.token||""); sessionStorage.setItem("wb-token", d.token||""); }catch(_){}
+      location.href=conToken(d.token||"");
+    }catch(err){
+      aviso(err.message||"No se pudo verificar.", true);
+      b.disabled=false; b.textContent="Verificar";
+    }
+  }, {once:true});
+}
 
 /* solicitud */
 $("#panel-alta").addEventListener("submit", async (e)=>{
