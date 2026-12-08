@@ -2574,6 +2574,7 @@ window.addEventListener("error", function (ev) {
           return '<div class="doc"><span class="tipo ' + esc(String(d.tipo || '').toLowerCase()) + '">' + esc(d.tipo || 'DOC') + '</span>' +
             '<div style="flex:1;min-width:0"><b>' + esc(d.nombre) + '</b><div class="m">' + kb(d.bytes) + ' · ' + esc(String(d.creado).slice(0, 10)) + (d.caracteres ? ' · ' + d.caracteres + ' caracteres leídos' : '') + '</div></div>' +
             '<a class="btn btn-sm" href="' + (window.__API || '') + '/api/empresas/' + e.id + '/docs/' + d.id + '/archivo" data-act="doc-abrir" data-id="' + d.id + '">Abrir</a>' +
+            '<button class="btn btn-sm" data-act="doc-preguntar" data-nombre="' + esc(d.nombre) + '" data-emp="' + esc(e.nombre) + '" title="Preguntar al asistente">✎</button>' +
             (e.puedeEditar ? '<button class="btn btn-sm" data-act="doc-borrar" data-id="' + d.id + '" title="Borrar">✕</button>' : '') + '</div>';
         }).join('') : '<div class="empty" style="padding:26px;text-align:center">Sin documentos. Sube el primero con el botón de arriba.</div>');
     } else if (S.tabData === "equipo") {
@@ -2964,6 +2965,13 @@ window.addEventListener("error", function (ev) {
 
   function vApp() {
     var D = datosApp();
+    if (window.__appChat) {
+      var nom0 = (D.me && D.me.nombre) || '';
+      return '<div class="appx" style="padding-bottom:0">' +
+        '<div class="appx-cab" style="padding-bottom:6px"><button class="ico" data-act="app-chat-volver" aria-label="Volver" style="border:1px solid #e6e1d5">←</button>' +
+        '<div><h1>Asistente</h1><div class="m">' + esc(nom0.split(' ')[0] || 'Walberry') + '</div></div></div>' +
+        '<div class="appx-cuerpo" style="padding:0;display:flex;flex-direction:column;min-height:0">' + vChat() + '</div></div>';
+    }
     if (!appPuede(S.appTab === 'actas' ? 'grabaciones' : S.appTab === 'informe' ? 'informe' : 'main')) S.appTab = 'inicio';
     if (!window.__appTab) window.__appTab = 'inicio';
     var tab = window.__appTab;
@@ -3829,6 +3837,12 @@ window.addEventListener("error", function (ev) {
         })
         .catch(function () { if (window.aviso) window.aviso('No se pudo guardar la ficha.'); });
     },
+    "doc-preguntar": function (d) {
+      S.sec = "chat"; S.chat = "asistente";
+      S.borrador = 'Resume el documento «' + (d.nombre || '') + '» de la ficha de ' + (d.emp || '') + '. Dime partes, fechas, importes y obligaciones, y qué falta.';
+      render();
+      var c = document.getElementById('comp'); if (c) { c.focus(); try { c.setSelectionRange(S.borrador.length, S.borrador.length); } catch (err) {} }
+    },
     "doc-borrar": function (d) {
       if (!confirm('¿Borrar este documento? No se puede deshacer.')) return;
       var eid = S.empresaData, tk = tokenPanel();
@@ -4066,7 +4080,8 @@ window.addEventListener("error", function (ev) {
     if (act === "app-actas") { e.preventDefault(); window.__appTab = "actas"; render(); return; }
     if (act === "app-informe") { e.preventDefault(); window.__appTab = "informe"; render(); return; }
     if (act === "app-tareas") { e.preventDefault(); S.sec = "tareas"; window.__appTab = "inicio"; render(); return; }
-    if (act === "app-chat") { e.preventDefault(); S.sec = "chat"; render(); return; }
+    if (act === "app-chat") { e.preventDefault(); window.__appChat = true; render(); return; }
+    if (act === "app-chat-volver") { e.preventDefault(); window.__appChat = false; render(); return; }
     if (act === "app-ver") { e.preventDefault(); return hojaActa(el.dataset.id); }
     if (act === "app-cuenta") { e.preventDefault(); if (window.abrirCuenta) window.abrirCuenta(); return; }
     if (act === "app-sesiones") { e.preventDefault(); if (window.abrirCuenta) window.abrirCuenta(); return; }
