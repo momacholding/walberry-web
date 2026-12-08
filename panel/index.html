@@ -1044,12 +1044,14 @@ td.r,th.r{text-align:right}
 .girando{width:18px;height:18px;border-radius:50%;border:2px solid rgba(17,42,70,.15);border-top-color:#112A46;display:inline-block;animation:gira .8s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
 .asist-page{height:calc(100dvh - var(--cab,65px));display:flex;flex-direction:column;min-height:0;background:var(--canvas)}
-.asist-tabs{flex:none;display:flex;gap:4px;padding:10px 20px;border-bottom:1px solid var(--linea);background:#fff}
-.asist-tabs button{border:0;background:transparent;font:inherit;font-size:12.5px;color:var(--mute);padding:7px 12px;border-radius:8px;cursor:pointer}
-.asist-tabs button[aria-selected="true"]{background:var(--acento-sup);color:var(--acento);font-weight:600}
-.asist-chat{flex:1 1 auto;min-height:0;display:flex}
-.asist-chat .chat{flex:1 1 auto;height:auto;min-height:0;grid-template-columns:minmax(0,1fr)}
-.asist-chat .chat-panel{height:100%}
+.asist-tabs{flex:none;display:flex;gap:2px;align-items:stretch;height:46px;padding:0 20px;background:#fff;border-bottom:1px solid var(--linea)}
+.asist-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:0 14px;font:inherit;font-size:12.5px;color:var(--mute);cursor:pointer;margin-bottom:-1px}
+.asist-tabs button:hover{color:var(--tinta)}
+.asist-tabs button[aria-selected="true"]{color:var(--tinta);border-bottom-color:var(--acento);font-weight:600}
+.asist-cuerpo{flex:1 1 auto;min-height:0;display:flex}
+.asist-cuerpo .chat{flex:1 1 auto;height:auto;min-height:0;grid-template-columns:minmax(0,1fr)}
+.asist-cuerpo .chat-panel{height:100%}
+.asist-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:18px 24px 40px}
 
 
 /* sesión, en la barra lateral */
@@ -2125,7 +2127,7 @@ window.addEventListener("error", function (ev) {
       [["chat", "Chat"], ["tareas", "Tareas y agenda"]].map(function (t) {
         return '<button role="tab" aria-selected="' + (sub === t[0]) + '" data-act="asisttab" data-t="' + t[0] + '">' + t[1] + "</button>";
       }).join("") + "</div>";
-    if (sub === "chat") { S.chat = "asistente"; return '<div class="asist-page">' + pestanas + '<div class="asist-chat">' + vChat(true) + "</div></div>"; }
+    if (sub === "chat") { S.chat = "asistente"; return '<div class="asist-page">' + pestanas + '<div class="asist-cuerpo">' + vChat(true) + "</div></div>"; }
     var per = { dia: "Hoy", semana: "Semana", mes: "Mes" };
     var tareas = TAREAS[S.periodo] || TAREAS.dia;
     var clave = function (idx) { return S.periodo + "-" + idx; };
@@ -2161,7 +2163,7 @@ window.addEventListener("error", function (ev) {
         esc(d.e + " · " + d.h) + '</small></span><span class="kind k-rev">' + esc(d.k) + "</span></div>";
     }).join("");
 
-    return '<div style="padding:20px 24px 44px">' + pestanas + '<div class="sub-barra"><div class="seg-control">' + seg + "</div>" +
+    var cuerpoTareas = '<div class="sub-barra"><div class="seg-control">' + seg + "</div>" +
       '<button class="btn btn-p" data-act="nueva">' + ico("plus", 15) + " Nueva orden</button></div>" +
       '<div class="tiles">' +
       '<div class="tile"><div class="tile-cab"><span class="ico-cuad">' + ico("check", 15) + "</span>Pendientes</div>" +
@@ -2177,7 +2179,8 @@ window.addEventListener("error", function (ev) {
       '<span class="cuenta num">' + tareas.length + "</span></div>" + lista + "</div>" +
       '<div class="pila"><div class="card"><div class="pane-cab"><h2>Necesita tu visto bueno</h2>' +
       '<span class="cuenta num">2</span></div>' + aprobaciones + "</div>" +
-      '<div class="card" style="margin-top:14px"><div class="pane-cab"><h2>Entregado</h2></div>' + entregado + "</div></div></div></div>";
+      '<div class="card" style="margin-top:14px"><div class="pane-cab"><h2>Entregado</h2></div>' + entregado + "</div></div></div>";
+    return '<div class="asist-page">' + pestanas + '<div class="asist-scroll">' + cuerpoTareas + "</div></div>";
   }
 
 
