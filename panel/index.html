@@ -2072,6 +2072,24 @@ html,body{max-width:100%;overflow-x:hidden}
 .msg img{max-width:100%;border-radius:12px;display:block;margin-bottom:6px}
 .msg .adjnota{font-size:10.5px;color:#8A8578;margin-bottom:4px}
 
+
+/* ====== pantalla 9: chat del equipo ====== */
+.chatx{min-height:100vh;display:flex;flex-direction:column;background:#F7F4EF}
+.chatx-hilo{flex:1;padding:8px 16px 14px;display:flex;flex-direction:column;gap:8px}
+.chatx-dia{align-self:center;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#9AA3AC;background:#fff;border:1px solid #EAE5DC;border-radius:999px;padding:4px 12px;margin:6px 0}
+.chatx .msg{max-width:82%}
+.chatx .msg.otro{align-self:flex-start;background:#fff;border:1px solid #EAE5DC;color:#26374F;border-bottom-left-radius:6px}
+.chatx .msg.yo{align-self:flex-end;background:#1F4A3F;color:#F6F3EC;border-bottom-right-radius:6px}
+.chatx .msg .h{font-size:10px;opacity:.65;margin-top:4px}
+.chatx .quien{font-size:10.5px;color:#8A8578;margin:0 0 3px 4px;font-weight:600}
+.chatx .adj{display:flex;align-items:center;gap:10px;background:#F7F4EF;border:1px solid #EAE5DC;border-radius:12px;padding:9px 11px;margin-bottom:6px}
+.chatx .adj .ic{width:32px;height:32px;border-radius:9px;background:#fff;border:1px solid #EAE5DC;display:grid;place-items:center;flex:none}
+.chatx .adj b{display:block;font-size:12px;color:#14284B}
+.chatx .adj span{font-size:10.5px;color:#8A8578}
+.chatx-pie{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom,0px));background:rgba(247,244,239,.97);border-top:1px solid #EFEAE0;padding:10px 16px;z-index:59;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.chatx-pres{font-size:10.5px;color:#1F7A45;display:flex;align-items:center;gap:6px;margin:0 2px 4px}
+.chatx-pres i{width:7px;height:7px;border-radius:50%;background:#16A34A;display:block}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#112A46">
@@ -4349,7 +4367,7 @@ window.addEventListener("error", function (ev) {
     var filas = CHATS.filter(function (c) { return c.id !== "asistente"; }).map(function (c) {
       var msgs = S.mensajes[c.id] || c.msgs || [];
       var ult = msgs[msgs.length - 1] || { t: "" };
-      return '<button class="fila" data-act="mc-abrir" data-c="' + c.id + '"><span class="wa-av2">' + esc(iniChat(c)) + "</span>" +
+      return '<button class="fila" data-act="chatteam-abrir" data-c="' + c.id + '"><span class="wa-av2">' + esc(iniChat(c)) + "</span>" +
         '<div class="cuerpo"><b>' + esc(c.nom) + '</b><div class="sub"><em>' + esc(String(ult.t || "").slice(0, 46)) + "</em></div></div>" +
         (c.noLeidos ? '<span class="badge warn">' + c.noLeidos + "</span>" : '<span class="chev">›</span>') + "</button>";
     }).join("");
@@ -4442,6 +4460,9 @@ window.addEventListener("error", function (ev) {
     window.__lang = S.lang;
     var D = datosApp();
     var secApp = seccionesApp().filter(function (x) { return x.id === S.sec && !(x.id === "chat" && window.__appChat); })[0];
+    if (window.__chatTeam) {
+      return '<div class="appx" style="padding:0 0 76px">' + vChatEquipo() + "</div>" + appTabs("");
+    }
     if (window.__asis) {
       return '<div class="appx" style="padding:0 0 78px">' + vAsistenteApp() + "</div>" + appTabs("");
     }
@@ -4738,6 +4759,35 @@ window.addEventListener("error", function (ev) {
         render();
       });
   };
+  function vChatEquipo() {
+    var en = S.lang === "en";
+    var c = null;
+    for (var i = 0; i < CHATS.length; i++) if (CHATS[i].id === window.__chatTeam) c = CHATS[i];
+    if (!c) { window.__chatTeam = null; return ""; }
+    var msgs = S.mensajes[c.id] || c.msgs || [];
+    var inicial = String(c.nom).split(" ").filter(Boolean).map(function (x) { return x[0]; }).join("").slice(0, 2).toUpperCase();
+    var burbujas = msgs.map(function (m, k) {
+      var mine = m.de === "yo";
+      var prev = msgs[k - 1];
+      var nombre = (!mine && (!prev || prev.de === "yo")) ? '<div class="quien">' + esc(c.nom.split(" ")[0]) + "</div>" : "";
+      var adj = "";
+      if (m.adj && m.adj.length) {
+        adj = m.adj.map(function (a) {
+          return '<div class="adj"><span class="ic">' + fic("acta") + "</span><span><b>" + esc(a.nombre || "file") + "</b><span>" + esc(a.tam || a.tipo || "") + "</span></span></div>";
+        }).join("");
+      }
+      return nombre + '<div class="msg ' + (mine ? "yo" : "otro") + '">' + adj + (m.t ? esc(m.t) : "") +
+        (m.h ? '<div class="h">' + esc(m.h) + "</div>" : "") + "</div>";
+    }).join("");
+    return '<div class="chatx"><header class="hdr"><div style="display:flex;align-items:center;gap:10px;min-width:0">' +
+      '<button class="wa-volver" data-act="chatteam-volver" aria-label="' + (en ? "Back" : "Volver") + '" style="width:38px;height:38px">‹</button>' +
+      '<div style="min-width:0"><p class="k" style="margin:0">' + esc(c.sub) + '</p><h1 class="t" style="font-size:20px;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(c.nom) + "</h1></div></div>" +
+      '<div class="hdr-acc"><span class="wa-av2" style="width:38px;height:38px">' + esc(inicial) + "</span></div></header>" +
+      '<div class="chatx-hilo" id="chatxHilo"><div class="chatx-dia">' + (en ? "Today" : "Hoy") + "</div>" + (burbujas || '<div class="m-empty">' + (en ? "No messages yet." : "Sin mensajes.") + "</div>") + "</div>" +
+      '<div class="chatx-pie"><div class="chatx-pres"><i></i>' + (en ? esc(c.nom.split(" ")[0]) + " is online" : esc(c.nom.split(" ")[0]) + " está activo") + "</div>" +
+      '<div class="asist-caja"><textarea id="chatxTxt" rows="1" placeholder="' + (en ? "Message " + esc(c.nom.split(" ")[0]) + "…" : "Escribe a " + esc(c.nom.split(" ")[0]) + "…") + '"></textarea>' +
+      '<button class="r" data-act="chatteam-enviar" aria-label="' + (en ? "Send" : "Enviar") + '">' + fic("send") + "</button></div></div></div>";
+  }
   function appInicio(D) {
     var en = S.lang === "en";
     var t = D.tareas || {}, abiertas = t.abiertas || [], hechas = t.hechas || [];
@@ -6416,6 +6466,28 @@ window.addEventListener("error", function (ev) {
     if (act === "app-informe") { e.preventDefault(); window.__appTab = "informe"; render(); return; }
     if (act === "app-tareas") { e.preventDefault(); S.sec = "tareas"; window.__appTab = "inicio"; render(); return; }
     if (act === "app-chat") { e.preventDefault(); window.__asis = true; render(); return; }
+    if (act === "chatteam-abrir") {
+      e.preventDefault();
+      window.__chatTeam = el.dataset.c;
+      var ch = CHATS.filter(function (x) { return x.id === el.dataset.c; })[0];
+      if (ch) ch.noLeidos = 0;
+      render();
+      setTimeout(function () { var h = document.getElementById("chatxHilo"); if (h) h.scrollTop = h.scrollHeight; }, 80);
+      return;
+    }
+    if (act === "chatteam-volver") { e.preventDefault(); window.__chatTeam = null; render(); return; }
+    if (act === "chatteam-enviar") {
+      e.preventDefault();
+      var ta = document.getElementById("chatxTxt");
+      var v = ta ? String(ta.value || "").trim() : "";
+      if (!v) return;
+      S.mensajes[window.__chatTeam] = S.mensajes[window.__chatTeam] || [];
+      S.mensajes[window.__chatTeam].push({ de: "yo", t: v, h: S.lang === "en" ? "now" : "ahora" });
+      if (ta) ta.value = "";
+      render();
+      setTimeout(function () { var h = document.getElementById("chatxHilo"); if (h) h.scrollTop = h.scrollHeight; }, 80);
+      return;
+    }
     if (act === "asis-cerrar") { e.preventDefault(); window.__asis = false; render(); return; }
     if (act === "asis-nueva") { e.preventDefault(); S.mensajes.asistente = []; render(); return; }
     if (act === "asis-enviar") {
