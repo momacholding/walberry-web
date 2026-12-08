@@ -1226,6 +1226,11 @@ td.r,th.r{text-align:right}
 
 
 /* hoja de cuenta en la app */
+.app-seccion{direction:ltr}
+.app-seccion table{max-width:100%}
+.app-seccion .card,.app-seccion .panel{border-radius:14px}
+.app-seccion .toolbar h1{font-size:18px}
+@media (max-width:640px){.app-seccion .kpis{grid-template-columns:1fr 1fr}.app-seccion .ficha-grid{grid-template-columns:1fr 1fr}}
 .hoja-capa{position:fixed;inset:0;background:rgba(9,16,26,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:200;display:flex;align-items:flex-end;animation:capaIn .16s ease-out}
 .hoja{width:100%;background:#fff;border-radius:20px 20px 0 0;padding:10px 10px calc(18px + env(safe-area-inset-bottom,0px));max-height:86vh;overflow:auto;animation:hojaIn .2s cubic-bezier(.2,.8,.25,1);display:flex;flex-direction:column}
 .hoja .c-cab{border-bottom:1px solid var(--linea2)}
@@ -3367,19 +3372,58 @@ window.addEventListener("error", function (ev) {
   }
   function appGraba() { return ['holding', 'owner', 'direccion', 'colaborador'].indexOf(appRol()) >= 0; }
 
+  var SECCIONES_APP = [
+    { id: "tareas", t: "Tareas", e: "Tasks", i: "✓" },
+    { id: "grabaciones", t: "Actas", e: "Minutes", i: "≡" },
+    { id: "informe", t: "Informe", e: "Report", i: "↗" },
+    { id: "chat", t: "Chat del equipo", e: "Team chat", i: "✉" },
+    { id: "datainfo", t: "Data info", e: "Company data", i: "▤" },
+    { id: "trabajos", t: "Trabajos", e: "Work", i: "◈" },
+    { id: "finanzas", t: "Finanzas", e: "Finance", i: "€" },
+    { id: "conexiones", t: "Red del equipo", e: "Team network", i: "◎" },
+    { id: "herramientas", t: "Herramientas", e: "Tools", i: "◆" },
+    { id: "usuarios", t: "Usuarios", e: "People", i: "☺" },
+    { id: "auditoria", t: "Auditoría", e: "Audit log", i: "▦" },
+    { id: "vistas", t: "Vistas por rol", e: "Role views", i: "◫" },
+    { id: "modelo", t: "Modelo", e: "Model", i: "◇" }
+  ];
+  function seccionesApp() {
+    var mods = (ROLES[appRol()] || ROLES.colaborador).mods;
+    return SECCIONES_APP.filter(function (x) {
+      if (x.id === "chat") return mods.indexOf("chat") >= 0;
+      if (x.id === "vistas") return mods.indexOf("vistas") >= 0;
+      return mods.indexOf(x.id) >= 0;
+    });
+  }
+  function vistaApp(id) {
+    switch (id) {
+      case "usuarios": return vUsuarios();
+      case "grabaciones": return vGrabaciones();
+      case "datainfo": return vData();
+      case "trabajos": return vTrabajos();
+      case "finanzas": return vFin();
+      case "vistas": return vVistas();
+      case "tareas": return vTareas();
+      case "auditoria": return vAuditoria();
+      case "informe": return vInforme();
+      case "conexiones": return vConexiones();
+      case "herramientas": return vHerramientas();
+      case "modelo": return vModelo();
+      case "chat": return '<div style="min-height:60vh">' + vChat() + "</div>";
+      default: return "";
+    }
+  }
+
+  window.__irSeccion = function (sec) { try { window.__appMas = false; S.sec = sec; render(); } catch (e) {} };
   function vApp() {
     var D = datosApp();
-    if (S.sec === "herramientas") {
+    var secApp = seccionesApp().filter(function (x) { return x.id === S.sec && !(x.id === "chat" && window.__appChat); })[0];
+    if (secApp) {
+      var en2 = S.lang === "en";
       return '<div class="appx" style="padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))">' +
-        '<div class="appx-cab" style="padding-bottom:8px"><button class="ico" data-act="app-herr-volver" aria-label="Volver" style="border:1px solid #e6e1d5">←</button>' +
-        '<div><h1>Herramientas</h1><div class="m">Tus skills del día a día</div></div></div>' +
-        '<div class="appx-cuerpo">' + vHerramientas() + "</div></div>";
-    }
-    if (S.sec === "conexiones") {
-      return '<div class="appx" style="padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))">' +
-        '<div class="appx-cab" style="padding-bottom:8px"><button class="ico" data-act="app-red-volver" aria-label="Volver" style="border:1px solid #e6e1d5">←</button>' +
-        '<div><h1>Red del equipo</h1><div class="m">Quién trabaja con quién</div></div></div>' +
-        '<div class="appx-cuerpo">' + vConexiones() + "</div></div>";
+        '<div class="appx-cab" style="padding-bottom:8px"><button class="ico" data-act="app-sec-volver" aria-label="Volver" style="border:1px solid #e6e1d5">←</button>' +
+        '<div><h1>' + esc(en2 ? secApp.e : secApp.t) + '</h1><div class="m">' + esc((D.me && D.me.nombre) || 'Walberry') + '</div></div></div>' +
+        '<div class="appx-cuerpo app-seccion">' + vistaApp(S.sec) + '</div></div>';
     }
     if (window.__appChat) {
       var nom0 = (D.me && D.me.nombre) || '';
@@ -3391,7 +3435,8 @@ window.addEventListener("error", function (ev) {
     if (!appPuede(S.appTab === 'actas' ? 'grabaciones' : S.appTab === 'informe' ? 'informe' : 'main')) S.appTab = 'inicio';
     if (!window.__appTab) window.__appTab = 'inicio';
     var tab = window.__appTab;
-    var cuerpo = tab === 'inicio' ? appInicio(D) : tab === 'actas' ? appActas(D) : tab === 'informe' ? appInforme(D) : appPerfil(D);
+    if (tab === 'mas') { window.__appMas = true; tab = 'inicio'; }
+    var cuerpo = tab === 'inicio' ? appInicio(D) : tab === 'actas' ? appActas(D) : tab === 'asistente' ? appInicio(D) : appPerfil(D);
     var nombre = (D.me && D.me.nombre) || 'Walberry';
     var ini = String(nombre).split(' ').filter(Boolean).map(function (p) { return p[0]; }).join('').slice(0, 2).toUpperCase();
     var locales = { es: 'es-ES', en: 'en-GB', ar: 'ar', zh: 'zh-CN' };
@@ -3400,7 +3445,7 @@ window.addEventListener("error", function (ev) {
       '<div class="appx-cab"><span class="av">' + esc(ini) + '</span><div><h1>' + esc(nombre.split(' ')[0]) + '</h1><div class="m">' + esc(hoy) + '</div></div>' +
       '<div class="der"><a class="ico" href="#" data-act="app-chat" aria-label="Asistente">✉</a>' +
       '<a class="ico" href="#" data-act="app-cuenta" aria-label="Cuenta">⚙</a></div></div>' +
-      '<div class="appx-cuerpo">' + cuerpo + '</div><input id="camara" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">' + appTabs(tab) +
+      '<div class="appx-cuerpo">' + cuerpo + '</div>' + hojaSecciones() + '<input id="camara" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">' + appTabs(tab) +
       (window.__menu === "cuenta" ? '<div class="hoja-capa" data-act="menu-cerrar"><div class="hoja" data-act="menu-nada"><div class="hoja-asa"></div>' + panelCuenta() + "</div></div>" : "") + '</div>';
   }
 
@@ -3514,13 +3559,30 @@ window.addEventListener("error", function (ev) {
     var b = function (id, ico, txt) {
       return '<button class="' + (tab === id ? 'on' : '') + '" data-act="app-tab" data-t="' + id + '"><i>' + ico + '</i>' + txt + '</button>';
     };
-    return '<div class="appx-tabs">' + b('inicio', '⌂', 'Inicio') +
-      (appPuede('grabaciones') ? b('actas', '≡', 'Actas') : '') +
-      (appGraba() ? '<button class="appx-rec" data-act="grabar" aria-label="Grabar">●</button>' : '') +
-      (appPuede('informe') ? b('informe', '↗', 'Informe') : '') +
-      b('perfil', '☺', 'Perfil') + '</div>';
+    var en = S.lang === "en";
+    return '<div class="appx-tabs">' + b('inicio', '⌂', en ? 'Home' : 'Inicio') +
+      (appPuede('grabaciones') ? b('actas', '≡', en ? 'Minutes' : 'Actas') : '') +
+      (appGraba() ? '<button class="appx-rec" data-act="grabar" aria-label="' + (en ? 'Record' : 'Grabar') + '">●</button>' : '') +
+      (appPuede('chat') ? b('asistente', '✉', en ? 'Assistant' : 'Asistente') : '') +
+      b('mas', '☰', en ? 'More' : 'Más') + '</div>';
   }
 
+  function hojaSecciones() {
+    if (window.__appMas !== true) return "";
+    var en = S.lang === "en";
+    var lista = seccionesApp().map(function (x) {
+      return '<button type="button" class="opt" data-act="app-ir" data-s="' + x.id + '"><span class="flag">' + x.i + "</span>" +
+        '<span class="opt-t">' + esc(en ? x.e : x.t) + "</span></button>";
+    }).join("");
+    return '<div class="hoja-capa" data-act="app-mas-cerrar"><div class="hoja" data-act="menu-nada"><div class="hoja-asa"></div>' +
+      '<div class="c-cab"><span class="av lg">' + esc(String((window.__SEED && window.__SEED.__yo && window.__SEED.__yo.nombre) || "W").slice(0, 1)) + "</span>" +
+      '<div><b>' + esc((window.__SEED && window.__SEED.__yo && window.__SEED.__yo.nombre) || "Walberry") + "</b>" +
+      '<span class="m">' + esc((window.__SEED && window.__SEED.__yo && window.__SEED.__yo.rol) || "") + "</span></div></div>" +
+      '<div class="c-sec">' + (en ? "Sections" : "Secciones") + "</div>" + lista +
+      '<div class="c-sec">' + (en ? "Account" : "Cuenta") + "</div>" +
+      '<button type="button" class="opt" data-act="app-cuenta"><span class="flag">⚙</span><span class="opt-t">' + (en ? "Account and security" : "Cuenta y seguridad") + "</span></button>" +
+      '<div class="c-pie"><button type="button" class="opt salir" data-act="salir">' + (en ? "Sign out" : "Salir") + "</button></div></div></div>";
+  }
   function hojaActa(id) {
     var tk = null; try { tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {}
     fetch((window.__API || '') + '/api/actas/' + id, { headers: { 'Authorization': 'Bearer ' + tk } })
@@ -4377,7 +4439,7 @@ window.addEventListener("error", function (ev) {
     var destino = mapa[q.get('sec') || ''] || mapa[h] || null;
     var aplicar = function () { if (destino && S.sec !== destino) { S.sec = destino; render(); } };
     if (destino) { setTimeout(aplicar, 200); setTimeout(aplicar, 800); setTimeout(aplicar, 1600); }
-    else if (comoApp) setTimeout(function () { if (S.sec === 'chat') { S.sec = 'main'; render(); } }, 300);
+    else if (comoApp) setTimeout(function () { S.sec = 'main'; window.__appChat = false; window.__appMas = false; render(); }, 260);
     window.addEventListener('hashchange', function () {
       var k = String(location.hash || '').replace('#', '');
       if (mapa[k]) { S.sec = mapa[k]; render(); }
@@ -4905,12 +4967,22 @@ window.addEventListener("error", function (ev) {
     if (!el) return;
     var act = el.getAttribute("data-act");
     if (act === "grabar") { e.preventDefault(); return grabarReunion(); }
-    if (act === "app-tab") { e.preventDefault(); window.__appTab = el.dataset.t; render(); return; }
+    if (act === "app-tab") {
+      e.preventDefault();
+      var t = el.dataset.t;
+      if (t === "asistente") { S.sec = "chat"; window.__appChat = true; window.__appTab = "asistente"; render(); return; }
+      S.sec = "main"; window.__appChat = false;
+      window.__appTab = (t === "mas") ? "mas" : t;
+      render(); return;
+    }
     if (act === "app-actas") { e.preventDefault(); window.__appTab = "actas"; render(); return; }
     if (act === "app-informe") { e.preventDefault(); window.__appTab = "informe"; render(); return; }
     if (act === "app-tareas") { e.preventDefault(); S.sec = "tareas"; window.__appTab = "inicio"; render(); return; }
     if (act === "app-chat") { e.preventDefault(); window.__appChat = true; render(); return; }
-    if (act === "app-chat-volver") { e.preventDefault(); window.__appChat = false; render(); return; }
+    if (act === "app-ir") { e.preventDefault(); window.__appMas = false; window.__appTab = "inicio"; S.sec = el.dataset.s; render(); return; }
+    if (act === "app-mas-cerrar") { e.preventDefault(); window.__appMas = false; render(); return; }
+    if (act === "app-sec-volver") { e.preventDefault(); S.sec = "main"; render(); return; }
+    if (act === "app-chat-volver") { e.preventDefault(); window.__appChat = false; S.sec = "main"; render(); return; }
     if (act === "app-ver") { e.preventDefault(); return hojaActa(el.dataset.id); }
     if (act === "app-cuenta") { e.preventDefault(); window.__menu = "cuenta"; render(); return; }
     if (act === "menu-cerrar") { window.__menu = null; render(); return; }
