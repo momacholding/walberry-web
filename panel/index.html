@@ -1105,6 +1105,40 @@ td.r,th.r{text-align:right}
 .wa-menu svg{width:19px;height:19px}
 
 
+
+
+/* ---------- app: secciones con el mismo idioma ---------- */
+.app-seccion .card{border:0;border-radius:24px;box-shadow:0 12px 28px rgba(17,42,70,.07);margin:0 18px 14px;background:#fff;overflow:hidden}
+.app-seccion .card .cabe,.app-seccion .card .cuerpo{padding:16px 18px}
+.app-seccion .card .cabe{border-bottom:1px solid #F4F1E9}
+.app-seccion .card h2,.app-seccion .card h3{font-size:14.5px;letter-spacing:-.01em;color:#112A46}
+.app-seccion .tabla{font-size:11.5px}
+.app-seccion .tabla th{font-size:9.5px;letter-spacing:.1em}
+.app-seccion .kpis{gap:10px}
+.app-seccion .kpi{background:#fff;border-radius:20px;box-shadow:0 12px 28px rgba(17,42,70,.06);padding:16px}
+.app-seccion .herr-grid{grid-template-columns:1fr}
+.app-seccion .red,.app-seccion .red-caja{grid-template-columns:1fr !important}
+.app-seccion .m-sec,.app-seccion .wa-sec{margin-left:0;margin-right:0}
+.app-seccion .wa-sec{display:none}
+.app-seccion .appx-lista{padding:0}
+.app-seccion .m-row,.app-seccion .cd-lista{margin-left:0;margin-right:0}
+.app-seccion .m-empty{margin:0 0 14px}
+.wa-sec{margin:22px 18px 10px}
+
+/* ---------- app: piezas comunes ---------- */
+.cd-lista{background:#fff;border-radius:24px;box-shadow:0 12px 28px rgba(17,42,70,.06);margin:0 18px 14px;overflow:hidden}
+.cd-lista .rw{display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid #F4F1E9;background:#fff;width:100%;text-align:left;border-left:0;border-right:0;border-top:0;font:inherit;cursor:pointer}
+.cd-lista .rw:last-child{border-bottom:0}
+.cd-lista .rw .t{flex:1;min-width:0}
+.cd-lista .rw b{display:block;font-size:13.5px;color:#112A46;font-weight:600;line-height:1.3}
+.cd-lista .rw small{display:block;font-size:11.5px;color:#8A8578;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-lista .rw .fin{font-size:13px;color:#112A46;font-weight:700;white-space:nowrap}
+.cd-lista .rw .chev{color:#D8D2C6;font-size:17px}
+.wa-volver{width:40px;height:40px;border-radius:50%;border:1px solid #EFEAE2;background:#fff;display:grid;place-items:center;font-size:17px;color:#112A46;cursor:pointer;flex:none}
+.wa-check{width:28px;height:28px;border-radius:50%;border:1.8px solid #DDD8CC;background:#fff;flex:none;cursor:pointer}
+.wa-check:active{background:#1F4A3F;border-color:#1F4A3F}
+.wa-av2{width:40px;height:40px;border-radius:50%;background:#F1EDE3;color:#112A46;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+
 /* ---------- app: piel wellness (crema + tarjetas) ---------- */
 .appx{background:#F6F3EC;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .wa-top{padding:16px 20px 0;display:flex;align-items:center;gap:12px}
@@ -3523,6 +3557,21 @@ window.addEventListener("error", function (ev) {
   function mCab(titulo, sub, accion) {
     return '<div class="wm-cab"><div style="flex:1"><h2>' + esc(titulo) + "</h2>" + (sub ? '<div class="n">' + esc(sub) + "</div>" : "") + "</div>" + (accion || "") + "</div>";
   }
+  function waHead(kicker, titulo, opts) {
+    opts = opts || {};
+    var derecha = opts.volver
+      ? '<button class="wa-volver" data-act="app-sec-volver" aria-label="Volver">‹</button>'
+      : (opts.accion || "");
+    return '<div class="wa-top"><div class="wa-hello"><div class="h">' + esc(kicker) + '</div><div class="n">' + esc(titulo) + "</div></div>" + derecha + "</div>";
+  }
+  function cabSec(k, t, o) { return window.__seccionActual ? "" : waHead(k, t, o); }
+  function waRow(o) {
+    var etiqueta = '<div class="t"><b>' + esc(o.t) + "</b>" + (o.s ? "<small>" + esc(o.s) + "</small>" : "") + "</div>";
+    var derecha = o.fin ? '<span class="fin">' + esc(o.fin) + "</span>" : (o.chev ? '<span class="chev">›</span>' : "");
+    if (o.check) return '<div class="rw"><button class="wa-check" data-act="' + o.act + '" data-id="' + o.id + '" aria-label="' + esc(o.t) + '"></button>' + etiqueta + derecha + "</div>";
+    if (o.act) return '<button class="rw" data-act="' + o.act + '"' + (o.id ? ' data-id="' + o.id + '"' : "") + ">" + etiqueta + derecha + "</button>";
+    return '<div class="rw">' + etiqueta + derecha + "</div>";
+  }
   function mChip(t) { return '<span class="m-chip">' + esc(t) + "</span>"; }
   function mVacio(t) { return '<div class="m-empty">' + esc(t) + "</div>"; }
   function fechaCorta(iso) {
@@ -3539,23 +3588,19 @@ window.addEventListener("error", function (ev) {
     if (!A.datos) return '<div class="m-empty"><span class="girando"></span></div>';
     var en = S.lang === "en";
     var ab = A.datos.abiertas || [], he = A.datos.hechas || [], rec = A.datos.recordatorios || [];
-    var fila = function (t) {
-      var venc = t.vence ? fechaCorta(t.vence) : (t.fecha || "");
-      return '<div class="m-row"><button class="m-chk" data-act="mt-marcar" data-id="' + t.id + '" aria-label="' + (en ? "Mark done" : "Marcar hecha") + '"></button>' +
-        '<div class="t"><b>' + esc(t.titulo) + "</b><small>" + esc(venc) + (t.detalle ? " · " + esc(String(t.detalle).slice(0, 40)) : "") + "</small></div>" +
-        (t.prioridad === "alta" ? '<span class="m-chip al">' + (en ? "high" : "alta") + "</span>" : "") + "</div>";
-    };
-    return '<div class="wa-top"><button class="wa-menu" data-act="app-menu" aria-label="Menú">' + NAVI.menu + '</button>' +
-      '<div class="der"><button class="wa-menu" data-act="mt-recargar" aria-label="Actualizar">' + NAVI.refresh + '</button></div></div>' +
-      '<h1 class="wa-h1">' + (en ? "Tasks" : "Tareas") + '</h1>' +
-      '<div class="wa-sub"><span><b>' + ab.length + "</b> " + (en ? "open" : "abiertas") + "</span><span>·</span><span><b>" + he.length + "</b> " + (en ? "done" : "hechas") + "</span></div>" +
-      '<div class="m-sec">' + (en ? "Open" : "Abiertas") + "</div>" + (ab.length ? ab.map(fila).join("") : mVacio(en ? "Nothing pending." : "Nada pendiente.")) +
-      (rec.length ? '<div class="m-sec">' + (en ? "Reminders" : "Recordatorios") + "</div>" +
-        rec.filter(function (r) { return r.estado !== "hecho"; }).map(function (r) {
-          return '<div class="m-row"><span class="m-dot"></span><div class="t"><b>' + esc(r.texto) + "</b><small>" + esc(r.vence ? fechaCorta(r.vence) : "") + "</small></div></div>";
-        }).join("") : "") +
-      (he.length ? '<div class="m-sec">' + (en ? "Done" : "Hechas") + "</div>" +
-        he.slice(0, 8).map(function (t) { return '<div class="m-row hecha"><span class="m-dot ok"></span><div class="t"><b>' + esc(t.titulo) + "</b></div></div>"; }).join("") : "");
+    var abiertas = ab.map(function (t) {
+      return waRow({ t: t.titulo, s: (t.vence ? fechaCorta(t.vence) + " · " : "") + (t.detalle ? String(t.detalle).slice(0, 34) : ""), check: true, act: "mt-marcar", id: t.id });
+    }).join("");
+    var records = rec.filter(function (r) { return r.estado !== "hecho"; }).map(function (r) {
+      return waRow({ t: r.texto, s: r.vence ? fechaCorta(r.vence) : "" });
+    }).join("");
+    var hechas = he.slice(0, 6).map(function (t) { return waRow({ t: t.titulo, s: en ? "done" : "hecha" }); }).join("");
+    return cabSec(en ? "What is pending" : "Lo que queda", en ? "Tasks" : "Tareas", { accion: '<button class="wa-volver" data-act="mt-recargar" aria-label="' + (en ? "Refresh" : "Actualizar") + '">↻</button>' }) +
+      '<div class="cd" style="margin-top:0"><div class="tres"><div><b>' + ab.length + "</b><span>" + (en ? "Open" : "Abiertas") + "</span></div>" +
+      "<div><b>" + he.length + "</b><span>" + (en ? "Done" : "Hechas") + "</span></div><div><b>" + rec.length + "</b><span>" + (en ? "Reminders" : "Avisos") + "</span></div></div></div>" +
+      '<div class="wa-sec">' + (en ? "Open" : "Abiertas") + "</div>" + (abiertas ? '<div class="cd-lista">' + abiertas + "</div>" : '<div class="m-empty">' + (en ? "Nothing pending." : "Nada pendiente.") + "</div>") +
+      (records ? '<div class="wa-sec">' + (en ? "Reminders" : "Recordatorios") + '</div><div class="cd-lista">' + records + "</div>" : "") +
+      (hechas ? '<div class="wa-sec">' + (en ? "Done" : "Hechas") + '</div><div class="cd-lista">' + hechas + "</div>" : "");
   }
 
   function appFin() {
@@ -3584,13 +3629,14 @@ window.addEventListener("error", function (ev) {
     if (!G.datos && !G.c) { G.c = true; pedir("/api/conexiones").then(function (d) { G.datos = (d && d.personas) || []; G.c = false; render(); }); }
     if (!G.datos) return '<div class="m-empty"><span class="girando"></span></div>';
     var en = S.lang === "en";
-    var lista = G.datos;
-    return mCab(en ? "People" : "Usuarios", lista.length + (en ? " people" : " personas")) +
-      (lista.length ? lista.map(function (p) {
-        var ini = String(p.nombre || p.email || "?").split(" ").filter(Boolean).map(function (x) { return x[0]; }).join("").slice(0, 2).toUpperCase();
-        return '<div class="m-row"><span class="m-av">' + esc(ini) + '</span><div class="t"><b>' + esc(p.nombre || p.email) + "</b><small>" +
-          esc(p.email || "") + (p.sociedad ? " · " + esc(p.sociedad) : "") + "</small></div>" + mChip(p.rol || "") + "</div>";
-      }).join("") : mVacio(en ? "No people to show." : "Sin personas."));
+    var filas = G.datos.map(function (p) {
+      var ini = String(p.nombre || "?").split(" ").filter(Boolean).map(function (x) { return x[0]; }).join("").slice(0, 2).toUpperCase();
+      return '<div class="rw"><span class="wa-av2">' + esc(ini) + '</span><div class="t"><b>' + esc(p.nombre) + "</b><small>" +
+        esc((p.rol || "") + (p.sociedad && p.sociedad !== "—" ? " · " + p.sociedad : "")) + "</small></div>" +
+        '<span class="m-chip">' + esc(p.activo ? (en ? "active" : "activo") : p.hace) + "</span></div>";
+    }).join("");
+    return cabSec(en ? "Your team" : "Tu equipo", en ? "People" : "Usuarios", {}) +
+      (filas ? '<div class="cd-lista">' + filas + "</div>" : '<div class="m-empty">' + (en ? "No people." : "Sin personas.") + "</div>");
   }
 
   function appData() {
@@ -3598,13 +3644,11 @@ window.addEventListener("error", function (ev) {
     if (!D.lista && !D.c) { D.c = true; pedir("/api/empresas").then(function (d) { D.lista = (d && d.empresas) || []; D.c = false; render(); }); }
     if (!D.lista) return '<div class="m-empty"><span class="girando"></span></div>';
     var en = S.lang === "en";
-    return mCab(en ? "Company data" : "Data info", D.lista.length + (en ? " companies" : " sociedades")) +
-      D.lista.map(function (e) {
-        return '<button class="m-row" data-act="md-emp" data-id="' + e.id + '" style="width:100%;text-align:left;cursor:pointer">' +
-          '<span class="m-av">' + esc(String(e.nombre).slice(0, 2).toUpperCase()) + '</span>' +
-          '<div class="t"><b>' + esc(e.nombre) + "</b><small>" + esc(e.sector || "") + " · " + esc(e.sede || "") + "</small></div>" +
-          mChip((e.docs || 0) + " docs") + "</button>";
-      }).join("");
+    var filas = D.lista.map(function (e) {
+      return waRow({ t: e.nombre, s: (e.sector || "") + " · " + (e.sede || ""), fin: (e.docs || 0) + " docs", act: "md-emp", id: e.id, chev: true });
+    }).join("");
+    return cabSec(en ? "The group" : "El grupo", en ? "Company data" : "Sociedades", {}) +
+      (filas ? '<div class="cd-lista">' + filas + "</div>" : '<div class="m-empty">' + (en ? "No companies." : "Sin sociedades.") + "</div>");
   }
 
   function appAuditoria() {
@@ -3612,38 +3656,41 @@ window.addEventListener("error", function (ev) {
     if (!A.lista && !A.c) { A.c = true; pedir("/api/admin/auditoria").then(function (d) { A.lista = Array.isArray(d) ? d : (d && d.eventos) || []; A.c = false; render(); }); }
     if (!A.lista) return '<div class="m-empty"><span class="girando"></span></div>';
     var en = S.lang === "en";
-    var nombres = { acceso: en ? "Signed in" : "Entró", acceso_fallido: en ? "Failed sign-in" : "Acceso fallido", firma_documento: en ? "Signed a document" : "Firmó un documento",
-      herramienta_alta: en ? "Enabled a tool" : "Activó herramienta", herramienta_baja: en ? "Disabled a tool" : "Desactivó herramienta",
-      empresa_editar: en ? "Edited a company" : "Editó una empresa", empresa_doc_subir: en ? "Uploaded a document" : "Subió un documento",
-      tarea: en ? "Task update" : "Cambio de tarea", datos: en ? "Data export" : "Exportación", perfil_nombre: en ? "Name change" : "Cambio de nombre" };
-    return mCab(en ? "Audit log" : "Auditoría", A.lista.length + (en ? " events" : " eventos")) +
-      A.lista.slice(0, 40).map(function (x) {
-        return '<div class="m-row"><span class="m-dot"></span><div class="t"><b>' + esc(nombres[x.accion] || x.accion) + "</b>" +
-          "<small>" + esc(String(x.email || "").split("@")[0]) + " · " + esc(String(x.creado).slice(11, 16)) + " " + esc(fechaCorta(x.creado)) + "</small></div></div>";
-      }).join("");
+    var nombres = { acceso: en ? "Signed in" : "Entró al panel", acceso_fallido: en ? "Failed sign-in" : "Acceso fallido",
+      firma_documento: en ? "Signed a document" : "Firmó un documento", herramienta_alta: en ? "Enabled a tool" : "Activó una herramienta",
+      herramienta_baja: en ? "Disabled a tool" : "Desactivó una herramienta", empresa_editar: en ? "Edited a company" : "Editó una ficha",
+      empresa_doc_subir: en ? "Uploaded a document" : "Subió un documento", tarea: en ? "Task update" : "Cambió una tarea",
+      datos: en ? "Data export" : "Exportó sus datos", perfil_nombre: en ? "Name change" : "Cambió su nombre" };
+    var filas = A.lista.slice(0, 40).map(function (x) {
+      return '<div class="rw"><div class="t"><b>' + esc(nombres[x.accion] || x.accion) + "</b><small>" +
+        esc(String(x.email || "").split("@")[0]) + " · " + esc(String(x.creado).slice(11, 16)) + " · " + esc(fechaCorta(x.creado)) + "</small></div></div>";
+    }).join("");
+    return cabSec(en ? "Everything recorded" : "Todo queda registrado", en ? "Activity" : "Actividad", {}) +
+      (filas ? '<div class="cd-lista">' + filas + "</div>" : '<div class="m-empty">—</div>');
   }
 
   function appChatLista() {
     var en = S.lang === "en";
-    return mCab(en ? "Team chat" : "Chat del equipo", (CHATS.length - 1) + (en ? " conversations" : " conversaciones")) +
-      CHATS.filter(function (c) { return c.id !== "asistente"; }).map(function (c) {
-        var msgs = S.mensajes[c.id] || c.msgs || [];
-        var ult = msgs[msgs.length - 1] || { t: "" };
-        return '<button class="m-row" data-act="mc-abrir" data-c="' + c.id + '" style="width:100%;text-align:left;cursor:pointer">' +
-          '<span class="m-av">' + esc(iniChat(c)) + '</span><div class="t"><b>' + esc(c.nom) + "</b><small>" + esc(String(ult.t || "").slice(0, 44)) + "</small></div>" +
-          (c.noLeidos ? '<span class="m-chip al">' + c.noLeidos + "</span>" : "") + "</button>";
-      }).join("");
+    var filas = CHATS.filter(function (c) { return c.id !== "asistente"; }).map(function (c) {
+      var msgs = S.mensajes[c.id] || c.msgs || [];
+      var ult = msgs[msgs.length - 1] || { t: "" };
+      return '<button class="rw" data-act="mc-abrir" data-c="' + c.id + '"><span class="wa-av2">' + esc(iniChat(c)) + "</span>" +
+        '<div class="t"><b>' + esc(c.nom) + "</b><small>" + esc(String(ult.t || "").slice(0, 46)) + "</small></div>" +
+        (c.noLeidos ? '<span class="m-chip al">' + c.noLeidos + "</span>" : '<span class="chev">›</span>') + "</button>";
+    }).join("");
+    return cabSec(en ? "The team" : "El equipo", en ? "Chat" : "Chat", {}) + '<div class="cd-lista">' + filas + "</div>";
   }
 
   function appVistasApp() {
     var en = S.lang === "en";
-    var nombres = { holding: "CEO del grupo", owner: "CEO de empresa", finanzas: "Finanzas", direccion: "Dirección", colaborador: "Colaborador", auditor: "Auditor" };
-    return mCab(en ? "Role views" : "Vistas por rol", en ? "What each role opens" : "Qué abre cada rol") +
-      Object.keys(ROLES).map(function (k) {
-        var mods = ROLES[k].mods || [];
-        return '<div class="m-card" style="margin-bottom:8px"><b style="font-size:13.5px">' + esc(nombres[k] || k) + "</b>" +
-          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' + mods.map(function (m) { return mChip(m); }).join("") + "</div></div>";
-      }).join("");
+    var nombres = { holding: en ? "Group CEO" : "CEO del grupo", owner: en ? "Company CEO" : "CEO de empresa", finanzas: en ? "Finance" : "Finanzas",
+      direccion: en ? "Management" : "Dirección", colaborador: en ? "Team member" : "Colaborador", auditor: en ? "Auditor" : "Auditor" };
+    var tarjetas = Object.keys(ROLES).map(function (k) {
+      var mods = ROLES[k].mods || [];
+      return '<div class="cd" style="margin:0 18px 12px;padding:16px"><b style="font-size:14px;color:#112A46">' + esc(nombres[k] || k) + "</b>" +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' + mods.map(function (m) { return '<span class="m-chip">' + esc(m) + "</span>"; }).join("") + "</div></div>";
+    }).join("");
+    return cabSec(en ? "Who sees what" : "Quién ve qué", en ? "Role views" : "Vistas por rol", {}) + tarjetas;
   }
 
   function appModeloApp() {
@@ -3659,9 +3706,9 @@ window.addEventListener("error", function (ev) {
       ["Los roles deciden", "El CEO conecta y aprueba; Finanzas ve cifras; Dirección lee; Auditor solo lee."],
       ["Todo queda auditado", "Accesos, cambios, firmas y exportaciones se registran."]
     ];
-    return mCab(en ? "Model" : "Modelo", en ? "How the system is built" : "Cómo está montado el sistema") +
-      puntos.map(function (p) { return '<div class="m-card" style="margin-bottom:8px"><b style="font-size:13.5px">' + esc(p[0]) + "</b>" +
-        '<div style="font-size:12.5px;color:#5C6B78;margin-top:4px;line-height:1.5">' + esc(p[1]) + "</div></div>"; }).join("");
+    return cabSec(en ? "How it works" : "Cómo funciona", en ? "The model" : "El modelo", {}) +
+      puntos.map(function (p) { return '<div class="cd" style="margin:0 18px 12px"><b style="font-size:14px;color:#112A46">' + esc(p[0]) + "</b>" +
+        '<div style="font-size:12.5px;color:#5C6B78;margin-top:6px;line-height:1.55">' + esc(p[1]) + "</div></div>"; }).join("");
   }
 
   function vistaApp(id) {
@@ -3690,9 +3737,8 @@ window.addEventListener("error", function (ev) {
     if (secApp) {
       var en2 = S.lang === "en";
       return '<div class="appx" style="padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))">' +
-        '<div class="appx-cab" style="padding-bottom:8px"><button class="ico" data-act="app-sec-volver" aria-label="Volver" style="border:1px solid #e6e1d5">←</button>' +
-        '<div><h1>' + esc(en2 ? secApp.e : secApp.t) + '</h1><div class="m">' + esc((D.me && D.me.nombre) || 'Walberry') + '</div></div></div>' +
-        '<div class="appx-cuerpo app-seccion">' + vistaApp(S.sec) + '</div></div>';
+        waHead("Walberry AI-OS", esc(en2 ? secApp.e : secApp.t), { volver: true }) +
+        '<div class="appx-cuerpo app-seccion">' + (function () { window.__seccionActual = true; var h = vistaApp(S.sec); window.__seccionActual = false; return h; })() + '</div></div>';
     }
     if (window.__appChat) {
       var nom0 = (D.me && D.me.nombre) || '';
@@ -3701,8 +3747,7 @@ window.addEventListener("error", function (ev) {
       var titulo = esAsist ? (S.lang === "en" ? "Assistant" : "Asistente") : cAct.nom;
       var sub = esAsist ? esc(nom0.split(" ")[0] || "Walberry") : esc(cAct.sub || "");
       return '<div class="appx" style="padding-bottom:0">' +
-        '<div class="appx-cab" style="padding-bottom:6px"><button class="ico" data-act="app-chat-volver" aria-label="Volver" style="border:1px solid #e6e1d5">←</button>' +
-        '<div><h1>' + esc(titulo) + '</h1><div class="m">' + sub + '</div></div></div>' +
+        waHead(sub, esc(titulo), { volver: true }).replace('data-act="app-sec-volver"', 'data-act="app-chat-volver"') +
         '<div class="appx-cuerpo" style="padding:0;display:flex;flex-direction:column;min-height:0">' + vChat(true) + '</div></div>';
     }
     if (!appPuede(S.appTab === 'actas' ? 'grabaciones' : S.appTab === 'informe' ? 'informe' : 'main')) S.appTab = 'inicio';
@@ -3809,16 +3854,14 @@ window.addEventListener("error", function (ev) {
     var en = S.lang === "en";
     var q = (S.appQ || '').toLowerCase();
     var lista = actas.filter(function (a) { return !q || (a.numero + ' ' + (a.resumen || '')).toLowerCase().indexOf(q) >= 0; });
-    return '<div class="wa-top"><button class="wa-menu" data-act="app-menu" aria-label="Menú">' + NAVI.menu + '</button></div>' +
-      '<h1 class="wa-h1">' + (en ? "Minutes" : "Actas") + '</h1>' +
-      '<div class="wa-sub"><span><b>' + actas.length + "</b> " + (en ? "total" : "en total") + '</span><span>·</span><span><b>' + lista.length + "</b> " + (en ? "shown" : "mostradas") + "</span></div>" +
-      '<div style="padding:14px 20px 6px"><input id="appBusca" placeholder="' + (en ? "Search minutes" : "Buscar acta") + '" value="' + esc(S.appQ || '') + '" style="width:100%;height:46px;padding:0 16px;border-radius:23px;border:1px solid #EFEAE0;background:#fff;font:inherit;font-size:13px"></div>' +
-      '<div style="display:flex;gap:8px;margin-bottom:12px"><input id="appBusca" placeholder="Buscar acta" value="' + esc(S.appQ || '') + '" style="flex:1;padding:12px 14px;border-radius:14px;border:1px solid #e6e1d5;font:inherit;background:#fff"></div>' +
-      '<div class="appx-lista">' + (lista.length ? lista.map(function (a) {
-        return '<div class="appx-item" data-act="app-ver" data-id="' + a.id + '"><span class="i">≡</span>' +
-          '<div class="t"><b>' + esc(a.numero) + '</b><span>' + esc((a.resumen || '').slice(0, 46)) + '</span></div>' +
-          '<span class="r">' + (a.propuestas ? a.aceptadas + '/' + a.propuestas : '') + '</span></div>';
-      }).join('') : '<div class="appx-vacio">Sin actas que coincidan.</div>') + '</div>';
+    var filas = lista.map(function (a) {
+      return waRow({ t: a.numero + " · " + String(a.resumen || "").slice(0, 40), s: String(a.creado).slice(0, 10) +
+        (a.propuestas ? " · " + a.aceptadas + "/" + a.propuestas + (en ? " approved" : " aprobadas") : ""), act: "app-ver", id: a.id, chev: true });
+    }).join("");
+    return cabSec(en ? "Your meetings" : "Tus reuniones", en ? "Minutes" : "Actas", {}) +
+      '<div style="padding:4px 18px 14px"><input id="appBusca" placeholder="' + (en ? "Search minutes" : "Buscar acta") + '" value="' + esc(S.appQ || '') +
+      '" style="width:100%;height:48px;padding:0 18px;border-radius:24px;border:1px solid #EFEAE0;background:#fff;font:inherit;font-size:13px"></div>' +
+      (filas ? '<div class="cd-lista">' + filas + "</div>" : '<div class="m-empty">' + (en ? "No minutes match." : "Sin actas que coincidan.") + "</div>");
   }
 
   function appInforme(D) {
@@ -3850,28 +3893,20 @@ window.addEventListener("error", function (ev) {
     var t = D.tareas || {}, hechas = (t.hechas || []).length, abiertas = (t.abiertas || []).length;
     var total = hechas + abiertas, pct = total ? Math.round((hechas / total) * 100) : 0;
     var me = D.me || {};
-    var fila = function (act, t1, sub) {
-      return '<button class="m-row" data-act="' + act + '" style="width:100%;text-align:left;cursor:pointer">' +
-        '<div class="t"><b>' + esc(t1) + "</b><small>" + esc(sub) + "</small></div>" +
-        '<span style="color:#C9C3B6;font-size:18px">›</span></button>';
-    };
-    var anillo = '<div style="width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#1F4A3F ' + (pct * 3.6) + 'deg,#F1EDE3 0)">' +
-      '<div style="width:108px;height:108px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center">' +
-      '<div><div style="font-size:28px;font-weight:700;color:#112A46;line-height:1">' + pct + "%</div>" +
-      '<div style="font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#8A8578;margin-top:4px">' +
-      (en ? "tasks done" : "hechas") + "</div></div></div></div>";
-    return '<div class="wa-top"><button class="wa-menu" data-act="app-menu" aria-label="Menú">' + NAVI.menu + '</button></div>' +
-      '<h1 class="wa-h1">' + (en ? "My profile" : "Mi perfil") + "</h1>" +
-      '<div style="display:flex;flex-direction:column;align-items:center;margin:18px 0 6px">' + anillo +
-      '<div style="font-size:15px;font-weight:600;color:#112A46;margin-top:14px">' + esc(me.nombre || "") + "</div>" +
-      '<div style="font-size:12px;color:#8A8578">' + esc((me.rol || "") + (me.sociedad ? " · " + me.sociedad : "")) + "</div></div>" +
-      '<div class="wa-sec">' + (en ? "Account" : "Cuenta") + "</div>" +
-      fila("app-cuenta", en ? "Account and security" : "Cuenta y seguridad", en ? "Password, two-factor, sessions" : "Contraseña, doble factor, sesiones") +
-      fila("app-ir-herr", en ? "Tools" : "Herramientas", en ? "Your skills" : "Tus skills") +
-      fila("app-ir-red", en ? "Team network" : "Red del equipo", en ? "Who works with whom" : "Quién trabaja con quién") +
-      fila("app-idioma", en ? "Language" : "Idioma", en ? "English" : "Español") +
-      '<div class="wa-sec">' + (en ? "Session" : "Sesión") + "</div>" +
-      '<div style="padding:0 20px 10px"><button class="wa-btn soft" data-act="salir">' + (en ? "Sign out" : "Salir") + "</button></div>";
+    var circunf = 2 * Math.PI * 42;
+    var anillo = '<svg class="ring" viewBox="0 0 104 104"><circle class="fondo" cx="52" cy="52" r="42"></circle>' +
+      '<circle class="prog" cx="52" cy="52" r="42" stroke-dasharray="' + circunf.toFixed(1) + '" stroke-dashoffset="' + (circunf * (1 - pct / 100)).toFixed(1) + '"></circle></svg>';
+    var filas = waRow({ t: en ? "Account and security" : "Cuenta y seguridad", s: en ? "Password, two-factor, sessions" : "Contraseña, doble factor, sesiones", act: "app-cuenta", chev: true }) +
+      waRow({ t: en ? "Tools" : "Herramientas", s: en ? "Your skills" : "Tus skills", act: "app-ir-herr", chev: true }) +
+      waRow({ t: en ? "Team network" : "Red del equipo", s: en ? "Who works with whom" : "Quién trabaja con quién", act: "app-ir-red", chev: true }) +
+      waRow({ t: en ? "Language" : "Idioma", s: S.lang === "en" ? "English · tap to switch" : "Español · toca para cambiar", act: "app-idioma", chev: true });
+    return cabSec(en ? "Signed in as" : "Sesión de", me.nombre || "Walberry", {}) +
+      '<div class="cd" style="margin-top:0"><div class="anillo-cd">' + anillo +
+      '<div class="txt"><div class="big">' + pct + '<small>%</small></div>' +
+      '<div class="est">' + (pct >= 60 ? (en ? "On track" : "Al día") : (en ? "Keep going" : "Sigue así")) + "</div>" +
+      '<div class="sub">' + esc((me.rol || "") + (me.sociedad ? " · " + me.sociedad : "")) + "</div></div></div></div>" +
+      '<div class="wa-sec">' + (en ? "Account" : "Cuenta") + '</div><div class="cd-lista">' + filas + "</div>" +
+      '<div style="padding:0 18px 10px"><button class="wa-btn soft" data-act="salir">' + (en ? "Sign out" : "Salir") + "</button></div>";
   }
 
   var NAVI = {
@@ -3884,7 +3919,6 @@ window.addEventListener("error", function (ev) {
     refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/></svg>'
   };
   function navIco(k) { return '<span class="wa-i">' + (NAVI[k] || "") + "</span>"; }
-
   function appTabs(tab) {
     var en = S.lang === "en";
     var b = function (id, ico, txt) {
