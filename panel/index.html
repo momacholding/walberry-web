@@ -2669,7 +2669,6 @@ window.addEventListener("error", function (ev) {
           return '<div class="doc"><span class="tipo ' + esc(String(d.tipo || '').toLowerCase()) + '">' + esc(d.tipo || 'DOC') + '</span>' +
             '<div style="flex:1;min-width:0"><b>' + esc(d.nombre) + '</b><div class="m">' + kb(d.bytes) + ' · ' + esc(String(d.creado).slice(0, 10)) + (d.caracteres ? ' · ' + d.caracteres + ' caracteres leídos' : '') + '</div></div>' +
             '<a class="btn btn-sm" href="' + (window.__API || '') + '/api/empresas/' + e.id + '/docs/' + d.id + '/archivo" data-act="doc-abrir" data-id="' + d.id + '">Abrir</a>' +
-            '<button class="btn btn-sm" data-act="doc-preguntar" data-nombre="' + esc(d.nombre) + '" data-emp="' + esc(e.nombre) + '" title="Preguntar al asistente">✎</button>' +
             (e.puedeEditar ? '<button class="btn btn-sm" data-act="doc-borrar" data-id="' + d.id + '" title="Borrar">✕</button>' : '') + '</div>';
         }).join('') : '<div class="empty" style="padding:26px;text-align:center">Sin documentos. Sube el primero con el botón de arriba.</div>');
     } else if (S.tabData === "equipo") {
