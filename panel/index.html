@@ -2018,6 +2018,23 @@ html,body{max-width:100%;overflow-x:hidden}
 .acta-pdf button.p{background:#1F4A3F;border-color:#1F4A3F;color:#F6F3EC}
 .acta-pdf svg{width:16px;height:16px}
 
+
+/* ====== pantalla 7: nueva tarea ====== */
+.nt{padding-bottom:20px}
+.nt-campo{margin:0 20px 12px}
+.nt-campo label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8A8578;font-weight:700;margin:0 0 6px 2px}
+.nt-campo input[type=text],.nt-campo input[type=date],.nt-campo textarea{width:100%;border:1px solid #EAE5DC;background:#fff;border-radius:16px;padding:14px 16px;font:inherit;font-size:14.5px;color:#14284B;box-shadow:0 2px 8px rgba(20,40,75,.04);outline:none}
+.nt-campo input:focus,.nt-campo textarea:focus{border-color:#1F4A3F}
+.nt-campo textarea{min-height:92px;resize:none;line-height:1.5}
+.nt-titulo input{font-size:18px;font-weight:700;padding:16px;border-radius:18px}
+.nt-chips{display:flex;gap:8px;flex-wrap:wrap}
+.nt-chips button{border:1px solid #EAE5DC;background:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:12.5px;font-weight:600;color:#14284B;cursor:pointer}
+.nt-chips button.on{background:#1F4A3F;border-color:#1F4A3F;color:#fff}
+.nt-chips button.on.baja{background:#64748B;border-color:#64748B}
+.nt-chips button.on.alta{background:#8B323B;border-color:#8B323B}
+.nt-guardar{margin:18px 20px 0;width:calc(100% - 40px);height:52px;border-radius:16px;border:0;background:#1F4A3F;color:#F6F3EC;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 10px 22px rgba(31,74,63,.24)}
+.nt-nota{text-align:center;font-size:11.5px;color:#8A8578;margin-top:10px}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#112A46">
@@ -4359,11 +4376,23 @@ window.addEventListener("error", function (ev) {
     }
   }
 
+  document.addEventListener("input", function (e) {
+    var t = e.target;
+    if (!t || !t.id) return;
+    window.__nt = window.__nt || { empresa: "", vence: "", prioridad: "media" };
+    if (t.id === "ntTitulo") window.__nt.titulo = t.value;
+    if (t.id === "ntNota") window.__nt.nota = t.value;
+    if (t.id === "ntFecha") window.__nt.vence = t.value;
+  });
+
   window.__irSeccion = function (sec) { try { window.__appMas = false; S.sec = sec; render(); } catch (e) {} };
   function vApp() {
     window.__lang = S.lang;
     var D = datosApp();
     var secApp = seccionesApp().filter(function (x) { return x.id === S.sec && !(x.id === "chat" && window.__appChat); })[0];
+    if (window.__ntOpen) {
+      return '<div class="appx" style="padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))">' + vNuevaTarea() + "</div>" + appTabs("tareas");
+    }
     if (window.__actaId) {
       return '<div class="appx" style="padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))">' + vActa() + "</div>" + appTabs("actas");
     }
@@ -4542,6 +4571,37 @@ window.addEventListener("error", function (ev) {
       render();
     }).catch(function () { if (window.aviso) window.aviso(S.lang === "en" ? "Could not save the decision." : "No se pudo guardar la decisión."); });
   };
+  function vNuevaTarea() {
+    var en = S.lang === "en";
+    var hoy = new Date();
+    var iso = function (d) { return d.toISOString().slice(0, 10); };
+    var man = new Date(hoy); man.setDate(hoy.getDate() + 1);
+    var sem = new Date(hoy); sem.setDate(hoy.getDate() + 7);
+    var empresas = (typeof EMPRESAS !== "undefined" ? EMPRESAS : []).slice(0, 6);
+    var st = window.__nt || (window.__nt = { empresa: "", vence: "", prioridad: "media" });
+    st.titulo = st.titulo || ""; st.nota = st.nota || "";
+    var chipsEmp = '<button class="' + (!st.empresa ? "on" : "") + '" data-act="nt-emp" data-v="">' + (en ? "None" : "Ninguna") + "</button>" +
+      empresas.map(function (e) {
+        return '<button class="' + (st.empresa === e.nom ? "on" : "") + '" data-act="nt-emp" data-v="' + esc(e.nom) + '">' + esc(e.nom) + "</button>";
+      }).join("");
+    var chipsFecha = '<button class="' + (st.vence === iso(hoy) ? "on" : "") + '" data-act="nt-fecha" data-v="' + iso(hoy) + '">' + (en ? "Today" : "Hoy") + "</button>" +
+      '<button class="' + (st.vence === iso(man) ? "on" : "") + '" data-act="nt-fecha" data-v="' + iso(man) + '">' + (en ? "Tomorrow" : "Mañana") + "</button>" +
+      '<button class="' + (st.vence === iso(sem) ? "on" : "") + '" data-act="nt-fecha" data-v="' + iso(sem) + '">' + (en ? "In a week" : "En una semana") + "</button>";
+    var prios = [["baja", en ? "Low" : "Baja"], ["media", en ? "Normal" : "Normal"], ["alta", en ? "High" : "Alta"]];
+    var chipsPrio = prios.map(function (p) {
+      return '<button class="' + (st.prioridad === p[0] ? "on " + p[0] : "") + '" data-act="nt-prio" data-v="' + p[0] + '">' + p[1] + "</button>";
+    }).join("");
+    return '<div class="appx nt"><header class="hdr"><div><p class="k">' + (en ? "Quick capture" : "Captura rápida") + '</p><h1 class="t">' + (en ? "New task" : "Nueva tarea") + '</h1></div>' +
+      '<div class="hdr-acc"><button class="ico-btn" data-act="nt-cerrar" aria-label="' + (en ? "Close" : "Cerrar") + '">✕</button></div></header>' +
+      '<div class="nt-campo nt-titulo"><input id="ntTitulo" type="text" value="' + esc(st.titulo) + '" placeholder="' + (en ? "What needs doing?" : "¿Qué hay que hacer?") + '" maxlength="200"></div>' +
+      '<div class="nt-campo"><label>' + (en ? "Company" : "Sociedad") + '</label><div class="nt-chips">' + chipsEmp + "</div></div>" +
+      '<div class="nt-campo"><label>' + (en ? "Due" : "Vencimiento") + '</label><div class="nt-chips">' + chipsFecha + "</div>" +
+      '<input id="ntFecha" type="date" value="' + esc(st.vence || "") + '" style="margin-top:10px"></div>' +
+      '<div class="nt-campo"><label>' + (en ? "Priority" : "Prioridad") + '</label><div class="nt-chips">' + chipsPrio + "</div></div>" +
+      '<div class="nt-campo"><label>' + (en ? "Note (optional)" : "Nota (opcional)") + '</label><textarea id="ntNota" maxlength="800" placeholder="' + (en ? "Context, client, what was agreed…" : "Contexto, cliente, lo acordado…") + '"></textarea></div>' +
+      '<button class="nt-guardar" data-act="nt-save">' + (en ? "Create task" : "Crear tarea") + "</button>" +
+      '<p class="nt-nota">' + (en ? "It will appear in Tasks and count towards your daily goal." : "Aparecerá en Tareas y contará para tu objetivo diario.") + "</p></div>";
+  }
   function appInicio(D) {
     var en = S.lang === "en";
     var t = D.tareas || {}, abiertas = t.abiertas || [], hechas = t.hechas || [];
@@ -6237,7 +6297,28 @@ window.addEventListener("error", function (ev) {
     }
     if (act === "min-orden") { e.preventDefault(); window.__minOrden = window.__minOrden === "viejo" ? "nuevo" : "viejo"; render(); return; }
     if (act === "task-tab") { e.preventDefault(); window.__taskTab = el.getAttribute("data-t") || "today"; render(); return; }
-    if (act === "tarea-nueva") { e.preventDefault(); if (window.aviso) window.aviso(S.lang === "en" ? "New task: tell the assistant what to do." : "Nueva tarea: díselo al asistente."); S.sec = "chat"; S.chat = "asistente"; window.__appChat = true; render(); return; }
+    if (act === "tarea-nueva") { e.preventDefault(); window.__ntOpen = true; window.__nt = { empresa: "", vence: "", prioridad: "media" }; render(); return; }
+    if (act === "nt-cerrar") { e.preventDefault(); window.__ntOpen = false; render(); return; }
+    if (act === "nt-emp") { e.preventDefault(); window.__nt.empresa = el.dataset.v || ""; render(); return; }
+    if (act === "nt-fecha") { e.preventDefault(); window.__nt.vence = el.dataset.v || ""; render(); return; }
+    if (act === "nt-prio") { e.preventDefault(); window.__nt.prioridad = el.dataset.v || "media"; render(); return; }
+    if (act === "nt-save") {
+      e.preventDefault();
+      var tit = (document.getElementById("ntTitulo") || {}).value || "";
+      if (!String(tit).trim()) { if (window.aviso) window.aviso(S.lang === "en" ? "Give the task a title." : "Ponle un título a la tarea."); return; }
+      var f = (document.getElementById("ntFecha") || {}).value || "";
+      var nota = (document.getElementById("ntNota") || {}).value || "";
+      pedir("/api/tareas", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() },
+        body: JSON.stringify({ titulo: tit, detalle: nota, vence: f || window.__nt.vence || null, sociedad: window.__nt.empresa || null, prioridad: window.__nt.prioridad }) })
+        .then(function (r) {
+          window.__MT = { datos: null, c: false };
+          window.__ntOpen = false;
+          window.__appTab = "tareas"; S.sec = "main";
+          if (window.aviso) window.aviso(r && r.ok ? (S.lang === "en" ? "Task created." : "Tarea creada.") : (S.lang === "en" ? "Could not create the task." : "No se pudo crear la tarea."));
+          render();
+        });
+      return;
+    }
     if (act === "wa-semana") { e.preventDefault(); if (window.aviso) window.aviso(S.lang === "en" ? "Weekly view coming next." : "La vista semanal llega después."); return; }
     if (act === "app-idioma") {
       e.preventDefault();
