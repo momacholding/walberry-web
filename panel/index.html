@@ -1041,6 +1041,50 @@ td.r,th.r{text-align:right}
 }
 
 
+
+/* ---------- herramientas ---------- */
+.dos-panes.herr{grid-template-columns:300px minmax(0,1fr)}
+@media (max-width:1080px){.dos-panes.herr{grid-template-columns:1fr}.herr .pane-lista{max-height:none}}
+.herr-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px;cursor:pointer;font:inherit;color:inherit}
+.herr-item:hover{background:var(--suave)}
+.herr-item.on{background:var(--acento-sup)}
+.hi-ico{width:30px;height:30px;border-radius:9px;background:#fff;border:1px solid var(--borde);display:grid;place-items:center;font-size:12px;color:var(--acento);flex:none}
+.herr-item.on .hi-ico{background:#fff;border-color:#cfe0d9}
+.hi-txt{flex:1;min-width:0}
+.hi-txt b{display:block;font-size:12.5px;color:var(--tinta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hi-txt small{font-size:10.5px;color:var(--tenue)}
+.hi-estado{width:8px;height:8px;border-radius:50%;background:#d5d9d3;flex:none}
+.hi-estado.on{background:#1F8A5B;box-shadow:0 0 0 3px rgba(31,138,91,.15)}
+.interruptor{position:relative;display:inline-block;width:40px;height:23px;flex:none;cursor:pointer}
+.interruptor input{opacity:0;width:0;height:0}
+.interruptor span{position:absolute;inset:0;background:#d9ded8;border-radius:20px;transition:background .15s}
+.interruptor span:after{content:"";position:absolute;width:17px;height:17px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.interruptor input:checked + span{background:var(--acento)}
+.interruptor input:checked + span:after{transform:translateX(17px)}
+.herr-res{margin-top:14px;border:1px solid var(--linea2);border-radius:12px;padding:12px;background:#fbfbf8}
+.herr-res.mal{border-color:#e8c9c6;background:#fdf3f2}
+.hr-cab{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--tenue);margin-bottom:8px}
+.hr-bloque{padding:8px 0;border-bottom:1px dashed var(--linea2);font-size:13px;color:var(--tinta2)}
+.hr-bloque:last-child{border-bottom:0}
+.hr-bloque b{color:var(--tinta)}
+.hr-bloque ul{margin:6px 0 0 16px;padding:0}
+.hr-bloque li{margin:3px 0;font-size:12.5px}
+.tabla-res{width:100%;border-collapse:collapse;font-size:12.5px}
+.tabla-res th,.tabla-res td{padding:6px 4px;border-bottom:1px solid var(--linea2);text-align:left}
+.tabla-res th{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--tenue);font-weight:600}
+.tabla-res .r{text-align:right;font-variant-numeric:tabular-nums}
+.tabla-herr{width:100%;border-collapse:collapse;font-size:12px}
+.tabla-herr th,.tabla-herr td{padding:8px 10px;border-bottom:1px solid var(--linea2);text-align:center;white-space:nowrap}
+.tabla-herr th:first-child,.tabla-herr td:first-child{text-align:left;white-space:normal}
+.tabla-herr th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--tenue);font-weight:600}
+.chk-herr{width:26px;height:26px;border-radius:8px;border:1px solid var(--borde);background:#fff;cursor:pointer;color:#fff;font-size:12px}
+.chk-herr.on{background:var(--acento);border-color:var(--acento)}
+.herr-hist{margin-top:14px;border-top:1px solid var(--linea2);padding-top:10px}
+.hh-fila{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tinta2);padding:5px 2px}
+.hh-fila span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hh-ms{color:var(--tenue);font-size:11px}
+.hh-fecha{color:var(--tenue);font-size:11px}
+
 /* ---------- quién trabaja con quién ---------- */
 .red-cab{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--linea2)}
 .red-cab b{font-size:14px}
@@ -2085,7 +2129,8 @@ window.addEventListener("error", function (ev) {
         { href: "conectores.html", t: "Conectores" },
         { href: "gastos.html", t: "Gastos" },
         { act: "ir-vistas", t: "Vistas por rol", sub: "Qué ve cada rol al entrar" },
-        { act: "ir-red", t: "Red del equipo", sub: "Quién trabaja con quién, en vivo" }
+        { act: "ir-red", t: "Red del equipo", sub: "Quién trabaja con quién, en vivo" },
+        { act: "ir-herr", t: "Herramientas", sub: "Skills y automatismos" }
       ]).map(fila).join("") +
       '<div class="c-sec">Cuenta</div>' +
       [{ act: "perfil", t: "Mi cuenta", sub: "Datos, contraseña y doble factor" },
@@ -3265,6 +3310,12 @@ window.addEventListener("error", function (ev) {
 
   function vApp() {
     var D = datosApp();
+    if (S.sec === "herramientas") {
+      return '<div class="appx" style="padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))">' +
+        '<div class="appx-cab" style="padding-bottom:8px"><button class="ico" data-act="app-herr-volver" aria-label="Volver" style="border:1px solid #e6e1d5">←</button>' +
+        '<div><h1>Herramientas</h1><div class="m">Tus skills del día a día</div></div></div>' +
+        '<div class="appx-cuerpo">' + vHerramientas() + "</div></div>";
+    }
     if (S.sec === "conexiones") {
       return '<div class="appx" style="padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))">' +
         '<div class="appx-cab" style="padding-bottom:8px"><button class="ico" data-act="app-red-volver" aria-label="Volver" style="border:1px solid #e6e1d5">←</button>' +
@@ -3741,32 +3792,172 @@ window.addEventListener("error", function (ev) {
     svg.innerHTML = piezas.join("");
   }
 
+  /* --- herramientas (skills) --- */
+  function cargarHerramientas() {
+    var T = window.__TOOLS || (window.__TOOLS = { datos: null, sel: null, res: null, ocupado: false });
+    if (T.cargando) return;
+    T.cargando = true;
+    fetch((window.__API || "") + "/api/herramientas", { headers: { "Authorization": "Bearer " + tokenPanel() } })
+      .then(function (r) { return r.ok ? r.json() : { error: "No se pudieron leer las herramientas." }; })
+      .then(function (d) {
+        T.datos = d; T.cargando = false;
+        if (!T.sel && d.catalogo && d.catalogo.length) T.sel = d.catalogo[0].id;
+        if (S.sec === "herramientas") render();
+      })
+      .catch(function () { T.cargando = false; T.datos = { error: "Sin conexión." }; render(); });
+  }
+
+  function herramientasCambiar(id, activa) {
+    var T = window.__TOOLS;
+    fetch((window.__API || "") + "/api/herramientas/" + id + "/estado", { method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() },
+      body: JSON.stringify({ activa: activa }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) { if (window.aviso) window.aviso(j.message || "No se pudo cambiar."); return; }
+        var h = T.datos.catalogo.filter(function (x) { return x.id === id; })[0];
+        if (h) h.activa = j.activa;
+        render();
+        if (window.aviso) window.aviso(h ? (h.nombre + (j.activa ? " activada." : " desactivada.")) : "Guardado.");
+      });
+  }
+
+  function herramientaProbar(id, params) {
+    var T = window.__TOOLS;
+    T.res = { cargando: true }; T.ocupado = true; render();
+    fetch((window.__API || "") + "/api/herramientas/" + id + "/probar", { method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() },
+      body: JSON.stringify(params || {}) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) {
+        T.ocupado = false;
+        T.res = { ok: x.ok, ms: x.j.ms, datos: x.j.resultado, error: x.j.resultado && x.j.resultado.error };
+        cargarHerramientas(); render();
+      })
+      .catch(function () { T.ocupado = false; T.res = { error: "No se pudo ejecutar." }; render(); });
+  }
+
   function vHerramientas() {
-    var cuenta = { conectada: 0, simulada: 0, "no disponible": 0 };
-    HERRAMIENTAS.forEach(function (h) { cuenta[h.estado]++; });
-    var tarjetas = HERRAMIENTAS.map(function (h) {
-      var clase = h.estado === "conectada" ? "ok" : (h.estado === "simulada" ? "av" : "");
-      var n = PERSONAS.filter(function (p) { return (p.herr || []).indexOf(h.nom) >= 0; }).length;
-      return '<div class="herramienta"><div class="h-top"><b>' + esc(h.nom) + "</b>" +
-        '<span class="chip ' + clase + '">' + esc(h.estado) + "</span></div>" +
-        '<p class="h-desc">' + esc(h.desc) + "</p>" +
-        '<div class="h-pie"><span>' + n + " personas con acceso</span>" +
-        '<button class="btn btn-sm" data-act="nada"' + (h.estado === "no disponible" ? " disabled" : "") + ">Ver permisos</button></div>" +
-        '<p class="h-nota">' + esc(h.nota) + "</p></div>";
+    var T = window.__TOOLS || (window.__TOOLS = { datos: null, sel: null, res: null });
+    if (!T.datos && !T.cargando) cargarHerramientas();
+    if (!T.datos) return '<div class="card"><div class="cuerpo" style="display:flex;gap:10px;align-items:center"><span class="girando"></span><b>Cargando herramientas…</b></div></div>';
+    if (T.datos.error) return '<div class="card"><div class="cuerpo"><b>' + esc(T.datos.error) + '</b> <button class="btn btn-sm" data-act="herr-refrescar">Reintentar</button></div></div>';
+
+    var cat = T.datos.catalogo || [];
+    if (!T.sel) T.sel = cat[0] && cat[0].id;
+    var sel = cat.filter(function (h) { return h.id === T.sel; })[0] || cat[0];
+    var activas = cat.filter(function (h) { return h.activa; }).length;
+
+    var lista = cat.map(function (h) {
+      var uso = (T.datos.uso || {})[h.id] || { n: 0, ms: 0 };
+      return '<button class="herr-item' + (h.id === sel.id ? " on" : "") + '" data-act="herr-sel" data-id="' + h.id + '">' +
+        '<span class="hi-ico">' + (h.modelo ? "◆" : h.categoria.charAt(0)) + "</span>" +
+        '<span class="hi-txt"><b>' + esc(h.nombre) + "</b><small>" + esc(h.categoria) +
+        (h.modelo ? ' · usa el modelo' : "") + " · " + uso.n + " usos</small></span>" +
+        '<span class="hi-estado' + (h.activa ? " on" : "") + '"></span></button>';
     }).join("");
 
-    return '<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px">' +
-      '<div class="sim" style="margin:0"><i class="punto"></i>Catálogo simulado: ninguna herramienta está conectada de verdad.</div>' +
-      '<button class="btn btn-p" data-act="onb">' + ico("plus", 15) + " Nuevo agente</button></div>" +
-      '<div class="kpis" style="margin-bottom:14px">' +
-      '<div class="kpi"><div class="k">Conectadas</div><div class="v num">' + cuenta.conectada + '</div><div class="d">lectura o escritura dentro del ámbito</div></div>' +
-      '<div class="kpi"><div class="k">Simuladas</div><div class="v num">' + cuenta.simulada + '</div><div class="d">se muestran, no ejecutan</div></div>' +
-      '<div class="kpi"><div class="k">No disponibles</div><div class="v num">' + cuenta["no disponible"] + '</div><div class="d">fuera de esta fase</div></div>' +
-      '<div class="kpi"><div class="k">Agentes</div><div class="v num">' + PERSONAS.length + '</div><div class="d">con al menos una herramienta</div></div>' +
-      "</div>" +
-      '<div class="herramientas">' + tarjetas + "</div>" +
-      '<div class="aviso" style="margin-top:16px">Una herramienta asignada no da acceso a todas sus fuentes. ' +
-      "El permiso real es la concesión: persona × herramienta × acción × ámbito × vigencia.</div>";
+    var aviso = sel.activa ? "" : '<div class="aviso av" style="margin-bottom:12px"><b>Desactivada en tu cuenta.</b> ' +
+      (sel.auto ? "Puedes activarla tú mismo." : "La habilita tu responsable desde aquí abajo.") + "</div>";
+
+    var campos = "";
+    if (sel.id === "resumen_acta") {
+      campos = '<label class="campo"><span>Acta</span><select id="h_acta">' + (window.__ACTAS_LISTA || []).map(function (a) {
+        return '<option value="' + a.id + '">' + esc(a.numero + " · " + String(a.titulo || "").slice(0, 50)) + "</option>"; }).join("") +
+        "</select></label>";
+      if (!window.__ACTAS_LISTA) cargarListaActas();
+    } else if (sel.id === "buscar_documentos") {
+      campos = '<label class="campo"><span>Qué buscar</span><input id="h_q" placeholder="contrato, Nortia, anexo…"></label>';
+    } else if (sel.id === "gastos_categoria") {
+      campos = '<label class="campo"><span>Mes</span><input id="h_mes" type="month" value="' + new Date().toISOString().slice(0, 7) + '"></label>';
+    } else if (sel.id === "redactar_correo") {
+      campos = '<div class="rej2"><label class="campo"><span>Para</span><input id="h_para" placeholder="Sr. Almeida (Nortia)"></label>' +
+        '<label class="campo"><span>Asunto</span><input id="h_asunto" placeholder="Cierre del tramo puente"></label></div>' +
+        '<label class="campo"><span>Puntos a cubrir</span><textarea id="h_puntos" rows="4" placeholder="Confirmar reunión del jueves a las 10:00…"></textarea></label>';
+    }
+
+    var res = "";
+    if (T.res) {
+      if (T.res.cargando) res = '<div class="herr-res"><span class="girando"></span> Ejecutando…</div>';
+      else if (T.res.error) res = '<div class="herr-res mal"><b>No se pudo ejecutar.</b> ' + esc(T.res.error) + "</div>";
+      else res = '<div class="herr-res"><div class="hr-cab">Resultado · ' + T.res.ms + ' ms</div>' + pintarResultado(sel, T.res.datos) + "</div>";
+    }
+
+    var matriz = "";
+    if (T.datos.puedeGestionar && (T.datos.personas || []).length) {
+      matriz = '<div class="card" style="margin-top:14px"><header><b>Quién tiene qué</b><span class="chip">' + T.datos.personas.length + ' personas</span></header>' +
+        '<div style="overflow:auto"><table class="tabla-herr"><thead><tr><th>Persona</th>' +
+        cat.map(function (h) { return "<th>" + esc(h.nombre) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+        T.datos.personas.map(function (p) {
+          return "<tr><td><b>" + esc(p.nombre) + "</b><div class=\"m\">" + esc(p.sociedad) + " · " + esc(p.rol) + "</div></td>" +
+            cat.map(function (h) {
+              var on = (p.activas || []).indexOf(h.id) >= 0;
+              return '<td><button class="chk-herr' + (on ? " on" : "") + '" data-act="herr-para" data-id="' + h.id + '" data-u="' + p.id + '" aria-pressed="' + on + '">' + (on ? "✓" : "") + "</button></td>";
+            }).join("") + "</tr>";
+        }).join("") + "</tbody></table></div></div>";
+    }
+
+    var ultimos = (T.datos.ultimos || []).filter(function (x) { return x.herramienta === sel.id; }).slice(0, 5);
+    var hist = ultimos.length ? '<div class="herr-hist"><div class="red-tit">Últimas ejecuciones</div>' + ultimos.map(function (x) {
+      return '<div class="hh-fila"><span class="punto' + (x.ok ? " on" : "") + '"></span><span>' + esc(x.detalle || "") + "</span>" +
+        '<span class="hh-ms">' + x.ms + ' ms</span><span class="hh-fecha">' + esc(String(x.creado).slice(11, 16)) + "</span></div>";
+    }).join("") + "</div>" : "";
+
+    return '<div class="dos-panes herr"><div class="pane-lista"><div class="pane-cab"><h2>Herramientas</h2>' +
+      '<span class="cuenta num">' + activas + "/" + cat.length + "</span></div>" + lista + "</div>" +
+      '<div class="pila"><div class="card"><div class="cuerpo">' +
+      '<div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:6px"><div style="flex:1">' +
+      "<h2 style=\"font-size:16px;margin:0\">" + esc(sel.nombre) + "</h2>" +
+      '<div class="m" style="font-size:12px;color:var(--mute);margin-top:3px">' + esc(sel.categoria) +
+      (sel.modelo ? " · consume modelo" : " · no usa modelo") + " · " + sel.veces + " usos</div></div>" +
+      '<label class="interruptor"><input type="checkbox"' + (sel.activa ? " checked" : "") + ' data-act="herr-toggle" data-id="' + sel.id + '"><span></span></label></div>' +
+      '<p style="font-size:12.5px;color:var(--tinta2);line-height:1.55;margin:6px 0 14px">' + esc(sel.descripcion) + "</p>" +
+      aviso + campos +
+      '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-p" data-act="herr-run" data-id="' + sel.id + '"' + (sel.activa ? "" : " disabled") + ">" +
+      (T.ocupado ? "Ejecutando…" : "Probar") + "</button>" +
+      (sel.id === "exportar_tareas" ? "" : "") + '<span class="m" style="font-size:11.5px;color:var(--tenue);align-self:center">Se ejecuta con tus datos</span></div>' +
+      res + hist + "</div></div>" + matriz + "</div></div>";
+  }
+
+  function cargarListaActas() {
+    fetch((window.__API || "") + "/api/actas", { headers: { "Authorization": "Bearer " + tokenPanel() } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (l) { window.__ACTAS_LISTA = Array.isArray(l) ? l.slice(0, 40) : []; if (S.sec === "herramientas") render(); })
+      .catch(function () { window.__ACTAS_LISTA = []; });
+  }
+
+  function pintarResultado(sel, d) {
+    if (!d) return '<div class="m">Sin resultado.</div>';
+    if (sel.id === "resumen_acta") {
+      return '<div class="hr-bloque"><b>' + esc(d.acta) + " · " + esc(String(d.fecha)) + "</b><p>" + esc(d.resumen) + "</p>" +
+        (d.acuerdos.length ? "<ul>" + d.acuerdos.map(function (a) { return "<li>" + esc(a.tarea || a) + "</li>"; }).join("") + "</ul>" : "") + "</div>";
+    }
+    if (sel.id === "buscar_documentos") {
+      if (!d.resultados.length) return '<div class="m">Sin coincidencias.</div>';
+      return d.resultados.map(function (r) {
+        return '<div class="hr-bloque"><b>' + esc(r.nombre) + '</b> <span class="chip">' + esc(r.origen) + "</span><p class=\"mono\" style=\"font-size:11.5px\">" + esc(r.fragmento) + "</p></div>";
+      }).join("");
+    }
+    if (sel.id === "gastos_categoria") {
+      if (!d.filas.length) return '<div class="m">Sin gastos en ' + esc(d.mes) + ".</div>";
+      return '<table class="tabla-res"><thead><tr><th>Categoría</th><th>Mov.</th><th class="r">Total</th></tr></thead><tbody>' +
+        d.filas.map(function (f) { return "<tr><td>" + esc(f.categoria) + "</td><td>" + f.movimientos + '</td><td class="r">' + f.total + " " + esc(f.moneda) + "</td></tr>"; }).join("") +
+        '</tbody><tfoot><tr><th>Total</th><th></th><th class="r">' + d.total + "</th></tr></tfoot></table>";
+    }
+    if (sel.id === "agenda_semana") {
+      var t = d.tareas.map(function (x) { return "<li><b>" + esc(x.vence) + "</b> · " + esc(x.titulo) + "</li>"; }).join("");
+      var r = d.recordatorios.map(function (x) { return "<li><b>" + esc(x.vence) + "</b> · " + esc(x.texto) + "</li>"; }).join("");
+      return '<div class="hr-bloque"><b>Del ' + esc(d.desde) + " al " + esc(d.hasta) + "</b><ul>" + (t + r || "<li>Nada pendiente.</li>") + "</ul></div>";
+    }
+    if (sel.id === "exportar_tareas") {
+      return '<div class="hr-bloque"><b>' + d.filas + " tareas</b><p>CSV listo.</p>" +
+        '<button class="btn btn-sm" data-act="herr-csv">Descargar CSV</button></div>';
+    }
+    if (sel.id === "redactar_correo") {
+      return '<div class="hr-bloque"><pre style="white-space:pre-wrap;font:inherit;font-size:13px;margin:0">' + esc(d.texto) + "</pre>" +
+        '<div style="margin-top:8px"><button class="btn btn-sm" data-act="herr-copiar">Copiar</button></div></div>';
+    }
+    return "<pre>" + esc(JSON.stringify(d, null, 2)) + "</pre>";
   }
 
   /* ------------------------------------------------------------------ alta de agente */
@@ -4210,6 +4401,8 @@ window.addEventListener("error", function (ev) {
       S.borrador = ""; S.pend = []; render();
     },
     "ir-red": function () { window.__menu = null; S.sec = "conexiones"; render(); },
+    "ir-herr": function () { window.__menu = null; S.sec = "herramientas"; render(); },
+    "app-herr-volver": function () { S.sec = "main"; render(); },
     "app-red-volver": function () { S.sec = "main"; render(); },
     "ir-vistas": function () { window.__menu = null; S.sec = "vistas"; window.__claveHilo = null; render(); },
     "nom-editar": function () { window.__editNombre = true; render(); var i = document.getElementById("nomYo"); if (i) { i.focus(); i.select(); } },
@@ -4250,6 +4443,39 @@ window.addEventListener("error", function (ev) {
         if (ROLES[v] && ROLES[v].mods.indexOf(S.sec) < 0) S.sec = ROLES[v].mods[0];
       }
       window.__menu = null; render();
+    },
+    "herr-sel": function (d) { window.__TOOLS.sel = d.id; window.__TOOLS.res = null; render(); },
+    "herr-refrescar": function () { window.__TOOLS.datos = null; cargarHerramientas(); },
+    "herr-run": function (d) {
+      var v = function (id) { var el = document.getElementById(id); return el ? el.value : ""; };
+      var p = {};
+      if (d.id === "resumen_acta") p.acta_id = Number(v("h_acta"));
+      if (d.id === "buscar_documentos") p.q = v("h_q");
+      if (d.id === "gastos_categoria") p.mes = v("h_mes");
+      if (d.id === "redactar_correo") { p.para = v("h_para"); p.asunto = v("h_asunto"); p.puntos = v("h_puntos"); }
+      herramientaProbar(d.id, p);
+    },
+    "herr-para": function (d) {
+      var boton = document.querySelector('[data-act="herr-para"][data-id="' + d.id + '"][data-u="' + d.u + '"]');
+      var on = boton && boton.getAttribute("aria-pressed") === "true";
+      fetch((window.__API || "") + "/api/herramientas/" + d.id + "/estado", { method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() },
+        body: JSON.stringify({ activa: !on, usuario_id: Number(d.u) }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j.ok) { if (window.aviso) window.aviso(j.message || "No se pudo cambiar."); return; }
+          cargarHerramientas();
+        });
+    },
+    "herr-csv": function () {
+      var T = window.__TOOLS, d = T.res && T.res.datos; if (!d || !d.csv) return;
+      var b = new Blob([d.csv], { type: "text/csv;charset=utf-8" });
+      var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = d.nombre || "tareas.csv"; a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+    },
+    "herr-copiar": function () {
+      var T = window.__TOOLS, d = T.res && T.res.datos; if (!d || !d.texto) return;
+      try { navigator.clipboard.writeText(d.texto); if (window.aviso) window.aviso("Copiado."); } catch (e) {}
     },
     "red-refresh": function () { window.__RED.datos = null; cargarRed(); },
     asisttab: function (d) { S.asistTab = d.t; if (d.t === 'chat') S.chat = 'asistente'; render(); },
@@ -4749,6 +4975,10 @@ window.addEventListener("error", function (ev) {
     }
   });
   document.addEventListener("change", function (e) {
+    if (e.target.getAttribute && e.target.getAttribute("data-act") === "herr-toggle") {
+      herramientasCambiar(e.target.getAttribute("data-id"), e.target.checked);
+      return;
+    }
     if (e.target.id === "camara") {
       var fotos = e.target.files;
       if (fotos && fotos.length) {
