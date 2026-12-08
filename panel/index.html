@@ -1634,8 +1634,8 @@ td.r,th.r{text-align:right}
 .barras2 .dia.hoy span{color:#14284B;font-weight:700}
 .barras2 .punto{width:5px;height:5px;border-radius:50%;background:#14284B;margin-top:-3px}
 .cta-fila{display:flex;justify-content:flex-end;margin-top:16px}
-.cta{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px;border-radius:999px;background:#8B323B;color:#fff;border:0;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(139,50,59,.28)}
-.cta:active{background:#71262E}
+.cta{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px;border-radius:999px;background:#1F4A3F;color:#F6F3EC;border:0;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(31,74,63,.28)}
+.cta:active{background:#173A31}
 .cta svg{width:16px;height:16px}
 .buscador{position:relative;margin:14px 16px 0}
 .buscador svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:#6B7280}
@@ -1722,6 +1722,31 @@ td.r,th.r{text-align:right}
 .barras2 .val{font-size:9.5px;color:#6B7280;height:12px;line-height:12px}
 .barras2 .dia.hoy .val{color:#14284B;font-weight:700}
 .barras2 .pista i{font-size:0;padding:0}
+
+
+/* ---------- verde Walberry como acento principal ---------- */
+.wa-nav button.on{color:#1F4A3F}
+.wa-nav button.on:before{background:#1F4A3F}
+.wa-nav button.on svg{color:#1F4A3F}
+.metricas svg{color:#1F4A3F}
+.donut .avance{stroke:#1F4A3F}
+.barra i{background:#1F4A3F}
+.barras2 .dia.hoy .pista i{background:#1F4A3F}
+.barras2 .pista i{background:#A9C6B5}
+.barras2 .dia.hoy span{color:#1F4A3F}
+.barras2 .punto{background:#1F4A3F}
+.ico-btn.solido{background:#1F4A3F;border-color:#1F4A3F}
+.chip.on{background:#1F4A3F;border-color:#1F4A3F}
+.tabs button.on{color:#1F4A3F;border-bottom-color:#1F4A3F}
+.buscador input:focus{border-color:#1F4A3F}
+.badge.ok{background:#DCFCE7;color:#15803D;border-color:rgba(31,74,63,.18)}
+.seg2 button.on{color:#1F4A3F}
+.check:active{background:#1F4A3F;border-color:#1F4A3F}
+.resumen .ok{color:#1F4A3F}
+.anillo-cd .est{color:#1F4A3F}
+.donut-lado b{color:#14284B}
+.fila-cuenta .ico{background:#EDF3EF}
+.fila-cuenta .ico svg{color:#1F4A3F}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -4043,7 +4068,8 @@ window.addEventListener("error", function (ev) {
       window.__seccionActual = true;
       var cuerpoSec = vistaApp(S.sec);
       window.__seccionActual = false;
-      return '<div class="appx" style="padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))">' + cuerpoSec + "</div>";
+      var tabSec = S.sec === "grabaciones" ? "actas" : S.sec === "tareas" ? "tareas" : "";
+      return '<div class="appx" style="padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))">' + cuerpoSec + "</div>" + appTabs(tabSec);
     }
     if (window.__appChat) {
       var nom0 = (D.me && D.me.nombre) || '';
@@ -4053,7 +4079,7 @@ window.addEventListener("error", function (ev) {
       var sub = esAsist ? esc(nom0.split(" ")[0] || "Walberry") : esc(cAct.sub || "");
       return '<div class="appx" style="padding-bottom:0">' +
         waHead(sub, esc(titulo), { volver: true }).replace('data-act="app-sec-volver"', 'data-act="app-chat-volver"') +
-        '<div class="appx-cuerpo" style="padding:0;display:flex;flex-direction:column;min-height:0">' + vChat(true) + '</div></div>';
+        '<div class="appx-cuerpo" style="padding:0 0 calc(78px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;min-height:0">' + vChat(true) + '</div></div>' + appTabs("");
     }
     if (!appPuede(S.appTab === 'actas' ? 'grabaciones' : S.appTab === 'informe' ? 'informe' : 'main')) S.appTab = 'inicio';
     if (!window.__appTab) window.__appTab = 'inicio';
