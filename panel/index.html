@@ -1045,6 +1045,47 @@ td.r,th.r{text-align:right}
 .rail-acciones a:hover{color:var(--acento)}
 @keyframes wbGira { to { transform: rotate(360deg); } }
 .wbSpin{width:18px;height:18px;border:2px solid rgba(255,255,255,.25);border-top-color:#F6F3EC;border-radius:50%;animation:wbGira .9s linear infinite;display:inline-block;vertical-align:middle}
+/* ---------- app móvil ---------- */
+.appx{min-height:100dvh;background:#F2EFE7;display:flex;flex-direction:column;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.appx-cab{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 10px}
+.appx-cab .av{width:38px;height:38px;border-radius:50%;background:#112A46;color:#F6F3EC;display:grid;place-items:center;font-size:13px;font-weight:600}
+.appx-cab h1{font-size:17px;margin:0;color:#112A46;font-weight:600}
+.appx-cab .m{font-size:11.5px;color:#8a8578}
+.appx-cab .der{margin-left:auto;display:flex;gap:8px;align-items:center}
+.appx-cab .ico{width:38px;height:38px;border-radius:12px;background:#fff;border:1px solid #e6e1d5;display:grid;place-items:center;color:#112A46;text-decoration:none}
+.appx-cuerpo{padding:0 18px 8px;flex:1}
+.appx-hero{border-radius:20px;padding:20px;color:#F6F3EC;background:linear-gradient(140deg,#112A46 0%,#1a3a5a 55%,#1F4A3F 100%);box-shadow:0 12px 30px rgba(17,42,70,.25);position:relative;overflow:hidden}
+.appx-hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-60px;top:-70px;background:rgba(217,195,165,.14)}
+.appx-hero .k{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+.appx-hero .n{font-size:34px;font-weight:600;line-height:1.1;margin:6px 0 2px}
+.appx-hero .s{font-size:12.5px;opacity:.8}
+.appx-hero .pie{display:flex;gap:18px;margin-top:16px}
+.appx-hero .pie div{font-size:11px;opacity:.75}
+.appx-hero .pie b{display:block;font-size:15px;opacity:1;font-weight:600;margin-top:2px}
+.appx-acciones{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 6px}
+.appx-acciones button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11.5px;color:#112A46;cursor:pointer;padding:0}
+.appx-acciones i{width:52px;height:52px;border-radius:16px;background:#fff;border:1px solid #e6e1d5;display:grid;place-items:center;font-style:normal;font-size:19px;color:#112A46;box-shadow:0 4px 14px rgba(17,42,70,.06)}
+.appx-titulo{display:flex;align-items:baseline;gap:8px;margin:18px 0 8px}
+.appx-titulo b{font-size:14px;color:#112A46}
+.appx-titulo a{margin-left:auto;font-size:12px;color:#A8894F;text-decoration:none}
+.appx-lista{display:flex;flex-direction:column;gap:8px}
+.appx-item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e9e4d8;border-radius:16px;padding:12px 14px;text-decoration:none;color:inherit;cursor:pointer}
+.appx-item .i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:16px;background:#F1EDE3;color:#112A46;flex:none}
+.appx-item .t{flex:1;min-width:0}
+.appx-item .t b{display:block;font-size:13.5px;color:#112A46;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appx-item .t span{font-size:11.5px;color:#8a8578}
+.appx-item .r{font-size:12px;color:#1F4A3F;font-weight:600;white-space:nowrap}
+.appx-vacio{background:#fff;border:1px dashed #ddd6c6;border-radius:16px;padding:18px;text-align:center;color:#8a8578;font-size:12.5px}
+.appx-tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));height:64px;background:#0E1D2E;border-radius:20px;display:flex;align-items:center;justify-content:space-around;box-shadow:0 14px 30px rgba(8,19,31,.35);z-index:50}
+.appx-tabs button{background:transparent;border:0;color:#8fa0b3;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;letter-spacing:.04em;cursor:pointer;padding:6px 8px}
+.appx-tabs button.on{color:#F6F3EC}
+.appx-tabs button i{font-style:normal;font-size:17px}
+.appx-rec{width:56px;height:56px;border-radius:50%;background:#7B2D3A;color:#fff;display:grid;place-items:center;font-size:20px;margin-top:-26px;box-shadow:0 10px 24px rgba(123,45,58,.45)}
+.appx-barras{display:flex;align-items:flex-end;gap:8px;height:120px;background:#fff;border:1px solid #e9e4d8;border-radius:16px;padding:14px}
+.appx-barras div{flex:1;background:#DCE7E2;border-radius:6px 6px 3px 3px;position:relative}
+.appx-barras div b{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:9px;color:#8a8578}
+.appx-barras div.on{background:#1F4A3F}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#112A46">
@@ -1673,6 +1714,9 @@ window.addEventListener("error", function (ev) {
   Object.keys(TX_EXTRA).forEach(function(k){ TX[k]=TX[k]||{}; Object.keys(TX_EXTRA[k]).forEach(function(s){ TX[k][s]=TX_EXTRA[k][s]; }); });
   var TX_APP = {"en": {"Tu día": "Your day", "Grabar reunión": "Record meeting", "Transcribe y saca el acta": "Transcribes and drafts the minutes", "Pregunta lo que sea": "Ask anything", "La semana en PDF": "The week in PDF", "Lo que vence": "Due soon"}, "ar": {"Tu día": "يومك", "Grabar reunión": "تسجيل اجتماع", "Transcribe y saca el acta": "يفرّغ ويكتب المحضر", "Pregunta lo que sea": "اسأل ما تشاء", "La semana en PDF": "الأسبوع في ملف", "Lo que vence": "ما يستحق قريباً"}, "zh": {"Tu día": "你的一天", "Grabar reunión": "录制会议", "Transcribe y saca el acta": "转写并生成纪要", "Pregunta lo que sea": "随便问", "La semana en PDF": "一周 PDF", "Lo que vence": "即将到期"}};
   Object.keys(TX_APP).forEach(function(k){ TX[k]=TX[k]||{}; Object.keys(TX_APP[k]).forEach(function(t){ TX[k][t]=TX_APP[k][t]; }); });
+  var TX_APP2 = {"en": {"Este mes": "This month", "Gasto": "Spend", "Últimas actas": "Latest minutes", "Ver todas": "See all", "Actividad": "Activity", "Vence esta semana": "Due this week", "Cuenta": "Account", "Sesiones": "Sessions", "Mis datos": "My data", "Instalar app": "Install app", "Inicio": "Home", "Perfil": "Profile", "Seguridad": "Security", "Contraseña y doble factor": "Password and two-factor", "Dónde estás conectado": "Where you are signed in", "Descargar o borrar": "Download or delete", "Añadir a la pantalla de inicio": "Add to home screen", "Cerrar sesión en este teléfono": "Sign out on this phone", "Buscar acta": "Search minutes", "Semana": "Week", "Salir": "Sign out", "Grabar": "Record"}, "ar": {"Este mes": "هذا الشهر", "Gasto": "المصروف", "Últimas actas": "أحدث المحاضر", "Ver todas": "عرض الكل", "Actividad": "النشاط", "Vence esta semana": "يستحق هذا الأسبوع", "Cuenta": "الحساب", "Sesiones": "الجلسات", "Mis datos": "بياناتي", "Instalar app": "تثبيت التطبيق", "Inicio": "الرئيسية", "Perfil": "الملف", "Seguridad": "الأمان", "Contraseña y doble factor": "كلمة المرور والتحقق", "Dónde estás conectado": "أين أنت متصل", "Descargar o borrar": "تنزيل أو حذف", "Añadir a la pantalla de inicio": "أضف إلى الشاشة", "Cerrar sesión en este teléfono": "تسجيل الخروج", "Buscar acta": "بحث في المحاضر", "Semana": "الأسبوع", "Salir": "خروج", "Grabar": "تسجيل"}, "zh": {"Este mes": "本月", "Gasto": "支出", "Últimas actas": "最新纪要", "Ver todas": "查看全部", "Actividad": "活动", "Vence esta semana": "本周到期", "Cuenta": "账户", "Sesiones": "会话", "Mis datos": "我的数据", "Instalar app": "安装应用", "Inicio": "首页", "Perfil": "我的", "Seguridad": "安全", "Contraseña y doble factor": "密码与双因素", "Dónde estás conectado": "登录位置", "Descargar o borrar": "下载或删除", "Añadir a la pantalla de inicio": "添加到主屏幕", "Cerrar sesión en este teléfono": "在此手机退出", "Buscar acta": "搜索纪要", "Semana": "周", "Salir": "退出", "Grabar": "录制"}};
+  Object.keys(TX_APP2).forEach(function(k){ TX[k]=TX[k]||{}; Object.keys(TX_APP2[k]).forEach(function(t){ TX[k][t]=TX_APP2[k][t]; }); });
+
 
 
 
@@ -2822,6 +2866,182 @@ window.addEventListener("error", function (ev) {
     });
   }
 
+  /* ------------------------------------------------------------------ app (móvil) */
+  function modoApp() {
+    try {
+      if (new URLSearchParams(location.search).get('app') === '1') return true;
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+      return window.matchMedia && window.matchMedia('(max-width:640px)').matches;
+    } catch (e) { return false; }
+  }
+
+  function datosApp() {
+    var D = window.__APPD || (window.__APPD = { actas: null, tareas: null, informe: null, me: null, cargando: false });
+    if (!D.cargando && (D.actas === null || D.tareas === null)) {
+      D.cargando = true;
+      var tk = null; try { tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {}
+      var cab = { 'Authorization': 'Bearer ' + tk };
+      var pide = function (r, def) { return fetch((window.__API || '') + r, { headers: cab }).then(function (x) { return x.ok ? x.json() : def; }).catch(function () { return def; }); };
+      Promise.all([pide('/api/actas', []), pide('/api/tareas', {}), pide('/api/informe', {}), pide('/api/auth/me', {})])
+        .then(function (r) {
+          D.actas = Array.isArray(r[0]) ? r[0] : [];
+          D.tareas = r[1] || {};
+          D.informe = r[2] || {};
+          D.me = r[3] || {};
+          D.cargando = false;
+          if (modoApp()) render();
+        });
+    }
+    return D;
+  }
+
+  function vApp() {
+    var D = datosApp();
+    if (!window.__appTab) window.__appTab = 'inicio';
+    var tab = window.__appTab;
+    var cuerpo = tab === 'inicio' ? appInicio(D) : tab === 'actas' ? appActas(D) : tab === 'informe' ? appInforme(D) : appPerfil(D);
+    var nombre = (D.me && D.me.nombre) || 'Walberry';
+    var ini = String(nombre).split(' ').filter(Boolean).map(function (p) { return p[0]; }).join('').slice(0, 2).toUpperCase();
+    var hoy = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    return '<div class="appx">' +
+      '<div class="appx-cab"><span class="av">' + esc(ini) + '</span><div><h1>' + esc(nombre.split(' ')[0]) + '</h1><div class="m">' + esc(hoy) + '</div></div>' +
+      '<div class="der"><a class="ico" href="#" data-act="app-chat" aria-label="Asistente">✉</a>' +
+      '<a class="ico" href="#" data-act="app-cuenta" aria-label="Cuenta">⚙</a></div></div>' +
+      '<div class="appx-cuerpo">' + cuerpo + '</div>' + appTabs(tab) + '</div>';
+  }
+
+  function palabras() {
+    var L = (typeof S !== 'undefined' && S.lang) || 'es';
+    return {
+      es: { actas: 'actas', abiertas: 'abiertas', nuevas: 'nuevas', reuniones: 'reuniones', hechas: 'hechas', tareas: 'tareas' },
+      en: { actas: 'minutes', abiertas: 'open', nuevas: 'new', reuniones: 'meetings', hechas: 'done', tareas: 'tasks' },
+      ar: { actas: 'محاضر', abiertas: 'مفتوحة', nuevas: 'جديدة', reuniones: 'اجتماعات', hechas: 'منجزة', tareas: 'مهام' },
+      zh: { actas: '纪要', abiertas: '未完成', nuevas: '新增', reuniones: '会议', hechas: '已完成', tareas: '任务' }
+    }[L] || { actas: 'actas', abiertas: 'abiertas', nuevas: 'nuevas', reuniones: 'reuniones', hechas: 'hechas', tareas: 'tareas' };
+  }
+
+  function appInicio(D) {
+    var W = palabras();
+    var t = D.tareas || {}, abiertas = t.abiertas || [], recs = (t.recordatorios || []).filter(function (r) { return r.estado !== 'hecho'; });
+    var actas = D.actas || [];
+    var mes = new Date().toISOString().slice(0, 7);
+    var delMes = actas.filter(function (a) { return String(a.creado).slice(0, 7) === mes; }).length;
+    var gasto = (D.informe && D.informe.gastos || []).map(function (g) { return g.total + ' ' + g.moneda; }).join(' · ') || '—';
+
+    var recientes = actas.slice(0, 3).map(function (a) {
+      return '<div class="appx-item" data-act="app-ver" data-id="' + a.id + '">' +
+        '<span class="i">≡</span><div class="t"><b>' + esc(a.numero) + '</b><span>' + esc(String(a.creado).slice(0, 10)) + '</span></div>' +
+        '<span class="r">' + (a.propuestas ? a.aceptadas + '/' + a.propuestas : '') + '</span></div>';
+    }).join('');
+
+    var vencen = abiertas.filter(function (x) { return x.vence; }).slice(0, 4).map(function (x) {
+      return '<div class="appx-item"><span class="i" style="background:#F6EEE0;color:#A8894F">⏱</span>' +
+        '<div class="t"><b>' + esc(x.titulo) + '</b><span>' + esc(x.vence) + '</span></div></div>';
+    }).join('');
+
+    return '<div class="appx-hero"><div class="k">Este mes</div><div class="n">' + delMes + ' actas</div>' +
+      '<div class="s">' + abiertas.length + ' ' + W.tareas + ' ' + W.abiertas + '</div>' +
+      '<div class="pie"><div>Gasto<b>' + esc(gasto) + '</b></div><div>Recordatorios<b>' + recs.length + '</b></div><div>Actas totales<b>' + actas.length + '</b></div></div></div>' +
+      '<div class="appx-acciones">' +
+      '<button data-act="grabar"><i style="background:#7B2D3A;color:#fff;border-color:#7B2D3A">●</i>Grabar</button>' +
+      '<button data-act="app-tareas"><i>✓</i>Tareas</button>' +
+      '<button data-act="app-chat"><i>✉</i>Asistente</button>' +
+      '<button data-act="app-informe"><i>↗</i>Informe</button></div>' +
+      '<div class="appx-titulo"><b>Últimas actas</b><a href="#" data-act="app-actas">Ver todas</a></div>' +
+      '<div class="appx-lista">' + (recientes || '<div class="appx-vacio">Aún no hay actas. Pulsa Grabar.</div>') + '</div>' +
+      (vencen ? '<div class="appx-titulo"><b>Lo que vence</b></div><div class="appx-lista">' + vencen + '</div>' : '');
+  }
+
+  function appActas(D) {
+    var actas = D.actas || [];
+    var q = (S.appQ || '').toLowerCase();
+    var lista = actas.filter(function (a) { return !q || (a.numero + ' ' + (a.resumen || '')).toLowerCase().indexOf(q) >= 0; });
+    return '<div style="display:flex;gap:8px;margin-bottom:12px"><input id="appBusca" placeholder="Buscar acta" value="' + esc(S.appQ || '') + '" style="flex:1;padding:12px 14px;border-radius:14px;border:1px solid #e6e1d5;font:inherit;background:#fff"></div>' +
+      '<div class="appx-lista">' + (lista.length ? lista.map(function (a) {
+        return '<div class="appx-item" data-act="app-ver" data-id="' + a.id + '"><span class="i">≡</span>' +
+          '<div class="t"><b>' + esc(a.numero) + '</b><span>' + esc((a.resumen || '').slice(0, 46)) + '</span></div>' +
+          '<span class="r">' + (a.propuestas ? a.aceptadas + '/' + a.propuestas : '') + '</span></div>';
+      }).join('') : '<div class="appx-vacio">Sin actas que coincidan.</div>') + '</div>';
+  }
+
+  function appInforme(D) {
+    var W = palabras();
+    var inf = D.informe || {}, actas = inf.actas || [];
+    var dias = {};
+    actas.forEach(function (a) { var d = String(a.creado).slice(0, 10); dias[d] = (dias[d] || 0) + 1; });
+    var claves = Object.keys(dias).sort().slice(-7);
+    var max = Math.max.apply(null, claves.map(function (k) { return dias[k]; }).concat([1]));
+    var barras = claves.map(function (k) {
+      var h = Math.round(dias[k] / max * 84) + 6;
+      return '<div style="height:' + h + '%" class="' + (k === claves[claves.length - 1] ? 'on' : '') + '"><b>' + k.slice(8, 10) + '</b></div>';
+    }).join('');
+
+    var gasto = (inf.gastos || []).map(function (g) { return g.total + ' ' + g.moneda; }).join(' · ') || '—';
+    return '<div class="appx-hero"><div class="k">Semana</div><div class="n">' + actas.length + ' reuniones</div>' +
+      '<div class="s">' + (inf.tareasNuevas || 0) + ' ' + W.tareas + ' ' + W.nuevas + ' · ' + (inf.tareasAbiertas || 0) + ' ' + W.abiertas + '</div>' +
+      '<div class="pie"><div>Gasto<b>' + esc(gasto) + '</b></div><div>Hechas<b>' + (inf.tareasHechas || 0) + '</b></div></div></div>' +
+      '<div class="appx-titulo"><b>Actividad</b><a href="#" data-act="app-pdf">PDF</a></div>' +
+      '<div class="appx-barras" style="margin-bottom:22px">' + (barras || '<div class="appx-vacio" style="border:0">Sin datos esta semana.</div>') + '</div>' +
+      '<div class="appx-titulo"><b>Vence esta semana</b></div><div class="appx-lista">' +
+      ((inf.vencen || []).length ? inf.vencen.map(function (v) {
+        return '<div class="appx-item"><span class="i" style="background:#F6EEE0;color:#A8894F">⏱</span><div class="t"><b>' + esc(v.titulo) + '</b><span>' + esc(v.vence) + '</span></div></div>';
+      }).join('') : '<div class="appx-vacio">Nada pendiente.</div>') + '</div>';
+  }
+
+  function appPerfil(D) {
+    var me = D.me || {};
+    return '<div class="appx-hero" style="text-align:center"><div style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center;margin:0 auto 10px;font-size:20px">' +
+      esc(String(me.nombre || 'W').split(' ').map(function (p) { return p[0]; }).join('').slice(0, 2).toUpperCase()) + '</div>' +
+      '<div class="n" style="font-size:20px">' + esc(me.nombre || '') + '</div><div class="s">' + esc(me.rol || '') + (me.sociedad ? ' · ' + esc(me.sociedad) : '') + '</div></div>' +
+      '<div class="appx-titulo"><b>Cuenta</b></div><div class="appx-lista">' +
+      '<div class="appx-item" data-act="app-cuenta"><span class="i">🔒</span><div class="t"><b>Seguridad</b><span>Contraseña y doble factor</span></div></div>' +
+      '<div class="appx-item" data-act="app-sesiones"><span class="i">◫</span><div class="t"><b>Sesiones</b><span>Dónde estás conectado</span></div></div>' +
+      '<div class="appx-item" data-act="app-datos"><span class="i">↓</span><div class="t"><b>Mis datos</b><span>Descargar o borrar</span></div></div>' +
+      '<div class="appx-item" data-act="instalar"><span class="i">＋</span><div class="t"><b>Instalar app</b><span>Añadir a la pantalla de inicio</span></div></div>' +
+      '</div><div class="appx-titulo"><b>Sesión</b></div><div class="appx-lista">' +
+      '<div class="appx-item" data-act="app-salir"><span class="i" style="background:#F7E9EA;color:#7B2D3A">⎋</span><div class="t"><b>Salir</b><span>Cerrar sesión en este teléfono</span></div></div></div>';
+  }
+
+  function appTabs(tab) {
+    var b = function (id, ico, txt) {
+      return '<button class="' + (tab === id ? 'on' : '') + '" data-act="app-tab" data-t="' + id + '"><i>' + ico + '</i>' + txt + '</button>';
+    };
+    return '<div class="appx-tabs">' + b('inicio', '⌂', 'Inicio') + b('actas', '≡', 'Actas') +
+      '<button class="appx-rec" data-act="grabar" aria-label="Grabar">●</button>' +
+      b('informe', '↗', 'Informe') + b('perfil', '☺', 'Perfil') + '</div>';
+  }
+
+  function hojaActa(id) {
+    var tk = null; try { tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {}
+    fetch((window.__API || '') + '/api/actas/' + id, { headers: { 'Authorization': 'Bearer ' + tk } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var a = d.acuerdos || {};
+        var hoja = document.createElement('div');
+        hoja.style.cssText = 'position:fixed;inset:0;background:rgba(8,19,31,.45);z-index:9999;display:flex;align-items:flex-end';
+        var c = document.createElement('div');
+        c.style.cssText = 'background:#F6F3EC;width:100%;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 20px calc(24px + env(safe-area-inset-bottom,0px))';
+        c.innerHTML = '<div style="width:44px;height:4px;border-radius:2px;background:#d8d3c6;margin:0 auto 14px"></div>' +
+          '<div style="font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#8a8578">' + esc(d.numero) + '</div>' +
+          '<h2 style="margin:4px 0 8px;font-size:19px;color:#112A46">' + esc(d.titulo || '') + '</h2>' +
+          (a.resumen ? '<p style="font-size:14px;line-height:1.6;color:#3C4A56">' + esc(a.resumen) + '</p>' : '') +
+          ((a.acuerdos || []).length ? '<div style="margin-top:12px"><b style="font-size:12px;color:#8a8578">ACUERDOS</b>' +
+            a.acuerdos.map(function (x) { return '<div style="padding:6px 0;font-size:13.5px;color:#112A46">• ' + esc(x.tarea || x) + '</div>'; }).join('') + '</div>' : '') +
+          ((a.proximos_pasos || []).length ? '<div style="margin-top:10px"><b style="font-size:12px;color:#8a8578">PRÓXIMOS PASOS</b>' +
+            a.proximos_pasos.map(function (x) { return '<div style="padding:6px 0;font-size:13.5px">• ' + esc(x.tarea || x) + '</div>'; }).join('') + '</div>' : '') +
+          '<div style="display:flex;gap:8px;margin-top:16px"><button id="cerrarHoja" style="flex:1;padding:12px;border:0;border-radius:12px;background:#112A46;color:#F6F3EC;font-size:14px">Cerrar</button>' +
+          '<button id="pdfHoja" style="padding:12px 16px;border:1px solid #d8d3c6;border-radius:12px;background:transparent;font-size:14px">PDF</button></div>';
+        hoja.appendChild(c); document.body.appendChild(hoja);
+        c.querySelector('#cerrarHoja').onclick = function () { hoja.remove(); };
+        hoja.addEventListener('click', function (ev) { if (ev.target === hoja) hoja.remove(); });
+        c.querySelector('#pdfHoja').onclick = function () {
+          fetch((window.__API || '') + '/api/actas/' + id + '/pdf?texto=1', { headers: { 'Authorization': 'Bearer ' + tk } })
+            .then(function (r) { return r.blob(); })
+            .then(function (bl) { var a2 = document.createElement('a'); a2.href = URL.createObjectURL(bl); a2.download = (d.numero || 'acta') + '.pdf'; a2.click(); });
+        };
+      });
+  }
+
   /* ------------------------------------------------------------------ HOY */
   function vHoy() {
     if (window.matchMedia && window.matchMedia('(max-width:640px)').matches) return vHoyApp();
@@ -3397,6 +3617,11 @@ window.addEventListener("error", function (ev) {
     if (activo === "comp" || activo === "busca-grab") {
       try { pos = document.activeElement.selectionStart; } catch (e) { }
     }
+    if (modoApp()) {
+      document.getElementById("app").innerHTML = vApp() + modalOnb() + modalConn() + modalPerfil();
+      aplicarIdioma();
+      return;
+    }
     var cuerpo = S.sec === "chat"
       ? '<div class="contenido" style="padding:0">' + vChat() + "</div>"
       : '<div class="contenido"><div class="lienzo">' + cabPagina() + vista() + "</div></div>";
@@ -3699,6 +3924,17 @@ window.addEventListener("error", function (ev) {
     if (!el) return;
     var act = el.getAttribute("data-act");
     if (act === "grabar") { e.preventDefault(); return grabarReunion(); }
+    if (act === "app-tab") { e.preventDefault(); window.__appTab = el.dataset.t; render(); return; }
+    if (act === "app-actas") { e.preventDefault(); window.__appTab = "actas"; render(); return; }
+    if (act === "app-informe") { e.preventDefault(); window.__appTab = "informe"; render(); return; }
+    if (act === "app-tareas") { e.preventDefault(); S.sec = "tareas"; window.__appTab = "inicio"; render(); return; }
+    if (act === "app-chat") { e.preventDefault(); S.sec = "chat"; render(); return; }
+    if (act === "app-ver") { e.preventDefault(); return hojaActa(el.dataset.id); }
+    if (act === "app-cuenta") { e.preventDefault(); if (window.abrirCuenta) window.abrirCuenta(); return; }
+    if (act === "app-sesiones") { e.preventDefault(); if (window.abrirCuenta) window.abrirCuenta(); return; }
+    if (act === "app-datos") { e.preventDefault(); if (window.abrirCuenta) window.abrirCuenta(); return; }
+    if (act === "instalar") { e.preventDefault(); if (window.instalarApp) window.instalarApp(); return; }
+    if (act === "app-salir") { e.preventDefault(); try { sessionStorage.clear(); } catch (err) {} location.href = 'https://walberryholdings.com/acceso.html'; return; }
     if (act === "sec-tareas") { e.preventDefault(); S.sec = "tareas"; render(); return; }
     if (act === "sec-actas") { e.preventDefault(); S.sec = "grabaciones"; render(); return; }
     if (act === "sec-chat") { e.preventDefault(); S.sec = "chat"; render(); return; }
@@ -3881,6 +4117,12 @@ window.addEventListener("error", function (ev) {
       window.__auditT = setTimeout(function () { cargarAuditoria(va); var c2 = document.getElementById('busca-audit'); if (c2) { c2.focus(); try { c2.setSelectionRange(va.length, va.length); } catch (err) {} } }, 320);
       return;
     }
+    if (e.target.id === "appBusca") {
+      var vq2 = e.target.value; S.appQ = vq2;
+      clearTimeout(window.__appQ);
+      window.__appQ = setTimeout(function () { render(); var c3 = document.getElementById('appBusca'); if (c3) { c3.focus(); try { c3.setSelectionRange(vq2.length, vq2.length); } catch (err) {} } }, 260);
+      return;
+    }
     if (e.target.id === "busca-acta") {
       var vq = e.target.value;
       if (window.__ACTAS) window.__ACTAS.q = vq;
@@ -4020,6 +4262,7 @@ window.addEventListener("error", function (ev) {
       .catch(function(e){ alert('No se pudo generar el código: '+e.message); });
   }
   function abrirCuenta(){
+    window.abrirCuenta = abrirCuenta;
     var capa=document.createElement('div');
     capa.style.cssText='position:fixed;inset:0;background:rgba(8,19,31,.55);display:flex;align-items:center;justify-content:center;z-index:99999';
     var c=document.createElement('div');
