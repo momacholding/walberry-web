@@ -1,0 +1,59 @@
+{
+  "name": "Walberry AI-OS",
+  "short_name": "Walberry",
+  "description": "El sistema del holding: reuniones, tareas y decisiones.",
+  "start_url": "/?app=1",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F3EC",
+  "theme_color": "#112A46",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "assets/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/app-mask-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/app-mask-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Grabar reunión",
+      "short_name": "Grabar",
+      "url": "/?app=1&accion=grabar",
+      "icons": [
+        {
+          "src": "assets/app-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Actas",
+      "short_name": "Actas",
+      "url": "/?app=1&sec=actas"
+    },
+    {
+      "name": "Tareas",
+      "short_name": "Tareas",
+      "url": "/?app=1&sec=tareas"
+    }
+  ]
+}
