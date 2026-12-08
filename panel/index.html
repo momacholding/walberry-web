@@ -2510,69 +2510,120 @@ window.addEventListener("error", function (ev) {
 
   /* ------------------------------------------------------------------ data info */
   function vData() {
-    var visibles2 = S.ambito === "grupo" ? EMPRESAS : EMPRESAS.filter(function (e) { return e.id === S.ambito; });
-    if (S.ambito !== "grupo" && S.empresaData !== S.ambito) S.empresaData = S.ambito;
-    var lista = visibles2.map(function (e) {
-      var n = (DOCS[e.id] || []).length;
-      return '<button class="nodo" data-act="emp" data-e="' + e.id + '"' +
-        (S.empresaData === e.id ? ' style="background:var(--acento-sup)"' : "") + ">" +
-        '<span class="' + (e.tipo === "Holding" ? "av av-hold" : "av av-emp") +
-        '" style="width:22px;height:22px;font-size:9px">' + esc(e.ini) + "</span>" +
-        "<span>" + esc(e.nom) + '</span><span class="cuenta">' + n + "</span></button>";
-    }).join("");
+    var D = window.__EMPRESAS || (window.__EMPRESAS = { lista: null, docs: {}, cargando: false });
+    if (!D.lista && !D.cargando) {
+      D.cargando = true;
+      var tk = null; try { tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {}
+      fetch((window.__API || '') + '/api/empresas', { headers: { 'Authorization': 'Bearer ' + tk } })
+        .then(function (r) { return r.ok ? r.json() : { empresas: [] }; })
+        .then(function (d) { D.lista = d.empresas || []; D.cargando = false; render(); })
+        .catch(function () { D.lista = []; D.cargando = false; });
+    }
+    if (!D.lista) return '<div class="empty" style="padding:40px;text-align:center">Cargando empresas…</div>';
 
-    var e = emp(S.empresaData);
-    var gente = PERSONAS.filter(function (p) { return p.empresa === e.id; });
-    var docs = DOCS[e.id] || [];
-    var trabajos = TRABAJOS.filter(function (t) { return t.e === e.id; });
+    var empresas = D.lista;
+    if (!empresas.length) return '<div class="empty" style="padding:40px;text-align:center">No tienes sociedades asignadas.</div>';
+    if (!S.empresaData || !empresas.some(function (x) { return x.id === S.empresaData; })) S.empresaData = empresas[0].id;
+    var e = empresas.filter(function (x) { return x.id === S.empresaData; })[0];
+    var ini = function (n) { return String(n || '').split(' ').filter(Boolean).map(function (p) { return p[0]; }).join('').slice(0, 2).toUpperCase(); };
+
+    if (!D.docs[e.id] || D.docs[e.id] === 'cargando') {
+      if (D.docs[e.id] !== 'cargando') {
+        D.docs[e.id] = 'cargando';
+        var tk2 = tokenPanel();
+        fetch((window.__API || '') + '/api/empresas/' + e.id + '/docs', { headers: { 'Authorization': 'Bearer ' + tk2 } })
+          .then(function (r) { return r.ok ? r.json() : { docs: [], enlaces: [] }; })
+          .then(function (d) { D.docs[e.id] = d; if (S.empresaData === e.id) render(); })
+          .catch(function () { D.docs[e.id] = { docs: [], enlaces: [] }; render(); });
+      }
+    }
+    var dd = (D.docs[e.id] && typeof D.docs[e.id] === 'object') ? D.docs[e.id] : { docs: [], enlaces: [] };
+
+    var lista = empresas.map(function (x) {
+      return '<button class="nodo" data-act="emp" data-e="' + x.id + '"' + (S.empresaData === x.id ? ' style="background:var(--acento-sup)"' : '') + '>' +
+        '<span class="av ' + (x.tipo === 'Holding' ? 'av-hold' : 'av-emp') + '" style="width:22px;height:22px;font-size:9px">' + esc(ini(x.nombre)) + '</span>' +
+        '<span>' + esc(x.nombre) + '</span><span class="cuenta">' + x.docs + '</span></button>';
+    }).join('');
+
     var cuerpo = "";
-
     if (S.tabData === "resumen") {
-      cuerpo = '<div style="padding:16px"><p style="font-size:13px;color:var(--tinta2);max-width:70ch">' + esc(e.desc) + "</p>" +
-        '<div class="ficha-grid" style="padding:14px 0 0"><div class="dato"><div class="k">Sector</div><div class="v">' + esc(e.sector) + "</div></div>" +
-        '<div class="dato"><div class="k">Sede</div><div class="v">' + esc(e.sede) + "</div></div>" +
-        '<div class="dato"><div class="k">Equipo</div><div class="v">' + e.equipo + " personas</div></div>" +
-        '<div class="dato"><div class="k">Web</div><div class="v"><a href="#" data-act="nada">' + esc(e.web) + "</a></div></div></div></div>" +
-        '<div class="sep"></div><div style="padding:14px 16px"><h3 style="font-size:12.5px;margin-bottom:8px">Trabajos de la empresa</h3>' +
-        (trabajos.length ? '<div class="trab-rejilla">' + trabajos.map(function (t) {
-          var tono = t.est === "bloqueado" ? " roto" : (t.av < 35 ? " bajo" : "");
-          return '<button class="trab-card" data-act="trabajo" data-w="' + t.id + '">' +
-            '<span class="trab-aro' + tono + '">' + anillo(t.av, 96) + "</span>" +
-            "<b>" + esc(t.t) + "</b><small>" + esc(t.resp) + " · " + esc(t.est) + "</small></button>";
-        }).join("") + "</div>" : '<div class="empty">Sin trabajos abiertos.</div>') + "</div>";
+      if (S.editEmpresa) {
+        cuerpo = '<div style="padding:16px"><div class="rej2">' +
+          campo('e_nombre', 'Nombre', e.nombre) + campo('e_sector', 'Sector', e.sector) +
+          campo('e_sede', 'Sede', e.sede) + campo('e_equipo', 'Personas', e.equipo) +
+          campo('e_web', 'Web', e.web) + campo('e_tipo', 'Tipo', e.tipo) + '</div>' +
+          '<label class="k" style="display:block;margin:10px 0 4px;font-size:11px;color:var(--tenue);text-transform:uppercase;letter-spacing:.08em">Descripción</label>' +
+          '<textarea id="e_desc" rows="4" style="width:100%;padding:10px 12px;border:1px solid var(--borde);border-radius:10px;font:inherit;font-size:13px;background:#fff">' + esc(e.descripcion || '') + '</textarea>' +
+          '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-sm" data-act="emp-guardar" style="background:var(--tinta);color:#fff;border-color:var(--tinta)">Guardar</button>' +
+          '<button class="btn btn-sm" data-act="emp-cancelar">Cancelar</button></div></div>';
+      } else {
+        cuerpo = '<div style="padding:16px"><p style="font-size:13px;color:var(--tinta2);max-width:70ch;line-height:1.6">' + esc(e.descripcion || 'Sin descripción.') + '</p>' +
+          '<div class="ficha-grid" style="padding:14px 0 0"><div class="dato"><div class="k">Sector</div><div class="v">' + esc(e.sector || '—') + '</div></div>' +
+          '<div class="dato"><div class="k">Sede</div><div class="v">' + esc(e.sede || '—') + '</div></div>' +
+          '<div class="dato"><div class="k">Equipo</div><div class="v">' + (e.equipo || e.personas || 0) + ' personas</div></div>' +
+          '<div class="dato"><div class="k">Web</div><div class="v">' + (e.web ? '<a href="https://' + esc(e.web) + '" target="_blank" rel="noopener">' + esc(e.web) + '</a>' : '—') + '</div></div></div>' +
+          (e.puedeEditar ? '<button class="btn btn-sm" data-act="emp-editar" style="margin-top:14px">Editar ficha</button>' : '') + '</div>' +
+          '<div class="sep"></div><div style="padding:14px 16px"><h3 style="font-size:12.5px;margin-bottom:8px">Actividad</h3>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap"><div class="chip">' + dd.docs.length + ' documentos</div><div class="chip">' + dd.enlaces.length + ' enlaces</div><div class="chip">' + e.personas + ' personas</div></div></div>';
+      }
     } else if (S.tabData === "documentos") {
-      cuerpo = docs.map(function (d) {
-        return '<div class="doc"><span class="tipo ' + d[1].toLowerCase() + '">' + esc(d[1]) + "</span>" +
-          '<div style="flex:1;min-width:0"><b>' + esc(d[0]) + '</b><div class="m">' + esc(d[2] + " · " + d[3]) + "</div></div>" +
-          '<button class="btn btn-sm" data-act="nada">Abrir</button></div>';
-      }).join("") + '<div style="padding:10px 14px;border-top:1px solid var(--linea2)">' +
-        '<button class="btn btn-sm" data-act="nada">Abrir carpeta completa</button></div>';
+      cuerpo = '<div style="padding:10px 14px;border-bottom:1px solid var(--linea2);display:flex;align-items:center;gap:8px">' +
+        '<div style="flex:1;font-size:12px;color:var(--tenue)">' + dd.docs.length + ' documentos · hasta 8 MB</div>' +
+        (e.puedeEditar ? '<label class="btn btn-sm" style="cursor:pointer">Subir documento<input type="file" id="docFile" style="display:none" accept=".pdf,.docx,.xlsx,.txt,.md,.csv,.rtf,.pptx,.png,.jpg"></label>' : '') + '</div>' +
+        (dd.docs.length ? dd.docs.map(function (d) {
+          return '<div class="doc"><span class="tipo ' + esc(String(d.tipo || '').toLowerCase()) + '">' + esc(d.tipo || 'DOC') + '</span>' +
+            '<div style="flex:1;min-width:0"><b>' + esc(d.nombre) + '</b><div class="m">' + kb(d.bytes) + ' · ' + esc(String(d.creado).slice(0, 10)) + (d.caracteres ? ' · ' + d.caracteres + ' caracteres leídos' : '') + '</div></div>' +
+            '<a class="btn btn-sm" href="' + (window.__API || '') + '/api/empresas/' + e.id + '/docs/' + d.id + '/archivo" data-act="doc-abrir" data-id="' + d.id + '">Abrir</a>' +
+            (e.puedeEditar ? '<button class="btn btn-sm" data-act="doc-borrar" data-id="' + d.id + '" title="Borrar">✕</button>' : '') + '</div>';
+        }).join('') : '<div class="empty" style="padding:26px;text-align:center">Sin documentos. Sube el primero con el botón de arriba.</div>');
     } else if (S.tabData === "equipo") {
-      cuerpo = gente.map(function (p) {
-        return '<button class="fila" data-act="usuario" data-u="' + p.id + '" style="width:100%;text-align:left;background:none;border-left:0;border-right:0;border-top:1px solid var(--linea2);cursor:pointer">' +
-          '<span class="av">' + esc(p.ini) + '</span><div class="crece"><b>' + esc(p.nom) + '</b><div class="m">' + esc(p.rol) + "</div></div>" +
-          '<span class="chip">' + esc(p.agente) + "</span></button>";
-      }).join("");
+      cuerpo = '<div style="padding:14px 16px"><div class="empty" style="border:0">' + e.personas + ' personas con acceso a esta sociedad. Se gestionan en «Usuarios».</div>' +
+        '<button class="btn btn-sm" data-act="sec-usuarios">Ver equipo</button></div>';
     } else {
-      cuerpo = '<div style="padding:6px 0">' +
-        [["Web corporativa", e.web], ["Carpeta de la empresa", "drive.demo/" + e.id], ["Vídeo de presentación", "video.demo/" + e.id]]
-          .map(function (l) {
-            return '<div class="fila"><div class="crece"><b>' + esc(l[0]) + '</b><div class="m mono">' + esc(l[1]) + "</div></div>" +
-              '<button class="btn btn-sm" data-act="nada">Abrir</button></div>';
-          }).join("") + "</div>";
+      cuerpo = '<div style="padding:14px 16px">' +
+        '<div class="panel" style="padding:12px;background:var(--papel2);border:1px solid var(--linea2);border-radius:12px;margin-bottom:12px">' +
+        '<b style="font-size:12.5px">Conectar un data room</b><div class="m" style="font-size:11.5px;color:var(--tenue);margin:3px 0 10px">Pega el enlace compartido de Drive, SharePoint, Dropbox o Notion. Queda asociado a esta sociedad y visible solo para quien tenga acceso.</div>' +
+        (e.puedeEditar ? '<div class="rej2">' + campo('en_nombre', 'Nombre', '', 'Data room · ' + e.nombre) +
+          '<div><label class="k" style="display:block;margin-bottom:4px;font-size:11px;color:var(--tenue)">Servicio</label>' +
+          '<select id="en_tipo" style="width:100%;padding:9px 10px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px;background:#fff">' +
+          ['drive|Google Drive', 'sharepoint|SharePoint', 'dropbox|Dropbox', 'notion|Notion', 'onedrive|OneDrive', 'otro|Otro'].map(function (o) {
+            var p = o.split('|'); return '<option value="' + p[0] + '">' + p[1] + '</option>'; }).join('') + '</select></div></div>' +
+          campo('en_url', 'Dirección', '', 'https://drive.google.com/drive/folders/…') +
+          '<button class="btn btn-sm" data-act="enlace-add" style="margin-top:10px;background:var(--tinta);color:#fff;border-color:var(--tinta)">Conectar</button>' : '') + '</div>' +
+        (dd.enlaces.length ? dd.enlaces.map(function (l) {
+          return '<div class="fila"><div class="crece"><b>' + esc(l.etiqueta) + '</b><div class="m mono">' + esc(l.url) + '</div></div>' +
+            '<a class="btn btn-sm" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">Abrir</a>' +
+            (e.puedeEditar ? '<button class="btn btn-sm" data-act="enlace-quitar" data-id="' + l.id + '" title="Quitar">✕</button>' : '') + '</div>';
+        }).join('') : '<div class="empty" style="padding:18px;text-align:center">Todavía no hay enlaces. Conecta el primero arriba.</div>') + '</div>';
     }
 
-    return '<div class="split"><div class="panel"><header><b>Empresas</b><span class="chip">' + EMPRESAS.length +
-      '</span></header><div style="padding:6px">' + lista + "</div></div>" +
-      '<div class="panel"><div class="ficha-head"><div class="av lg">' + esc(e.ini) + "</div>" +
-      '<div style="flex:1"><h2>' + esc(e.nom) + '</h2><div class="m">' + esc(e.tipo) + " · " + esc(e.sector) + "</div>" +
-      '<div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip">' + esc(e.sede) + "</span>" +
-      '<span class="chip">' + e.equipo + ' personas</span><span class="chip mono">' + esc(e.web) + "</span></div></div></div>" +
+    return '<div class="split"><div class="panel"><header><b>Empresas</b><span class="chip">' + empresas.length + '</span></header><div style="padding:6px">' + lista + '</div></div>' +
+      '<div class="panel"><div class="ficha-head"><div class="av lg">' + esc(ini(e.nombre)) + '</div>' +
+      '<div style="flex:1"><h2>' + esc(e.nombre) + '</h2><div class="m">' + esc(e.tipo) + ' · ' + esc(e.sector) + '</div>' +
+      '<div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip">' + esc(e.sede) + '</span>' +
+      '<span class="chip">' + (e.equipo || e.personas) + ' personas</span>' + (e.web ? '<span class="chip mono">' + esc(e.web) + '</span>' : '') + '</div></div></div>' +
       '<div class="tabs" role="tablist">' + [["resumen", "Resumen"], ["documentos", "Documentos"], ["equipo", "Equipo"], ["enlaces", "Enlaces"]]
         .map(function (t) {
-          return '<button role="tab" aria-selected="' + (S.tabData === t[0]) + '" data-act="tabdata" data-t="' + t[0] + '">' + t[1] + "</button>";
-        }).join("") + "</div>" + cuerpo + "</div></div>";
+          return '<button role="tab" aria-selected="' + (S.tabData === t[0]) + '" data-act="tabdata" data-t="' + t[0] + '">' + t[1] + '</button>';
+        }).join('') + '</div>' + cuerpo + '</div></div>';
   }
+  function campo(id, etiqueta, valor, ph) {
+    return '<div><label class="k" style="display:block;margin-bottom:4px;font-size:11px;color:var(--tenue);text-transform:uppercase;letter-spacing:.06em">' + etiqueta + '</label>' +
+      '<input id="' + id + '" value="' + esc(valor == null ? '' : valor) + '" placeholder="' + esc(ph || '') + '" style="width:100%;padding:9px 10px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px;background:#fff"></div>';
+  }
+  function tokenPanel() { var t = null; try { t = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {} return t; }
+  function abrirDocEmpresa(id) {
+    var eid = S.empresaData;
+    fetch((window.__API || '') + '/api/empresas/' + eid + '/docs/' + id + '/archivo', { headers: { 'Authorization': 'Bearer ' + tokenPanel() } })
+      .then(function (r) { if (!r.ok) throw new Error('no'); return r.blob(); })
+      .then(function (b) {
+        var d = (window.__EMPRESAS.docs[eid] || { docs: [] }).docs.filter(function (x) { return String(x.id) === String(id); })[0] || {};
+        var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = d.nombre || 'documento'; a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      })
+      .catch(function () { if (window.aviso) window.aviso('No se pudo abrir el documento.'); });
+  }
+  function kb(n) { n = Number(n || 0); return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : n > 1024 ? Math.round(n / 1024) + ' KB' : n + ' B'; }
 
   /* ------------------------------------------------------------------ trabajos */
   function vTrabajos() {
@@ -3761,6 +3812,59 @@ window.addEventListener("error", function (ev) {
     "usuarios-de": function (d) { S.usuario = d.u || "lucia"; S.sec = "usuarios"; render(); },
     toggle: function (d) { S.abierto[d.e] = !S.abierto[d.e]; render(); },
     tabdata: function (d) { S.tabData = d.t; render(); },
+    emp: function (d) { S.empresaData = d.e; S.editEmpresa = false; render(); },
+    "emp-editar": function () { S.editEmpresa = true; render(); },
+    "emp-cancelar": function () { S.editEmpresa = false; render(); },
+    "emp-guardar": function () {
+      var f = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+      var cuerpo = { nombre: f('e_nombre'), sector: f('e_sector'), sede: f('e_sede'), equipo: Number(f('e_equipo')) || 0, web: f('e_web'), tipo: f('e_tipo'), descripcion: f('e_desc') };
+      var eid = S.empresaData, tk = tokenPanel();
+      fetch((window.__API || '') + '/api/empresas/' + eid, { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk }, body: JSON.stringify(cuerpo) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          if (!x.ok) { if (window.aviso) window.aviso(x.j.message || 'No se pudo guardar.'); return; }
+          var lista = (window.__EMPRESAS || {}).lista || [];
+          for (var i = 0; i < lista.length; i++) if (lista[i].id === eid) { for (var k in x.j.empresa) lista[i][k] = x.j.empresa[k]; lista[i].puedeEditar = true; }
+          S.editEmpresa = false; render(); if (window.aviso) window.aviso('Ficha actualizada.');
+        })
+        .catch(function () { if (window.aviso) window.aviso('No se pudo guardar la ficha.'); });
+    },
+    "doc-borrar": function (d) {
+      if (!confirm('¿Borrar este documento? No se puede deshacer.')) return;
+      var eid = S.empresaData, tk = tokenPanel();
+      fetch((window.__API || '') + '/api/empresas/' + eid + '/docs/' + d.id, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + tk } })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j.ok) { if (window.aviso) window.aviso(j.message || 'No se pudo borrar.'); return; }
+          var c = (window.__EMPRESAS.docs[eid] || { docs: [] });
+          c.docs = c.docs.filter(function (x) { return String(x.id) !== String(d.id); });
+          var l = window.__EMPRESAS.lista.filter(function (x) { return x.id === eid; })[0]; if (l) l.docs = c.docs.length;
+          render(); if (window.aviso) window.aviso('Documento borrado.');
+        });
+    },
+    "enlace-add": function () {
+      var nom = (document.getElementById('en_nombre') || {}).value || '';
+      var url = (document.getElementById('en_url') || {}).value || '';
+      var tipo = (document.getElementById('en_tipo') || {}).value || 'otro';
+      if (!url.trim()) { if (window.aviso) window.aviso('Pega la dirección del data room.'); return; }
+      var eid = S.empresaData, tk = tokenPanel();
+      fetch((window.__API || '') + '/api/empresas/' + eid + '/enlaces', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk }, body: JSON.stringify({ etiqueta: nom, tipo: tipo, url: url }) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          if (!x.ok) { if (window.aviso) window.aviso(x.j.message || 'No se pudo conectar.'); return; }
+          window.__EMPRESAS.docs[eid] = null; render(); if (window.aviso) window.aviso('Data room conectado.');
+        });
+    },
+    "enlace-quitar": function (d) {
+      var eid = S.empresaData, tk = tokenPanel();
+      fetch((window.__API || '') + '/api/empresas/' + eid + '/enlaces/' + d.id, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + tk } })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j.ok) { if (window.aviso) window.aviso(j.message || 'No se pudo quitar.'); return; }
+          window.__EMPRESAS.docs[eid] = null; render();
+        });
+    },
+
     emp: function (d) { S.empresaData = d.e; S.tabData = "resumen"; render(); },
     trabajo: function (d) { S.trabajo = d.w; S.sec = "trabajos"; render(); },
     "trabajos-de": function (d) {
@@ -4139,6 +4243,7 @@ window.addEventListener("error", function (ev) {
       S.sec = "chat"; S.borrador = 'Acta ' + d3.numero + ': ' + ((d3.acuerdos || {}).resumen || d3.texto || '').slice(0, 500);
       location.hash = "#chat"; render(); return;
     }
+    if (act === "doc-abrir") { e.preventDefault(); return abrirDocEmpresa(el.dataset.id); }
     if ((act === "capa" || act === "capa-conn" || act === "capa-perfil") && e.target !== el) return;
     if (ACT[act]) { e.preventDefault(); ACT[act](el.dataset); }
   });
@@ -4191,6 +4296,27 @@ window.addEventListener("error", function (ev) {
     }
   });
   document.addEventListener("change", function (e) {
+    if (e.target.id === "docFile") {
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      if (f.size > 8 * 1048576) { if (window.aviso) window.aviso('Máximo 8 MB por documento.'); e.target.value = ''; return; }
+      var lector = new FileReader();
+      lector.onload = function () {
+        var b64 = String(lector.result || '').split(',')[1] || '';
+        var eid = S.empresaData;
+        fetch((window.__API || '') + '/api/empresas/' + eid + '/docs', { method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tokenPanel() },
+          body: JSON.stringify({ nombre: f.name, tipo: (f.name.split('.').pop() || '').toUpperCase(), mime: f.type, base64: b64 }) })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (x) {
+            if (!x.ok) { if (window.aviso) window.aviso(x.j.message || 'No se pudo subir.'); return; }
+            window.__EMPRESAS.docs[eid] = null; render();
+            if (window.aviso) window.aviso('Documento subido' + (x.j.caracteres ? ' · ' + x.j.caracteres + ' caracteres leídos' : '') + '.');
+          })
+          .catch(function () { if (window.aviso) window.aviso('No se pudo subir el documento.'); });
+      };
+      lector.readAsDataURL(f); e.target.value = '';
+      return;
+    }
     if (e.target.id === "rango") render();
     if (e.target.id === "lang") { S.lang = e.target.value; render(); return; }
     if (e.target.id === "rol") {
