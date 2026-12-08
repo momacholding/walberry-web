@@ -1999,6 +1999,25 @@ html,body{max-width:100%;overflow-x:hidden}
 .rec-negro .vivo i{width:8px;height:8px;border-radius:50%;background:#8B323B;display:block;animation:recPulso2 1.6s ease-in-out infinite}
 @keyframes recPulso2{0%,100%{opacity:.35}50%{opacity:1}}
 
+
+/* ====== pantalla 6: detalle de acta ====== */
+.acta{padding-bottom:20px}
+.acta-estado{display:flex;align-items:center;gap:10px;margin:12px 20px 0}
+.acta-barra{flex:1;height:7px;border-radius:999px;background:#EFEBE1;overflow:hidden}
+.acta-barra i{display:block;height:100%;background:#1F4A3F;border-radius:999px}
+.prop{background:#fff;border:1px solid #EAE5DC;border-radius:18px;box-shadow:0 2px 8px rgba(20,40,75,.04);margin:0 20px 10px;padding:15px 16px}
+.prop b{display:block;font-size:14.5px;font-weight:700;color:#14284B;line-height:1.35}
+.prop .det{font-size:12px;color:#6B7280;margin-top:4px;line-height:1.45}
+.prop .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.prop .meta span{font-size:10.5px;background:#F7F4EF;border:1px solid #EAE5DC;color:#5C6B78;border-radius:999px;padding:3px 9px}
+.prop .acc{display:flex;gap:8px;margin-top:12px}
+.prop .acc button{flex:1;height:38px;border-radius:12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid #D9E4DC;background:#EDF5EF;color:#1F4A3F}
+.prop .acc button.no{background:#fff;border-color:#EAE5DC;color:#8A8578}
+.acta-pdf{display:flex;gap:10px;margin:16px 20px 0}
+.acta-pdf button{flex:1;height:48px;border-radius:14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #EAE5DC;background:#fff;color:#14284B;display:flex;align-items:center;justify-content:center;gap:8px}
+.acta-pdf button.p{background:#1F4A3F;border-color:#1F4A3F;color:#F6F3EC}
+.acta-pdf svg{width:16px;height:16px}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#112A46">
@@ -4345,6 +4364,9 @@ window.addEventListener("error", function (ev) {
     window.__lang = S.lang;
     var D = datosApp();
     var secApp = seccionesApp().filter(function (x) { return x.id === S.sec && !(x.id === "chat" && window.__appChat); })[0];
+    if (window.__actaId) {
+      return '<div class="appx" style="padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))">' + vActa() + "</div>" + appTabs("actas");
+    }
     if (window.__rec) {
       if (window.__recLogo && window.__recRec) {
         return '<div class="rec-negro" data-act="rec-logo-salir" role="button" aria-label="' + (S.lang === "en" ? "Back to recording" : "Volver a la grabación") + '">' +
@@ -4452,6 +4474,73 @@ window.addEventListener("error", function (ev) {
         if (y !== x) e.textContent = y;
       }
     }, 500);
+  };
+  function vActa() {
+    var en = S.lang === "en";
+    var A = window.__actaCache;
+    var id = window.__actaId;
+    if (!A || A.id !== id) {
+      pedir("/api/actas/" + id).then(function (d) { window.__actaCache = d; render(); }).catch(function () {});
+      return '<div class="appx"><header class="hdr"><div><p class="k">' + (en ? "Minutes" : "Actas") + '</p><h1 class="t">' + (en ? "Loading…" : "Cargando…") + "</h1></div>" +
+        '<div class="hdr-acc"><button class="ico-btn" data-act="acta-volver" aria-label="Back">←</button></div></header></div>';
+    }
+    var d = A, ac = d.acuerdos || {}, props = d.propuestas || [];
+    var ok = props.filter(function (p) { return p.estado === "aceptada"; }).length;
+    var pct = props.length ? Math.round(ok / props.length * 100) : 0;
+    var fecha = String(d.creado).slice(0, 10);
+    var min = Math.round((Number(d.segundos) || 0) / 60);
+    var aprobador = ["holding", "owner", "direccion"].indexOf(appRol()) >= 0;
+    var estadoTxt = !props.length ? (en ? "Draft" : "Borrador") : ok === props.length ? (en ? "Approved" : "Aprobada")
+      : ok > 0 ? ok + "/" + props.length + (en ? " approved" : " aprobadas") : (en ? "Pending" : "Pendiente");
+    var clase = !props.length ? "neutral" : ok === props.length ? "ok" : "warn";
+
+    var acuerdos = (ac.acuerdos || []).map(function (x, i) {
+      return '<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #F4F1E9">' +
+        '<span style="width:20px;height:20px;border-radius:50%;background:#EDF3EF;color:#1F4A3F;font-size:10.5px;font-weight:800;display:grid;place-items:center;flex:none">' + (i + 1) + "</span>" +
+        '<span style="font-size:13px;color:#26374F;line-height:1.5">' + esc(typeof x === "string" ? x : (x.tarea || "")) + "</span></div>";
+    }).join("");
+
+    var propuestas = props.map(function (p) {
+      var pend = p.estado === "pendiente";
+      return '<div class="prop"><b>' + esc(p.titulo) + "</b>" +
+        (p.detalle ? '<div class="det">' + esc(String(p.detalle).slice(0, 160)) + "</div>" : "") +
+        '<div class="meta">' + (p.responsable ? "<span>" + esc(p.responsable) + "</span>" : "") +
+        (p.fecha ? "<span>" + esc(p.fecha) + "</span>" : "") +
+        '<span class="badge ' + (p.estado === "aceptada" ? "ok" : p.estado === "descartada" ? "neutral" : "warn") + '" style="font-size:10px">' + esc(p.estado) + "</span></div>" +
+        (pend && aprobador ? '<div class="acc"><button data-act="prop-ok" data-id="' + p.id + '">' + (en ? "Approve" : "Aprobar") + "</button>" +
+          '<button class="no" data-act="prop-no" data-id="' + p.id + '">' + (en ? "Discard" : "Descartar") + "</button></div>" : "") + "</div>";
+    }).join("");
+
+    var pasos = (ac.proximos_pasos || []).map(function (x) {
+      var t = typeof x === "string" ? x : x.tarea;
+      var r = typeof x === "object" && x.responsable ? x.responsable : "";
+      return '<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0"><span class="m-dot" style="margin-top:7px"></span>' +
+        '<div><div style="font-size:12.5px;color:#26374F;line-height:1.45">' + esc(t || "") + "</div>" +
+        (r ? '<div style="font-size:11px;color:#8A8578;margin-top:2px">' + esc(r) + "</div>" : "") + "</div></div>";
+    }).join("");
+
+    return '<div class="appx acta"><header class="hdr"><div><p class="k">' + esc(d.numero) + " · " + esc(fecha) + (min ? " · " + min + " min" : "") +
+      '</p><h1 class="t">' + (en ? "Minutes" : "Acta") + '</h1></div>' +
+      '<div class="hdr-acc"><button class="ico-btn" data-act="acta-volver" aria-label="' + (en ? "Back" : "Volver") + '">←</button></div></header>' +
+      '<div class="acta-estado"><span class="badge ' + clase + '">' + esc(estadoTxt) + '</span><span class="acta-barra"><i style="width:' + pct + '%"></i></span></div>' +
+      '<div class="card" style="margin-top:14px"><div class="card-h"><b>' + (en ? "Summary" : "Resumen") + "</b></div>" +
+      '<p style="font-size:13px;color:#26374F;line-height:1.6;margin:0">' + esc(ac.resumen || String(d.texto || "").slice(0, 420)) + "</p></div>" +
+      (acuerdos ? '<div class="card"><div class="card-h"><b>' + (en ? "Agreements" : "Acuerdos") + '</b><span class="badge neutral">' + (ac.acuerdos || []).length + "</span></div>" + acuerdos + "</div>" : "") +
+      (propuestas ? '<div class="card-h" style="margin:18px 20px 10px"><b style="font-size:15px;color:#14284B">' + (en ? "Proposals" : "Propuestas") + "</b></div>" + propuestas : "") +
+      (pasos ? '<div class="card"><div class="card-h"><b>' + (en ? "Next steps" : "Próximos pasos") + "</b></div>" + pasos + "</div>" : "") +
+      '<div class="acta-pdf"><button class="p" data-act="acta-pdf">' + fic("acta") + (en ? " PDF" : " PDF") + "</button>" +
+      '<button data-act="acta-share">' + fic("mail") + (en ? " Share" : " Compartir") + "</button></div></div>";
+  }
+
+  window.__decidirProp = function (id, aceptar) {
+    var cuerpo = { aceptar: [], descartar: [] };
+    (aceptar ? cuerpo.aceptar : cuerpo.descartar).push(Number(id));
+    pedir("/api/propuestas/decidir", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify(cuerpo) }).then(function (r) {
+      if (window.aviso) window.aviso(aceptar ? (S.lang === "en" ? "Approved and turned into a task." : "Aprobada y convertida en tarea.") : (S.lang === "en" ? "Discarded." : "Descartada."));
+      window.__actaCache = null;
+      window.__MT = { datos: null, c: false };
+      render();
+    }).catch(function () { if (window.aviso) window.aviso(S.lang === "en" ? "Could not save the decision." : "No se pudo guardar la decisión."); });
   };
   function appInicio(D) {
     var en = S.lang === "en";
@@ -6168,7 +6257,26 @@ window.addEventListener("error", function (ev) {
       e.preventDefault(); window.__appChat = false;
       S.sec = window.__chatDeLista ? "chat" : "main"; window.__chatDeLista = false; render(); return;
     }
-    if (act === "app-ver") { e.preventDefault(); return hojaActa(el.dataset.id); }
+    if (act === "app-ver") { e.preventDefault(); window.__actaId = Number(el.dataset.id); window.__actaCache = null; render(); return; }
+    if (act === "acta-volver") { e.preventDefault(); window.__actaId = null; window.__actaCache = null; render(); return; }
+    if (act === "prop-ok") { e.preventDefault(); window.__decidirProp(el.dataset.id, true); return; }
+    if (act === "prop-no") { e.preventDefault(); window.__decidirProp(el.dataset.id, false); return; }
+    if (act === "acta-pdf") {
+      e.preventDefault();
+      var tkc = sessionStorage.getItem("wb-token") || sessionStorage.getItem("walberry-token");
+      fetch((window.__API || "") + "/api/actas/" + window.__actaId + "/pdf?texto=1", { headers: { Authorization: "Bearer " + tkc } })
+        .then(function (r) { return r.blob(); })
+        .then(function (bl) { var a2 = document.createElement("a"); a2.href = URL.createObjectURL(bl); a2.download = ((window.__actaCache && window.__actaCache.numero) || "acta") + ".pdf"; a2.click(); });
+      return;
+    }
+    if (act === "acta-share") {
+      e.preventDefault();
+      var acs = (window.__actaCache && window.__actaCache.acuerdos) || {};
+      var txt = ((window.__actaCache && window.__actaCache.numero) || "") + "\n" + (acs.resumen || "");
+      if (navigator.share) navigator.share({ title: (window.__actaCache && window.__actaCache.numero) || "Minutes", text: txt }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { if (window.aviso) window.aviso(S.lang === "en" ? "Copied." : "Copiado."); });
+      return;
+    }
     if (act === "app-cuenta") { e.preventDefault(); window.__menu = "cuenta"; render(); return; }
     if (act === "menu-cerrar") { window.__menu = null; render(); return; }
     if (act === "menu-nada") { e.preventDefault(); return; }
