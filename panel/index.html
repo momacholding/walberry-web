@@ -426,6 +426,9 @@ mark{background:#e9f3f0;color:inherit;border-radius:3px;padding:0 2px;box-shadow
 .clip{width:36px;height:36px;border:1px solid var(--linea);border-radius:8px;background:var(--blanco);
   display:grid;place-items:center;cursor:pointer;color:var(--mute);flex:none}
 .clip:hover{background:var(--suave);color:var(--tinta2)}
+.clip-rec{color:#7B2D3A;border-color:rgba(123,45,58,.35);font-size:15px;line-height:1}
+.clip-rec:hover{background:rgba(123,45,58,.07);color:#7B2D3A}
+.clip-rec[data-grabando="1"]{background:#7B2D3A;color:#F6F3EC;border-color:#7B2D3A}
 .comp-campo{flex:1;min-width:0}
 .comp-campo textarea{width:100%}
 .pend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
@@ -1877,6 +1880,7 @@ window.addEventListener("error", function (ev) {
       (bloqueado ? '<div class="composer" style="justify-content:center"><span class="m" style="font-size:12px;color:var(--tenue)">' +
         "Sin acceso: no se puede escribir a este bot.</span></div>"
         : '<div class="composer">' +
+        '<button class="clip clip-rec" id="wbMicro" data-act="grabar" aria-label="Grabar reunión y transcribirla" title="Grabar reunión">●</button>' +
         '<button class="clip" data-act="clip" aria-label="Adjuntar archivo" title="Adjuntar imagen, vídeo o archivo">' + ico("clip", 17) + "</button>" +
         '<input id="archivo" type="file" multiple hidden accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt">' +
         '<div class="comp-campo">' +
@@ -3260,6 +3264,7 @@ window.addEventListener("error", function (ev) {
     var el = e.target.closest("[data-act]");
     if (!el) return;
     var act = el.getAttribute("data-act");
+    if (act === "grabar") { e.preventDefault(); return grabarReunion(); }
     if ((act === "capa" || act === "capa-conn" || act === "capa-perfil") && e.target !== el) return;
     if (ACT[act]) { e.preventDefault(); ACT[act](el.dataset); }
   });
@@ -3424,6 +3429,7 @@ window.addEventListener("error", function (ev) {
       arrancarGrabacion(modo);
     });
   }
+  window.grabarReunion = grabarReunion;
 
   function elegirModo(cb) {
     var capa = document.createElement('div');
@@ -3450,6 +3456,7 @@ window.addEventListener("error", function (ev) {
     var tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token');
     var api = window.__API || '';
     var boton = document.getElementById('wbMicro');
+    if (boton) boton.dataset.grabando = '1';
     var barra = document.createElement('div');
     barra.style.cssText = 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0E2947;color:#F6F3EC;padding:12px 18px;border-radius:10px;display:flex;gap:14px;align-items:center;font-size:13px;z-index:99998;box-shadow:0 10px 30px rgba(0,0,0,.35)';
     barra.innerHTML = '<span id="wbTiempo">00:00</span>'
@@ -3481,6 +3488,7 @@ window.addEventListener("error", function (ev) {
     }
 
     function cerrarTodo() {
+    var bm = document.getElementById('wbMicro'); if (bm) delete bm.dataset.grabando;
       clearInterval(reloj);
       if (barra.parentNode) barra.remove();
       if (flujoGlobal) flujoGlobal.getTracks().forEach(function (t) { t.stop(); });
