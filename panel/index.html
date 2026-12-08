@@ -2062,6 +2062,16 @@ html,body{max-width:100%;overflow-x:hidden}
 .asist-caja .voz svg{width:18px;height:18px}
 .asist-caja .voz.on{background:#F7E9EA;border-color:#E9C9CD;color:#8B323B}
 
+
+.asist-caja .cam{width:38px;height:38px;border-radius:50%;border:1px solid #EAE5DC;background:#fff;display:grid;place-items:center;color:#14284B;cursor:pointer;flex:none}
+.asist-caja .cam svg{width:18px;height:18px}
+.asist-adj{display:flex;gap:8px;padding:0 2px 8px;flex-wrap:wrap}
+.asist-adj .chipx{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #EAE5DC;border-radius:14px;padding:6px 8px;font-size:11.5px;color:#14284B}
+.asist-adj img{width:34px;height:34px;border-radius:9px;object-fit:cover;display:block}
+.asist-adj button{border:0;background:none;color:#8A8578;font-size:12px;cursor:pointer;padding:2px 4px}
+.msg img{max-width:100%;border-radius:12px;display:block;margin-bottom:6px}
+.msg .adjnota{font-size:10.5px;color:#8A8578;margin-bottom:4px}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#112A46">
@@ -2795,7 +2805,8 @@ window.addEventListener("error", function (ev) {
     pausa: '<path d="M9 5v14M15 5v14"/>',
     stop: '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/>',
     marca: '<path d="M6 4h12v16l-6-4-6 4z"/>',
-    send: '<path d="M4 12l16-8-6 16-3.4-6.2z"/><path d="M10.6 13.8L20 4"/>'
+    send: '<path d="M4 12l16-8-6 16-3.4-6.2z"/><path d="M10.6 13.8L20 4"/>',
+    camara: '<path d="M4 8h3l1.6-2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/>'
   };
   function fic(k) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (FIC[k] || "") + "</svg>";
@@ -4404,6 +4415,19 @@ window.addEventListener("error", function (ev) {
     }
   }
 
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (!t || t.id !== "asisFoto" || !t.files || !t.files[0]) return;
+    var f = t.files[0];
+    var fr = new FileReader();
+    fr.onload = function () {
+      window.__asisAdj = (window.__asisAdj || []).concat([{ nombre: f.name || "photo.jpg", tipo: "imagen", data: fr.result }]);
+      t.value = "";
+      render();
+    };
+    fr.readAsDataURL(f);
+  });
+
   document.addEventListener("input", function (e) {
     var t = e.target;
     if (!t || !t.id) return;
@@ -4650,7 +4674,8 @@ window.addEventListener("error", function (ev) {
 
     var hilo = msgs.map(function (m) {
       if (m.de === "bot" && m.t === "…") return '<div class="msg bot pensando"><i></i><i></i><i></i></div>';
-      return '<div class="msg ' + (m.de === "yo" ? "yo" : "bot") + '">' + esc(String(m.t || "")) +
+      var imgs = (m.adj || []).map(function (a) { return '<img src="' + a.data + '" alt="">'; }).join("");
+      return '<div class="msg ' + (m.de === "yo" ? "yo" : "bot") + '">' + imgs + esc(String(m.t || "")) +
         (m.h ? '<div class="h">' + esc(m.h) + "</div>" : "") + "</div>";
     }).join("");
 
@@ -4659,6 +4684,9 @@ window.addEventListener("error", function (ev) {
       '<button class="ico-btn" data-act="asis-cerrar" aria-label="' + (en ? "Close" : "Cerrar") + '">✕</button></div></header>' +
       '<div class="asist-hilo" id="asisHilo">' + (msgs.length ? hilo : saludo) + "</div>" +
       '<div class="asist-pie">' +
+      ((window.__asisAdj || []).length ? '<div class="asist-adj">' + window.__asisAdj.map(function (a, i) {
+        return '<span class="chipx"><img src="' + a.data + '" alt=""><span>' + esc(a.nombre) + '</span><button data-act="asis-adj-quitar" data-i="' + i + '">✕</button></span>';
+      }).join("") + "</div>" : "") +
       (msgs.length ? '<div class="asist-sug" style="margin:0 2px 8px">' + [
         [en ? "What is overdue?" : "¿Qué tengo vencido?"],
         [en ? "Spend in December" : "Gasto en diciembre"],
@@ -4667,7 +4695,9 @@ window.addEventListener("error", function (ev) {
         return '<button data-act="asis-sug" data-q="' + esc(q[0]) + '" style="background:#fff">' + esc(q[0]) + "</button>";
       }).join("") + "</div>" : "") +
       '<div class="asist-caja">' +
-      '<button class="voz" id="asisVoz" data-act="asis-voz" aria-label="' + (en ? "Dictate" : "Dictar") + '">' + fic("micro") + "</button>" +
+      '<button class="cam" data-act="asis-foto" aria-label="' + (en ? "Take a photo" : "Hacer una foto") + '">' + fic("camara") + "</button>" +
+      '<button class="voz" id="asisVoz" data-act="asis-voz" aria-label="' + (en ? "Voice note" : "Nota de voz") + '">' + fic("micro") + "</button>" +
+      '<input id="asisFoto" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">' +
       '<textarea id="asisTxt" rows="1" placeholder="' + (en ? "Ask me anything…" : "Pregúntame lo que sea…") + '"></textarea>' +
       '<button class="r" data-act="asis-enviar" aria-label="' + (en ? "Send" : "Enviar") + '">' + fic("send") + "</button>" +
       "</div></div></div>";
@@ -4679,7 +4709,9 @@ window.addEventListener("error", function (ev) {
     if (!txt) return;
     S.mensajes = S.mensajes || {};
     S.mensajes.asistente = S.mensajes.asistente || [];
-    S.mensajes.asistente.push({ de: "yo", t: txt, h: en ? "now" : "ahora" });
+    var adj = (window.__asisAdj || []).slice(0, 3);
+    S.mensajes.asistente.push({ de: "yo", t: txt || (adj.length ? (en ? "(photo)" : "(foto)") : ""), h: en ? "now" : "ahora", adj: adj });
+    window.__asisAdj = [];
     var hueco = S.mensajes.asistente.length;
     S.mensajes.asistente.push({ de: "bot", t: "…", h: "" });
     render();
@@ -4692,7 +4724,8 @@ window.addEventListener("error", function (ev) {
     fetch((window.__API || "") + "/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk },
-      body: JSON.stringify({ mensaje: txt, idioma: S.lang || "en", historial: hist, archivos: [] })
+      body: JSON.stringify({ mensaje: txt || (adj.length ? "Describe esta foto." : ""), idioma: S.lang || "en", historial: hist,
+        archivos: adj.map(function (a) { return { nombre: a.nombre, tipo: "imagen", data: a.data }; }) })
     }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.message || ("Error " + r.status)); return d; }); })
       .then(function (d) {
         var t = d.respuesta || (en ? "(no answer)" : "(sin respuesta)");
@@ -6394,22 +6427,65 @@ window.addEventListener("error", function (ev) {
       return;
     }
     if (act === "asis-sug") { e.preventDefault(); window.__asisEnviar(el.dataset.q || ""); return; }
+    if (act === "asis-foto") {
+      e.preventDefault();
+      var inp = document.getElementById("asisFoto");
+      if (inp) inp.click();
+      return;
+    }
+    if (act === "asis-adj-quitar") {
+      e.preventDefault();
+      window.__asisAdj = (window.__asisAdj || []).filter(function (_, i) { return i !== Number(el.dataset.i); });
+      render();
+      return;
+    }
     if (act === "asis-voz") {
       e.preventDefault();
-      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { if (window.aviso) window.aviso(S.lang === "en" ? "Dictation is not available in this browser." : "El dictado no está disponible en este navegador."); return; }
-      var rec = new SR();
-      rec.lang = S.lang === "es" ? "es-ES" : S.lang === "ar" ? "ar-SA" : S.lang === "zh" ? "zh-CN" : "en-GB";
-      rec.interimResults = true;
-      var btn = document.getElementById("asisVoz"); if (btn) btn.classList.add("on");
-      rec.onresult = function (ev) {
-        var t = "";
-        for (var i = ev.resultIndex; i < ev.results.length; i++) t += ev.results[i][0].transcript;
-        var ta2 = document.getElementById("asisTxt"); if (ta2) ta2.value = t;
-      };
-      rec.onend = function () { var b2 = document.getElementById("asisVoz"); if (b2) b2.classList.remove("on"); };
-      rec.onerror = function () { var b3 = document.getElementById("asisVoz"); if (b3) b3.classList.remove("on"); };
-      try { rec.start(); } catch (err) {}
+      var btnV = document.getElementById("asisVoz");
+      if (window.__asisGrab && window.__asisGrab.state === "recording") {
+        window.__asisGrab.stop();
+        return;
+      }
+      if (!navigator.mediaDevices || !window.MediaRecorder) {
+        if (window.aviso) window.aviso(S.lang === "en" ? "Voice notes need a browser with microphone support." : "Las notas de voz necesitan micrófono compatible.");
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flujo) {
+        var trozos = [];
+        var rec = new MediaRecorder(flujo);
+        window.__asisGrab = rec;
+        rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) trozos.push(ev.data); };
+        rec.onstop = function () {
+          flujo.getTracks().forEach(function (t) { t.stop(); });
+          if (btnV) btnV.classList.remove("on");
+          window.__asisGrab = null;
+          var blob = new Blob(trozos, { type: "audio/webm" });
+          var fr = new FileReader();
+          fr.onload = function () {
+            var ta = document.getElementById("asisTxt");
+            if (ta) ta.value = S.lang === "en" ? "Transcribing…" : "Transcribiendo…";
+            fetch((window.__API || "") + "/api/eco", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + (sessionStorage.getItem("wb-token") || sessionStorage.getItem("walberry-token")) },
+              body: JSON.stringify({ audio: fr.result })
+            }).then(function (r) { return r.json(); }).then(function (d) {
+              var ta2 = document.getElementById("asisTxt");
+              if (ta2) ta2.value = (d && d.texto) ? d.texto : "";
+              if (!d || !d.texto) { if (window.aviso) window.aviso(S.lang === "en" ? "I could not hear anything." : "No se ha entendido el audio."); }
+            }).catch(function () {
+              var ta3 = document.getElementById("asisTxt");
+              if (ta3) ta3.value = "";
+              if (window.aviso) window.aviso(S.lang === "en" ? "Could not transcribe the audio." : "No se pudo transcribir el audio.");
+            });
+          };
+          fr.readAsDataURL(blob);
+        };
+        rec.start();
+        if (btnV) btnV.classList.add("on");
+        if (window.aviso) window.aviso(S.lang === "en" ? "Recording… tap the microphone again to stop." : "Grabando… toca el micrófono otra vez para parar.");
+      }).catch(function () {
+        if (window.aviso) window.aviso(S.lang === "en" ? "Microphone permission denied." : "Permiso de micrófono denegado.");
+      });
       return;
     }
     if (act === "app-menu") { e.preventDefault(); window.__appMas = true; render(); return; }
