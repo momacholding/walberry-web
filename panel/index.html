@@ -1427,13 +1427,13 @@ window.addEventListener("error", function (ev) {
   /* roles aprobados: 5 + la vista del holding */
   var ROLES = {
     holding: { nom: "CEO del grupo", corto: "Holding",
-      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas", "tareas", "auditoria"] },
+      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas", "tareas", "auditoria", "informe"] },
     owner: { nom: "CEO de empresa", corto: "CEO empresa",
-      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "herramientas", "modelo", "tareas"] },
+      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "herramientas", "modelo", "tareas", "informe"] },
     finanzas: { nom: "Finanzas", corto: "Finanzas",
-      mods: ["main", "chat", "asistente", "datainfo", "trabajos", "finanzas", "tareas"] },
+      mods: ["main", "chat", "asistente", "datainfo", "trabajos", "finanzas", "tareas", "informe"] },
     direccion: { nom: "Dirección", corto: "Dirección",
-      mods: ["main", "chat", "asistente", "grabaciones", "datainfo", "trabajos", "tareas"] },
+      mods: ["main", "chat", "asistente", "grabaciones", "datainfo", "trabajos", "tareas", "informe"] },
     colaborador: { nom: "Colaborador", corto: "Colaborador",
       mods: ["main", "chat", "asistente", "trabajos", "tareas"] },
     auditor: { nom: "Auditor", corto: "Auditor",
@@ -1443,7 +1443,7 @@ window.addEventListener("error", function (ev) {
   var MODULOS = [["main", "Hoy"], ["chat", "Chat"], ["usuarios", "Usuarios"], ["asistente", "Asistente"],
     ["grabaciones", "Actas"], ["datainfo", "Data info"], ["trabajos", "Trabajos"],
     ["finanzas", "Finanzas"], ["conexiones", "Conexiones"], ["herramientas", "Herramientas"],
-    ["modelo", "Modelo"], ["vistas", "Vistas por rol"], ["tareas", "Tareas"], ["auditoria", "Auditoría"]];
+    ["modelo", "Modelo"], ["vistas", "Vistas por rol"], ["tareas", "Tareas"], ["auditoria", "Auditoría"], ["informe", "Informe"]];
 
 
   var COMPILADO = "6 dic 2026 · 07:45";
@@ -1748,7 +1748,7 @@ window.addEventListener("error", function (ev) {
       datainfo: ["datainfo", "Data info", "data", 0], trabajos: ["trabajos", "Trabajos", "check", 0],
       finanzas: ["finanzas", "Finanzas", "wallet", 0], conexiones: ["conexiones", "Conexiones", "net", 0],
       herramientas: ["herramientas", "Herramientas", "tools", 0], modelo: ["modelo", "Modelo", "layers", 0],
-      vistas: ["vistas", "Vistas por rol", "users", 0], tareas: ["tareas", "Tareas", "check", 0], auditoria: ["auditoria", "Auditoría", "layers", 0] };
+      vistas: ["vistas", "Vistas por rol", "users", 0], tareas: ["tareas", "Tareas", "check", 0], auditoria: ["auditoria", "Auditoría", "layers", 0], informe: ["informe", "Informe", "data", 0] };
     var permitidos = ROLES[S.rol].mods;
     var orden = MODULOS.map(function (m) { return m[0]; });
     var porOrden = function (a, b) { return orden.indexOf(a) - orden.indexOf(b); };
@@ -1801,6 +1801,7 @@ window.addEventListener("error", function (ev) {
     vistas: ["Vistas por rol", "Qué ve cada persona al entrar"],
     tareas: ["Tareas", "Lo que aprobaste en las actas, y lo que queda hecho"],
     auditoria: ["Auditoría", "Quién hizo qué, cuándo y desde dónde"],
+    informe: ["Informe", "La semana en una página, lista para reenviar"],
     datainfo: ["Data info", "Documentos, equipo y enlaces por empresa"],
     trabajos: ["Trabajos", "Qué está en marcha y qué falta para cerrarlo"],
     finanzas: ["Finanzas", "Ventas, equilibrio y tesorería"],
@@ -2146,6 +2147,7 @@ window.addEventListener("error", function (ev) {
         '<div class="bloque"><h3>Transcripción</h3><div class="m" style="max-height:220px;overflow:auto;line-height:1.6;white-space:pre-wrap">' + esc(d.texto || '') + '</div></div>' +
         '<div style="display:flex;gap:8px;margin-top:14px">' +
         (!editando ? '<button class="btn btn-sm" data-act="acta-editar" data-id="' + d.id + '">Editar acta</button>' : '') +
+        '<button class="btn btn-sm" data-act="acta-pdf" data-id="' + d.id + '">Descargar PDF</button>' +
         '<button class="btn btn-sm" data-act="acta-md" data-id="' + d.id + '">Descargar .md</button>' +
         '<button class="btn btn-sm" data-act="acta-chat" data-id="' + d.id + '">Llevar al chat</button></div>' +
         '</div></div>';
@@ -2371,6 +2373,59 @@ window.addEventListener("error", function (ev) {
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (l) { A.lista = Array.isArray(l) ? l : []; A.cargando = false; render(); })
       .catch(function () { A.lista = []; A.cargando = false; render(); });
+  }
+
+  /* ------------------------------------------------------------------ informe */
+  function vInforme() {
+    var I = window.__INFORME || (window.__INFORME = { datos: null, cargando: false, desde: null, hasta: null });
+    var hoy = new Date();
+    if (!I.desde) {
+      var lun = new Date(hoy); lun.setDate(hoy.getDate() - 6);
+      I.desde = lun.toISOString().slice(0, 10);
+      I.hasta = hoy.toISOString().slice(0, 10);
+    }
+    if (!I.datos && !I.cargando) cargarInforme(I.desde, I.hasta);
+    if (!I.datos) return '<div class="card"><div class="cuerpo"><b>Preparando el informe…</b></div></div>';
+
+    var d = I.datos;
+    var semanas = [0, 1, 2, 3].map(function (k) {
+      var fin = new Date(hoy); fin.setDate(hoy.getDate() - k * 7);
+      var ini = new Date(fin); ini.setDate(fin.getDate() - 6);
+      var d1 = ini.toISOString().slice(0, 10), d2 = fin.toISOString().slice(0, 10);
+      var on = d1 === I.desde;
+      return '<button class="btn btn-sm' + (on ? ' btn-p' : '') + '" data-act="informe-semana" data-d="' + d1 + '" data-h="' + d2 + '">' +
+        (k === 0 ? 'Esta semana' : (k === 1 ? 'Semana pasada' : 'Hace ' + k + ' semanas')) + '</button>';
+    }).join(' ');
+
+    var cifra = function (n, etiqueta, color) {
+      return '<div class="dato" style="padding:12px 14px"><div class="k" style="font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a8578">' + etiqueta + '</div>' +
+        '<div class="v" style="font-size:26px;font-weight:600;color:' + (color || '#112A46') + '">' + n + '</div></div>';
+    };
+    var gasto = (d.gastos || []).map(function (g) { return g.total + ' ' + g.moneda; }).join(' · ') || '—';
+
+    return '<div class="card"><div class="cuerpo">' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px">' + semanas +
+      '<button class="btn btn-sm" style="margin-left:auto" data-act="informe-pdf" data-d="' + d.desde + '" data-h="' + d.hasta + '">Descargar PDF</button>' +
+      '<button class="btn btn-sm" data-act="informe-tg">Enviar por Telegram</button></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px">' +
+      cifra(d.actas.length, 'Reuniones') + cifra(d.tareasNuevas, 'Tareas nuevas') +
+      cifra(d.tareasAbiertas, 'Abiertas', '#A8894F') + cifra(gasto, 'Gasto', '#1F4A3F') + '</div>' +
+      '<div style="font-size:13.5px;line-height:1.65;white-space:pre-wrap;border-left:2px solid #D9C3A5;padding-left:14px">' + esc(d.resumen) + '</div>' +
+      (d.actas.length ? '<div class="bloque" style="margin-top:16px"><h3 style="font-size:13px">Actas del periodo</h3>' +
+        d.actas.map(function (a) {
+          return '<div class="fila" style="padding:6px 0"><span class="mono" style="font-size:11.5px">' + esc(a.numero) + '</span><span>' + esc(a.titulo || '') + '</span></div>';
+        }).join('') + '</div>' : '') +
+      '</div></div>';
+  }
+
+  function cargarInforme(desde, hasta) {
+    var I = window.__INFORME || (window.__INFORME = { datos: null, cargando: false });
+    I.desde = desde; I.hasta = hasta; I.cargando = true; I.datos = null; render();
+    var tk = null; try { tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {}
+    fetch((window.__API || '') + '/api/informe?narrado=1&desde=' + desde + '&hasta=' + hasta, { headers: { 'Authorization': 'Bearer ' + tk } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { I.datos = d; I.cargando = false; render(); })
+      .catch(function () { I.datos = { actas: [], resumen: 'No se pudo cargar el informe.', gastos: [], tareasNuevas: 0, tareasAbiertas: 0 }; I.cargando = false; render(); });
   }
 
   /* ------------------------------------------------------------------ data info */
@@ -3225,6 +3280,7 @@ window.addEventListener("error", function (ev) {
       if (S.sec === "vistas") return vVistas();
       if (S.sec === "tareas") return vTareas();
       if (S.sec === "auditoria") return vAuditoria();
+      if (S.sec === "informe") return vInforme();
       return vChat();
     } catch (err) {
       if (window.console) window.console.error(err);
@@ -3594,6 +3650,25 @@ window.addEventListener("error", function (ev) {
         .then(function (r) { return r.json(); })
         .then(function (d) { if (window.aviso) window.aviso(d.ok ? 'Contenido borrado.' : (d.message || 'No se pudo borrar.')); cargarSeguridad(); });
     }
+    if (act === "informe-semana") {
+      e.preventDefault();
+      return cargarInforme(el.dataset.d, el.dataset.h);
+    }
+    if (act === "informe-pdf") {
+      e.preventDefault();
+      var tkIp = null; try { tkIp = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (errQ) {}
+      return fetch((window.__API || '') + '/api/informe/pdf?desde=' + el.dataset.d + '&hasta=' + el.dataset.h, { headers: { 'Authorization': 'Bearer ' + tkIp } })
+        .then(function (r) { if (!r.ok) throw new Error('pdf'); return r.blob(); })
+        .then(function (b) { var a5 = document.createElement('a'); a5.href = URL.createObjectURL(b); a5.download = 'informe-' + el.dataset.d + '.pdf'; a5.click(); })
+        .catch(function () { if (window.aviso) window.aviso('No se pudo generar el informe.'); });
+    }
+    if (act === "informe-tg") {
+      e.preventDefault();
+      var tkG = null; try { tkG = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (err9) {}
+      return fetch((window.__API || '') + '/api/informe/telegram', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tkG }, body: '{}' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (window.aviso) window.aviso(d.ok ? 'Informe enviado por Telegram.' : (d.message || 'No se pudo enviar.')); });
+    }
     if (act === "purgar-docs") {
       e.preventDefault();
       var tkP = null; try { tkP = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (err2) {}
@@ -3630,6 +3705,15 @@ window.addEventListener("error", function (ev) {
         .catch(function () { if (window.aviso) window.aviso('No se pudo guardar el acta.'); });
     }
     if (act === "acta-aceptar") { e.preventDefault(); return aceptarPropuestaActa(el.dataset.id); }
+    if (act === "acta-pdf") {
+      e.preventDefault();
+      var tkPdf = null; try { tkPdf = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (errP) {}
+      var dd2 = window.__ACTAS && window.__ACTAS.detalle;
+      return fetch((window.__API || '') + '/api/actas/' + el.dataset.id + '/pdf?texto=1', { headers: { 'Authorization': 'Bearer ' + tkPdf } })
+        .then(function (r) { if (!r.ok) throw new Error('pdf'); return r.blob(); })
+        .then(function (b) { var a4 = document.createElement('a'); a4.href = URL.createObjectURL(b); a4.download = ((dd2 && dd2.numero) || 'acta') + '.pdf'; a4.click(); })
+        .catch(function () { if (window.aviso) window.aviso('No se pudo generar el PDF.'); });
+    }
     if (act === "acta-md") {
       e.preventDefault();
       var dd = window.__ACTAS && window.__ACTAS.detalle; if (!dd) return;
