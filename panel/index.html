@@ -3452,11 +3452,10 @@ window.addEventListener("error", function (ev) {
 
   /* ------------------------------------------------------------------ trabajos */
   function vTrabajos() {
+    var en = S.lang === "en";
     var base = S.ambito === "grupo" ? TRABAJOS : TRABAJOS.filter(function (x) { return x.e === S.ambito; });
-    if (!base.length) {
-      return '<div class="card vacio-hoy"><b>Sin trabajos en este ámbito.</b>' +
-        "<span>Cambia el ámbito en la cabecera para ver el grupo completo.</span></div>";
-    }
+    if (!base.length) return secHead(en ? "Delivery" : "Entrega", en ? "Work" : "Trabajos") +
+      '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px">' + (en ? "No work in this scope." : "Sin trabajos en este ámbito.") + "</div>";
     var filtro = S.filtroTrab || "todos";
     var vis = base.filter(function (x) {
       if (filtro === "bloqueados") return x.est === "bloqueado";
@@ -3464,58 +3463,34 @@ window.addEventListener("error", function (ev) {
       return true;
     });
     if (!vis.length) vis = base;
-    var t = null, i;
-    for (i = 0; i < vis.length; i++) if (vis[i].id === S.trabajo) t = vis[i];
+    var t = null;
+    for (var i = 0; i < vis.length; i++) if (vis[i].id === S.trabajo) t = vis[i];
     if (!t) t = vis[0];
-    var bloqueados = base.filter(function (x) { return x.est === "bloqueado"; }).length;
-
-    var chips = [["todos", "Todos", base.length], ["curso", "En marcha", base.length - bloqueados],
-      ["bloqueados", "Bloqueados", bloqueados]].map(function (f) {
-      return '<button class="filtro' + (filtro === f[0] ? " on" : "") + '" data-act="filtro-trab" data-f="' +
-        f[0] + '">' + f[1] + '<span class="num">' + f[2] + "</span></button>";
-    }).join("");
-
-    var lista = vis.map(function (x) {
+    var chips = [["todos", en ? "All" : "Todos"], ["curso", en ? "In progress" : "En marcha"], ["bloqueados", en ? "Blocked" : "Bloqueados"]];
+    var filas = vis.map(function (x) {
       var sel = x.id === t.id;
-      return '<button class="it' + (sel ? " on" : "") + '" data-act="trabajo" data-w="' + x.id +
-        '" aria-current="' + sel + '">' +
-        '<span class="prio ' + (x.est === "bloqueado" ? "p1" : (x.av < 40 ? "p2" : "p3")) + '"></span>' +
-        '<span class="it-txt"><b>' + esc(x.t) + "</b><small>" + esc(emp(x.e).nom) + " · " + esc(x.resp) + "</small>" +
-        '<span class="prog" style="margin-top:7px"><span style="width:' + x.av + '%"></span></span></span>' +
-        '<span class="it-fin"><em class="num">' + x.av + "%</em><span class=\"kind " +
-        (x.est === "bloqueado" ? "k-blo" : "k-dec") + '">' + esc(x.est) + "</span></span></button>";
+      return '<button class="fila" data-act="trabajo" data-w="' + x.id + '" style="' + (sel ? "background:#F7F4EF" : "") + '">' +
+        '<div class="cuerpo"><div class="meta"><span class="codigo">' + esc(emp(x.e).nom) + "</span><span>• " + esc(x.est) + "</span></div>" +
+        "<b>" + esc(x.t) + '</b><div class="sub"><em>' + esc(x.resp) + " · " + esc(x.f) + '</em><span class="badge ' +
+        (x.est === "bloqueado" ? "warn" : "ok") + '">' + x.av + "%</span></div>" +
+        '<div class="barra" style="margin-top:8px"><i style="width:' + x.av + '%"></i></div></div><span class="chev">›</span></button>';
     }).join("");
-
-    var e = emp(t.e);
-    var entregables = t.ent.map(function (x) {
-      return '<div class="ent"><span class="chk' + (x[1] ? " on" : "") + '">' + (x[1] ? "✓" : "") + "</span>" +
-        '<span class="' + (x[1] ? "hecho" : "") + '">' + esc(x[0]) + "</span>" +
-        (x[1] ? '<span class="chip ok" style="margin-left:auto">listo</span>' : "") + "</div>";
+    var entregables = (t.ent || []).map(function (x) {
+      return '<div class="fila" style="cursor:default"><span class="check" style="' + (x[1] ? "background:#14284B;border-color:#14284B" : "") + '"></span>' +
+        '<div class="cuerpo"><b style="' + (x[1] ? "font-weight:500;color:#6B7280" : "") + '">' + esc(x[0]) + "</b></div>" +
+        (x[1] ? '<span class="badge ok">' + (en ? "done" : "listo") + "</span>" : "") + "</div>";
     }).join("");
-
-    return '<div class="sub-barra"><div class="filtros">' + chips + "</div>" +
-      '<button class="btn btn-p" data-act="nueva">' + ico("plus", 15) + " Nuevo trabajo</button></div>" +
-      '<div class="dos-panes"><div class="pane-lista"><div class="pane-cab"><h2>Trabajos</h2>' +
-      '<span class="cuenta num">' + vis.length + "</span></div>" + lista + "</div>" +
-      '<div class="detalle"><div class="det-cab"><span class="kind ' + (t.est === "bloqueado" ? "k-blo" : "k-dec") +
-      '">' + esc(t.est) + '</span><span class="det-emp">' + esc(e.nom) + "</span></div>" +
-      "<h2>" + esc(t.t) + "</h2>" +
-      '<div class="det-datos" style="grid-template-columns:1fr 1fr">' +
-      "<div><span>Responsable</span><b>" + esc(t.resp) + "</b></div>" +
-      "<div><span>Entrega</span><b>" + esc(t.f) + "</b></div>" +
-      '<div><span>Avance</span><b class="num">' + t.av + "%</b></div>" +
-      "<div><span>Entregables</span><b class=\"num\">" + t.ent.filter(function (x) { return x[1]; }).length +
-      " de " + t.ent.length + "</b></div></div>" +
-      '<div class="bloque-avance"><input id="rango" class="rango" type="range" min="0" max="100" step="5" value="' +
-      t.av + '" data-w="' + t.id + '" style="--p:' + t.av + '%" aria-label="Avance">' +
-      '<span id="pct" class="num">' + t.av + "%</span></div>" +
-      '<div class="ent-cab">Entregables</div>' + entregables +
-      '<div class="det-acc"><button class="btn btn-p" data-act="pedir">Pedir el siguiente paso</button>' +
-      '<button class="btn" data-act="ir" data-s="datainfo" data-e="' + t.e + '">Abrir empresa</button></div></div></div>';
+    return secHead(en ? "Delivery" : "Entrega", en ? "Work" : "Trabajos",
+        '<button class="ico-btn solido" data-act="nueva" aria-label="' + (en ? "New" : "Nuevo") + '">' + fic("mas") + "</button>") +
+      '<div class="chips">' + chips.map(function (c) {
+        return '<button class="chip' + (filtro === c[0] ? " on" : "") + '" data-act="filtro-trab" data-f="' + c[0] + '">' + c[1] + "</button>";
+      }).join("") + "</div>" +
+      '<div class="lista">' + filas + "</div>" +
+      '<div class="seccion-t"><b>' + (en ? "Deliverables" : "Entregables") + '</b><span style="font-size:11px;color:#6B7280">' +
+      (t.ent || []).filter(function (x) { return x[1]; }).length + " / " + (t.ent || []).length + "</span></div>" +
+      '<div class="lista" style="margin-top:10px">' + entregables + "</div>";
   }
 
-
-  /* ------------------------------------------------------------------ finanzas */
   function vFin() {
     var e = emp(S.finEmpresa), f = FINANZAS[S.finEmpresa];
     var max = Math.max.apply(null, f.serie);
@@ -3923,69 +3898,74 @@ window.addEventListener("error", function (ev) {
   }
 
   function appFin() {
+    var en = S.lang === "en";
     var F = window.__MF || (window.__MF = { gastos: null, c: false });
     if (!F.gastos && !F.c) { F.c = true; pedir("/api/gastos").then(function (d) { F.gastos = d || { gastos: [], totalMes: 0, movimientos: 0 }; F.c = false; render(); }); }
-    if (!F.gastos) return '<div class="m-empty"><span class="girando"></span></div>';
-    var en = S.lang === "en", d = F.gastos;
-    var tot = d.totales || [];
+    if (!F.gastos) return secHead(en ? "This month" : "Este mes", en ? "Finance" : "Finanzas") + '<div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div>';
+    var d = F.gastos, tot = d.totales || [];
     var principal = tot[0] || { moneda: "EUR", total: d.totalMes || 0 };
-    var lista = (d.gastos || []).slice(0, 12).map(function (g) {
-      return '<div class="m-row"><div class="t"><b>' + esc(g.proveedor || g.motivo || "—") + "</b><small>" + esc(fechaCorta(g.fecha)) + " · " + esc(g.categoria || "") + "</small></div>" +
-        '<b style="font-size:13.5px">' + esc(eurApp(g.importe, g.moneda)) + "</b></div>";
+    var filas = (d.gastos || []).slice(0, 14).map(function (g) {
+      return '<div class="fila" style="cursor:default"><div class="cuerpo"><b>' + esc(g.proveedor || g.motivo || "—") + "</b>" +
+        '<div class="sub"><em>' + esc(fechaCorta(g.fecha)) + " · " + esc(g.categoria || "") + "</em></div></div>" +
+        '<b style="font-size:13px">' + esc(eurApp(g.importe, g.moneda)) + "</b></div>";
     }).join("");
-    return mCab(en ? "Finance" : "Finanzas", (en ? "This month · " : "Este mes · ") + (d.movimientos || 0) + (en ? " movements" : " movimientos")) +
-      '<div class="m-card" style="background:linear-gradient(140deg,#112A46,#1F4A3F);color:#F6F3EC;border:0">' +
-      '<div style="font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.7">' + (en ? "Spent this month" : "Gasto del mes") + "</div>" +
-      '<div class="m-kpi" style="color:#F6F3EC">' + esc(eurApp(principal.total, principal.moneda)) + "</div>" +
-      (tot.length > 1 ? '<div style="font-size:12px;opacity:.8;margin-top:4px">' + tot.slice(1).map(function (t) { return esc(eurApp(t.total, t.moneda)); }).join(" · ") + "</div>" : "") +
-      "</div>" +
-      '<div class="m-sec">' + (en ? "Invoices" : "Facturas") + "</div>" + '<div>' + bloqueFacturas(true) + "</div>" +
-      '<div class="m-sec">' + (en ? "Latest expenses" : "Últimos gastos") + "</div>" + (lista || mVacio(en ? "No expenses yet." : "Sin gastos."));
+    return secHead(en ? "This month" : "Este mes", en ? "Finance" : "Finanzas") +
+      '<div class="card"><div class="metricas"><div><b style="font-size:21px">' + esc(eurApp(principal.total, principal.moneda)) + "</b><span>" + (en ? "Spent" : "Gastado") + "</span></div>" +
+      "<div><b>" + (d.movimientos || 0) + "</b><span>" + (en ? "Movements" : "Movimientos") + "</span></div>" +
+      "<div><b>" + ((d.gastos || []).length) + "</b><span>" + (en ? "Receipts" : "Recibos") + "</span></div></div></div>" +
+      '<div class="seccion-t"><b>' + (en ? "Invoices" : "Facturas") + "</b></div>" +
+      '<div class="lista" style="margin-top:10px;padding:12px">' + bloqueFacturas(true) + "</div>" +
+      '<div class="seccion-t"><b>' + (en ? "Latest expenses" : "Últimos gastos") + "</b></div>" +
+      (filas ? '<div class="lista" style="margin-top:10px">' + filas + "</div>" : '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px">' + (en ? "No expenses yet." : "Sin gastos.") + "</div>");
   }
 
   function appGente() {
+    var en = S.lang === "en";
     var G = window.__MG || (window.__MG = { datos: null, c: false });
     if (!G.datos && !G.c) { G.c = true; pedir("/api/conexiones").then(function (d) { G.datos = (d && d.personas) || []; G.c = false; render(); }); }
-    if (!G.datos) return '<div class="m-empty"><span class="girando"></span></div>';
-    var en = S.lang === "en";
+    if (!G.datos) return secHead(en ? "The group" : "El grupo", en ? "People" : "Usuarios") + '<div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div>';
     var filas = G.datos.map(function (p) {
       var ini = String(p.nombre || "?").split(" ").filter(Boolean).map(function (x) { return x[0]; }).join("").slice(0, 2).toUpperCase();
-      return '<div class="rw"><span class="wa-av2">' + esc(ini) + '</span><div class="t"><b>' + esc(p.nombre) + "</b><small>" +
-        esc((p.rol || "") + (p.sociedad && p.sociedad !== "—" ? " · " + p.sociedad : "")) + "</small></div>" +
-        '<span class="m-chip">' + esc(p.activo ? (en ? "active" : "activo") : p.hace) + "</span></div>";
+      return '<div class="fila" style="cursor:default"><span class="wa-av2">' + esc(ini) + '</span><div class="cuerpo"><b>' + esc(p.nombre) + "</b>" +
+        '<div class="sub"><em>' + esc(p.rol || "") + (p.sociedad && p.sociedad !== "—" ? " · " + esc(p.sociedad) : "") + "</em></div></div>" +
+        '<span class="badge ' + (p.activo ? "ok" : "neutral") + '">' + esc(p.activo ? (en ? "active" : "activo") : p.hace) + "</span></div>";
     }).join("");
-    return cabSec(en ? "Your team" : "Tu equipo", en ? "People" : "Usuarios", {}) +
-      (filas ? '<div class="cd-lista">' + filas + "</div>" : '<div class="m-empty">' + (en ? "No people." : "Sin personas.") + "</div>");
+    return secHead(G.datos.length + (en ? " people" : " personas"), en ? "People" : "Usuarios") +
+      (filas ? '<div class="lista">' + filas + "</div>" : '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px">' + (en ? "No people." : "Sin personas.") + "</div>");
   }
 
   function appData() {
+    var en = S.lang === "en";
     var D = window.__MD || (window.__MD = { lista: null, c: false });
     if (!D.lista && !D.c) { D.c = true; pedir("/api/empresas").then(function (d) { D.lista = (d && d.empresas) || []; D.c = false; render(); }); }
-    if (!D.lista) return '<div class="m-empty"><span class="girando"></span></div>';
-    var en = S.lang === "en";
+    if (!D.lista) return secHead(en ? "The group" : "El grupo", en ? "Company data" : "Sociedades") + '<div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div>';
     var filas = D.lista.map(function (e) {
-      return waRow({ t: e.nombre, s: (e.sector || "") + " · " + (e.sede || ""), fin: (e.docs || 0) + " docs", act: "md-emp", id: e.id, chev: true });
+      return '<button class="fila" data-act="md-emp" data-id="' + e.id + '"><div class="cuerpo"><b>' + esc(e.nombre) + "</b>" +
+        '<div class="sub"><em>' + esc(e.sector || "") + (e.sede ? " · " + esc(e.sede) : "") + "</em></div></div>" +
+        '<span class="badge neutral">' + (e.docs || 0) + " docs</span><span class=\"chev\">›</span></button>";
     }).join("");
-    return cabSec(en ? "The group" : "El grupo", en ? "Company data" : "Sociedades", {}) +
-      (filas ? '<div class="cd-lista">' + filas + "</div>" : '<div class="m-empty">' + (en ? "No companies." : "Sin sociedades.") + "</div>");
+    return secHead(D.lista.length + (en ? " companies" : " sociedades"), en ? "Company data" : "Sociedades") +
+      (filas ? '<div class="lista">' + filas + "</div>" : '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px">' + (en ? "No companies." : "Sin sociedades.") + "</div>");
   }
 
   function appAuditoria() {
+    var en = S.lang === "en";
     var A = window.__MA || (window.__MA = { lista: null, c: false });
     if (!A.lista && !A.c) { A.c = true; pedir("/api/admin/auditoria").then(function (d) { A.lista = Array.isArray(d) ? d : (d && d.eventos) || []; A.c = false; render(); }); }
-    if (!A.lista) return '<div class="m-empty"><span class="girando"></span></div>';
-    var en = S.lang === "en";
+    if (!A.lista) return secHead(en ? "Everything is recorded" : "Todo queda registrado", en ? "Activity" : "Auditoría") + '<div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div>';
     var nombres = { acceso: en ? "Signed in" : "Entró al panel", acceso_fallido: en ? "Failed sign-in" : "Acceso fallido",
       firma_documento: en ? "Signed a document" : "Firmó un documento", herramienta_alta: en ? "Enabled a tool" : "Activó una herramienta",
       herramienta_baja: en ? "Disabled a tool" : "Desactivó una herramienta", empresa_editar: en ? "Edited a company" : "Editó una ficha",
       empresa_doc_subir: en ? "Uploaded a document" : "Subió un documento", tarea: en ? "Task update" : "Cambió una tarea",
       datos: en ? "Data export" : "Exportó sus datos", perfil_nombre: en ? "Name change" : "Cambió su nombre" };
     var filas = A.lista.slice(0, 40).map(function (x) {
-      return '<div class="rw"><div class="t"><b>' + esc(nombres[x.accion] || x.accion) + "</b><small>" +
-        esc(String(x.email || "").split("@")[0]) + " · " + esc(String(x.creado).slice(11, 16)) + " · " + esc(fechaCorta(x.creado)) + "</small></div></div>";
+      return '<div class="fila" style="cursor:default"><span class="wa-av2" style="background:' +
+        (x.accion === "acceso_fallido" ? "#F7E9EA" : "#F7F4EF") + '">' + (x.accion === "acceso_fallido" ? "!" : "•") + '</span>' +
+        '<div class="cuerpo"><b>' + esc(nombres[x.accion] || x.accion) + "</b>" +
+        '<div class="sub"><em>' + esc(String(x.email || "").split("@")[0]) + " · " + esc(String(x.creado).slice(11, 16)) + " · " + esc(fechaCorta(x.creado)) + "</em></div></div></div>";
     }).join("");
-    return cabSec(en ? "Everything recorded" : "Todo queda registrado", en ? "Activity" : "Actividad", {}) +
-      (filas ? '<div class="cd-lista">' + filas + "</div>" : '<div class="m-empty">—</div>');
+    return secHead(A.lista.length + (en ? " events" : " eventos"), en ? "Activity" : "Auditoría") +
+      (filas ? '<div class="lista">' + filas + "</div>" : '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px">—</div>');
   }
 
   function appChatLista() {
@@ -3993,11 +3973,12 @@ window.addEventListener("error", function (ev) {
     var filas = CHATS.filter(function (c) { return c.id !== "asistente"; }).map(function (c) {
       var msgs = S.mensajes[c.id] || c.msgs || [];
       var ult = msgs[msgs.length - 1] || { t: "" };
-      return '<button class="rw" data-act="mc-abrir" data-c="' + c.id + '"><span class="wa-av2">' + esc(iniChat(c)) + "</span>" +
-        '<div class="t"><b>' + esc(c.nom) + "</b><small>" + esc(String(ult.t || "").slice(0, 46)) + "</small></div>" +
-        (c.noLeidos ? '<span class="m-chip al">' + c.noLeidos + "</span>" : '<span class="chev">›</span>') + "</button>";
+      return '<button class="fila" data-act="mc-abrir" data-c="' + c.id + '"><span class="wa-av2">' + esc(iniChat(c)) + "</span>" +
+        '<div class="cuerpo"><b>' + esc(c.nom) + '</b><div class="sub"><em>' + esc(String(ult.t || "").slice(0, 46)) + "</em></div></div>" +
+        (c.noLeidos ? '<span class="badge warn">' + c.noLeidos + "</span>" : '<span class="chev">›</span>') + "</button>";
     }).join("");
-    return cabSec(en ? "The team" : "El equipo", en ? "Chat" : "Chat", {}) + '<div class="cd-lista">' + filas + "</div>";
+    return secHead(en ? "Your team" : "Tu equipo", en ? "Chat" : "Chat") +
+      (filas ? '<div class="lista">' + filas + "</div>" : '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px">' + (en ? "No chats yet." : "Sin conversaciones.") + "</div>");
   }
 
   function appVistasApp() {
@@ -4005,11 +3986,13 @@ window.addEventListener("error", function (ev) {
     var nombres = { holding: en ? "Group CEO" : "CEO del grupo", owner: en ? "Company CEO" : "CEO de empresa", finanzas: en ? "Finance" : "Finanzas",
       direccion: en ? "Management" : "Dirección", colaborador: en ? "Team member" : "Colaborador", auditor: en ? "Auditor" : "Auditor" };
     var tarjetas = Object.keys(ROLES).map(function (k) {
-      var mods = ROLES[k].mods || [];
-      return '<div class="cd" style="margin:0 18px 12px;padding:16px"><b style="font-size:14px;color:#112A46">' + esc(nombres[k] || k) + "</b>" +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' + mods.map(function (m) { return '<span class="m-chip">' + esc(m) + "</span>"; }).join("") + "</div></div>";
+      var mods = (ROLES[k].mods || []).slice(0, 8);
+      return '<div class="card" style="margin-bottom:12px"><div class="card-h" style="margin-bottom:8px"><b style="font-size:14px">' + esc(nombres[k] || k) + "</b>" +
+        '<span class="badge neutral">' + (ROLES[k].mods || []).length + (en ? " modules" : " módulos") + "</span></div>" +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap">' + mods.map(function (m) { return '<span class="chip" style="pointer-events:none">' + esc(m) + "</span>"; }).join("") + "</div></div>";
     }).join("");
-    return cabSec(en ? "Who sees what" : "Quién ve qué", en ? "Role views" : "Vistas por rol", {}) + tarjetas;
+    return secHead(en ? "Who sees what" : "Quién ve qué", en ? "Role views" : "Vistas por rol") +
+      '<div style="padding:14px 16px 0">' + tarjetas + "</div>";
   }
 
   function appModeloApp() {
@@ -4025,9 +4008,11 @@ window.addEventListener("error", function (ev) {
       ["Los roles deciden", "El CEO conecta y aprueba; Finanzas ve cifras; Dirección lee; Auditor solo lee."],
       ["Todo queda auditado", "Accesos, cambios, firmas y exportaciones se registran."]
     ];
-    return cabSec(en ? "How it works" : "Cómo funciona", en ? "The model" : "El modelo", {}) +
-      puntos.map(function (p) { return '<div class="cd" style="margin:0 18px 12px"><b style="font-size:14px;color:#112A46">' + esc(p[0]) + "</b>" +
-        '<div style="font-size:12.5px;color:#5C6B78;margin-top:6px;line-height:1.55">' + esc(p[1]) + "</div></div>"; }).join("");
+    return secHead(en ? "How it works" : "Cómo funciona", en ? "The model" : "El modelo") +
+      '<div style="padding:14px 16px 0">' + puntos.map(function (p) {
+        return '<div class="card" style="margin-bottom:12px"><b style="font-size:14px;color:#14284B">' + esc(p[0]) + "</b>" +
+          '<p style="font-size:12px;color:#6B7280;margin:6px 0 0;line-height:1.55">' + esc(p[1]) + "</p></div>";
+      }).join("") + "</div>";
   }
 
   function vistaApp(id) {
@@ -4055,9 +4040,10 @@ window.addEventListener("error", function (ev) {
     var secApp = seccionesApp().filter(function (x) { return x.id === S.sec && !(x.id === "chat" && window.__appChat); })[0];
     if (secApp) {
       var en2 = S.lang === "en";
-      return '<div class="appx" style="padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))">' +
-        waHead("Walberry AI-OS", esc(en2 ? secApp.e : secApp.t), { volver: true }) +
-        '<div class="appx-cuerpo app-seccion">' + (function () { window.__seccionActual = true; var h = vistaApp(S.sec); window.__seccionActual = false; return h; })() + '</div></div>';
+      window.__seccionActual = true;
+      var cuerpoSec = vistaApp(S.sec);
+      window.__seccionActual = false;
+      return '<div class="appx" style="padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))">' + cuerpoSec + "</div>";
     }
     if (window.__appChat) {
       var nom0 = (D.me && D.me.nombre) || '';
@@ -4094,6 +4080,10 @@ window.addEventListener("error", function (ev) {
     }[L] || { actas: 'actas', abiertas: 'abiertas', nuevas: 'nuevas', reuniones: 'reuniones', hechas: 'hechas', tareas: 'tareas' };
   }
 
+  function secHead(kicker, titulo, accion) {
+    return '<header class="hdr"><div><p class="k">' + esc(kicker) + '</p><h1 class="t">' + esc(titulo) + "</h1></div>" +
+      '<div class="hdr-acc">' + (accion || "") + '<button class="ico-btn" data-act="app-sec-volver" aria-label="Volver">←</button></div></header>';
+  }
   function appInicio(D) {
     var en = S.lang === "en";
     var t = D.tareas || {}, abiertas = t.abiertas || [], hechas = t.hechas || [];
@@ -4218,27 +4208,35 @@ window.addEventListener("error", function (ev) {
   }
 
   function appInforme(D) {
-    var W = palabras();
+    var en = S.lang === "en";
     var inf = D.informe || {}, actas = inf.actas || [];
     var dias = {};
-    actas.forEach(function (a) { var d = String(a.creado).slice(0, 10); dias[d] = (dias[d] || 0) + 1; });
+    actas.forEach(function (a) { var k = String(a.creado).slice(0, 10); dias[k] = (dias[k] || 0) + 1; });
     var claves = Object.keys(dias).sort().slice(-7);
     var max = Math.max.apply(null, claves.map(function (k) { return dias[k]; }).concat([1]));
     var barras = claves.map(function (k) {
-      var h = Math.round(dias[k] / max * 84) + 6;
-      return '<div style="height:' + h + '%" class="' + (k === claves[claves.length - 1] ? 'on' : '') + '"><b>' + k.slice(8, 10) + '</b></div>';
-    }).join('');
-
-    var gasto = (inf.gastos || []).map(function (g) { return g.total + ' ' + g.moneda; }).join(' · ') || '—';
-    return '<div class="appx-hero"><div class="k">Semana</div><div class="n">' + actas.length + ' reuniones</div>' +
-      '<div class="s">' + (inf.tareasNuevas || 0) + ' ' + W.tareas + ' ' + W.nuevas + ' · ' + (inf.tareasAbiertas || 0) + ' ' + W.abiertas + '</div>' +
-      '<div class="pie"><div>Gasto<b>' + esc(gasto) + '</b></div><div>Hechas<b>' + (inf.tareasHechas || 0) + '</b></div></div></div>' +
-      '<div class="appx-titulo"><b>Actividad</b><a href="#" data-act="app-pdf">PDF</a></div>' +
-      '<div class="appx-barras" style="margin-bottom:22px">' + (barras || '<div class="appx-vacio" style="border:0">Sin datos esta semana.</div>') + '</div>' +
-      '<div class="appx-titulo"><b>Vence esta semana</b></div><div class="appx-lista">' +
-      ((inf.vencen || []).length ? inf.vencen.map(function (v) {
-        return '<div class="appx-item"><span class="i" style="background:#F6EEE0;color:#A8894F">⏱</span><div class="t"><b>' + esc(v.titulo) + '</b><span>' + esc(v.vence) + '</span></div></div>';
-      }).join('') : '<div class="appx-vacio">Nada pendiente.</div>') + '</div>';
+      var h = Math.max(6, Math.round(dias[k] / max * 100));
+      return '<div class="dia' + (k === claves[claves.length - 1] ? " hoy" : "") + '"><span class="val">' + dias[k] + '</span>' +
+        '<div class="pista"><i style="height:' + h + '%"></i></div><span>' + k.slice(8, 10) + "</span></div>";
+    }).join("");
+    var gasto = (inf.gastos || []).map(function (g) { return g.total + " " + g.moneda; }).join(" · ") || "—";
+    var vencen = (inf.vencen || []).map(function (v) {
+      return '<div class="fila" style="cursor:default"><div class="cuerpo"><b>' + esc(v.titulo) + '</b><div class="sub"><em>📅 ' + esc(v.vence) + "</em></div></div></div>";
+    }).join("");
+    return secHead((en ? "This week" : "Esta semana"), (en ? "Report" : "Informe"),
+        '<button class="ico-btn" data-act="app-pdf" aria-label="PDF" style="font-size:10px;font-weight:800">PDF</button>') +
+      '<div class="card"><div class="metricas">' +
+      "<div>" + fic("calendario") + "<b>" + actas.length + "</b><span>" + (en ? "Meetings" : "Reuniones") + "</span></div>" +
+      "<div>" + fic("tareas") + "<b>" + (inf.tareasNuevas || 0) + "</b><span>" + (en ? "New tasks" : "Tareas nuevas") + "</span></div>" +
+      "<div>" + fic("check") + "<b>" + (inf.tareasHechas || 0) + "</b><span>" + (en ? "Done" : "Hechas") + "</span></div></div>" +
+      '<div style="display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid #EAE5DC;font-size:12px;color:#6B7280">' +
+      "<span>" + (en ? "Open: " : "Abiertas: ") + '<b style="color:#14284B">' + (inf.tareasAbiertas || 0) + "</b></span>" +
+      "<span>" + (en ? "Spent: " : "Gasto: ") + '<b style="color:#14284B">' + esc(gasto) + "</b></span></div></div>" +
+      '<div class="card"><div class="card-h"><b>' + (en ? "Activity" : "Actividad") + "</b>" +
+      '<span class="badge neutral">' + (en ? "Last 7 days" : "Últimos 7 días") + "</span></div>" +
+      (barras ? '<div class="barras2">' + barras + "</div>" : '<div style="text-align:center;color:#6B7280;font-size:12px;padding:18px">' + (en ? "No data this week." : "Sin datos esta semana.") + "</div>") + "</div>" +
+      '<div class="seccion-t"><b>' + (en ? "Due this week" : "Vence esta semana") + "</b></div>" +
+      (vencen ? '<div class="lista" style="margin-top:10px">' + vencen + "</div>" : '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px">' + (en ? "Nothing pending." : "Nada pendiente.") + "</div>");
   }
 
   function appPerfil(D) {
@@ -4544,65 +4542,40 @@ window.addEventListener("error", function (ev) {
         if (S.sec === "conexiones") cargarRed(true); else { clearInterval(X.dibujado); X.dibujado = null; }
       }, 20000);
     }
-    if (!X.datos) return '<div class="card"><div class="cuerpo" style="display:flex;gap:10px;align-items:center"><span class="girando"></span><b>Leyendo la actividad del grupo…</b></div></div>';
-    if (X.datos.error) return '<div class="card"><div class="cuerpo"><b>No se pudo cargar.</b> ' + esc(X.datos.error) +
-      ' <button class="btn btn-sm" data-act="red-refresh">Reintentar</button></div></div>';
+    var en = S.lang === "en";
+    var cab = secHead(en ? "Live activity" : "Actividad real", en ? "Team network" : "Red del equipo",
+      '<button class="ico-btn" data-act="red-refresh" aria-label="' + (en ? "Refresh" : "Actualizar") + '">' + fic("sync") + "</button>");
+    if (!X.datos) return cab + '<div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div>';
+    if (X.datos.error) return cab + '<div class="card" style="text-align:center;font-size:12.5px">' + (en ? "Could not load." : "No se pudo cargar.") +
+      ' <button class="chip" data-act="red-refresh">' + (en ? "Retry" : "Reintentar") + "</button></div>";
 
     var d = X.datos, b = d.brain || {}, gente = d.personas || [], trabajos = d.trabajos || [];
-    var hora = new Date(d.actualizado || Date.now()).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-
-    var en = (typeof S !== "undefined" && S.lang === "en");
+    var hora = new Date(d.actualizado || Date.now()).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
     var personas = gente.map(function (p) {
-      return '<div class="red-persona' + (p.activo ? " viva" : "") + '" data-id="' + p.id + '">' +
-        '<div class="rp-cab"><span class="punto' + (p.activo ? " on" : "") + '"></span><b>' + esc(p.nombre) + "</b>" +
-        '<span class="rp-hace">' + esc(p.hace) + "</span></div>" +
-        '<div class="rp-sub">' + esc(p.sociedad) + " · " + esc(p.rol) + "</div>" +
-        (p.accion ? '<div class="rp-accion">' + esc(tradAccion(p.accion)) + "</div>" : '<div class="rp-accion vacia">' + (en ? "No activity yet" : "Sin actividad propia") + "</div>") +
-        (!p.accion && p.sociedadDatos ? '<div class="rp-accion" style="color:var(--mute)">' + (en ? "Their company: " : "Su sociedad: ") +
-          p.sociedadDatos.actas + (en ? " minutes · " : " actas · ") + p.sociedadDatos.tareas + (en ? " tasks · " : " tareas · ") + p.sociedadDatos.docs + " docs</div>" : '') +
-        '<div class="rp-datos">' +
-        '<span title="Tareas abiertas">' + p.tareasAbiertas + " tareas</span>" +
-        '<span title="Actas">' + p.actas + " actas</span>" +
-        '<span title="Preguntas al modelo">' + p.mensajes + " consultas</span>" +
-        '<span title="Documentos">' + p.documentos + " docs</span>" +
-        "</div></div>";
+      var ini = String(p.nombre || "?").split(" ").filter(Boolean).map(function (x) { return x[0]; }).join("").slice(0, 2).toUpperCase();
+      return '<div class="fila" style="cursor:default"><span class="wa-av2">' + esc(ini) + '</span><div class="cuerpo"><b>' + esc(p.nombre) +
+        '<span class="badge ' + (p.activo ? "ok" : "neutral") + '" style="margin-left:6px">' + esc(p.activo ? (en ? "active" : "activo") : p.hace) + "</span></b>" +
+        '<div class="sub"><em>' + esc(p.sociedad) + " · " + esc(p.rol) + "</em></div>" +
+        '<div class="sub" style="gap:10px"><em>' + p.tareasAbiertas + (en ? " tasks" : " tareas") + "</em><em>" + p.actas + (en ? " minutes" : " actas") +
+        "</em><em>" + p.mensajes + (en ? " queries" : " consultas") + "</em></div></div></div>";
+    }).join("");
+    var trabajo = trabajos.slice(0, 6).map(function (t) {
+      return '<div class="fila" style="cursor:default"><div class="cuerpo"><b>' + esc(t.titulo) + '</b><div class="sub"><em>' +
+        esc(t.persona) + " · " + esc(t.estado) + (t.vence ? " · vence " + esc(String(t.vence).slice(0, 10)) : "") + "</em></div></div></div>";
     }).join("");
 
-    var derecha = trabajos.map(function (t) {
-      return '<div class="red-trabajo' + (t.estado === "hecha" ? " hecho" : "") + '" data-persona="' + t.personaId + '">' +
-        '<b>' + esc(t.titulo) + "</b>" +
-        '<div class="rt-sub">' + esc(t.persona) + " · " + esc(t.estado) + " · " + esc(t.desde) + "</div>" +
-        (t.vence ? '<div class="rt-vence">vence ' + esc(String(t.vence).slice(0, 10)) + "</div>" : "") + "</div>";
-    }).join("");
-
-    return '<div class="card" style="padding:0;overflow:hidden">' +
-      '<div class="red-cab"><div><b>Quién trabaja con quién</b>' +
-      '<div class="m">Actividad real del grupo: quién está trabajando, en qué y qué consume.</div></div>' +
-      '<span class="chip ok" style="display:inline-flex;gap:6px;align-items:center"><span class="punto on"></span>en vivo</span>' +
-      '<span class="red-hora">' + esc(hora) + '</span>' +
-      '<button class="btn btn-sm" data-act="red-refresh" style="margin-left:auto">Actualizar</button></div>' +
-      '<div class="red-wrap" id="redWrap"><svg class="red-svg" id="redSvg"></svg>' +
-      '<div class="red-col"><div class="red-tit">Personas</div>' + (personas || '<div class="empty">Sin personas.</div>') + "</div>" +
-      '<div class="red-cen"><div class="red-tit">Brain del grupo</div>' +
-      '<div class="red-brain" id="redBrain"><b>Brain</b><span>modelo del grupo</span>' +
-      '<div class="rb-num">' + (b.activas || 0) + (en ? " active" : " activos") + "<small>" + (en ? "of " : "de ") + (b.personas || 0) + "</small></div>" +
-      '<ul><li><b>' + (b.mensajes || 0) + (en ? "</b> model queries</li>" : "</b> consultas al modelo</li>") +
-      "<li><b>" + (b.actas || 0) + (en ? "</b> minutes · " : "</b> actas · ") + (b.minutos || 0) + (en ? " min of audio</li>" : " min de audio</li>") +
-      "<li><b>" + (b.documentos || 0) + (en ? "</b> documents · " : "</b> documentos · ") + (b.imagenes || 0) + (en ? " invoices</li>" : " facturas</li>") +
-      "<li><b>" + (b.tareasAbiertas || 0) + (en ? "</b> open tasks</li>" : "</b> tareas abiertas</li>") +
-      "<li><b>" + (b.msMedio || 0) + (en ? "</b> ms average response</li></ul></div></div>" : "</b> ms de respuesta media</li></ul></div></div>") +
-      '<div class="red-col"><div class="red-tit">Trabajo en curso</div>' + (derecha || '<div class="empty">Nada en marcha.</div>') + "</div>" +
-      "</div>" +
-      (d.movimientos && d.movimientos.length ? '<div class="red-mov"><div class="red-tit">Últimos movimientos</div><div class="rm-lista">' +
-        d.movimientos.map(function (m) {
-          return '<div class="rm-fila"><span class="punto on"></span><span class="rm-quien">' + esc(m.quien) + "</span>" +
-            '<span class="rm-que">' + esc(m.que) + "</span><span class=\"rm-hace\">" + esc(m.hace) + "</span></div>";
-        }).join("") + "</div></div>" : "") +
-      '<div class="red-pie">' + (en ? "The moving dashes are data in transit · refreshes every 20 s · " : "El trazo que corre son datos en tránsito · se actualiza cada 20 s · ") +
-      (b.almacenamientoMB || 0) + " MB guardados</div></div>";
+    return cab +
+      '<div class="card"><div class="tres"><div><b>' + (b.activas || 0) + "</b><span>" + (en ? "Active" : "Activos") + "</span></div>" +
+      "<div><b>" + (b.mensajes || 0) + "</b><span>" + (en ? "Queries" : "Consultas") + "</span></div>" +
+      "<div><b>" + (b.actas || 0) + "</b><span>" + (en ? "Minutes" : "Actas") + "</span></div></div>" +
+      '<div style="display:flex;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #EAE5DC;font-size:11px;color:#6B7280">' +
+      "<span>" + (b.minutos || 0) + " min</span><span>·</span><span>" + (b.documentos || 0) + " docs</span><span>·</span><span>" +
+      (b.tareasAbiertas || 0) + " " + (en ? "open tasks" : "abiertas") + "</span><span>·</span><span>" + (b.msMedio || 0) + " ms</span></div></div>" +
+      '<div class="seccion-t"><b>' + (en ? "People" : "Personas") + " (" + gente.length + ")</b></div>" +
+      '<div class="lista" style="margin-top:10px">' + personas + "</div>" +
+      (trabajo ? '<div class="seccion-t"><b>' + (en ? "Work in progress" : "Trabajo en curso") + '</b></div><div class="lista" style="margin-top:10px">' + trabajo + "</div>" : "");
   }
 
-  window.__dibujarRed = function () { dibujarRed(); };
   function tradAccion(t) {
     if (typeof S === "undefined" || S.lang !== "en") return t;
     var m = { "Entró al panel": "Signed in", "Editó una ficha": "Edited a company file", "Subió un documento": "Uploaded a document",
@@ -4685,10 +4658,12 @@ window.addEventListener("error", function (ev) {
   }
 
   function vHerramientas() {
+    var en = S.lang === "en";
     var T = window.__TOOLS || (window.__TOOLS = { datos: null, sel: null, res: null, filtro: "todas", q: "" });
     if (!T.datos && !T.cargando) cargarHerramientas();
-    if (!T.datos) return '<div class="card"><div class="cuerpo" style="display:flex;gap:10px;align-items:center"><span class="girando"></span><b>Cargando herramientas…</b></div></div>';
-    if (T.datos.error) return '<div class="card"><div class="cuerpo"><b>' + esc(T.datos.error) + '</b> <button class="btn btn-sm" data-act="herr-refrescar">Reintentar</button></div></div>';
+    if (!T.datos) return secHead(en ? "Skills per person" : "Skills por persona", en ? "Tools" : "Herramientas") + '<div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div>';
+    if (T.datos.error) return secHead(en ? "Skills per person" : "Skills por persona", en ? "Tools" : "Herramientas") +
+      '<div class="card" style="text-align:center;font-size:12.5px">' + esc(T.datos.error) + ' <button class="chip" data-act="herr-refrescar">' + (en ? "Retry" : "Reintentar") + "</button></div>";
 
     var cat = T.datos.catalogo || [];
     var activas = cat.filter(function (h) { return h.activa; }).length;
@@ -4700,39 +4675,31 @@ window.addEventListener("error", function (ev) {
       if (q && (h.nombre + " " + h.categoria + " " + h.descripcion).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
-
-    var chips = (en ? [["todas", "All", cat.length], ["activas", "On", activas], ["apagadas", "Off", cat.length - activas]]
-      : [["todas", "Todas", cat.length], ["activas", "Activas", activas], ["apagadas", "Sin activar", cat.length - activas]])
-      .map(function (f) {
-        return '<button class="pastilla' + (filtro === f[0] ? " on" : "") + '" data-act="herr-filtro" data-f="' + f[0] + '">' + f[1] + " <span>" + f[2] + "</span></button>";
-      }).join("");
-
-    var en = (typeof S !== "undefined" && S.lang === "en");
+    var chips = [["todas", en ? "All" : "Todas", cat.length], ["activas", en ? "On" : "Activas", activas], ["apagadas", en ? "Off" : "Sin activar", cat.length - activas]];
     var tarjetas = vista.map(function (h) {
       var uso = (T.datos.uso || {})[h.id] || { n: 0, ms: 0 };
       var nH = en ? (h.nombre_en || h.nombre) : h.nombre;
       var cH = en ? (h.categoria_en || h.categoria) : h.categoria;
       var dH = en ? (h.descripcion_en || h.descripcion) : h.descripcion;
-      return '<article class="hf' + (h.activa ? " on" : "") + '">' +
-        '<div class="hf-cab"><span class="hf-ico">' + (h.modelo ? "◆" : "▣") + "</span>" +
-        '<div class="hf-tit"><b>' + esc(nH) + "</b><span>" + esc(cH) + (h.modelo ? (en ? " · uses the model" : " · consume modelo") : "") + "</span></div>" +
-        '<label class="interruptor" title="' + (h.activa ? "Desactivar" : "Activar") + '"><input type="checkbox"' + (h.activa ? " checked" : "") +
-        ' data-act="herr-toggle" data-id="' + h.id + '"><span></span></label></div>' +
-        '<p class="hf-desc">' + esc(dH) + "</p>" +
-        '<div class="hf-meta"><span>' + uso.n + " usos</span>" + (uso.n ? "<span>·</span><span>" + uso.ms + " ms medio</span>" : "") +
-        '<span class="hf-chip' + (h.activa ? " si" : "") + '">' + (h.activa ? "activa" : "apagada") + "</span></div>" +
-        '<div class="hf-acc">' +
-        '<button class="btn btn-sm btn-p" data-act="herr-abrir" data-id="' + h.id + '"' + (h.activa ? "" : " disabled") + ">" + (en ? "Try" : "Probar") + "</button>" +
-        (T.datos.puedeGestionar ? '<button class="btn btn-sm" data-act="herr-asignar" data-id="' + h.id + '">' + (en ? "Assign" : "Asignar") + "</button>" : "") +
-        "</div></article>";
+      return '<div class="card" style="margin-bottom:12px"><div class="card-h" style="margin-bottom:8px"><b style="font-size:14px">' + esc(nH) + "</b>" +
+        '<span class="badge ' + (h.activa ? "ok" : "neutral") + '">' + (h.activa ? (en ? "Active" : "Activa") : (en ? "Off" : "Apagada")) + "</span></div>" +
+        '<p style="font-size:11.5px;color:#6B7280;margin:0 0 10px;line-height:1.5">' + esc(dH) + "</p>" +
+        '<div style="display:flex;align-items:center;gap:8px;font-size:11px;color:#6B7280;margin-bottom:12px">' +
+        "<span>" + esc(cH) + "</span><span>·</span><span>" + uso.n + " " + (en ? "runs" : "usos") + "</span>" +
+        (h.modelo ? "<span>·</span><span>" + (en ? "uses model" : "usa modelo") + "</span>" : "") + "</div>" +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        '<button class="chip' + (h.activa ? " on" : "") + '" data-act="herr-toggle" data-id="' + h.id + '">' + (h.activa ? (en ? "Turn off" : "Desactivar") : (en ? "Turn on" : "Activar")) + "</button>" +
+        '<button class="chip" data-act="herr-abrir" data-id="' + h.id + '">' + (en ? "Try" : "Probar") + "</button>" +
+        (T.datos.puedeGestionar ? '<button class="chip" data-act="herr-asignar" data-id="' + h.id + '">' + (en ? "Assign" : "Asignar") + "</button>" : "") +
+        "</div></div>";
     }).join("");
-
-    return '<div class="herr-top"><div><h1 style="font-size:20px;margin:0">Herramientas</h1>' +
-      '<div class="m" style="font-size:12.5px;color:var(--mute);margin-top:3px">Skills que cada persona tiene activadas en su cuenta. Se ejecutan con sus datos.</div></div>' +
-      '<div class="herr-busca">' + ico("search", 15) + '<input id="herrBusca" value="' + esc(T.q || "") + '" placeholder="Buscar herramienta"></div></div>' +
-      '<div class="herr-bar">' + chips + '<span class="m" style="margin-left:auto;font-size:11.5px;color:var(--tenue)">' +
-        (en ? activas + " of " + cat.length + " enabled on your account" : activas + " de " + cat.length + " activas en tu cuenta") + "</span></div>" +
-      (vista.length ? '<div class="herr-grid">' + tarjetas + "</div>" : '<div class="empty" style="padding:36px;text-align:center">Ninguna herramienta coincide.</div>') +
+    return secHead(activas + " / " + cat.length + (en ? " enabled" : " activas"), en ? "Tools" : "Herramientas",
+        '<button class="ico-btn" data-act="herr-refrescar" aria-label="' + (en ? "Refresh" : "Actualizar") + '">' + fic("sync") + "</button>") +
+      '<div class="buscador">' + fic("lupa") + '<input id="herrBusca" value="' + esc(T.q || "") + '" placeholder="' + (en ? "Search tool" : "Buscar herramienta") + '"></div>' +
+      '<div class="chips">' + chips.map(function (c) {
+        return '<button class="chip' + (filtro === c[0] ? " on" : "") + '" data-act="herr-filtro" data-f="' + c[0] + '">' + c[1] + " " + c[2] + "</button>";
+      }).join("") + "</div>" +
+      (vista.length ? '<div style="padding:14px 16px 0">' + tarjetas + "</div>" : '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px">' + (en ? "No tool matches." : "Ninguna herramienta coincide.") + "</div>") +
       modalHerramienta();
   }
 
