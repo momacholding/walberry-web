@@ -4543,21 +4543,29 @@ window.addEventListener("error", function (ev) {
     var donut = '<div class="donut"><svg viewBox="0 0 100 100"><circle class="trazo" cx="50" cy="50" r="40"></circle>' +
       '<circle class="avance" cx="50" cy="50" r="40" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + (circ * (1 - pct / 100)).toFixed(1) + '"></circle></svg>' +
       '<div class="centro"><b>' + pct + "%</b></div></div>";
-    var filas = [
+    var rolP = appRol();
+    var rolTxt = { holding: en ? "Group CEO" : "CEO del grupo", owner: en ? "Company CEO" : "CEO de empresa",
+      finanzas: en ? "Finance" : "Finanzas", direccion: en ? "Management" : "Dirección",
+      colaborador: en ? "Team member" : "Colaborador", auditor: en ? "Auditor" : "Auditor" }[rolP] ||
+      (me.rol === "admin" ? (en ? "Administrator" : "Administrador") : (me.rol || ""));
+    var opciones = [
       ["escudo", en ? "Account and security" : "Cuenta y seguridad", en ? "Password, two-factor, sessions" : "Contraseña, doble factor, sesiones", "app-cuenta"],
       ["llave", en ? "Tools & Skills" : "Herramientas y skills", en ? "Your skills & AI configuration" : "Tus skills y configuración del asistente", "app-ir-herr"],
       ["equipo", en ? "Team network" : "Red del equipo", en ? "Who works with whom" : "Quién trabaja con quién", "app-ir-red"],
       ["globo", en ? "Language" : "Idioma", S.lang === "en" ? "English (tap to switch)" : "Español (toca para cambiar)", "app-idioma"]
-    ].map(function (f) {
+    ];
+    if (rolP === "auditor") opciones = opciones.filter(function (x) { return x[3] !== "app-ir-herr"; });
+    var filas = opciones.map(function (f) {
       return '<button class="fila-cuenta" data-act="' + f[3] + '"><span class="ico">' + fic(f[0]) + "</span>" +
         '<span class="tx"><b>' + f[1] + "</b><small>" + f[2] + '</small></span><span class="chev">›</span></button>';
     }).join("");
 
-    return '<header class="hdr"><div><p class="k">' + (en ? "Signed in as" : "Sesión de") + '</p><h1 class="t">' + esc(me.nombre || "Walberry") + "</h1></div>" +
+    return '<header class="hdr"><div><p class="k">' + (rolP === "auditor" ? (en ? "Signed in as · read-only" : "Sesión de · solo lectura") : (en ? "Signed in as" : "Sesión de")) + '</p><h1 class="t">' + esc(me.nombre || "Walberry") + "</h1></div>" +
       '<div class="hdr-acc"><button class="ico-btn" data-act="app-menu" aria-label="' + (en ? "Settings" : "Ajustes") + '">' + fic("llave") + "</button>" +
       '<button class="ico-btn" data-act="app-menu" aria-label="' + (en ? "Alerts" : "Avisos") + '">' + fic("campana2") + "</button></div></header>" +
       '<div class="card"><div class="donut-fila">' + donut + '<div class="donut-lado">' +
-      "<b>" + esc(me.nombre || "") + '<span class="rol">' + esc(me.rol === "admin" ? (en ? "Administrator" : "Administrador") : (me.rol || "")) + "</span></b>" +
+      "<b>" + esc(me.nombre || "") + '<span class="rol">' + esc(rolTxt) + "</span>" +
+      (rolP === "auditor" ? '<span class="badge neutral" style="margin-left:6px">' + (en ? "Read-only" : "Solo lectura") + "</span>" : "") + "</b>" +
       '<p><strong style="color:#14284B">' + (pct >= 60 ? (en ? "On track" : "Al día") : (en ? "Keep going" : "Sigue así")) + "</strong> • " +
       (en ? "You have completed " + pct + "% of today's goals" : "Has completado el " + pct + "% de tus objetivos de hoy") + "</p>" +
       '<div class="barra"><i style="width:' + pct + '%"></i></div></div></div></div>' +
