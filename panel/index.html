@@ -4380,11 +4380,42 @@ window.addEventListener("error", function (ev) {
       "<p>" + (en ? "Unstoppable. Keep the momentum going." : "Imparable. No pierdas el ritmo.") + '</p></div>' +
       '<div class="semana"><div class="letras">' + letras.map(function (L) { return "<span>" + L + "</span>"; }).join("") + '</div><div class="dias">' + marcas + "</div></div></div>" +
 
+      (function () {
+        var rol = appRol(); var bloqueA = "", bloqueB = "", bloqueC = "";
+        var pend = actas.filter(function (a) { return a.propuestas && a.aceptadas > 0 && a.aceptadas < a.propuestas; }).slice(0, 2);
+        var bloques = "";
+        if (pend.length && ["holding", "owner", "direccion"].indexOf(rol) >= 0) {
+          bloqueA = '<div class="card"><div class="card-h"><b>' + (en ? "Waiting for you" : "Pendiente de ti") + '</b>' +
+            '<span class="badge warn">' + pend.length + " " + (en ? "to approve" : "por aprobar") + "</span></div>" +
+            pend.map(function (a) {
+              return '<button class="fila" style="padding:10px 0;border-bottom:1px solid #F1EDE3" data-act="app-ver" data-id="' + a.id + '">' +
+                '<div class="cuerpo"><b style="font-size:14px">' + esc(a.numero) + '</b>' +
+                '<div class="sub"><em>' + esc(String(a.resumen).slice(0, 42)) + '</em>' +
+                '<span class="badge warn">' + a.aceptadas + "/" + a.propuestas + "</span></div></div>" +
+                '<span class="chev">›</span></button>';
+            }).join("") + "</div>";
+        }
+        if (rol === "finanzas" || rol === "holding" || rol === "owner") {
+          var g = ((D.informe || {}).gastos || [])[0];
+          if (g) bloqueB = '<div class="card"><div class="card-h"><b>' + (en ? "Spending this month" : "Gasto del mes") + "</b>" +
+            '<span class="badge neutral">' + (en ? "Finance" : "Finanzas") + '</span></div>' +
+            '<div class="metricas"><div><b style="font-size:24px">' + esc(String(g.total) + " " + (g.moneda || "")) + "</b><span>" + (en ? "Spent" : "Gastado") + "</span></div>" +
+            "<div><b>" + (D.tareas ? (D.tareas.abiertas || []).length : 0) + "</b><span>" + (en ? "Open tasks" : "Abiertas") + "</span></div>" +
+            "<div><b>" + ((D.informe || {}).tareasHechas || 0) + "</b><span>" + (en ? "Done" : "Hechas") + "</span></div></div></div>";
+        }
+        if (rol === "auditor") {
+          bloqueC = '<div class="card"><div class="card-h"><b>' + (en ? "Read-only access" : "Acceso de solo lectura") + '</b>' +
+            '<span class="badge neutral">' + (en ? "Auditor" : "Auditor") + "</span></div>" +
+            '<p style="font-size:12.5px;color:#6B7280;margin:0;line-height:1.5">' +
+            (en ? "You can review minutes, tasks and activity. Recording and approvals are disabled." : "Puedes revisar actas, tareas y actividad. Grabar y aprobar está desactivado.") + "</p></div>";
+        }
+        return (typeof bloqueA === "string" ? bloqueA : "") + (typeof bloqueB === "string" ? bloqueB : "") + (typeof bloqueC === "string" ? bloqueC : "");
+      })() +
       '<div class="card"><div class="card-h"><div><b>' + (en ? "Weekly activity" : "Actividad semanal") + "</b>" +
       '<p style="font-size:11.5px;color:#6B7280;margin:2px 0 0">' + (en ? "Meetings per day" : "Reuniones por día") + "</p></div>" +
       '<div class="seg2"><button class="on">' + (en ? "Week" : "Semana") + '</button><button data-act="wa-mes">' + (en ? "Month" : "Mes") + "</button></div></div>" +
       '<div class="barras2">' + barras + "</div>" +
-      '<div class="cta-fila"><button class="cta" data-act="grabar">' + fic("micro") + (en ? " Record meeting" : " Grabar reunión") + "</button></div></div>";
+      (appGraba() ? '<div class="cta-fila"><button class="cta" data-act="grabar">' + fic("micro") + (en ? " Record meeting" : " Grabar reunión") + "</button></div>" : "") + "</div>";
   }
 
   function appActas(D) {
@@ -4426,7 +4457,7 @@ window.addEventListener("error", function (ev) {
 
     return '<header class="hdr"><div><p class="k">' + (en ? "Your meetings" : "Tus reuniones") + '</p><h1 class="t">' + (en ? "Minutes" : "Actas") + "</h1></div>" +
       '<div class="hdr-acc"><button class="ico-btn" data-act="min-orden" aria-label="' + (en ? "Sort" : "Ordenar") + '">' + fic("orden") + "</button>" +
-      '<button class="ico-btn solido" data-act="grabar" aria-label="' + (en ? "New" : "Nueva") + '">' + fic("mas") + "</button></div></header>" +
+      (appGraba() ? '<button class="ico-btn solido" data-act="grabar" aria-label="' + (en ? "New" : "Nueva") + '">' + fic("mas") + "</button>" : "") + "</div></header>" +
       '<div class="buscador">' + fic("lupa") + '<input id="appBusca" placeholder="' + (en ? "Search minutes..." : "Buscar actas...") + '" value="' + esc(S.appQ || "") + '"></div>' +
       '<div class="chips">' + chips.map(function (c) {
         return '<button class="chip' + (filtro === c[0] ? " on" : "") + '" data-act="min-filtro" data-f="' + c[0] + '">' + c[1] + "</button>";
@@ -4504,7 +4535,7 @@ window.addEventListener("error", function (ev) {
       return '<button class="' + (tab === id ? "on" : "") + '" data-act="app-tab" data-t="' + id + '">' + fic(k) + "<span>" + txt + "</span></button>";
     };
     return '<nav class="wa-nav" aria-label="' + (en ? "Main" : "Principal") + '">' + b("inicio", "casa", en ? "Home" : "Inicio") +
-      (appPuede("grabaciones") ? b("actas", "acta", en ? "Minutes" : "Actas") : "") +
+      ((appPuede("grabaciones") || ["auditor", "finanzas"].indexOf(appRol()) >= 0) ? b("actas", "acta", en ? "Minutes" : "Actas") : "") +
       b("tareas", "tareas", en ? "Tasks" : "Tareas") +
       b("perfil", "perfil", en ? "Profile" : "Perfil") + "</nav>";
   }
