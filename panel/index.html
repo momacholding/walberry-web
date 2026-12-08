@@ -3395,21 +3395,194 @@ window.addEventListener("error", function (ev) {
       return mods.indexOf(x.id) >= 0;
     });
   }
+  function abrirEmpresaApp(id) {
+    var en = S.lang === "en";
+    pedir("/api/empresas").then(function (d) {
+      var e = ((d && d.empresas) || []).filter(function (x) { return x.id === id; })[0];
+      if (!e) return;
+      return pedir("/api/empresas/" + id + "/docs").then(function (docs) {
+        var dd = docs || { docs: [], enlaces: [] };
+        var capa = document.createElement("div");
+        capa.className = "hoja-capa"; capa.setAttribute("data-act", "app-cerrar-hoja");
+        var filas = (dd.docs || []).slice(0, 8).map(function (x) {
+          return '<div class="m-row"><div class="t"><b>' + esc(x.nombre) + "</b><small>" +
+            Math.round((x.bytes || 0) / 1024) + " KB · " + esc(String(x.creado).slice(0, 10)) + "</small></div></div>";
+        }).join("");
+        var enlaces = (dd.enlaces || []).map(function (l) {
+          return '<a class="m-row" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit">' +
+            '<div class="t"><b>' + esc(l.etiqueta) + "</b><small>" + esc(l.tipo) + '</small></div><span class="m-chip">↗</span></a>';
+        }).join("");
+        capa.innerHTML = '<div class="hoja" data-act="menu-nada"><div class="hoja-asa"></div>' +
+          '<div class="m-cab"><div style="flex:1"><h2>' + esc(e.nombre) + '</h2><div class="n">' + esc((e.sector || "") + " · " + (e.sede || "")) + "</div></div>" +
+          '<button class="m-btn" data-act="app-cerrar-hoja">' + (en ? "Close" : "Cerrar") + "</button></div>" +
+          '<div class="m-card" style="margin-bottom:10px;font-size:12.5px;color:#3C4A56;line-height:1.5">' + esc(e.descripcion || "") + "</div>" +
+          '<div class="m-sec">' + (en ? "Documents" : "Documentos") + "</div>" + (filas || mVacio(en ? "No documents." : "Sin documentos.")) +
+          '<div class="m-sec">' + (en ? "Links" : "Enlaces") + "</div>" + (enlaces || mVacio(en ? "No links." : "Sin enlaces.")) + "</div>";
+        document.body.appendChild(capa);
+      });
+    });
+  }
+
+  function pedir(ruta, opciones) {
+    return fetch((window.__API || "") + ruta, Object.assign({ headers: { "Authorization": "Bearer " + tokenPanel() } }, opciones || {}))
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function mCab(titulo, sub, accion) {
+    return '<div class="m-cab"><div style="flex:1"><h2>' + esc(titulo) + "</h2>" + (sub ? '<div class="n">' + esc(sub) + "</div>" : "") + "</div>" + (accion || "") + "</div>";
+  }
+  function mChip(t) { return '<span class="m-chip">' + esc(t) + "</span>"; }
+  function mVacio(t) { return '<div class="m-empty">' + esc(t) + "</div>"; }
+  function fechaCorta(iso) {
+    if (!iso) return "";
+    var d = new Date(iso); if (isNaN(d)) return String(iso).slice(0, 10);
+    var loc = { es: "es-ES", en: "en-GB", ar: "ar", zh: "zh-CN" }[S.lang || "en"] || "en-GB";
+    return d.toLocaleDateString(loc, { day: "2-digit", month: "short" });
+  }
+  function eurApp(n, m) { return (Math.round(Number(n || 0) * 100) / 100).toLocaleString("es-ES") + " " + (m || ""); }
+
+  function appTareas() {
+    var A = window.__MT || (window.__MT = { datos: null, c: false });
+    if (!A.datos && !A.c) { A.c = true; pedir("/api/tareas").then(function (d) { A.datos = d || { abiertas: [], hechas: [], recordatorios: [] }; A.c = false; render(); }); }
+    if (!A.datos) return '<div class="m-empty"><span class="girando"></span></div>';
+    var en = S.lang === "en";
+    var ab = A.datos.abiertas || [], he = A.datos.hechas || [], rec = A.datos.recordatorios || [];
+    var fila = function (t) {
+      var venc = t.vence ? fechaCorta(t.vence) : (t.fecha || "");
+      return '<div class="m-row"><button class="m-chk" data-act="mt-marcar" data-id="' + t.id + '" aria-label="' + (en ? "Mark done" : "Marcar hecha") + '"></button>' +
+        '<div class="t"><b>' + esc(t.titulo) + "</b><small>" + esc(venc) + (t.detalle ? " · " + esc(String(t.detalle).slice(0, 40)) : "") + "</small></div>" +
+        (t.prioridad === "alta" ? '<span class="m-chip al">' + (en ? "high" : "alta") + "</span>" : "") + "</div>";
+    };
+    return mCab(en ? "Tasks" : "Tareas", ab.length + (en ? " open" : " abiertas"), '<button class="m-btn" data-act="mt-recargar">↻</button>') +
+      '<div class="m-sec">' + (en ? "Open" : "Abiertas") + "</div>" + (ab.length ? ab.map(fila).join("") : mVacio(en ? "Nothing pending." : "Nada pendiente.")) +
+      (rec.length ? '<div class="m-sec">' + (en ? "Reminders" : "Recordatorios") + "</div>" +
+        rec.filter(function (r) { return r.estado !== "hecho"; }).map(function (r) {
+          return '<div class="m-row"><span class="m-dot"></span><div class="t"><b>' + esc(r.texto) + "</b><small>" + esc(r.vence ? fechaCorta(r.vence) : "") + "</small></div></div>";
+        }).join("") : "") +
+      (he.length ? '<div class="m-sec">' + (en ? "Done" : "Hechas") + "</div>" +
+        he.slice(0, 8).map(function (t) { return '<div class="m-row hecha"><span class="m-dot ok"></span><div class="t"><b>' + esc(t.titulo) + "</b></div></div>"; }).join("") : "");
+  }
+
+  function appFin() {
+    var F = window.__MF || (window.__MF = { gastos: null, c: false });
+    if (!F.gastos && !F.c) { F.c = true; pedir("/api/gastos").then(function (d) { F.gastos = d || { gastos: [], totalMes: 0, movimientos: 0 }; F.c = false; render(); }); }
+    if (!F.gastos) return '<div class="m-empty"><span class="girando"></span></div>';
+    var en = S.lang === "en", d = F.gastos;
+    var tot = d.totales || [];
+    var principal = tot[0] || { moneda: "EUR", total: d.totalMes || 0 };
+    var lista = (d.gastos || []).slice(0, 12).map(function (g) {
+      return '<div class="m-row"><div class="t"><b>' + esc(g.proveedor || g.motivo || "—") + "</b><small>" + esc(fechaCorta(g.fecha)) + " · " + esc(g.categoria || "") + "</small></div>" +
+        '<b style="font-size:13.5px">' + esc(eurApp(g.importe, g.moneda)) + "</b></div>";
+    }).join("");
+    return mCab(en ? "Finance" : "Finanzas", (en ? "This month · " : "Este mes · ") + (d.movimientos || 0) + (en ? " movements" : " movimientos")) +
+      '<div class="m-card" style="background:linear-gradient(140deg,#112A46,#1F4A3F);color:#F6F3EC;border:0">' +
+      '<div style="font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.7">' + (en ? "Spent this month" : "Gasto del mes") + "</div>" +
+      '<div class="m-kpi" style="color:#F6F3EC">' + esc(eurApp(principal.total, principal.moneda)) + "</div>" +
+      (tot.length > 1 ? '<div style="font-size:12px;opacity:.8;margin-top:4px">' + tot.slice(1).map(function (t) { return esc(eurApp(t.total, t.moneda)); }).join(" · ") + "</div>" : "") +
+      "</div>" +
+      '<div class="m-sec">' + (en ? "Invoices" : "Facturas") + "</div>" + '<div>' + bloqueFacturas(true) + "</div>" +
+      '<div class="m-sec">' + (en ? "Latest expenses" : "Últimos gastos") + "</div>" + (lista || mVacio(en ? "No expenses yet." : "Sin gastos."));
+  }
+
+  function appGente() {
+    var G = window.__MG || (window.__MG = { datos: null, c: false });
+    if (!G.datos && !G.c) { G.c = true; pedir("/api/conexiones").then(function (d) { G.datos = (d && d.personas) || []; G.c = false; render(); }); }
+    if (!G.datos) return '<div class="m-empty"><span class="girando"></span></div>';
+    var en = S.lang === "en";
+    var lista = G.datos;
+    return mCab(en ? "People" : "Usuarios", lista.length + (en ? " people" : " personas")) +
+      (lista.length ? lista.map(function (p) {
+        var ini = String(p.nombre || p.email || "?").split(" ").filter(Boolean).map(function (x) { return x[0]; }).join("").slice(0, 2).toUpperCase();
+        return '<div class="m-row"><span class="m-av">' + esc(ini) + '</span><div class="t"><b>' + esc(p.nombre || p.email) + "</b><small>" +
+          esc(p.email || "") + (p.sociedad ? " · " + esc(p.sociedad) : "") + "</small></div>" + mChip(p.rol || "") + "</div>";
+      }).join("") : mVacio(en ? "No people to show." : "Sin personas."));
+  }
+
+  function appData() {
+    var D = window.__MD || (window.__MD = { lista: null, c: false });
+    if (!D.lista && !D.c) { D.c = true; pedir("/api/empresas").then(function (d) { D.lista = (d && d.empresas) || []; D.c = false; render(); }); }
+    if (!D.lista) return '<div class="m-empty"><span class="girando"></span></div>';
+    var en = S.lang === "en";
+    return mCab(en ? "Company data" : "Data info", D.lista.length + (en ? " companies" : " sociedades")) +
+      D.lista.map(function (e) {
+        return '<button class="m-row" data-act="md-emp" data-id="' + e.id + '" style="width:100%;text-align:left;cursor:pointer">' +
+          '<span class="m-av">' + esc(String(e.nombre).slice(0, 2).toUpperCase()) + '</span>' +
+          '<div class="t"><b>' + esc(e.nombre) + "</b><small>" + esc(e.sector || "") + " · " + esc(e.sede || "") + "</small></div>" +
+          mChip((e.docs || 0) + " docs") + "</button>";
+      }).join("");
+  }
+
+  function appAuditoria() {
+    var A = window.__MA || (window.__MA = { lista: null, c: false });
+    if (!A.lista && !A.c) { A.c = true; pedir("/api/admin/auditoria").then(function (d) { A.lista = Array.isArray(d) ? d : (d && d.eventos) || []; A.c = false; render(); }); }
+    if (!A.lista) return '<div class="m-empty"><span class="girando"></span></div>';
+    var en = S.lang === "en";
+    var nombres = { acceso: en ? "Signed in" : "Entró", acceso_fallido: en ? "Failed sign-in" : "Acceso fallido", firma_documento: en ? "Signed a document" : "Firmó un documento",
+      herramienta_alta: en ? "Enabled a tool" : "Activó herramienta", herramienta_baja: en ? "Disabled a tool" : "Desactivó herramienta",
+      empresa_editar: en ? "Edited a company" : "Editó una empresa", empresa_doc_subir: en ? "Uploaded a document" : "Subió un documento",
+      tarea: en ? "Task update" : "Cambio de tarea", datos: en ? "Data export" : "Exportación", perfil_nombre: en ? "Name change" : "Cambio de nombre" };
+    return mCab(en ? "Audit log" : "Auditoría", A.lista.length + (en ? " events" : " eventos")) +
+      A.lista.slice(0, 40).map(function (x) {
+        return '<div class="m-row"><span class="m-dot"></span><div class="t"><b>' + esc(nombres[x.accion] || x.accion) + "</b>" +
+          "<small>" + esc(String(x.email || "").split("@")[0]) + " · " + esc(String(x.creado).slice(11, 16)) + " " + esc(fechaCorta(x.creado)) + "</small></div></div>";
+      }).join("");
+  }
+
+  function appChatLista() {
+    var en = S.lang === "en";
+    return mCab(en ? "Team chat" : "Chat del equipo", (CHATS.length - 1) + (en ? " conversations" : " conversaciones")) +
+      CHATS.filter(function (c) { return c.id !== "asistente"; }).map(function (c) {
+        var msgs = S.mensajes[c.id] || c.msgs || [];
+        var ult = msgs[msgs.length - 1] || { t: "" };
+        return '<button class="m-row" data-act="mc-abrir" data-c="' + c.id + '" style="width:100%;text-align:left;cursor:pointer">' +
+          '<span class="m-av">' + esc(iniChat(c)) + '</span><div class="t"><b>' + esc(c.nom) + "</b><small>" + esc(String(ult.t || "").slice(0, 44)) + "</small></div>" +
+          (c.noLeidos ? '<span class="m-chip al">' + c.noLeidos + "</span>" : "") + "</button>";
+      }).join("");
+  }
+
+  function appVistasApp() {
+    var en = S.lang === "en";
+    var nombres = { holding: "CEO del grupo", owner: "CEO de empresa", finanzas: "Finanzas", direccion: "Dirección", colaborador: "Colaborador", auditor: "Auditor" };
+    return mCab(en ? "Role views" : "Vistas por rol", en ? "What each role opens" : "Qué abre cada rol") +
+      Object.keys(ROLES).map(function (k) {
+        var mods = ROLES[k].mods || [];
+        return '<div class="m-card" style="margin-bottom:8px"><b style="font-size:13.5px">' + esc(nombres[k] || k) + "</b>" +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' + mods.map(function (m) { return mChip(m); }).join("") + "</div></div>";
+      }).join("");
+  }
+
+  function appModeloApp() {
+    var en = S.lang === "en";
+    var puntos = en ? [
+      ["One model, many companies", "The holding owns the model; each company works inside its own scope."],
+      ["Nothing is shared by default", "A connector, a document or an expense belongs to a company."],
+      ["Roles decide", "CEO connects and approves; Finance sees figures; Management reads; Auditor only reads."],
+      ["Everything is audited", "Sign-ins, changes, signatures and exports are recorded."]
+    ] : [
+      ["Un modelo, varias sociedades", "El holding es dueño del modelo; cada empresa trabaja en su ámbito."],
+      ["Nada se comparte por defecto", "Un conector, un documento o un gasto pertenece a una empresa."],
+      ["Los roles deciden", "El CEO conecta y aprueba; Finanzas ve cifras; Dirección lee; Auditor solo lee."],
+      ["Todo queda auditado", "Accesos, cambios, firmas y exportaciones se registran."]
+    ];
+    return mCab(en ? "Model" : "Modelo", en ? "How the system is built" : "Cómo está montado el sistema") +
+      puntos.map(function (p) { return '<div class="m-card" style="margin-bottom:8px"><b style="font-size:13.5px">' + esc(p[0]) + "</b>" +
+        '<div style="font-size:12.5px;color:#5C6B78;margin-top:4px;line-height:1.5">' + esc(p[1]) + "</div></div>"; }).join("");
+  }
+
   function vistaApp(id) {
     switch (id) {
-      case "usuarios": return vUsuarios();
-      case "grabaciones": return vGrabaciones();
-      case "datainfo": return vData();
+      case "usuarios": return appGente();
+      case "grabaciones": return appActas(window.__APPD || {});
+      case "datainfo": return appData();
       case "trabajos": return vTrabajos();
-      case "finanzas": return vFin();
-      case "vistas": return vVistas();
-      case "tareas": return vTareas();
-      case "auditoria": return vAuditoria();
-      case "informe": return vInforme();
+      case "finanzas": return appFin();
+      case "vistas": return appVistasApp();
+      case "tareas": return appTareas();
+      case "auditoria": return appAuditoria();
+      case "informe": return appInforme(window.__APPD || {});
       case "conexiones": return vConexiones();
       case "herramientas": return vHerramientas();
-      case "modelo": return vModelo();
-      case "chat": return '<div style="min-height:60vh">' + vChat() + "</div>";
+      case "modelo": return appModeloApp();
+      case "chat": return appChatLista();
       default: return "";
     }
   }
@@ -3427,9 +3600,13 @@ window.addEventListener("error", function (ev) {
     }
     if (window.__appChat) {
       var nom0 = (D.me && D.me.nombre) || '';
+      var cAct = CHATS.filter(function (c) { return c.id === S.chat; })[0];
+      var esAsist = !cAct || cAct.id === "asistente";
+      var titulo = esAsist ? (S.lang === "en" ? "Assistant" : "Asistente") : cAct.nom;
+      var sub = esAsist ? esc(nom0.split(" ")[0] || "Walberry") : esc(cAct.sub || "");
       return '<div class="appx" style="padding-bottom:0">' +
         '<div class="appx-cab" style="padding-bottom:6px"><button class="ico" data-act="app-chat-volver" aria-label="Volver" style="border:1px solid #e6e1d5">←</button>' +
-        '<div><h1>Asistente</h1><div class="m">' + esc(nom0.split(' ')[0] || 'Walberry') + '</div></div></div>' +
+        '<div><h1>' + esc(titulo) + '</h1><div class="m">' + sub + '</div></div></div>' +
         '<div class="appx-cuerpo" style="padding:0;display:flex;flex-direction:column;min-height:0">' + vChat(true) + '</div></div>';
     }
     if (!appPuede(S.appTab === 'actas' ? 'grabaciones' : S.appTab === 'informe' ? 'informe' : 'main')) S.appTab = 'inicio';
@@ -4639,6 +4816,31 @@ window.addEventListener("error", function (ev) {
       }
       window.__menu = null; render();
     },
+    "mt-recargar": function () { window.__MT.datos = null; render(); },
+    "mt-marcar": function (d) {
+      fetch((window.__API || "") + "/api/tareas/" + d.id + "/estado", { method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() },
+        body: JSON.stringify({ estado: "hecha" }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j.ok) { if (window.aviso) window.aviso(j.message || "No se pudo marcar."); return; }
+          var T = window.__MT.datos || {};
+          var t = (T.abiertas || []).filter(function (x) { return String(x.id) === String(d.id); })[0];
+          if (t) {
+            T.abiertas = T.abiertas.filter(function (x) { return String(x.id) !== String(d.id); });
+            T.hechas = [t].concat(T.hechas || []);
+          }
+          render(); if (window.aviso) window.aviso(S.lang === "en" ? "Task done." : "Tarea hecha.");
+        });
+    },
+    "mc-abrir": function (d) { S.chat = d.c; window.__appChat = true; window.__chatDeLista = true; render(); },
+    "md-emp": function (d) { abrirEmpresaApp(d.id); },
+    "app-cerrar-hoja": function (d, ev) {
+      var capas = document.querySelectorAll("body > .hoja-capa");
+      var ult = capas[capas.length - 1];
+      if (ult && (!ev || ev.target === ult || (ev.target.closest && ev.target.closest("[data-act='app-cerrar-hoja']")))) ult.remove();
+      if (ev) ev.preventDefault();
+    },
     "herr-abrir": function (d) { window.__herrModal = { tipo: "probar", id: d.id }; window.__TOOLS.res = null; render(); },
     "herr-asignar": function (d) { window.__herrModal = { tipo: "asignar", id: d.id }; render(); },
     "herr-nada": function (d, ev) { if (ev) { ev.stopPropagation(); } },
@@ -4981,8 +5183,17 @@ window.addEventListener("error", function (ev) {
     if (act === "app-chat") { e.preventDefault(); window.__appChat = true; render(); return; }
     if (act === "app-ir") { e.preventDefault(); window.__appMas = false; window.__appTab = "inicio"; S.sec = el.dataset.s; render(); return; }
     if (act === "app-mas-cerrar") { e.preventDefault(); window.__appMas = false; render(); return; }
+    if (act === "app-cerrar-hoja") {
+      e.preventDefault();
+      var capas = document.querySelectorAll("body > .hoja-capa");
+      var ult = capas[capas.length - 1]; if (ult && e.target === ult) ult.remove();
+      return;
+    }
     if (act === "app-sec-volver") { e.preventDefault(); S.sec = "main"; render(); return; }
-    if (act === "app-chat-volver") { e.preventDefault(); window.__appChat = false; S.sec = "main"; render(); return; }
+    if (act === "app-chat-volver") {
+      e.preventDefault(); window.__appChat = false;
+      S.sec = window.__chatDeLista ? "chat" : "main"; window.__chatDeLista = false; render(); return;
+    }
     if (act === "app-ver") { e.preventDefault(); return hojaActa(el.dataset.id); }
     if (act === "app-cuenta") { e.preventDefault(); window.__menu = "cuenta"; render(); return; }
     if (act === "menu-cerrar") { window.__menu = null; render(); return; }
