@@ -3989,10 +3989,21 @@ window.addEventListener("error", function (ev) {
     } catch (e) {}
     try { window.__rolActual = S.rol; } catch (e) {}
     try { if (typeof monta === 'function') monta(); } catch (e) {}
-    if (S.sec === "chat" && !activo) {
+    try {
       var hilo = document.getElementById("hilo");
-      if (hilo) hilo.scrollTop = hilo.scrollHeight;
-    }
+      var enChat = (S.sec === "chat" || S.sec === "asistente" || window.__appChat);
+      if (hilo && enChat) {
+        var msgs = (S.mensajes && S.mensajes[S.chat]) || [];
+        var clave = [S.sec, S.chat, msgs.length, window.__appChat ? 1 : 0].join("|");
+        if (window.__claveHilo !== clave || !activo) {
+          hilo.scrollTop = hilo.scrollHeight;
+          requestAnimationFrame(function () { try { hilo.scrollTop = hilo.scrollHeight; } catch (e) {} });
+        }
+        window.__claveHilo = clave;
+      } else {
+        window.__claveHilo = null;
+      }
+    } catch (e) {}
     if (activo === "comp" || activo === "busca-grab") {
       var ta = document.getElementById(activo);
       if (ta) { ta.focus(); if (pos != null) { try { ta.setSelectionRange(pos, pos); } catch (e) { } } }
