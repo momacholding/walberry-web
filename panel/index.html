@@ -1417,7 +1417,7 @@ window.addEventListener("error", function (ev) {
   /* roles aprobados: 5 + la vista del holding */
   var ROLES = {
     holding: { nom: "CEO del grupo", corto: "Holding",
-      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo"] },
+      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas"] },
     owner: { nom: "CEO de empresa", corto: "CEO empresa",
       mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "herramientas", "modelo"] },
     finanzas: { nom: "Finanzas", corto: "Finanzas",
@@ -1433,7 +1433,7 @@ window.addEventListener("error", function (ev) {
   var MODULOS = [["main", "Hoy"], ["chat", "Chat"], ["usuarios", "Usuarios"], ["asistente", "Asistente"],
     ["grabaciones", "Actas"], ["datainfo", "Data info"], ["trabajos", "Trabajos"],
     ["finanzas", "Finanzas"], ["conexiones", "Conexiones"], ["herramientas", "Herramientas"],
-    ["modelo", "Modelo"]];
+    ["modelo", "Modelo"], ["vistas", "Vistas por rol"]];
 
   var COMPILADO = "6 dic 2026 · 07:45";
 
@@ -1724,12 +1724,15 @@ window.addEventListener("error", function (ev) {
       asistente: ["asistente", "Asistente", "spark", 3], grabaciones: ["grabaciones", "Actas", "rec", 2],
       datainfo: ["datainfo", "Data info", "data", 0], trabajos: ["trabajos", "Trabajos", "check", 0],
       finanzas: ["finanzas", "Finanzas", "wallet", 0], conexiones: ["conexiones", "Conexiones", "net", 0],
-      herramientas: ["herramientas", "Herramientas", "tools", 0], modelo: ["modelo", "Modelo", "layers", 0] };
+      herramientas: ["herramientas", "Herramientas", "tools", 0], modelo: ["modelo", "Modelo", "layers", 0],
+      vistas: ["vistas", "Vistas por rol", "users", 0] };
     var permitidos = ROLES[S.rol].mods;
+    var orden = MODULOS.map(function (m) { return m[0]; });
+    var porOrden = function (a, b) { return orden.indexOf(a) - orden.indexOf(b); };
     var items = permitidos.filter(function (k) { return ["conexiones", "herramientas", "modelo"].indexOf(k) < 0; })
-      .map(function (k) { return todos[k]; });
+      .sort(porOrden).map(function (k) { return todos[k]; });
     var sistema = permitidos.filter(function (k) { return ["conexiones", "herramientas", "modelo"].indexOf(k) >= 0; })
-      .map(function (k) { return todos[k]; });
+      .sort(porOrden).map(function (k) { return todos[k]; });
     var enlace = function (i) {
       return '<li><a href="#" data-act="sec" data-s="' + i[0] + '"' +
         (S.sec === i[0] ? ' aria-current="page"' : "") + ">" + ico(i[2]) + "<span>" + i[1] + "</span>" +
@@ -1772,6 +1775,7 @@ window.addEventListener("error", function (ev) {
     usuarios: ["Usuarios", "Quién es quién y con qué permisos"],
     asistente: ["Asistente", "Lo de hoy, la semana y el mes"],
     grabaciones: ["Actas", "Tus reuniones numeradas, con acuerdos y propuestas"],
+    vistas: ["Vistas por rol", "Qué ve cada persona al entrar"],
     datainfo: ["Data info", "Documentos, equipo y enlaces por empresa"],
     trabajos: ["Trabajos", "Qué está en marcha y qué falta para cerrarlo"],
     finanzas: ["Finanzas", "Ventas, equilibrio y tesorería"],
@@ -2151,6 +2155,59 @@ window.addEventListener("error", function (ev) {
       '## Propuestas', (d.propuestas || []).map(function (p) { return '- [' + p.estado + '] ' + p.tipo + ': ' + p.titulo + (p.fecha ? ' · ' + p.fecha : ''); }).join('\n') || '—', '',
       '## Transcripción', d.texto || '—', ''];
     return t.join('\n');
+  }
+
+  /* ------------------------------------------------------------------ vistas por rol */
+  function vVistas() {
+    var V = window.__VISTAS || (window.__VISTAS = { users: null, cargando: false });
+    if (!V.users && !V.cargando) cargarUsuariosVistas();
+    var roles = Object.keys(ROLES);
+    var cab = '<tr><th style="text-align:left;position:sticky;left:0;background:#fff;z-index:2">Rol</th>' +
+      MODULOS.map(function (m) { return '<th style="font-size:10.5px;font-weight:600;letter-spacing:.02em;padding:8px 6px;white-space:nowrap">' + m[1] + '</th>'; }).join('') + '</tr>';
+    var filas = roles.map(function (r) {
+      var mods = ROLES[r].mods;
+      return '<tr><td style="text-align:left;position:sticky;left:0;background:#fff;font-weight:600;white-space:nowrap;padding:9px 10px">' +
+        esc(ROLES[r].nom) + '<div class="m" style="font-weight:400;font-size:11px">' + mods.length + ' secciones</div></td>' +
+        MODULOS.map(function (m) {
+          var si = mods.indexOf(m[0]) >= 0;
+          return '<td style="text-align:center;padding:9px 6px;color:' + (si ? '#1F4A3F' : '#c9c4b7') + ';font-size:' + (si ? '15px' : '12px') + '">' + (si ? '●' : '·') + '</td>';
+        }).join('') + '</tr>';
+    }).join('');
+
+    var usuarios = !V.users ? '<div class="m">Cargando cuentas…</div>' : V.users.map(function (u) {
+      var r = u.rol === 'admin' ? 'holding' : (ROLES[u.rol] ? u.rol : 'colaborador');
+      var mods = (ROLES[r] || ROLES.colaborador).mods.map(function (k) {
+        var m = MODULOS.filter(function (x) { return x[0] === k; })[0];
+        return m ? m[1] : k;
+      });
+      return '<div class="fila" style="padding:9px 0;border-top:1px solid var(--linea);align-items:flex-start">' +
+        '<div class="av" style="width:30px;height:30px;font-size:10px">' + esc(String(u.nombre || '?').split(' ').map(function (p) { return p[0]; }).join('').slice(0, 2).toUpperCase()) + '</div>' +
+        '<div class="crece"><b>' + esc(u.nombre) + '</b> <span class="m">' + esc(u.email) + '</span>' +
+        '<div class="m" style="margin-top:2px">' + esc((ROLES[r] || {}).nom || u.rol) + (u.sociedad ? ' · ' + esc(u.sociedad) : ' · grupo') +
+        ' · ' + mods.length + ' secciones</div>' +
+        '<div class="m" style="font-size:11px;opacity:.8">' + esc(mods.join(' · ')) + '</div></div>' +
+        (u.estado === 'revocado' ? '<span class="chip av">revocada</span>' : '<span class="chip ok">activa</span>') + '</div>';
+    }).join('');
+
+    return '<div class="card"><div class="cuerpo">' +
+      '<h3 style="margin:0 0 4px">Quién ve qué</h3>' +
+      '<p class="m" style="margin:0 0 12px">Cada rol abre solo su parte del panel. El holding lo ve todo; un colaborador se queda en Hoy, Chat, Asistente y Trabajos. La comprobación se hace también en el servidor, no solo en el menú.</p>' +
+      '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse">' + cab + filas + '</table></div>' +
+      '</div></div>' +
+      '<div class="card" style="margin-top:16px"><div class="cuerpo">' +
+      '<h3 style="margin:0 0 4px">Cuentas y su menú</h3>' +
+      '<p class="m" style="margin:0 0 6px">Lo que vería cada persona al entrar hoy.</p>' + usuarios +
+      '</div></div>';
+  }
+
+  function cargarUsuariosVistas() {
+    var V = window.__VISTAS || (window.__VISTAS = { users: null, cargando: false });
+    V.cargando = true;
+    var tk = null; try { tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {}
+    fetch((window.__API || '') + '/api/admin/usuarios', { headers: { 'Authorization': 'Bearer ' + tk } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (l) { V.users = Array.isArray(l) ? l : []; V.cargando = false; render(); })
+      .catch(function () { V.users = []; V.cargando = false; render(); });
   }
 
   /* ------------------------------------------------------------------ data info */
@@ -2877,7 +2934,16 @@ window.addEventListener("error", function (ev) {
   FUENTES = SEED('FUENTES', FUENTES);
   CATALOGO = SEED('CATALOGO', CATALOGO);
   CONECTORES = SEED('CONECTORES', CONECTORES);
+  var ROLES_DEF = ROLES;
   ROLES = SEED('ROLES', ROLES);
+  /* el código manda en permisos: si el estado guardado viene de una versión anterior,
+     se completan los módulos nuevos en vez de perderlos */
+  Object.keys(ROLES_DEF).forEach(function (r) {
+    if (!ROLES[r]) { ROLES[r] = ROLES_DEF[r]; return; }
+    (ROLES_DEF[r].mods || []).forEach(function (m) {
+      if (ROLES[r].mods.indexOf(m) < 0) ROLES[r].mods.push(m);
+    });
+  });
   ITEMS_HOY = SEED('ITEMS_HOY', ITEMS_HOY);
   INCID = SEED('INCID', INCID);
 
@@ -2972,6 +3038,7 @@ window.addEventListener("error", function (ev) {
       if (S.sec === "conexiones") return vConexiones();
       if (S.sec === "herramientas") return vHerramientas();
       if (S.sec === "modelo") return vModelo();
+      if (S.sec === "vistas") return vVistas();
       return vChat();
     } catch (err) {
       if (window.console) window.console.error(err);
