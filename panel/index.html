@@ -2288,7 +2288,8 @@ window.addEventListener("error", function (ev) {
         '<div class="crece"><b>' + esc(t.titulo) + '</b>' +
         (t.detalle ? '<div class="m">' + esc(t.detalle) + '</div>' : '') +
         '<div class="m">' + (t.vence ? vence(t.vence, t.fecha) : (t.fecha ? esc(t.fecha) : 'sin fecha')) + (t.sociedad ? ' · ' + esc(t.sociedad) : '') +
-        ' · <span class="mono" style="font-size:10.5px">' + esc(t.origen || 'manual') + '</span></div></div></div>';
+        ' · <span class="mono" style="font-size:10.5px">' + esc(t.origen || 'manual') + '</span></div></div>' +
+        '<button class="btn btn-sm" data-act="tarea-ics" data-id="' + t.id + '" title="Añadir a tu calendario">＋ agenda</button></div>';
     };
     var hecho = function (t) {
       return '<div class="fila" style="padding:7px 0;opacity:.62"><span style="color:#1F4A3F">✓</span>' +
@@ -2309,7 +2310,10 @@ window.addEventListener("error", function (ev) {
       (ab.length ? ab.map(item).join('') : '<div class="empty">Nada pendiente. Buena señal.</div>') +
       (he.length ? '<div class="bloque" style="margin-top:16px"><h3 style="font-size:13px">Hechas recientemente</h3>' + he.slice(0, 8).map(hecho).join('') + '</div>' : '') +
       '</div></div>' +
-      '<div class="card"><div class="cuerpo"><h3 style="margin:0 0 8px">Recordatorios</h3>' +
+      '<div class="card"><div class="cuerpo"><h3 style="margin:0 0 8px">Calendario</h3>' +
+      '<div id="calCaja"><p class="m" style="margin:0 0 8px">Puedes ver estas tareas en Google Calendar, Outlook o Apple Calendario, sin conectar nada.</p>' +
+      '<button class="btn btn-sm btn-p" data-act="cal-enlace">Obtener enlace</button></div></div></div>' +
+      '<div class="card" style="margin-top:16px"><div class="cuerpo"><h3 style="margin:0 0 8px">Recordatorios</h3>' +
       (recs || '<div class="empty">Sin recordatorios pendientes.</div>') +
       '<p class="m" style="margin-top:10px">Si vinculas Telegram, te aviso el día que toca.</p></div></div></div>';
   }
@@ -3685,6 +3689,42 @@ window.addEventListener("error", function (ev) {
       return fetch((window.__API || '') + '/api/admin/retencion', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tkP }, body: '{}' })
         .then(function (r) { return r.json(); })
         .then(function (d) { if (window.aviso) window.aviso('Documentos purgados: ' + d.borrados); cargarRetencion(); });
+    }
+    if (act === "cal-enlace") {
+      e.preventDefault();
+      var tkC2 = null; try { tkC2 = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (errC) {}
+      return fetch((window.__API || '') + '/api/calendario/enlace', { headers: { 'Authorization': 'Bearer ' + tkC2 } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          var caja = document.getElementById('calCaja');
+          if (!caja || !d.enlace) return;
+          window.__CAL = d.enlace;
+          caja.innerHTML = '<p class="m" style="margin:0 0 6px">' + d.eventos + ' eventos. Añade esta dirección como calendario suscrito:</p>' +
+            '<input readonly value="' + esc(d.enlace) + '" style="width:100%;font-size:11.5px;padding:8px;border:1px solid #d8d3c6;border-radius:6px;margin-bottom:8px">' +
+            '<div style="display:flex;gap:6px"><button class="btn btn-sm" data-act="cal-copiar">Copiar</button>' +
+            '<button class="btn btn-sm" data-act="cal-revocar">Revocar enlace</button></div>' +
+            '<p class="m" style="margin-top:8px;font-size:11.5px">Google: Calendario → Otros calendarios → Desde URL. Outlook: Añadir calendario → Suscribirse desde web.</p>';
+        });
+    }
+    if (act === "cal-copiar") {
+      e.preventDefault();
+      if (window.__CAL && navigator.clipboard) navigator.clipboard.writeText(window.__CAL);
+      if (window.aviso) window.aviso('Enlace copiado.');
+      return;
+    }
+    if (act === "cal-revocar") {
+      e.preventDefault();
+      var tkR2 = null; try { tkR2 = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (errR) {}
+      return fetch((window.__API || '') + '/api/calendario/revocar', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tkR2 }, body: '{}' })
+        .then(function () { window.__CAL = null; var c = document.getElementById('calCaja'); if (c) c.innerHTML = '<p class="m">Enlace revocado. Si quieres otro, pulsa Obtener enlace.</p><button class="btn btn-sm" data-act="cal-enlace">Obtener enlace</button>'; });
+    }
+    if (act === "tarea-ics") {
+      e.preventDefault();
+      var tkI2 = null; try { tkI2 = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (errI) {}
+      return fetch((window.__API || '') + '/api/tareas/' + el.dataset.id + '/ics', { headers: { 'Authorization': 'Bearer ' + tkI2 } })
+        .then(function (r) { if (!r.ok) throw new Error('ics'); return r.blob(); })
+        .then(function (b) { var a6 = document.createElement('a'); a6.href = URL.createObjectURL(b); a6.download = 'tarea-' + el.dataset.id + '.ics'; a6.click(); })
+        .catch(function () { if (window.aviso) window.aviso('No se pudo generar el evento.'); });
     }
     if (act === "tarea-hecha") { return cambiarTarea(el.dataset.id, "hecha"); }
     if (act === "tarea-abrir") { e.preventDefault(); return cambiarTarea(el.dataset.id, "abierta"); }
