@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
+  <script>window.L = function (es, en) { var l = window.__lang || "en"; return l === "en" ? en : es; };</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -2865,7 +2866,7 @@ window.addEventListener("error", function (ev) {
   function panelCuenta() {
     var y = (window.__SEED && window.__SEED.__yo) || {};
     var rol = window.__rolActual || (typeof S !== "undefined" && S.rol) || "holding";
-    var nombre = y.nombre || "Mi cuenta";
+    var nombre = y.nombre || L("Mi cuenta", "My account");
     var correo = y.email || "";
     var ini = String(nombre).split(" ").filter(Boolean).map(function (p) { return p[0]; }).join("").slice(0, 2).toUpperCase();
     var dePie = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
@@ -2876,28 +2877,28 @@ window.addEventListener("error", function (ev) {
     };
     var cab = window.__editNombre
       ? '<div class="c-cab"><span class="av lg">' + esc(ini) + '</span><div style="flex:1;min-width:0">' +
-        '<input id="nomYo" value="' + esc(nombre) + '" maxlength="60" aria-label="Tu nombre" style="width:100%;padding:7px 9px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px">' +
-        '<div style="display:flex;gap:6px;margin-top:7px"><button type="button" class="btn btn-p btn-sm" data-act="nom-guardar">Guardar</button>' +
-        '<button type="button" class="btn btn-sm" data-act="nom-cancelar">Cancelar</button></div></div></div>'
+        '<input id="nomYo" value="' + esc(nombre) + '" maxlength="60" aria-label="Your name" style="width:100%;padding:7px 9px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px">' +
+        '<div style="display:flex;gap:6px;margin-top:7px"><button type="button" class="btn btn-p btn-sm" data-act="nom-guardar">' + L("Guardar", "Save") + '</button>' +
+        '<button type="button" class="btn btn-sm" data-act="nom-cancelar">' + L("Cancelar", "Cancel") + '</button></div></div></div>'
       : '<div class="c-cab"><span class="av lg">' + esc(ini) + "</span><div><b>" + esc(nombre) + "</b>" +
         '<span class="m">' + esc((y.rol || rol) + (y.sociedad ? " · " + y.sociedad : "")) + "</span>" +
         (correo ? '<span class="m mail">' + esc(correo) + "</span>" : "") + "</div>" +
-        '<button type="button" class="c-edit" data-act="nom-editar">Cambiar</button></div>';
+        '<button type="button" class="c-edit" data-act="nom-editar">' + L("Cambiar", "Edit") + '</button></div>';
     return cab +
-      '<div class="c-sec">' + (y.rol === "admin" || rol === "holding" ? "Administración" : "Módulos") + "</div>" +
-      [].concat((y.rol === "admin" || rol === "holding") ? [{ href: "admin.html", t: "Administración", sub: "Cuentas, roles y auditoría" }] : [], [
-        { href: "equipo.html", t: "Mi equipo" },
-        { href: "correo.html", t: "Mi correo" },
-        { href: "conectores.html", t: "Conectores" },
-        { href: "gastos.html", t: "Gastos" },
-        { act: "ir-vistas", t: "Vistas por rol", sub: "Qué ve cada rol al entrar" },
-        { act: "ir-red", t: "Red del equipo", sub: "Quién trabaja con quién, en vivo" },
-        { act: "ir-herr", t: "Herramientas", sub: "Skills y automatismos" }
+      '<div class="c-sec">' + (y.rol === "admin" || rol === "holding" ? L("Administración", "Administration") : L("Módulos", "Modules")) + "</div>" +
+      [].concat((y.rol === "admin" || rol === "holding") ? [{ href: "admin.html", t: L("Administración", "Administration"), sub: L("Cuentas, roles y auditoría", "Accounts, roles and audit") }] : [], [
+        { href: "equipo.html", t: L("Mi equipo", "My team") },
+        { href: "correo.html", t: L("Mi correo", "My email") },
+        { href: "conectores.html", t: L("Conectores", "Connectors") },
+        { href: "gastos.html", t: L("Gastos", "Expenses") },
+        { act: "ir-vistas", t: L("Vistas por rol", "Role views"), sub: L("Qué ve cada rol al entrar", "What each role sees") },
+        { act: "ir-red", t: L("Red del equipo", "Team network"), sub: L("Quién trabaja con quién, en vivo", "Who works with whom, live") },
+        { act: "ir-herr", t: L("Herramientas", "Tools"), sub: L("Skills y automatismos", "Skills and automation") }
       ]).map(fila).join("") +
-      '<div class="c-sec">Cuenta</div>' +
-      [{ act: "perfil", t: "Mi cuenta", sub: "Datos, contraseña y doble factor" },
-       { act: "tg-vincular", t: "Vincular Telegram" }].concat(dePie ? [] : [{ act: "instalar", t: "Instalar app" }]).map(fila).join("") +
-      '<div class="c-pie"><button type="button" class="opt salir" data-act="salir">Salir</button>' +
+      '<div class="c-sec">' + L("Cuenta", "Account") + '</div>' +
+      [{ act: "perfil", t: L("Mi cuenta", "My account"), sub: L("Datos, contraseña y doble factor", "Details, password and two-factor") },
+       { act: "tg-vincular", t: L("Vincular Telegram", "Link Telegram") }].concat(dePie ? [] : [{ act: "instalar", t: L("Instalar app", "Install app") }]).map(fila).join("") +
+      '<div class="c-pie"><button type="button" class="opt salir" data-act="salir">' + L("Salir", "Sign out") + '</button>' +
       (correo ? '<span class="m mail">' + esc(correo) + "</span>" : "") + "</div>";
   }
 
@@ -4341,6 +4342,7 @@ window.addEventListener("error", function (ev) {
 
   window.__irSeccion = function (sec) { try { window.__appMas = false; S.sec = sec; render(); } catch (e) {} };
   function vApp() {
+    window.__lang = S.lang;
     var D = datosApp();
     var secApp = seccionesApp().filter(function (x) { return x.id === S.sec && !(x.id === "chat" && window.__appChat); })[0];
     if (window.__rec) {
@@ -5856,7 +5858,7 @@ window.addEventListener("error", function (ev) {
       var c = document.getElementById('comp'); if (c) { c.focus(); try { c.setSelectionRange(S.borrador.length, S.borrador.length); } catch (err) {} }
     },
     "doc-borrar": function (d) {
-      if (!confirm('¿Borrar este documento? No se puede deshacer.')) return;
+      if (!confirm(L('¿Borrar este documento? No se puede deshacer.', 'Delete this document? This cannot be undone.'))) return;
       var eid = S.empresaData, tk = tokenPanel();
       fetch((window.__API || '') + '/api/empresas/' + eid + '/docs/' + d.id, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + tk } })
         .then(function (r) { return r.json(); })
@@ -6222,7 +6224,7 @@ window.addEventListener("error", function (ev) {
     }
     if (act === "datos-borrar") {
       e.preventDefault();
-      if (!window.confirm('Se borrarán tus actas, tareas, gastos y conversaciones. No se puede deshacer.')) return;
+      if (!window.confirm(L('Se borrarán tus actas, tareas, gastos y conversaciones. No se puede deshacer.', 'Your minutes, tasks, expenses and conversations will be deleted. This cannot be undone.'))) return;
       var clave = window.prompt('Escribe tu contraseña para confirmar:');
       if (!clave) return;
       var tkF = null; try { tkF = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (err8) {}
@@ -6548,11 +6550,11 @@ window.addEventListener("error", function (ev) {
   function abrirCodigo(){
     var tk=null; try{ tk=sessionStorage.getItem('wb-token')||sessionStorage.getItem('walberry-token'); }catch(e){}
     var api=window.__API||'';
-    if(!tk||!api){ alert('Sesión no válida: vuelve a entrar.'); return; }
+    if(!tk||!api){ alert(L('Sesión no válida: vuelve a entrar.', 'Session expired: sign in again.')); return; }
     fetch(api+'/api/telegram/codigo',{method:'POST',headers:{'Authorization':'Bearer '+tk}})
       .then(function(r){ return r.json().then(function(d){ if(!r.ok) throw new Error(d.message||r.status); return d; }); })
-      .then(function(d){ if(d.codigo) mostrarCodigo(d); else alert('No se pudo generar el código.'); })
-      .catch(function(e){ alert('No se pudo generar el código: '+e.message); });
+      .then(function(d){ if(d.codigo) mostrarCodigo(d); else alert(L('No se pudo generar el código.', 'Could not generate the code.')); })
+      .catch(function(e){ alert(L('No se pudo generar el código: ', 'Could not generate the code: ')+e.message); });
   }
   function abrirCuenta(){
     window.abrirCuenta = abrirCuenta;
@@ -6561,6 +6563,10 @@ window.addEventListener("error", function (ev) {
     render();
   }
 
+  function L(es, en) {
+    var l = window.__lang || (typeof S !== "undefined" && S.lang) || "en";
+    return l === "en" ? en : es;
+  }
   function grabarReunion() {
     if (window.__sesionAudio) { try { window.__sesionAudio.parar(); } catch (e) {} return; }
     var tkAhora = null;
@@ -6581,14 +6587,14 @@ window.addEventListener("error", function (ev) {
     capa.style.cssText = 'position:fixed;inset:0;background:rgba(8,19,31,.6);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px';
     var c = document.createElement('div');
     c.style.cssText = 'background:#F6F3EC;color:#112A46;padding:24px 26px;border-radius:14px;max-width:430px;width:100%';
-    c.innerHTML = '<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">Grabar reunión</div>'
-      + '<div style="font-size:19px;margin:8px 0 6px">¿Cómo quieres la transcripción?</div>'
-      + '<div style="font-size:13px;color:#5C6B78;margin-bottom:14px">Puedes parar cuando quieras; los tramos se guardan sobre la marcha.</div>'
+    c.innerHTML = '<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">' + L("Grabar reunión", "Record meeting") + '</div>'
+      + '<div style="font-size:19px;margin:8px 0 6px">' + L("¿Cómo quieres la transcripción?", "How do you want the transcript?") + '</div>'
+      + '<div style="font-size:13px;color:#5C6B78;margin-bottom:14px">' + L("Puedes parar cuando quieras; los tramos se guardan sobre la marcha.", "Stop whenever you want; chunks are saved as you go.") + '</div>'
       + '<button data-modo="rapido" style="width:100%;text-align:left;padding:12px 14px;border:1px solid #d8d3c6;background:#fff;border-radius:10px;cursor:pointer;margin-bottom:10px">'
-      + '<b style="display:block;font-size:14px">Rápido</b><span style="font-size:12.5px;color:#5C6B78">Transcribe al vuelo mientras hablas. Puede fallar en nombres propios.</span></button>'
+      + '<b style="display:block;font-size:14px">' + L("Rápido", "Fast") + '</b><span style="font-size:12.5px;color:#5C6B78">' + L("Transcribe al vuelo mientras hablas. Puede fallar en nombres propios.", "Transcribes on the fly. May miss proper names.") + '</span></button>'
       + '<button data-modo="preciso" style="width:100%;text-align:left;padding:12px 14px;border:1px solid #d8d3c6;background:#fff;border-radius:10px;cursor:pointer">'
-      + '<b style="display:block;font-size:14px">Preciso</b><span style="font-size:12.5px;color:#5C6B78">Más lento, pero acierta nombres y cifras. Recomendado para clientes.</span></button>'
-      + '<button id="wbCancelarModo" style="width:100%;margin-top:12px;padding:8px;border:0;background:transparent;color:#8a8578;cursor:pointer;font-size:12px">Cancelar</button>';
+      + '<b style="display:block;font-size:14px">' + L("Preciso", "Accurate") + '</b><span style="font-size:12.5px;color:#5C6B78">' + L("Más lento, pero acierta nombres y cifras. Recomendado para clientes.", "Slower, but gets names and figures right. Recommended for clients.") + '</span></button>'
+      + '<button id="wbCancelarModo" style="width:100%;margin-top:12px;padding:8px;border:0;background:transparent;color:#8a8578;cursor:pointer;font-size:12px">' + L("Cancelar", "Cancel") + '</button>';
     capa.appendChild(c); document.body.appendChild(capa);
     capa.addEventListener('click', function (e) {
       var b = e.target.closest('[data-modo]');
@@ -6613,7 +6619,7 @@ window.addEventListener("error", function (ev) {
       barra.innerHTML = '<span id="wbTiempo">00:00</span>'
         + '<span id="wbNivel" style="display:inline-block;width:70px;height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden"><i id="wbNivelBar" style="display:block;height:100%;width:0%;background:#7FB77E;transition:width .1s"></i></span>'
         + '<span style="opacity:.7" id="wbEstado">conectando…</span>'
-        + '<button id="wbParar" style="background:#7B2D3A;border:0;color:#fff;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px">Detener</button>';
+        + '<button id="wbParar" style="background:#7B2D3A;border:0;color:#fff;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px">' + L('Detener', 'Stop') + '</button>';
       document.body.appendChild(barra);
     }
     var inicio = Date.now(), parado = false, enCierre = false;
@@ -6626,7 +6632,7 @@ window.addEventListener("error", function (ev) {
     var vigilia = null;
     if (esIOS) {
       var nota = document.createElement('div');
-      nota.textContent = 'No bloquees la pantalla mientras grabas: iOS pausa el micrófono.';
+      nota.textContent = L('No bloquees la pantalla mientras grabas: iOS pausa el micrófono.', 'Do not lock the screen while recording: iOS pauses the microphone.');
       nota.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));' +
         'background:rgba(123,45,58,.95);color:#fff;padding:8px 14px;border-radius:8px;font-size:12px;z-index:99999;max-width:92vw;text-align:center';
       document.body.appendChild(nota);
@@ -6637,7 +6643,7 @@ window.addEventListener("error", function (ev) {
     }
     var bStop = document.getElementById('wbParar') || document.getElementById('recParar');
     if (bStop) bStop.onclick = function () {
-      this.disabled = true; this.textContent = 'Cerrando…';
+      this.disabled = true; this.textContent = L('Cerrando…', 'Finishing…');
       this.style.opacity = '.6';
       if (window.__sesionAudio) window.__sesionAudio.parar(); else parado = true;
     };
@@ -6811,7 +6817,7 @@ window.addEventListener("error", function (ev) {
           method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk }, body: '{}'
         }).then(function (r) { return r.json().then(function (x) { if (!r.ok) throw new Error(x.message || r.status); return x; }); })
           .then(function (acta) { cerrarTodo(); alCerrarReunion(acta); })
-          .catch(function (e) { cerrarTodo(); mostrarAviso('No se pudo cerrar la grabación: ' + e.message); });
+          .catch(function (e) { cerrarTodo(); mostrarAviso(L('No se pudo cerrar la grabación: ', 'Could not finish the recording: ') + e.message); });
       }
 
       window.__sesionAudio = { parar: function () {
@@ -6819,14 +6825,14 @@ window.addEventListener("error", function (ev) {
         parado = true; enCierre = true;
         setTimeout(function () {
           if (!document.getElementById('wbPropOk') && !document.getElementById('wbActaCerrar')) {
-            mostrarAviso('La transcripción sigue en curso. Si no aparece en un minuto, dime qué ves y lo reviso.');
+            mostrarAviso(L('La transcripción sigue en curso. Si no aparece en un minuto, dime qué ves y lo reviso.', 'Transcription is still running. If it does not appear in a minute, tell me what you see.'));
           }
         }, 60000);
         var e2 = document.getElementById('wbEstado');
         if (e2) e2.innerHTML = '<span class="wbSpin"></span> transcribiendo la reunión…';
         var bar2 = document.getElementById('wbParar');
         if (bar2) { bar2.disabled = true; bar2.textContent = 'Cerrando…'; }
-        if (!sesionId) { cerrarTodo(); mostrarAviso('No se pudo crear la sesión de grabación. Inténtalo otra vez.'); return; }
+        if (!sesionId) { cerrarTodo(); mostrarAviso(L('No se pudo crear la sesión de grabación. Inténtalo otra vez.', 'Could not start the recording session. Try again.')); return; }
         cortar();
         cerrando = true;
         if (!cola.length && !subiendo) finalizar();
@@ -6855,12 +6861,12 @@ window.addEventListener("error", function (ev) {
     }).catch(function (e) {
       cerrarTodo();
       if (String(e && e.message) === 'sesión caducada') {
-        mostrarAviso('Tu sesión se cerró. Te llevo al acceso: al entrar, la grabación ya no caduca mientras la uses.');
+        mostrarAviso(L('Tu sesión se cerró. Te llevo al acceso: al entrar, la grabación ya no caduca mientras la uses.', 'Your session expired. Taking you to sign in: once inside, the recording will not expire while you use it.'));
         setTimeout(function () { location.href = 'acceso.html'; }, 2200);
       } else if (/micrófono|Permission|NotAllowed/i.test(String(e && e.message))) {
-        mostrarAviso('No pude acceder al micrófono. Revisa el permiso del navegador.');
+        mostrarAviso(L('No pude acceder al micrófono. Revisa el permiso del navegador.', 'Could not access the microphone. Check the browser permission.'));
       } else {
-        mostrarAviso('La grabación no arrancó: ' + (e && e.message ? e.message : 'error desconocido'));
+        mostrarAviso(L('La grabación no arrancó: ', 'Recording did not start: ') + (e && e.message ? e.message : L('error desconocido', 'unknown error')));
       }
     });
   }
@@ -6889,8 +6895,8 @@ window.addEventListener("error", function (ev) {
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
       body: JSON.stringify({ mensaje: texto, historial: [] }) })
       .then(function (r) { return r.json(); })
-      .then(function (d) { mostrarAviso('Acta enviada al asistente.'); })
-      .catch(function () { mostrarAviso('No se pudo enviar el acta al asistente.'); });
+      .then(function (d) { mostrarAviso(L('Acta enviada al asistente.', 'Minutes sent to the assistant.')); })
+      .catch(function () { mostrarAviso(L('No se pudo enviar el acta al asistente.', 'Could not send the minutes to the assistant.')); });
   }
 
   function mostrarAviso(txt) {
@@ -6947,7 +6953,7 @@ window.addEventListener("error", function (ev) {
         body: JSON.stringify({ aceptar: aceptar, descartar: descartar }) })
         .then(function (r) { return r.json(); })
         .then(function (d) { cerrar(); mostrarAviso(d.guardadas + ' guardadas · ' + (d.descartadas || 0) + ' descartadas'); })
-        .catch(function () { cerrar(); mostrarAviso('No se pudieron guardar las propuestas.'); });
+        .catch(function () { cerrar(); mostrarAviso(L('No se pudieron guardar las propuestas.', 'Could not save the proposals.')); });
     };
   }
 
@@ -7172,7 +7178,7 @@ Promise.all([
             fetch((window.__API||'')+'/api/ambitos/activo',{method:'POST',
               headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk2},
               body:JSON.stringify({sociedad:sel.value})})
-              .then(function(r){ if(r.ok) location.reload(); else alert('No se pudo cambiar de ámbito.'); });
+              .then(function(r){ if(r.ok) location.reload(); else alert(L('No se pudo cambiar de ámbito.', 'Could not switch scope.')); });
           };
           caja.appendChild(sel);
         }).catch(function(){});
