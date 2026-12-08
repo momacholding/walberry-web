@@ -3423,6 +3423,9 @@ window.addEventListener("error", function (ev) {
 
   function grabarReunion() {
     if (window.__sesionAudio) { try { window.__sesionAudio.parar(); } catch (e) {} return; }
+    var tkAhora = null;
+    try { tkAhora = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {}
+    if (!tkAhora) { mostrarAviso('No hay sesión abierta. Te llevo al acceso para entrar.'); setTimeout(function () { location.href = 'acceso.html'; }, 1600); return; }
     if (!navigator.mediaDevices || !window.MediaRecorder) { alert('Este navegador no permite grabar audio.'); return; }
     elegirModo(function (modo) {
       if (!modo) return;
@@ -3681,7 +3684,7 @@ window.addEventListener("error", function (ev) {
     }).catch(function (e) {
       cerrarTodo();
       if (String(e && e.message) === 'sesión caducada') {
-        mostrarAviso('Tu sesión caducó. Vuelve a entrar para grabar.');
+        mostrarAviso('Tu sesión se cerró. Te llevo al acceso: al entrar, la grabación ya no caduca mientras la uses.');
         setTimeout(function () { location.href = 'acceso.html'; }, 2200);
       } else if (/micrófono|Permission|NotAllowed/i.test(String(e && e.message))) {
         mostrarAviso('No pude acceder al micrófono. Revisa el permiso del navegador.');
