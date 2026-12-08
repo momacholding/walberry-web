@@ -3872,7 +3872,27 @@ window.addEventListener("error", function (ev) {
     var loc = { es: "es-ES", en: "en-GB", ar: "ar", zh: "zh-CN" }[S.lang || "en"] || "en-GB";
     return d.toLocaleDateString(loc, { day: "2-digit", month: "short" });
   }
-  function eurApp(n, m) { return (Math.round(Number(n || 0) * 100) / 100).toLocaleString("es-ES") + " " + (m || ""); }
+  function eurApp(n, m) {
+    var loc = (typeof S !== "undefined" && S.lang === "es") ? "es-ES" : "en-GB";
+    return (Math.round(Number(n || 0) * 100) / 100).toLocaleString(loc) + " " + (m || "");
+  }
+  function haceEN(t) {
+    if (typeof S === "undefined" || S.lang === "en") {
+      var x = String(t || "");
+      if (/^ahora$/i.test(x)) return "just now";
+      if (/^hoy$/i.test(x)) return "today";
+      if (/^ayer$/i.test(x)) return "yesterday";
+      var m = x.match(/^hace\s+(\d+)\s*(min|minutos|h|horas|d|días|dias)$/i);
+      if (m) return m[1] + " " + (/h|hora/i.test(m[2]) ? "h" : /d|día|dia/i.test(m[2]) ? "d" : "min") + " ago";
+      return x.replace(/^hace\s+/i, "").replace(/^(\d+)\s*min$/, "$1 min ago");
+    }
+    return t;
+  }
+  function estadoEN(e) {
+    if (typeof S === "undefined" || S.lang !== "en") return e;
+    var m = { "en curso": "In progress", "bloqueado": "Blocked", "hecho": "Done", "hecha": "Done", "pendiente": "Pending", "abierta": "Open" };
+    return m[String(e || "").toLowerCase()] || e;
+  }
 
   function appTareas() {
     var A = window.__MT || (window.__MT = { datos: null, c: false });
@@ -3953,7 +3973,7 @@ window.addEventListener("error", function (ev) {
       var ini = String(p.nombre || "?").split(" ").filter(Boolean).map(function (x) { return x[0]; }).join("").slice(0, 2).toUpperCase();
       return '<div class="fila" style="cursor:default"><span class="wa-av2">' + esc(ini) + '</span><div class="cuerpo"><b>' + esc(p.nombre) + "</b>" +
         '<div class="sub"><em>' + esc(p.rol || "") + (p.sociedad && p.sociedad !== "—" ? " · " + esc(p.sociedad) : "") + "</em></div></div>" +
-        '<span class="badge ' + (p.activo ? "ok" : "neutral") + '">' + esc(p.activo ? (en ? "active" : "activo") : p.hace) + "</span></div>";
+        '<span class="badge ' + (p.activo ? "ok" : "neutral") + '">' + esc(p.activo ? (en ? "active" : "activo") : haceEN(p.hace)) + "</span></div>";
     }).join("");
     return secHead(G.datos.length + (en ? " people" : " personas"), en ? "People" : "Usuarios") +
       (filas ? '<div class="lista">' + filas + "</div>" : '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px">' + (en ? "No people." : "Sin personas.") + "</div>");
@@ -4010,11 +4030,16 @@ window.addEventListener("error", function (ev) {
     var en = S.lang === "en";
     var nombres = { holding: en ? "Group CEO" : "CEO del grupo", owner: en ? "Company CEO" : "CEO de empresa", finanzas: en ? "Finance" : "Finanzas",
       direccion: en ? "Management" : "Dirección", colaborador: en ? "Team member" : "Colaborador", auditor: en ? "Auditor" : "Auditor" };
+    var MOD_EN = { main: "Today", chat: "Chat", usuarios: "People", asistente: "Assistant", grabaciones: "Minutes", datainfo: "Company data",
+      trabajos: "Work", finanzas: "Finance", tareas: "Tasks", informe: "Report", conexiones: "Network", herramientas: "Tools",
+      auditoria: "Activity", vistas: "Role views", modelo: "Model", correo: "Mail", gastos: "Expenses" };
     var tarjetas = Object.keys(ROLES).map(function (k) {
       var mods = (ROLES[k].mods || []).slice(0, 8);
       return '<div class="card" style="margin-bottom:12px"><div class="card-h" style="margin-bottom:8px"><b style="font-size:14px">' + esc(nombres[k] || k) + "</b>" +
         '<span class="badge neutral">' + (ROLES[k].mods || []).length + (en ? " modules" : " módulos") + "</span></div>" +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap">' + mods.map(function (m) { return '<span class="chip" style="pointer-events:none">' + esc(m) + "</span>"; }).join("") + "</div></div>";
+        '<div style="display:flex;gap:6px;flex-wrap:wrap">' + mods.map(function (m) {
+          return '<span class="chip" style="pointer-events:none">' + esc(en ? (MOD_EN[m] || m) : m) + "</span>";
+        }).join("") + "</div></div>";
     }).join("");
     return secHead(en ? "Who sees what" : "Quién ve qué", en ? "Role views" : "Vistas por rol") +
       '<div style="padding:14px 16px 0">' + tarjetas + "</div>";
@@ -4580,14 +4605,14 @@ window.addEventListener("error", function (ev) {
     var personas = gente.map(function (p) {
       var ini = String(p.nombre || "?").split(" ").filter(Boolean).map(function (x) { return x[0]; }).join("").slice(0, 2).toUpperCase();
       return '<div class="fila" style="cursor:default"><span class="wa-av2">' + esc(ini) + '</span><div class="cuerpo"><b>' + esc(p.nombre) +
-        '<span class="badge ' + (p.activo ? "ok" : "neutral") + '" style="margin-left:6px">' + esc(p.activo ? (en ? "active" : "activo") : p.hace) + "</span></b>" +
+        '<span class="badge ' + (p.activo ? "ok" : "neutral") + '" style="margin-left:6px">' + esc(p.activo ? (en ? "active" : "activo") : haceEN(p.hace)) + "</span></b>" +
         '<div class="sub"><em>' + esc(p.sociedad) + " · " + esc(p.rol) + "</em></div>" +
         '<div class="sub" style="gap:10px"><em>' + p.tareasAbiertas + (en ? " tasks" : " tareas") + "</em><em>" + p.actas + (en ? " minutes" : " actas") +
         "</em><em>" + p.mensajes + (en ? " queries" : " consultas") + "</em></div></div></div>";
     }).join("");
     var trabajo = trabajos.slice(0, 6).map(function (t) {
       return '<div class="fila" style="cursor:default"><div class="cuerpo"><b>' + esc(t.titulo) + '</b><div class="sub"><em>' +
-        esc(t.persona) + " · " + esc(t.estado) + (t.vence ? " · vence " + esc(String(t.vence).slice(0, 10)) : "") + "</em></div></div></div>";
+        esc(t.persona) + " · " + esc(t.estado) + (t.vence ? (en ? " · due " : " · vence ") + esc(String(t.vence).slice(0, 10)) : "") + "</em></div></div></div>";
     }).join("");
 
     return cab +
