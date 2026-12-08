@@ -1431,7 +1431,7 @@ window.addEventListener("error", function (ev) {
   };
 
   var MODULOS = [["main", "Hoy"], ["chat", "Chat"], ["usuarios", "Usuarios"], ["asistente", "Asistente"],
-    ["grabaciones", "Grabaciones"], ["datainfo", "Data info"], ["trabajos", "Trabajos"],
+    ["grabaciones", "Actas"], ["datainfo", "Data info"], ["trabajos", "Trabajos"],
     ["finanzas", "Finanzas"], ["conexiones", "Conexiones"], ["herramientas", "Herramientas"],
     ["modelo", "Modelo"]];
 
@@ -1721,7 +1721,7 @@ window.addEventListener("error", function (ev) {
     var noLeidos = 0;
     CHATS.forEach(function (c) { noLeidos += c.noLeidos; });
     var todos = { main: ["main", "Hoy", "home", 0], chat: ["chat", "Chat", "chat", noLeidos], usuarios: ["usuarios", "Usuarios", "users", 0],
-      asistente: ["asistente", "Asistente", "spark", 3], grabaciones: ["grabaciones", "Grabaciones", "rec", 2],
+      asistente: ["asistente", "Asistente", "spark", 3], grabaciones: ["grabaciones", "Actas", "rec", 2],
       datainfo: ["datainfo", "Data info", "data", 0], trabajos: ["trabajos", "Trabajos", "check", 0],
       finanzas: ["finanzas", "Finanzas", "wallet", 0], conexiones: ["conexiones", "Conexiones", "net", 0],
       herramientas: ["herramientas", "Herramientas", "tools", 0], modelo: ["modelo", "Modelo", "layers", 0] };
@@ -1771,7 +1771,7 @@ window.addEventListener("error", function (ev) {
     chat: ["Chat", "Telegram del grupo · conversaciones simuladas"],
     usuarios: ["Usuarios", "Quién es quién y con qué permisos"],
     asistente: ["Asistente", "Lo de hoy, la semana y el mes"],
-    grabaciones: ["Grabaciones", "Llamadas, transcripción y lo que hay que hacer después"],
+    grabaciones: ["Actas", "Tus reuniones numeradas, con acuerdos y propuestas"],
     datainfo: ["Data info", "Documentos, equipo y enlaces por empresa"],
     trabajos: ["Trabajos", "Qué está en marcha y qué falta para cerrarlo"],
     finanzas: ["Finanzas", "Ventas, equilibrio y tesorería"],
@@ -2050,100 +2050,107 @@ window.addEventListener("error", function (ev) {
     return esc(t).replace(/\[\[(.+?)\]\]/g, "<mark>$1</mark>");
   }
   function vGrabaciones() {
-    var q = (S.buscaGrab || "").trim().toLowerCase();
-    var lista = GRABACIONES.filter(function (g) {
-      var okF = S.grabFiltro === "todas" || (S.grabFiltro === "tareas" ? g.tareas > 0 : g.estado === S.grabFiltro);
-      var okQ = !q || (g.nom + " " + g.tel + " " + g.fecha).toLowerCase().indexOf(q) >= 0;
-      return okF && okQ;
-    });
-    var g = null, i;
-    for (i = 0; i < GRABACIONES.length; i++) if (GRABACIONES[i].id === S.grab) g = GRABACIONES[i];
-    g = g || GRABACIONES[0];
+    var A = window.__ACTAS || (window.__ACTAS = { lista: null, q: '', sel: null, detalle: null, cargando: false });
+    if (!A.lista && !A.cargando) { cargarActas(A.q); }
 
-    var filas = lista.length ? lista.map(function (x) {
-      var on = x.id === g.id;
-      return '<button class="grab' + (on ? " on" : "") + '" data-act="grab" data-g="' + x.id + '">' +
-        '<span class="av">' + esc(x.nom.split(" ").map(function (p) { return p.charAt(0); }).join("")) + "</span>" +
-        '<div class="crece"><b>' + esc(x.nom) + '</b><div class="m mono">' + esc(x.tel) + "</div>" +
-        '<div class="m">' + esc(x.fecha + " · " + x.hora + " · " + x.dur) + "</div></div>" +
-        (x.estado === "procesada" ? '<span class="chip ac">' + x.tareas + " tareas</span>"
-          : '<span class="chip av">sin procesar</span>') + "</button>";
-    }).join("") : '<div class="empty">Sin grabaciones que coincidan.</div>';
-
-    var ondas = "";
-    for (i = 0; i < 54; i++) ondas += '<span style="height:' + (6 + ((i * 13) % 17)) + 'px"></span>';
-
-    var cuerpo;
-    if (S.tabGrab === "transcripcion") {
-      cuerpo = g.transcripcion.length ? '<div class="turnos">' + g.transcripcion.map(function (t) {
-        var mio = t[1] === "Lucía";
-        return '<div class="turno' + (mio ? " yo" : "") + '"><div class="quien">' + esc(t[1]) +
-          '</div><div class="texto"><span class="t mono">' + esc(t[0]) + "</span>" + marca(t[2]) + "</div></div>";
-      }).join("") + "</div>" + '<p class="nota-campo">Transcripción automática. Las marcas señalan fechas y compromisos detectados.</p>'
-        : '<div class="empty"><b>Sin transcribir.</b>La llamada terminó ayer a las 18:00 y el agente aún no la ha procesado.' +
-          '<div style="margin-top:10px"><button class="btn btn-sm" disabled>Procesar (M1)</button></div></div>';
-    } else if (S.tabGrab === "acciones") {
-      if (!g.acciones.length) {
-        cuerpo = '<div class="empty">Sin acciones detectadas: primero hay que transcribir la llamada.</div>';
-      } else {
-        var tareas = g.acciones.map(function (a, k) {
-          var clave = g.id + "-" + k, hecha = !!S.creadas[clave];
-          return '<div class="accion"><div class="crece"><b>' + esc(a.t) + '</b><div class="m">' +
-            esc(a.quien) + " · " + esc(a.cuando) + ' · confianza <span class="mono">' + esc(a.conf) + "</span></div></div>" +
-            (hecha ? '<span class="chip ok">tarea creada</span>'
-              : '<button class="btn btn-sm" data-act="crear-tarea" data-k="' + clave + '">Crear tarea</button>') + "</div>";
-        }).join("");
-        cuerpo = '<div class="bloque"><h3>Resumen</h3><p>' + esc(g.resumen) + "</p></div>" +
-          '<div class="bloque"><h3>Tareas detectadas <span class="chip">' + g.acciones.length + "</span></h3>" + tareas +
-          '<p class="nota-campo">El agente propone; nada se crea hasta que lo confirmas.</p></div>' +
-          '<div class="bloque"><h3>Asignaciones</h3>' + g.acciones.map(function (a) {
-            return '<div class="fila" style="padding:7px 0"><span class="av" style="width:26px;height:26px;font-size:9px">' +
-              esc(a.quien.split(" ").map(function (p) { return p.charAt(0); }).slice(0, 2).join("")) + "</span>" +
-              '<div class="crece"><b>' + esc(a.quien) + '</b><div class="m">' + esc(a.t) + "</div></div>" +
-              '<span class="m">' + esc(a.cuando) + "</span></div>";
-          }).join("") + "</div>" +
-          '<div class="bloque"><h3>Plan propuesto</h3><ol class="plan">' + g.plan.map(function (p) {
-            return "<li>" + esc(p) + "</li>";
-          }).join("") + "</ol></div>";
-      }
-    } else {
-      var d = g.datos, e = emp(g.emp);
-      cuerpo = '<div class="datos-grid">' +
-        [["Número", g.tel], ["Fecha", g.fecha + " · " + g.hora], ["Duración", g.dur],
-         ["Dirección", g.dir === "entrante" ? "Entrante" : "Saliente"], ["Empresa", e.nom],
-         ["Agente", g.agente], ["Idioma", d.idioma], ["Precisión", d.precision],
-         ["Consentimiento", d.consentimiento], ["Retención", d.retencion], ["Acceso", d.acceso],
-         ["Almacenamiento", "Cifrado en reposo"]].map(function (x) {
-          return '<div class="dato"><div class="k">' + esc(x[0]) + '</div><div class="v">' + esc(x[1]) + "</div></div>";
-        }).join("") + "</div>" +
-        (g.estado === "sin procesar" ? '<div class="aviso al" style="margin-top:14px"><b>Consentimiento pendiente.</b> ' +
-          "La grabación no se procesa hasta confirmar el aviso al inicio de la llamada.</div>" : "") +
-        '<div class="aviso" style="margin-top:14px">Guardar por número, fecha y empresa es lo que permite encontrarla después. ' +
-        "La transcripción y sus datos no se comparten fuera de la audiencia indicada.</div>";
+    if (!A.lista) {
+      return '<div class="card"><div class="cuerpo"><b>Cargando actas…</b> ' +
+        '<p class="m">Se están trayendo tus reuniones del servidor.</p></div></div>';
     }
 
-    return '<div class="sim"><i class="punto"></i>Grabaciones simuladas: no hay llamadas, audio ni transcripción reales.</div>' +
-      '<div class="split"><div class="panel"><header><b>Llamadas</b><span class="chip">' + GRABACIONES.length + "</span></header>" +
-      '<div style="padding:8px 10px 4px"><input id="busca-grab" type="search" placeholder="Buscar por nombre, número o fecha" ' +
-      'value="' + esc(S.buscaGrab) + '" style="width:100%;border:1px solid var(--linea);border-radius:6px;padding:7px 9px;font-size:12.5px"></div>' +
-      '<div class="filtros" style="padding:0 10px 8px">' +
-      [["todas", "Todas"], ["tareas", "Con tareas"], ["sin procesar", "Sin procesar"]].map(function (f) {
-        return '<button class="fchip" data-act="grab-filtro" data-f="' + f[0] + '" aria-pressed="' + (S.grabFiltro === f[0]) + '">' + f[1] + "</button>";
-      }).join("") + "</div>" + filas + "</div>" +
+    var filas = A.lista.length ? A.lista.map(function (a) {
+      var on = a.id === A.sel;
+      var cuando = String(a.creado || '').slice(0, 16).replace('T', ' ');
+      return '<button class="grab' + (on ? ' on' : '') + '" data-act="ver-acta" data-id="' + a.id + '">' +
+        '<span class="av" style="background:#112A46;color:#F6F3EC;font-size:10px">' + esc(String(a.numero).slice(-4)) + '</span>' +
+        '<div class="crece"><b class="mono">' + esc(a.numero) + '</b>' +
+        '<div class="m">' + esc(cuando) + ' · ' + Math.round((a.segundos || 0) / 60 * 10) / 10 + ' min</div>' +
+        '<div class="m">' + esc((a.resumen || '').slice(0, 68)) + (a.resumen && a.resumen.length > 68 ? '…' : '') + '</div></div>' +
+        (a.propuestas ? '<span class="chip' + (a.aceptadas ? ' ok' : '') + '">' + a.aceptadas + '/' + a.propuestas + '</span>' : '<span class="chip av">sin propuestas</span>') +
+        '</button>';
+    }).join('') : '<div class="empty">No hay actas que coincidan con «' + esc(A.q) + '».</div>';
 
-      '<div class="panel"><div class="ficha-head"><div style="flex:1;min-width:0">' +
-      '<h2>' + esc(g.nom) + '</h2><div class="m mono">' + esc(g.tel) + " · " + esc(g.fecha + " · " + g.hora) +
-      " · " + esc(g.dur) + '</div><div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap">' +
-      '<span class="chip">' + esc(g.dir) + '</span><span class="chip">' + esc(emp(g.emp).nom) + "</span>" +
-      (g.estado === "procesada" ? '<span class="chip ok">procesada</span>' : '<span class="chip av">sin procesar</span>') +
-      "</div></div>" +
-      '<button class="btn btn-sm" data-act="grab-usuario" data-n="' + esc(g.nom) + '">Ver ficha</button></div>' +
-      '<div class="player"><button class="btn btn-sm" disabled title="El audio no se incluye en la maqueta">▶</button>' +
-      '<div class="onda">' + ondas + '</div><span class="mono" style="font-size:11px;color:var(--tenue)">0:00 / ' + esc(g.dur) + "</span></div>" +
-      '<div class="tabs" role="tablist">' + [["transcripcion", "Transcripción"], ["acciones", "Acciones"], ["datos", "Datos"]]
-        .map(function (t) {
-          return '<button role="tab" aria-selected="' + (S.tabGrab === t[0]) + '" data-act="tabgrab" data-t="' + t[0] + '">' + t[1] + "</button>";
-        }).join("") + "</div>" + '<div style="padding:14px 16px">' + cuerpo + "</div></div></div>";
+    var det = '';
+    if (!A.sel) {
+      det = '<div class="empty" style="padding:50px 20px"><b>Elige un acta.</b>A la izquierda tienes todas tus reuniones, numeradas y ordenadas de la más reciente a la más antigua. Busca por número, por título o por cualquier palabra de la transcripción.</div>';
+    } else if (!A.detalle) {
+      det = '<div class="card"><div class="cuerpo">Cargando el acta…</div></div>';
+    } else {
+      var d = A.detalle, ac = d.acuerdos || {};
+      var lista2 = function (t, v) {
+        return (v && v.length) ? '<div class="bloque"><h3>' + t + '</h3>' + v.map(function (x) {
+          return '<div class="fila" style="padding:6px 0"><span style="color:#1F4A3F">·</span><span>' + esc(String(x.tarea || x.texto || x)) + '</span></div>';
+        }).join('') + '</div>' : '';
+      };
+      var props = (d.propuestas || []).map(function (p) {
+        var et = p.estado === 'aceptada' ? '<span class="chip ok">guardada</span>'
+               : p.estado === 'descartada' ? '<span class="chip av">descartada</span>'
+               : '<button class="btn btn-sm" data-act="acta-aceptar" data-id="' + p.id + '">Guardar</button>';
+        return '<div class="accion"><div class="crece"><b>' + esc(p.titulo) + '</b>' +
+          '<div class="m">' + esc(p.tipo) + (p.fecha ? ' · ' + esc(p.fecha) : '') + (p.responsable ? ' · ' + esc(p.responsable) : '') + '</div>' +
+          (p.detalle ? '<div class="m">' + esc(p.detalle) + '</div>' : '') + '</div>' + et + '</div>';
+      }).join('');
+      det = '<div class="card"><div class="cuerpo">' +
+        '<div class="m" style="letter-spacing:.14em;text-transform:uppercase;font-size:10.5px">' + esc(d.numero) + '</div>' +
+        '<h2 style="margin:4px 0 2px">' + esc(d.titulo || 'Reunión') + '</h2>' +
+        '<div class="m">' + esc(String(d.creado || '').slice(0, 16).replace('T', ' ')) + ' · ' + Math.round((d.segundos || 0) / 60 * 10) / 10 + ' min' + (d.sociedad ? ' · ' + esc(d.sociedad) : '') + '</div>' +
+        (ac.resumen ? '<div class="bloque"><h3>Resumen</h3><p>' + esc(ac.resumen) + '</p></div>' : '') +
+        lista2('Acuerdos', ac.acuerdos) + lista2('Próximos pasos', ac.proximos_pasos) + lista2('Riesgos', ac.riesgos) +
+        '<div class="bloque"><h3>Propuestas <span class="chip">' + (d.propuestas || []).length + '</span></h3>' +
+        (props || '<p class="m">Esta acta no generó propuestas.</p>') + '</div>' +
+        '<div class="bloque"><h3>Transcripción</h3><div class="m" style="max-height:220px;overflow:auto;line-height:1.6;white-space:pre-wrap">' + esc(d.texto || '') + '</div></div>' +
+        '<div style="display:flex;gap:8px;margin-top:14px">' +
+        '<button class="btn btn-sm" data-act="acta-md" data-id="' + d.id + '">Descargar .md</button>' +
+        '<button class="btn btn-sm" data-act="acta-chat" data-id="' + d.id + '">Llevar al chat</button></div>' +
+        '</div></div>';
+    }
+
+    return '<div class="dos-col" style="display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:16px;align-items:start">' +
+      '<div class="card"><div class="cuerpo" style="padding:12px">' +
+      '<label class="sr" for="busca-acta">Buscar acta</label>' +
+      '<input id="busca-acta" placeholder="Buscar por número, título o texto…" value="' + esc(A.q) + '" style="width:100%;margin-bottom:10px">' +
+      '<div class="m" style="margin-bottom:8px">' + A.lista.length + ' actas</div>' + filas + '</div></div>' +
+      '<div>' + det + '</div></div>';
+  }
+
+  function cargarActas(q) {
+    var A = window.__ACTAS || (window.__ACTAS = { lista: null, q: '', sel: null, detalle: null, cargando: false });
+    A.q = q || ''; A.cargando = true;
+    var tk = null; try { tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {}
+    fetch((window.__API || '') + '/api/actas?q=' + encodeURIComponent(A.q), { headers: { 'Authorization': 'Bearer ' + tk } })
+      .then(function (r) { return r.json(); })
+      .then(function (l) { A.lista = Array.isArray(l) ? l : []; A.cargando = false; render(); })
+      .catch(function () { A.lista = []; A.cargando = false; render(); });
+  }
+
+  function abrirActa(id) {
+    var A = window.__ACTAS; A.sel = Number(id); A.detalle = null; render();
+    var tk = null; try { tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {}
+    fetch((window.__API || '') + '/api/actas/' + id, { headers: { 'Authorization': 'Bearer ' + tk } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (A.sel === Number(id)) { A.detalle = d; render(); } })
+      .catch(function () { A.detalle = { titulo: 'No se pudo abrir el acta', propuestas: [], acuerdos: {} }; render(); });
+  }
+
+  function aceptarPropuestaActa(id) {
+    var tk = null; try { tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {}
+    fetch((window.__API || '') + '/api/propuestas/decidir', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
+      body: JSON.stringify({ aceptar: [Number(id)], descartar: [] }) })
+      .then(function () { abrirActa(window.__ACTAS.sel); cargarActas(window.__ACTAS.q); });
+  }
+
+  function actaMarkdown(d) {
+    var a = d.acuerdos || {};
+    var t = ['# ' + (d.numero || '') + ' · ' + (d.titulo || 'Reunión'), '',
+      'Fecha: ' + String(d.creado || '').slice(0, 16).replace('T', ' ') + '  ', 'Duración: ' + (d.segundos || 0) + ' s  ',
+      d.sociedad ? 'Sociedad: ' + d.sociedad : '', '', '## Resumen', a.resumen || '—', '',
+      '## Acuerdos', (a.acuerdos || []).map(function (x) { return '- ' + (x.tarea || x); }).join('\n') || '—', '',
+      '## Próximos pasos', (a.proximos_pasos || []).map(function (x) { return '- ' + (x.tarea || x) + (x.responsable ? ' (' + x.responsable + ')' : ''); }).join('\n') || '—', '',
+      '## Riesgos', (a.riesgos || []).map(function (x) { return '- ' + (x.texto || x); }).join('\n') || '—', '',
+      '## Propuestas', (d.propuestas || []).map(function (p) { return '- [' + p.estado + '] ' + p.tipo + ': ' + p.titulo + (p.fecha ? ' · ' + p.fecha : ''); }).join('\n') || '—', '',
+      '## Transcripción', d.texto || '—', ''];
+    return t.join('\n');
   }
 
   /* ------------------------------------------------------------------ data info */
@@ -3278,12 +3285,38 @@ window.addEventListener("error", function (ev) {
     if (!el) return;
     var act = el.getAttribute("data-act");
     if (act === "grabar") { e.preventDefault(); return grabarReunion(); }
+    if (act === "ver-acta") { e.preventDefault(); return abrirActa(el.dataset.id); }
+    if (act === "acta-aceptar") { e.preventDefault(); return aceptarPropuestaActa(el.dataset.id); }
+    if (act === "acta-md") {
+      e.preventDefault();
+      var dd = window.__ACTAS && window.__ACTAS.detalle; if (!dd) return;
+      var blob = new Blob([actaMarkdown(dd)], { type: 'text/markdown;charset=utf-8' });
+      var a2 = document.createElement('a'); a2.href = URL.createObjectURL(blob);
+      a2.download = (dd.numero || 'acta') + '.md'; a2.click(); return;
+    }
+    if (act === "acta-chat") {
+      e.preventDefault();
+      var d3 = window.__ACTAS && window.__ACTAS.detalle; if (!d3) return;
+      S.sec = "chat"; S.borrador = 'Acta ' + d3.numero + ': ' + ((d3.acuerdos || {}).resumen || d3.texto || '').slice(0, 500);
+      location.hash = "#chat"; render(); return;
+    }
     if ((act === "capa" || act === "capa-conn" || act === "capa-perfil") && e.target !== el) return;
     if (ACT[act]) { e.preventDefault(); ACT[act](el.dataset); }
   });
   document.addEventListener("input", function (e) {
     if (e.target.id === "comp") { S.borrador = e.target.value; return; }
     if (e.target.id === "busca-grab") { S.buscaGrab = e.target.value; render(); return; }
+    if (e.target.id === "busca-acta") {
+      var vq = e.target.value;
+      if (window.__ACTAS) window.__ACTAS.q = vq;
+      clearTimeout(window.__buscaActaT);
+      window.__buscaActaT = setTimeout(function () {
+        cargarActas(vq);
+        var c = document.getElementById('busca-acta');
+        if (c) { c.focus(); try { c.setSelectionRange(vq.length, vq.length); } catch (err) {} }
+      }, 320);
+      return;
+    }
     if (S.onb && e.target.id.indexOf("onb-") === 0) {
       var campo = e.target.id.slice(4);
       if (campo === "nom") S.onb.nom = e.target.value;
