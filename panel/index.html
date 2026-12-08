@@ -1040,6 +1040,49 @@ td.r,th.r{text-align:right}
   .chat-hilo{max-height:62vh}
 }
 
+/* ---------- menús desplegables (modelo común) ---------- */
+.menu-sel{position:relative;display:inline-block}
+.menu-sel .sel-btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 11px;border:1px solid var(--borde);
+  border-radius:11px;background:#fff;font:inherit;font-size:12.5px;color:var(--tinta);cursor:pointer;transition:border-color .12s,box-shadow .12s}
+.menu-sel .sel-btn:hover{border-color:#c9d2cc;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.menu-sel .sel-btn[aria-expanded="true"]{border-color:var(--acento);box-shadow:0 0 0 3px rgba(31,74,63,.10)}
+.menu-sel .sel-txt{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-sel .sel-flag{font-size:15px;line-height:1}
+.menu-sel .chev{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;opacity:.55;transition:transform .15s}
+.menu-sel .sel-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.menu-sel .panel{position:absolute;top:calc(100% + 7px);right:0;min-width:230px;max-height:min(70vh,420px);overflow:auto;
+  background:#fff;border:1px solid var(--borde);border-radius:14px;padding:6px;z-index:140;
+  box-shadow:0 24px 60px rgba(10,18,30,.18),0 2px 6px rgba(10,18,30,.06);animation:menuIn .13s ease-out}
+@keyframes menuIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.menu-sel .opt{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;background:none;border-radius:9px;
+  font:inherit;font-size:13px;color:var(--tinta);cursor:pointer;text-align:left;line-height:1.25}
+.menu-sel .opt:hover{background:var(--suave)}
+.menu-sel .opt[aria-checked="true"]{background:var(--acento-sup);color:var(--acento);font-weight:600}
+.menu-sel .opt .flag{font-size:16px;line-height:1;width:20px;text-align:center;flex:none}
+.menu-sel .opt .opt-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-sel .opt .sub{display:block;font-size:11px;color:var(--mute);font-weight:400}
+.menu-sel .opt .tick{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;opacity:0;flex:none}
+.menu-sel .opt[aria-checked="true"] .tick{opacity:1}
+.menu-sel.arriba .panel{top:auto;bottom:calc(100% + 7px)}
+@media (max-width:640px){
+  .menu-sel .panel{position:fixed;left:12px;right:12px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));min-width:0;border-radius:16px}
+}
+/* ---------- capa y ventanas ---------- */
+.capa{background:rgba(9,16,26,.52);-webkit-backdrop-filter:blur(3px) saturate(.92);backdrop-filter:blur(3px) saturate(.92);animation:capaIn .16s ease-out}
+@keyframes capaIn{from{opacity:0}to{opacity:1}}
+.modal{border-radius:20px;max-width:640px;max-height:88vh;border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 40px 100px rgba(6,14,24,.42),0 2px 8px rgba(6,14,24,.10);animation:modalIn .18s cubic-bezier(.2,.8,.25,1)}
+@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.m-cab{padding:18px 20px 14px;border-bottom:1px solid var(--linea2);align-items:center}
+.m-cab h2{font-size:16.5px;font-weight:600;letter-spacing:-.015em}
+.m-cab .m{margin-top:3px}
+.m-cab .btn[aria-label="Cerrar"],.m-cab .btn[data-act="cerrar-perfil"],.m-cab .btn[data-act="cerrar-conn"],.m-cab .btn[data-act="cerrar"]{
+  width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--borde);color:var(--mute);background:#fff}
+.m-cab .btn[aria-label="Cerrar"]:hover{border-color:#c9d2cc;color:var(--tinta)}
+.m-cuerpo{padding:18px 20px}
+.m-pie{padding:14px 20px 18px;background:#fcfcfa;border-top:1px solid var(--linea2)}
+@media (max-width:640px){.modal{max-height:92vh;border-radius:20px 20px 0 0}}
+
 /* sección Asistente: ocupa la pantalla, sin desbordar */
 .girando{width:18px;height:18px;border-radius:50%;border:2px solid rgba(17,42,70,.15);border-top-color:#112A46;display:inline-block;animation:gira .8s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
@@ -1061,6 +1104,10 @@ td.r,th.r{text-align:right}
 .rail nav::-webkit-scrollbar-thumb{background:rgba(17,42,70,.18);border-radius:3px}
 .rail nav::-webkit-scrollbar-track{background:transparent}
 .rail .rol-sel,.rail .pie,.rail-acciones{flex:none}
+.rol-sel .menu-sel{display:block}
+.rol-sel .menu-sel .sel-btn{width:100%;justify-content:flex-start}
+.rol-sel .menu-sel .sel-txt{flex:1;text-align:left}
+.rol-sel .menu-sel .panel{left:0;right:auto;width:100%;min-width:0}
 .rail .pie{max-width:100%}
 .rail .pie span{min-width:0;overflow:hidden}
 .rail .pie small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
@@ -1857,10 +1904,7 @@ window.addEventListener("error", function (ev) {
       '<nav aria-label="Secciones"><div class="grupo-nav">General</div><ul>' + items.map(enlace).join("") + "</ul>" +
       (sistema.length ? '<div class="grupo-nav">Sistema</div><ul>' + sistema.map(enlace).join("") + "</ul>" : "") +
       "</nav>" +
-      '<div class="rol-sel"><label for="rol">Ver como</label><select id="rol">' +
-      Object.keys(ROLES).map(function (k) {
-        return '<option value="' + k + '"' + (S.rol === k ? " selected" : "") + ">" + esc(ROLES[k].nom) + "</option>";
-      }).join("") + "</select></div>" +
+      '<div class="rol-sel"><label>Ver como (solo vista)</label>' + menuRol() + "</div>" +
       '<a class="pie" href="#" data-act="perfil" data-u="lucia">' +
       (S.fotos.lucia ? '<img class="av" src="' + S.fotos.lucia + '" alt="">' : '<span class="av">LM</span>') +
       '<span><b>Lucía Marín</b><small>CEO · holding</small></span></a>' +
@@ -1908,6 +1952,45 @@ window.addEventListener("error", function (ev) {
       '<span class="tb-fecha">' + esc(t[1]) + "</span></div></div>";
   }
 
+  /* ---------- menú desplegable común ---------- */
+  var BANDERAS = { es: "🇪🇸", en: "🇬🇧", ar: "🇸🇦", zh: "🇨🇳" };
+  var FLECHA = '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+  var TILDE = '<svg class="tick" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+  function menuSel(o) {
+    var abierto = window.__menu === o.id;
+    var opciones = o.opciones || [];
+    var actual = null;
+    for (var i = 0; i < opciones.length; i++) if (opciones[i].v === o.valor) actual = opciones[i];
+    if (!actual) actual = opciones[0] || { t: "" };
+    return '<div class="menu-sel' + (o.arriba ? " arriba" : "") + '">' +
+      '<button type="button" class="sel-btn" data-act="menu-abrir" data-id="' + o.id + '" aria-haspopup="listbox" aria-expanded="' + (abierto ? "true" : "false") + '"' +
+      (o.titulo ? ' title="' + esc(o.titulo) + '" aria-label="' + esc(o.titulo) + '"' : "") + ">" +
+      (actual.flag ? '<span class="sel-flag">' + actual.flag + "</span>" : "") +
+      '<span class="sel-txt">' + esc(actual.t) + "</span>" + FLECHA + "</button>" +
+      (abierto ? '<div class="panel" role="listbox">' + opciones.map(function (x) {
+        return '<button type="button" class="opt" role="option" aria-checked="' + (x.v === o.valor ? "true" : "false") +
+          '" data-act="menu-elegir" data-id="' + o.id + '" data-v="' + esc(x.v) + '">' +
+          (x.flag ? '<span class="flag">' + x.flag + "</span>" : "") +
+          '<span class="opt-t">' + esc(x.t) + (x.sub ? '<span class="sub">' + esc(x.sub) + "</span>" : "") + "</span>" +
+          TILDE + "</button>";
+      }).join("") + "</div>" : "") + "</div>";
+  }
+  function menuIdioma() {
+    return menuSel({ id: "lang", titulo: "Idioma", valor: S.lang, opciones: IDIOMAS.map(function (l) {
+      return { v: l[0], t: l[1], flag: BANDERAS[l[0]] };
+    }) });
+  }
+  function menuAmbito() {
+    var ops = [{ v: "grupo", t: "Grupo · todas" }].concat(EMPRESAS.map(function (e) { return { v: e.id, t: e.nom, sub: e.tipo }; }));
+    return menuSel({ id: "ambito", titulo: "Ámbito", valor: S.ambito, opciones: ops });
+  }
+  function menuRol() {
+    var nombres = { holding: "CEO del grupo", owner: "CEO de empresa", finanzas: "Finanzas", direccion: "Dirección", colaborador: "Colaborador", auditor: "Auditor" };
+    return menuSel({ id: "rol", titulo: "Ver como", valor: S.rol, arriba: true, opciones: Object.keys(ROLES).map(function (k) {
+      return { v: k, t: nombres[k] || k, sub: (ROLES[k].mods || []).length + " módulos" };
+    }) });
+  }
+
   function cabecera() {
     var t = TITULOS[S.sec] || ["", ""];
     var res = [];
@@ -1929,17 +2012,7 @@ window.addEventListener("error", function (ev) {
       '<input id="buscador" value="' + esc(S.busca) + '" placeholder="Buscar empresa, persona o trabajo" autocomplete="off">' +
       '<kbd>/</kbd></label>' + lista + "</div>" +
       '<div class="der">' +
-      '<label class="sr" for="ambito">Ámbito</label>' +
-      '<select id="ambito" class="ghost-sel" aria-label="Ámbito">' +
-      '<option value="grupo"' + (S.ambito === "grupo" ? " selected" : "") + ">Grupo · todas</option>" +
-      EMPRESAS.map(function (e) {
-        return '<option value="' + e.id + '"' + (S.ambito === e.id ? " selected" : "") + ">" + esc(e.nom) + "</option>";
-      }).join("") + "</select>" +
-      '<label class="sr" for="lang">Idioma</label>' +
-      '<select id="lang" class="ghost-sel" aria-label="Idioma">' +
-      IDIOMAS.map(function (l) {
-        return '<option value="' + l[0] + '"' + (S.lang === l[0] ? " selected" : "") + ">" + esc(l[2]) + "</option>";
-      }).join("") + "</select>" +
+      menuAmbito() + menuIdioma() +
       '<button class="icono-btn" data-act="ir" data-s="chat" aria-label="Avisos">' + ico("bell", 17) +
       (CHATS.reduce(function (a, c) { return a + c.noLeidos; }, 0) ? '<i class="punto-aviso"></i>' : "") + "</button>" +
       '<button class="usuario" data-act="perfil" data-u="lucia">' +
@@ -3942,6 +4015,22 @@ window.addEventListener("error", function (ev) {
       S.mensajes.asistente = [{ de: "bot", t: "Nueva conversación. ¿En qué te ayudo?", h: "ahora" }];
       S.borrador = ""; S.pend = []; render();
     },
+    "menu-abrir": function (d) { window.__menu = (window.__menu === d.id) ? null : d.id; render(); },
+    "menu-elegir": function (d) {
+      var v = d.v;
+      if (d.id === "lang") { S.lang = v; }
+      else if (d.id === "ambito") {
+        S.ambito = v;
+        if (v !== "grupo") {
+          S.finEmpresa = v; S.empresaData = v; S.abierto[v] = true;
+          for (var i = 0; i < PERSONAS.length; i++) if (PERSONAS[i].empresa === v) { S.usuario = PERSONAS[i].id; break; }
+        }
+      } else if (d.id === "rol") {
+        window.__rolManual = true; S.rol = v;
+        if (ROLES[v] && ROLES[v].mods.indexOf(S.sec) < 0) S.sec = ROLES[v].mods[0];
+      }
+      window.__menu = null; render();
+    },
     asisttab: function (d) { S.asistTab = d.t; if (d.t === 'chat') S.chat = 'asistente'; render(); },
     emp: function (d) { S.empresaData = d.e; S.editEmpresa = false; render(); },
     "emp-editar": function () { S.editEmpresa = true; render(); },
@@ -4382,6 +4471,7 @@ window.addEventListener("error", function (ev) {
       S.sec = "chat"; S.borrador = 'Acta ' + d3.numero + ': ' + ((d3.acuerdos || {}).resumen || d3.texto || '').slice(0, 500);
       location.hash = "#chat"; render(); return;
     }
+    if (window.__menu && !el.closest(".menu-sel")) { window.__menu = null; render(); }
     if (act === "doc-abrir") { e.preventDefault(); return abrirDocEmpresa(el.dataset.id); }
     if ((act === "capa" || act === "capa-conn" || act === "capa-perfil") && e.target !== el) return;
     if (ACT[act]) { e.preventDefault(); ACT[act](el.dataset); }
@@ -4525,6 +4615,7 @@ window.addEventListener("error", function (ev) {
       var b = document.getElementById("buscador");
       if (b) { e.preventDefault(); b.focus(); return; }
     }
+    if (e.key === "Escape" && window.__menu) { window.__menu = null; render(); return; }
     if (e.key === "Escape" && (S.onb || S.conn || S.perfil)) {
       S.onb = null; S.conn = null; S.perfil = null; render(); return;
     }
