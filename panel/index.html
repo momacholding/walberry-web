@@ -4455,8 +4455,14 @@ window.addEventListener("error", function (ev) {
         '<span class="chev">›</span></button>';
     }).join("");
 
-    return '<header class="hdr"><div><p class="k">' + (en ? "Your meetings" : "Tus reuniones") + '</p><h1 class="t">' + (en ? "Minutes" : "Actas") + "</h1></div>" +
-      '<div class="hdr-acc"><button class="ico-btn" data-act="min-orden" aria-label="' + (en ? "Sort" : "Ordenar") + '">' + fic("orden") + "</button>" +
+    var rolMin = appRol();
+    var soloLee = !appGraba();
+    var kickerMin = rolMin === "auditor" ? (en ? "All meetings · read-only" : "Todas las reuniones · solo lectura")
+      : rolMin === "finanzas" ? (en ? "Company meetings · read-only" : "Reuniones de la sociedad · solo lectura")
+      : (en ? "Your meetings" : "Tus reuniones");
+    return '<header class="hdr"><div><p class="k">' + kickerMin + '</p><h1 class="t">' + (en ? "Minutes" : "Actas") + "</h1></div>" +
+      '<div class="hdr-acc">' + (soloLee ? '<span class="badge neutral" style="align-self:center">' + (en ? "Read-only" : "Solo lectura") + "</span>" : "") +
+      '<button class="ico-btn" data-act="min-orden" aria-label="' + (en ? "Sort" : "Ordenar") + '">' + fic("orden") + "</button>" +
       (appGraba() ? '<button class="ico-btn solido" data-act="grabar" aria-label="' + (en ? "New" : "Nueva") + '">' + fic("mas") + "</button>" : "") + "</div></header>" +
       '<div class="buscador">' + fic("lupa") + '<input id="appBusca" placeholder="' + (en ? "Search minutes..." : "Buscar actas...") + '" value="' + esc(S.appQ || "") + '"></div>' +
       '<div class="chips">' + chips.map(function (c) {
