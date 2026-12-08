@@ -452,6 +452,15 @@ mark{background:#e9f3f0;color:inherit;border-radius:3px;padding:0 2px;box-shadow
 .clip-rec{color:#7B2D3A;border-color:rgba(123,45,58,.35);font-size:15px;line-height:1}
 .clip-rec:hover{background:rgba(123,45,58,.07);color:#7B2D3A}
 .clip-rec[data-grabando="1"]{background:#7B2D3A;color:#F6F3EC;border-color:#7B2D3A}
+.detalle-acta{max-height:calc(100vh - 268px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+@media(max-width:1080px){.detalle-acta{max-height:none;overflow:visible}}
+.lista-actas{max-height:calc(100vh - 268px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin}
+.lista-actas::-webkit-scrollbar{width:8px}
+.lista-actas::-webkit-scrollbar-thumb{background:rgba(17,42,70,.18);border-radius:4px}
+.lista-actas::-webkit-scrollbar-track{background:transparent}
+.busca-actas{position:sticky;top:0;background:#fff;padding-bottom:8px;z-index:2}
+@media(max-width:1080px){.lista-actas{max-height:56vh}}
+@media(max-width:640px){.lista-actas{max-height:46vh}}
 .comp-campo{flex:1;min-width:0}
 .comp-campo textarea{width:100%}
 .pend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
@@ -2155,10 +2164,11 @@ window.addEventListener("error", function (ev) {
 
     return '<div class="dos-col" style="display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:16px;align-items:start">' +
       '<div class="card"><div class="cuerpo" style="padding:12px">' +
-      '<label class="sr" for="busca-acta">Buscar acta</label>' +
-      '<input id="busca-acta" placeholder="Buscar por número, título o texto…" value="' + esc(A.q) + '" style="width:100%;margin-bottom:10px">' +
-      '<div class="m" style="margin-bottom:8px">' + A.lista.length + ' actas</div>' + filas + '</div></div>' +
-      '<div>' + det + '</div></div>';
+      '<div class="busca-actas"><label class="sr" for="busca-acta">Buscar acta</label>' +
+      '<input id="busca-acta" placeholder="Buscar por número, título o texto…" value="' + esc(A.q) + '" style="width:100%;margin-bottom:6px">' +
+      '<div class="m">' + A.lista.length + ' actas' + (A.q ? ' con «' + esc(A.q) + '»' : '') + '</div></div>' +
+      '<div class="lista-actas" id="listaActas">' + filas + '</div></div></div>' +
+      '<div class="detalle-acta">' + det + '</div></div>';
   }
 
   function cargarActas(q) {
