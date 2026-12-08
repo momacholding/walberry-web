@@ -452,6 +452,10 @@ mark{background:#e9f3f0;color:inherit;border-radius:3px;padding:0 2px;box-shadow
 .clip-rec{color:#7B2D3A;border-color:rgba(123,45,58,.35);font-size:15px;line-height:1}
 .clip-rec:hover{background:rgba(123,45,58,.07);color:#7B2D3A}
 .clip-rec[data-grabando="1"]{background:#7B2D3A;color:#F6F3EC;border-color:#7B2D3A}
+@media(max-width:640px){
+  #wbParar, #wbMicro { min-height:44px; }
+  .composer .clip { width:42px; height:42px; }
+}
 .detalle-acta{max-height:calc(100vh - 268px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
 @media(max-width:1080px){.detalle-acta{max-height:none;overflow:visible}}
 .lista-actas{max-height:calc(100vh - 268px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin}
@@ -3994,7 +3998,11 @@ window.addEventListener("error", function (ev) {
     var boton = document.getElementById('wbMicro');
     if (boton) boton.dataset.grabando = '1';
     var barra = document.createElement('div');
-    barra.style.cssText = 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0E2947;color:#F6F3EC;padding:12px 18px;border-radius:10px;display:flex;gap:14px;align-items:center;font-size:13px;z-index:99998;box-shadow:0 10px 30px rgba(0,0,0,.35)';
+    var movil = window.matchMedia && window.matchMedia('(max-width:640px)').matches;
+    barra.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));' +
+      'background:#0E2947;color:#F6F3EC;border-radius:10px;display:flex;gap:' + (movil ? '10px' : '14px') + ';align-items:center;' +
+      'font-size:' + (movil ? '12.5px' : '13px') + ';z-index:99998;box-shadow:0 10px 30px rgba(0,0,0,.35);' +
+      'padding:' + (movil ? '10px 12px' : '12px 18px') + ';max-width:' + (movil ? 'calc(100vw - 20px)' : 'none') + ';flex-wrap:wrap;justify-content:center';
     barra.innerHTML = '<span id="wbTiempo">00:00</span>'
       + '<span id="wbNivel" style="display:inline-block;width:70px;height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden"><i id="wbNivelBar" style="display:block;height:100%;width:0%;background:#7FB77E;transition:width .1s"></i></span>'
       + '<span style="opacity:.7" id="wbEstado">conectando…</span>'
@@ -4006,6 +4014,19 @@ window.addEventListener("error", function (ev) {
       var t = document.getElementById('wbTiempo');
       if (t) t.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
     }, 1000);
+    var esIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var vigilia = null;
+    if (esIOS) {
+      var nota = document.createElement('div');
+      nota.textContent = 'No bloquees la pantalla mientras grabas: iOS pausa el micrófono.';
+      nota.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));' +
+        'background:rgba(123,45,58,.95);color:#fff;padding:8px 14px;border-radius:8px;font-size:12px;z-index:99999;max-width:92vw;text-align:center';
+      document.body.appendChild(nota);
+      setTimeout(function () { if (nota.parentNode) nota.remove(); }, 9000);
+    }
+    if ('wakeLock' in navigator) {
+      navigator.wakeLock.request('screen').then(function (w) { vigilia = w; }).catch(function () {});
+    }
     document.getElementById('wbParar').onclick = function () {
       this.disabled = true; this.textContent = 'Cerrando…';
       this.style.opacity = '.6';
@@ -4024,6 +4045,7 @@ window.addEventListener("error", function (ev) {
     }
 
     function cerrarTodo() {
+    try { if (vigilia && vigilia.release) vigilia.release(); } catch (e) {}
     var bm = document.getElementById('wbMicro'); if (bm) delete bm.dataset.grabando;
       clearInterval(reloj);
       if (barra.parentNode) barra.remove();
