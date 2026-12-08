@@ -3025,7 +3025,7 @@ window.addEventListener("error", function (ev) {
         '<div class="appx-acciones">' +
         '<button data-act="app-tareas"><i>✓</i>Tareas</button>' +
         (appPuede('chat') ? '<button data-act="app-chat"><i>✉</i>Asistente</button>' : '') +
-        (appPuede('finanzas') ? '<button data-act="app-informe"><i>↗</i>Informe</button>' : '') + '</div>' +
+        '</div>' +
         '<div class="appx-titulo"><b>Lo que vence</b></div><div class="appx-lista">' +
         (vencen || '<div class="appx-vacio">Nada pendiente.</div>') + '</div>';
     }
@@ -3037,7 +3037,7 @@ window.addEventListener("error", function (ev) {
       (appPuede('chat') ? '<button data-act="camara"><i>◎</i>Foto</button>' : '') +
       '<button data-act="app-tareas"><i>✓</i>Tareas</button>' +
       (appPuede('chat') ? '<button data-act="app-chat"><i>✉</i>Asistente</button>' : '') +
-      (appPuede('informe') ? '<button data-act="app-informe"><i>↗</i>Informe</button>' : '') + '</div>' +
+      '</div>' +
       '<div class="appx-titulo"><b>Últimas actas</b><a href="#" data-act="app-actas">Ver todas</a></div>' +
       '<div class="appx-lista">' + (recientes || '<div class="appx-vacio">Aún no hay actas. Pulsa Grabar.</div>') + '</div>' +
       (vencen ? '<div class="appx-titulo"><b>Lo que vence</b></div><div class="appx-lista">' + vencen + '</div>' : '');
