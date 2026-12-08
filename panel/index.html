@@ -1071,8 +1071,8 @@ td.r,th.r{text-align:right}
 .appx-hero .pie{display:flex;gap:18px;margin-top:16px}
 .appx-hero .pie div{font-size:11px;opacity:.75}
 .appx-hero .pie b{display:block;font-size:15px;opacity:1;font-weight:600;margin-top:2px}
-.appx-acciones{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 6px}
-.appx-acciones button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11.5px;color:#112A46;cursor:pointer;padding:0}
+.appx-acciones{display:flex;gap:8px;margin:16px 0 6px}
+.appx-acciones button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11.5px;color:#112A46;cursor:pointer;padding:0;flex:1;min-width:0}
 .appx-acciones i{width:52px;height:52px;border-radius:16px;background:#fff;border:1px solid #e6e1d5;display:grid;place-items:center;font-style:normal;font-size:19px;color:#112A46;box-shadow:0 4px 14px rgba(17,42,70,.06)}
 .appx-titulo{display:flex;align-items:baseline;gap:8px;margin:18px 0 8px}
 .appx-titulo b{font-size:14px;color:#112A46}
@@ -1809,7 +1809,8 @@ window.addEventListener("error", function (ev) {
       home: '<path d="M4 10.5L12 4l8 6.5"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-6h4v6"/>',
       rec: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3M9 21h6"/>',
       layers: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/>',
-      clip: '<path d="M20.5 11.5l-8.2 8.2a4.6 4.6 0 0 1-6.5-6.5l8.5-8.5a3.1 3.1 0 0 1 4.4 4.4l-8.5 8.5a1.6 1.6 0 0 1-2.2-2.2l7.9-7.9"/>'
+      clip: '<path d="M20.5 11.5l-8.2 8.2a4.6 4.6 0 0 1-6.5-6.5l8.5-8.5a3.1 3.1 0 0 1 4.4 4.4l-8.5 8.5a1.6 1.6 0 0 1-2.2-2.2l7.9-7.9"/>',
+      cam: '<path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/>'
     }[n] || "";
     return "<svg " + t + ">" + d + "</svg>";
   }
@@ -2000,7 +2001,9 @@ window.addEventListener("error", function (ev) {
         : '<div class="composer">' +
         '<button class="clip clip-rec" id="wbMicro" data-act="grabar" aria-label="Grabar reunión y transcribirla" title="Grabar reunión">●</button>' +
         '<button class="clip" data-act="clip" aria-label="Adjuntar archivo" title="Adjuntar imagen, vídeo o archivo">' + ico("clip", 17) + "</button>" +
+        '<button class="clip" data-act="camara" aria-label="Hacer una foto" title="Hacer una foto con el móvil">' + ico("cam", 17) + "</button>" +
         '<input id="archivo" type="file" multiple hidden accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt">' +
+        '<input id="camara" type="file" accept="image/*" capture="environment" hidden>' +
         '<div class="comp-campo">' +
         (S.pend.length ? '<div class="pend">' + S.pend.map(function (a, k) {
           return '<span class="p">' + (a.tipo === "imagen" ? "Imagen" : (a.tipo === "video" ? "Vídeo" : "Archivo")) +
@@ -2983,7 +2986,7 @@ window.addEventListener("error", function (ev) {
       '<div class="appx-cab"><span class="av">' + esc(ini) + '</span><div><h1>' + esc(nombre.split(' ')[0]) + '</h1><div class="m">' + esc(hoy) + '</div></div>' +
       '<div class="der"><a class="ico" href="#" data-act="app-chat" aria-label="Asistente">✉</a>' +
       '<a class="ico" href="#" data-act="app-cuenta" aria-label="Cuenta">⚙</a></div></div>' +
-      '<div class="appx-cuerpo">' + cuerpo + '</div>' + appTabs(tab) + '</div>';
+      '<div class="appx-cuerpo">' + cuerpo + '</div><input id="camara" type="file" accept="image/*" capture="environment" hidden>' + appTabs(tab) + '</div>';
   }
 
   function palabras() {
@@ -3031,6 +3034,7 @@ window.addEventListener("error", function (ev) {
       '<div class="pie"><div>Gasto<b>' + esc(gasto) + '</b></div><div>Recordatorios<b>' + recs.length + '</b></div><div>' + W.actas.charAt(0).toUpperCase() + W.actas.slice(1) + '<b>' + actas.length + '</b></div></div></div>' +
       '<div class="appx-acciones">' +
       (appGraba() ? '<button data-act="grabar"><i style="background:#7B2D3A;color:#fff;border-color:#7B2D3A">●</i>Grabar</button>' : '') +
+      (appPuede('chat') ? '<button data-act="camara"><i>◎</i>Foto</button>' : '') +
       '<button data-act="app-tareas"><i>✓</i>Tareas</button>' +
       (appPuede('chat') ? '<button data-act="app-chat"><i>✉</i>Asistente</button>' : '') +
       (appPuede('informe') ? '<button data-act="app-informe"><i>↗</i>Informe</button>' : '') + '</div>' +
@@ -4311,6 +4315,19 @@ window.addEventListener("error", function (ev) {
     }
   });
   document.addEventListener("change", function (e) {
+    if (e.target.id === "camara") {
+      var fotos = e.target.files;
+      if (fotos && fotos.length) {
+        adjuntar(fotos);
+        S.sec = "chat"; S.chat = "asistente";
+        S.borrador = "Mira esta foto: descríbela, dime qué documento o situación es y qué debería hacer.";
+        if (typeof S !== 'undefined' && window.matchMedia && window.matchMedia('(max-width:640px)').matches) window.__appChat = true;
+        render();
+        var c0 = document.getElementById('comp'); if (c0) c0.focus();
+      }
+      e.target.value = '';
+      return;
+    }
     if (e.target.id === "docFile") {
       var f = e.target.files && e.target.files[0]; if (!f) return;
       if (f.size > 8 * 1048576) { if (window.aviso) window.aviso('Máximo 8 MB por documento.'); e.target.value = ''; return; }
