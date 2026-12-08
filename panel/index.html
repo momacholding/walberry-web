@@ -1357,7 +1357,14 @@ window.addEventListener("error", function (ev) {
 (function () {
 "use strict";
   /* ------------------------------------------------------------------ datos ficticios */
-  var HOY = { largo: "martes, 8 de diciembre de 2026", corto: "mar 8 dic" };
+  function fechaHoy(largo) {
+    var loc = { es: "es-ES", en: "en-GB", ar: "ar", zh: "zh-CN" }[(typeof S !== "undefined" && S.lang) || "en"] || "en-GB";
+    var d = new Date();
+    return largo
+      ? d.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+      : d.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" });
+  }
+  var HOY = { get largo() { return fechaHoy(true); }, get corto() { return fechaHoy(false); } };
 
   var EMPRESAS = [
     { id: "walberry", nom: "Walberry", tipo: "Holding", sector: "Gestión de participadas",
@@ -1950,6 +1957,15 @@ window.addEventListener("error", function (ev) {
   Object.keys(TX_APP).forEach(function(k){ TX[k]=TX[k]||{}; Object.keys(TX_APP[k]).forEach(function(t){ TX[k][t]=TX_APP[k][t]; }); });
   var TX_APP2 = {"en": {"Este mes": "This month", "Informe": "Report", "Gasto": "Spend", "Últimas actas": "Latest minutes", "Ver todas": "See all", "Actividad": "Activity", "Vence esta semana": "Due this week", "Cuenta": "Account", "Sesiones": "Sessions", "Mis datos": "My data", "Instalar app": "Install app", "Inicio": "Home", "Perfil": "Profile", "Seguridad": "Security", "Contraseña y doble factor": "Password and two-factor", "Dónde estás conectado": "Where you are signed in", "Descargar o borrar": "Download or delete", "Añadir a la pantalla de inicio": "Add to home screen", "Cerrar sesión en este teléfono": "Sign out on this phone", "Buscar acta": "Search minutes", "Semana": "Week", "Salir": "Sign out", "Grabar": "Record"}, "ar": {"Este mes": "هذا الشهر", "Gasto": "المصروف", "Últimas actas": "أحدث المحاضر", "Ver todas": "عرض الكل", "Actividad": "النشاط", "Vence esta semana": "يستحق هذا الأسبوع", "Cuenta": "الحساب", "Sesiones": "الجلسات", "Mis datos": "بياناتي", "Instalar app": "تثبيت التطبيق", "Inicio": "الرئيسية", "Perfil": "الملف", "Seguridad": "الأمان", "Contraseña y doble factor": "كلمة المرور والتحقق", "Dónde estás conectado": "أين أنت متصل", "Descargar o borrar": "تنزيل أو حذف", "Añadir a la pantalla de inicio": "أضف إلى الشاشة", "Cerrar sesión en este teléfono": "تسجيل الخروج", "Buscar acta": "بحث في المحاضر", "Semana": "الأسبوع", "Salir": "خروج", "Grabar": "تسجيل"}, "zh": {"Este mes": "本月", "Gasto": "支出", "Últimas actas": "最新纪要", "Ver todas": "查看全部", "Actividad": "活动", "Vence esta semana": "本周到期", "Cuenta": "账户", "Sesiones": "会话", "Mis datos": "我的数据", "Instalar app": "安装应用", "Inicio": "首页", "Perfil": "我的", "Seguridad": "安全", "Contraseña y doble factor": "密码与双因素", "Dónde estás conectado": "登录位置", "Descargar o borrar": "下载或删除", "Añadir a la pantalla de inicio": "添加到主屏幕", "Cerrar sesión en este teléfono": "在此手机退出", "Buscar acta": "搜索纪要", "Semana": "周", "Salir": "退出", "Grabar": "录制"}};
   Object.keys(TX_APP2).forEach(function(k){ TX[k]=TX[k]||{}; Object.keys(TX_APP2[k]).forEach(function(t){ TX[k][t]=TX_APP2[k][t]; }); });
+  var TX_APP3 = {"en": {"Sin actividad propia": "No activity of their own", "sin actividad": "no activity", "Brain del grupo": "Group Brain", "modelo del grupo": "group model", "Últimos movimientos": "Latest activity", "tareas abiertas": "open tasks", "consultas al modelo": "model queries", "documentos": "documents", "facturas": "invoices", "Todavía no hay enlaces. Conecta el primero arriba.": "No links yet. Add the first one above.", "Retención de documentos": "Document retention", "Purgar los caducados": "Purge expired", "La semana en una página, lista para reenviar": "The week on one page, ready to forward", "Enviar por Telegram": "Send via Telegram", "Tareas nuevas": "New tasks", "Actas del periodo": "Minutes in the period", "Activas": "On", "Sin activar": "Off", "Todas": "All", "Roles, módulos y quién controla qué": "Roles, modules and who controls what", "El conector pertenece a una empresa, nunca al grupo.": "A connector belongs to a company, never to the group.", "La lista de conectores permitidos la fija el holding.": "The holding sets the list of allowed connectors.", "Nadie ve una credencial, ni el CEO del grupo.": "Nobody sees a credential, not even the group CEO.", "Cifras ficticias. El último mes está en curso.": "Sample figures. The current month is in progress.", "últimos 12 meses": "last 12 months", "7 días": "7 days", "Doc.": "Doc.", "Documentos guardados": "Stored documents", "caducados ahora": "expired now", "Qué está en marcha y qué falta para cerrarlo": "What is moving and what is missing to close it", "Actividad real del grupo: quién está trabajando, en qué y qué consume.": "Real group activity: who is working, on what, and what they consume.", "Skills que cada persona tiene activadas en su cuenta. Se ejecutan con sus datos.": "Skills each person has enabled on their account. They run on their own data.", "Elige quién la tiene disponible. Se aplica al instante.": "Choose who has it available. It applies instantly.", "Tu firma": "Your signature", "Imagen de la firma": "Signature image", "Nombre completo": "Full name", "Cargo": "Role", "Documento de la ficha": "Company file", "O sube un PDF": "Or upload a PDF", "Página": "Page", "Dónde": "Where", "Abajo a la derecha": "Bottom right", "Abajo centrado": "Bottom centre", "Abajo a la izquierda": "Bottom left", "Arriba a la derecha": "Top right", "Arriba a la izquierda": "Top left", "Motivo (opcional)": "Reason (optional)", "Guardar mi firma": "Save my signature", "Cambiar": "Change", "firmará como": "will sign as", "Ejecutar": "Run", "Con tus datos, no con los de otro": "With your data, not someone else's", "Descargar firmado": "Download signed", "Resultado": "Result", "Últimas ejecuciones": "Recent runs", "Detalle": "Detail", "Acción": "Action", "Cuándo": "When", "Sin coincidencias.": "No matches.", "Nada pendiente.": "Nothing due.", "CSV listo.": "CSV ready.", "Copiar": "Copy", "Sin resultado.": "No result.", "Aún no hay facturas ni cobros. Manda una foto al asistente y se guarda aquí.": "No invoices yet. Send a photo to the assistant and it is stored here.", "Facturas y cobros": "Invoices and payments", "Lo que vence": "Due soon", "Últimas actas": "Latest minutes", "Ver todas": "See all", "Este mes": "This month", "Gasto": "Spend", "Actas totales": "Total minutes", "Asistente": "Assistant", "Herr.": "Tools"}};
+  Object.keys(TX_APP3).forEach(function(k){ TX[k]=TX[k]||{}; Object.keys(TX_APP3[k]).forEach(function(t){ TX[k][t]=TX_APP3[k][t]; }); });
+  var TX_APP4 = {"en": {"Quién trabaja con quién": "Who is working with whom", "Personas": "People", "Trabajo en curso": "Work in progress", "en vivo": "live", "Actualizar": "Refresh", "El trazo que corre son datos en tránsito": "The moving dashes are data in transit", "Grupo · todas": "Group · all", "Ver como (solo vista)": "View as (display only)", "Red del equipo": "Team network", "Herramientas": "Tools", "Vistas por rol": "Role views", "Mi equipo": "My team", "Mi correo": "My mail", "Conectores": "Connectors", "Gastos": "Expenses", "Administración": "Administration", "Vincular Telegram": "Link Telegram", "Instalar app": "Install app", "Mi cuenta": "My account", "Salir": "Sign out", "Nueva conversación": "New conversation", "Descargar PDF": "Download PDF", "Esta semana": "This week", "Semana pasada": "Last week", "Hace 2 semanas": "2 weeks ago", "Hace 3 semanas": "3 weeks ago"}};
+  Object.keys(TX_APP4).forEach(function(k){ TX[k]=TX[k]||{}; Object.keys(TX_APP4[k]).forEach(function(t){ TX[k][t]=TX_APP4[k][t]; }); });
+  var TX_APP5 = {"en": {"Quién es quién y con qué permisos": "Who is who and with what permissions", "en revisión": "in review", "en curso": "in progress", "bloqueado": "blocked", "cifras": "figures", "Walberry AI-OS · modelo aprobado el 5 dic.": "Walberry AI-OS · model approved on 5 Dec.", "Conectan el CEO de la empresa y su CFO; el holding solo revoca.": "The company CEO and CFO connect them; the holding only revokes.", "CEO de empresa:": "Company CEO:", "conecta ERP, banco y nómina; ve cifras y conciliaciones.": "connects ERP, bank and payroll; sees figures and reconciliations.", "Dirección:": "Management:", "lee y trabaja; no conecta ni ve nómina.": "reads and works; does not connect or see payroll.", "solo los trabajos que tiene asignados.": "only the work assigned to them.", "lectura de todo, escritura de nada.": "reads everything, writes nothing.", "Personas, membresías y roles; ámbito en cada petición": "People, memberships and roles; scope on every request", "Conectores por empresa, con política y estados": "Connectors per company, with policy and states", "«Actuar como», auditoría de accesos y exportación": "“Act as”, access audit and export", "Calculado con costes fijos y margen": "Calculated from fixed costs and margin", "mensual, tras el cierre": "monthly, after close", "mensual, día de pago": "monthly, on payday", "al cambiar la plantilla": "when headcount changes", "Sistema de personal": "HR system", "ERP · coste de ventas": "ERP · cost of sales"}};
+  Object.keys(TX_APP5).forEach(function(k){ TX[k]=TX[k]||{}; Object.keys(TX_APP5[k]).forEach(function(t){ TX[k][t]=TX_APP5[k][t]; }); });
+
+
+
 
 
 
@@ -1960,14 +1976,15 @@ window.addEventListener("error", function (ev) {
     html.setAttribute("lang", S.lang === "zh" ? "zh-CN" : S.lang);
     html.setAttribute("dir", S.lang === "ar" ? "rtl" : "ltr");
     if (!S.lang || S.lang === "es") return;
-    var d = TX[S.lang] || {}, raiz = document.getElementById("app");
+    var d = TX[S.lang] || {}, en = TX.en || {}, raiz = document.getElementById("app");
     if (!raiz) return;
     var w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, null), n, nodos = [];
     while ((n = w.nextNode())) nodos.push(n);
     nodos.forEach(function (nodo) {
       var k = nodo.nodeValue.trim();
-      if (!k || !d[k]) return;
-      nodo.nodeValue = nodo.nodeValue.replace(k, d[k]);
+      var tr = d[k] || en[k];
+      if (!k || !tr) return;
+      nodo.nodeValue = nodo.nodeValue.replace(k, tr);
     });
     /* atributos visibles: placeholders, títulos y etiquetas */
     [].slice.call(raiz.querySelectorAll('[placeholder],[title],[aria-label]')).forEach(function (el) {
@@ -3373,7 +3390,8 @@ window.addEventListener("error", function (ev) {
     var cuerpo = tab === 'inicio' ? appInicio(D) : tab === 'actas' ? appActas(D) : tab === 'informe' ? appInforme(D) : appPerfil(D);
     var nombre = (D.me && D.me.nombre) || 'Walberry';
     var ini = String(nombre).split(' ').filter(Boolean).map(function (p) { return p[0]; }).join('').slice(0, 2).toUpperCase();
-    var hoy = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    var locales = { es: 'es-ES', en: 'en-GB', ar: 'ar', zh: 'zh-CN' };
+    var hoy = new Date().toLocaleDateString(locales[(typeof S !== 'undefined' && S.lang) || 'en'] || 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
     return '<div class="appx">' +
       '<div class="appx-cab"><span class="av">' + esc(ini) + '</span><div><h1>' + esc(nombre.split(' ')[0]) + '</h1><div class="m">' + esc(hoy) + '</div></div>' +
       '<div class="der"><a class="ico" href="#" data-act="app-chat" aria-label="Asistente">✉</a>' +
@@ -3749,14 +3767,15 @@ window.addEventListener("error", function (ev) {
     var d = X.datos, b = d.brain || {}, gente = d.personas || [], trabajos = d.trabajos || [];
     var hora = new Date(d.actualizado || Date.now()).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
+    var en = (typeof S !== "undefined" && S.lang === "en");
     var personas = gente.map(function (p) {
       return '<div class="red-persona' + (p.activo ? " viva" : "") + '" data-id="' + p.id + '">' +
         '<div class="rp-cab"><span class="punto' + (p.activo ? " on" : "") + '"></span><b>' + esc(p.nombre) + "</b>" +
         '<span class="rp-hace">' + esc(p.hace) + "</span></div>" +
         '<div class="rp-sub">' + esc(p.sociedad) + " · " + esc(p.rol) + "</div>" +
-        (p.accion ? '<div class="rp-accion">' + esc(p.accion) + "</div>" : '<div class="rp-accion vacia">Sin actividad propia</div>') +
-        (!p.accion && p.sociedadDatos ? '<div class="rp-accion" style="color:var(--mute)">Su sociedad: ' +
-          p.sociedadDatos.actas + ' actas · ' + p.sociedadDatos.tareas + ' tareas · ' + p.sociedadDatos.docs + ' docs</div>' : '') +
+        (p.accion ? '<div class="rp-accion">' + esc(tradAccion(p.accion)) + "</div>" : '<div class="rp-accion vacia">' + (en ? "No activity yet" : "Sin actividad propia") + "</div>") +
+        (!p.accion && p.sociedadDatos ? '<div class="rp-accion" style="color:var(--mute)">' + (en ? "Their company: " : "Su sociedad: ") +
+          p.sociedadDatos.actas + (en ? " minutes · " : " actas · ") + p.sociedadDatos.tareas + (en ? " tasks · " : " tareas · ") + p.sociedadDatos.docs + " docs</div>" : '') +
         '<div class="rp-datos">' +
         '<span title="Tareas abiertas">' + p.tareasAbiertas + " tareas</span>" +
         '<span title="Actas">' + p.actas + " actas</span>" +
@@ -3782,12 +3801,12 @@ window.addEventListener("error", function (ev) {
       '<div class="red-col"><div class="red-tit">Personas</div>' + (personas || '<div class="empty">Sin personas.</div>') + "</div>" +
       '<div class="red-cen"><div class="red-tit">Brain del grupo</div>' +
       '<div class="red-brain" id="redBrain"><b>Brain</b><span>modelo del grupo</span>' +
-      '<div class="rb-num">' + (b.activas || 0) + " activos<small>de " + (b.personas || 0) + "</small></div>" +
-      '<ul><li><b>' + (b.mensajes || 0) + "</b> consultas al modelo</li>" +
-      "<li><b>" + (b.actas || 0) + "</b> actas · " + (b.minutos || 0) + " min de audio</li>" +
-      "<li><b>" + (b.documentos || 0) + "</b> documentos · " + (b.imagenes || 0) + " facturas</li>" +
-      "<li><b>" + (b.tareasAbiertas || 0) + "</b> tareas abiertas</li>" +
-      "<li><b>" + (b.msMedio || 0) + "</b> ms de respuesta media</li></ul></div></div>" +
+      '<div class="rb-num">' + (b.activas || 0) + (en ? " active" : " activos") + "<small>" + (en ? "of " : "de ") + (b.personas || 0) + "</small></div>" +
+      '<ul><li><b>' + (b.mensajes || 0) + (en ? "</b> model queries</li>" : "</b> consultas al modelo</li>") +
+      "<li><b>" + (b.actas || 0) + (en ? "</b> minutes · " : "</b> actas · ") + (b.minutos || 0) + (en ? " min of audio</li>" : " min de audio</li>") +
+      "<li><b>" + (b.documentos || 0) + (en ? "</b> documents · " : "</b> documentos · ") + (b.imagenes || 0) + (en ? " invoices</li>" : " facturas</li>") +
+      "<li><b>" + (b.tareasAbiertas || 0) + (en ? "</b> open tasks</li>" : "</b> tareas abiertas</li>") +
+      "<li><b>" + (b.msMedio || 0) + (en ? "</b> ms average response</li></ul></div></div>" : "</b> ms de respuesta media</li></ul></div></div>") +
       '<div class="red-col"><div class="red-tit">Trabajo en curso</div>' + (derecha || '<div class="empty">Nada en marcha.</div>') + "</div>" +
       "</div>" +
       (d.movimientos && d.movimientos.length ? '<div class="red-mov"><div class="red-tit">Últimos movimientos</div><div class="rm-lista">' +
@@ -3795,11 +3814,20 @@ window.addEventListener("error", function (ev) {
           return '<div class="rm-fila"><span class="punto on"></span><span class="rm-quien">' + esc(m.quien) + "</span>" +
             '<span class="rm-que">' + esc(m.que) + "</span><span class=\"rm-hace\">" + esc(m.hace) + "</span></div>";
         }).join("") + "</div></div>" : "") +
-      '<div class="red-pie">El trazo que corre son datos en tránsito · se actualiza cada 20 s · ' +
+      '<div class="red-pie">' + (en ? "The moving dashes are data in transit · refreshes every 20 s · " : "El trazo que corre son datos en tránsito · se actualiza cada 20 s · ") +
       (b.almacenamientoMB || 0) + " MB guardados</div></div>";
   }
 
   window.__dibujarRed = function () { dibujarRed(); };
+  function tradAccion(t) {
+    if (typeof S === "undefined" || S.lang !== "en") return t;
+    var m = { "Entró al panel": "Signed in", "Editó una ficha": "Edited a company file", "Subió un documento": "Uploaded a document",
+      "Conectó un data room": "Linked a data room", "Borró una imagen": "Deleted an image", "Cambió su nombre": "Changed their name",
+      "Actualizó una tarea": "Updated a task", "Cambió la contraseña": "Changed the password", "Registró un gasto": "Logged an expense" };
+    if (m[t]) return m[t];
+    return t.replace(/^Preguntó al asistente: «(.+)»$/, 'Asked the assistant: “$1”');
+  }
+
   function dibujarRed() {
     var wrap = document.getElementById("redWrap"), svg = document.getElementById("redSvg"), brain = document.getElementById("redBrain");
     if (!wrap || !svg || !brain) return;
@@ -3889,31 +3917,37 @@ window.addEventListener("error", function (ev) {
       return true;
     });
 
-    var chips = [["todas", "Todas", cat.length], ["activas", "Activas", activas], ["apagadas", "Sin activar", cat.length - activas]]
+    var chips = (en ? [["todas", "All", cat.length], ["activas", "On", activas], ["apagadas", "Off", cat.length - activas]]
+      : [["todas", "Todas", cat.length], ["activas", "Activas", activas], ["apagadas", "Sin activar", cat.length - activas]])
       .map(function (f) {
         return '<button class="pastilla' + (filtro === f[0] ? " on" : "") + '" data-act="herr-filtro" data-f="' + f[0] + '">' + f[1] + " <span>" + f[2] + "</span></button>";
       }).join("");
 
+    var en = (typeof S !== "undefined" && S.lang === "en");
     var tarjetas = vista.map(function (h) {
       var uso = (T.datos.uso || {})[h.id] || { n: 0, ms: 0 };
+      var nH = en ? (h.nombre_en || h.nombre) : h.nombre;
+      var cH = en ? (h.categoria_en || h.categoria) : h.categoria;
+      var dH = en ? (h.descripcion_en || h.descripcion) : h.descripcion;
       return '<article class="hf' + (h.activa ? " on" : "") + '">' +
         '<div class="hf-cab"><span class="hf-ico">' + (h.modelo ? "◆" : "▣") + "</span>" +
-        '<div class="hf-tit"><b>' + esc(h.nombre) + "</b><span>" + esc(h.categoria) + (h.modelo ? " · consume modelo" : "") + "</span></div>" +
+        '<div class="hf-tit"><b>' + esc(nH) + "</b><span>" + esc(cH) + (h.modelo ? (en ? " · uses the model" : " · consume modelo") : "") + "</span></div>" +
         '<label class="interruptor" title="' + (h.activa ? "Desactivar" : "Activar") + '"><input type="checkbox"' + (h.activa ? " checked" : "") +
         ' data-act="herr-toggle" data-id="' + h.id + '"><span></span></label></div>' +
-        '<p class="hf-desc">' + esc(h.descripcion) + "</p>" +
+        '<p class="hf-desc">' + esc(dH) + "</p>" +
         '<div class="hf-meta"><span>' + uso.n + " usos</span>" + (uso.n ? "<span>·</span><span>" + uso.ms + " ms medio</span>" : "") +
         '<span class="hf-chip' + (h.activa ? " si" : "") + '">' + (h.activa ? "activa" : "apagada") + "</span></div>" +
         '<div class="hf-acc">' +
-        '<button class="btn btn-sm btn-p" data-act="herr-abrir" data-id="' + h.id + '"' + (h.activa ? "" : " disabled") + ">Probar</button>" +
-        (T.datos.puedeGestionar ? '<button class="btn btn-sm" data-act="herr-asignar" data-id="' + h.id + '">Asignar</button>' : "") +
+        '<button class="btn btn-sm btn-p" data-act="herr-abrir" data-id="' + h.id + '"' + (h.activa ? "" : " disabled") + ">" + (en ? "Try" : "Probar") + "</button>" +
+        (T.datos.puedeGestionar ? '<button class="btn btn-sm" data-act="herr-asignar" data-id="' + h.id + '">' + (en ? "Assign" : "Asignar") + "</button>" : "") +
         "</div></article>";
     }).join("");
 
     return '<div class="herr-top"><div><h1 style="font-size:20px;margin:0">Herramientas</h1>' +
       '<div class="m" style="font-size:12.5px;color:var(--mute);margin-top:3px">Skills que cada persona tiene activadas en su cuenta. Se ejecutan con sus datos.</div></div>' +
       '<div class="herr-busca">' + ico("search", 15) + '<input id="herrBusca" value="' + esc(T.q || "") + '" placeholder="Buscar herramienta"></div></div>' +
-      '<div class="herr-bar">' + chips + '<span class="m" style="margin-left:auto;font-size:11.5px;color:var(--tenue)">' + activas + " de " + cat.length + " activas en tu cuenta</span></div>" +
+      '<div class="herr-bar">' + chips + '<span class="m" style="margin-left:auto;font-size:11.5px;color:var(--tenue)">' +
+        (en ? activas + " of " + cat.length + " enabled on your account" : activas + " de " + cat.length + " activas en tu cuenta") + "</span></div>" +
       (vista.length ? '<div class="herr-grid">' + tarjetas + "</div>" : '<div class="empty" style="padding:36px;text-align:center">Ninguna herramienta coincide.</div>') +
       modalHerramienta();
   }
@@ -4263,6 +4297,7 @@ window.addEventListener("error", function (ev) {
   ["click","change","input","keyup"].forEach(function(ev){ document.addEventListener(ev, __programar, true); });
   window.__guardarPanel = __guardar;
 
+  if (["es", "en", "ar", "zh"].indexOf(S.lang) < 0) S.lang = "en";
   S.pend = []; S.errAdj = "";
   S.perfil = null; S.onb = null; S.conn = null; S.menu = false; window.__menu = null;
   CHATS.forEach(function (c) { if (!S.mensajes[c.id] || !S.mensajes[c.id].length) S.mensajes[c.id] = c.msgs.slice(); });
