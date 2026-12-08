@@ -1495,9 +1495,9 @@ window.addEventListener("error", function (ev) {
     direccion: { nom: "Dirección", corto: "Dirección",
       mods: ["main", "chat", "asistente", "grabaciones", "datainfo", "trabajos", "tareas", "informe"] },
     colaborador: { nom: "Colaborador", corto: "Colaborador",
-      mods: ["main", "chat", "asistente", "trabajos", "tareas"] },
+      mods: ["main", "chat", "asistente", "trabajos", "tareas", "grabaciones"] },
     auditor: { nom: "Auditor", corto: "Auditor",
-      mods: ["main", "trabajos", "datainfo", "finanzas", "conexiones", "tareas"] }
+      mods: ["main", "trabajos", "datainfo", "finanzas", "conexiones", "tareas", "informe"] }
   };
 
   var MODULOS = [["main", "Hoy"], ["chat", "Chat"], ["usuarios", "Usuarios"], ["asistente", "Asistente"],
@@ -2895,8 +2895,16 @@ window.addEventListener("error", function (ev) {
     return D;
   }
 
+  function appRol() { return window.__rolActual || (typeof S !== 'undefined' && S.rol) || 'colaborador'; }
+  function appPuede(seccion) {
+    var mods = (ROLES[appRol()] || ROLES.colaborador).mods;
+    return mods.indexOf(seccion) >= 0;
+  }
+  function appGraba() { return ['holding', 'owner', 'direccion', 'colaborador'].indexOf(appRol()) >= 0; }
+
   function vApp() {
     var D = datosApp();
+    if (!appPuede(S.appTab === 'actas' ? 'grabaciones' : S.appTab === 'informe' ? 'informe' : 'main')) S.appTab = 'inicio';
     if (!window.__appTab) window.__appTab = 'inicio';
     var tab = window.__appTab;
     var cuerpo = tab === 'inicio' ? appInicio(D) : tab === 'actas' ? appActas(D) : tab === 'informe' ? appInforme(D) : appPerfil(D);
@@ -2939,14 +2947,25 @@ window.addEventListener("error", function (ev) {
         '<div class="t"><b>' + esc(x.titulo) + '</b><span>' + esc(x.vence) + '</span></div></div>';
     }).join('');
 
+    if (!appPuede('grabaciones')) {
+      return '<div class="appx-hero"><div class="k">Este mes</div><div class="n">' + esc(gasto) + '</div>' +
+        '<div class="s">' + abiertas.length + ' ' + W.tareas + ' ' + W.abiertas + '</div>' +
+        '<div class="pie"><div>Recordatorios<b>' + recs.length + '</b></div><div>' + W.actas.charAt(0).toUpperCase() + W.actas.slice(1) + '<b>' + actas.length + '</b></div></div></div>' +
+        '<div class="appx-acciones">' +
+        '<button data-act="app-tareas"><i>✓</i>Tareas</button>' +
+        (appPuede('chat') ? '<button data-act="app-chat"><i>✉</i>Asistente</button>' : '') +
+        (appPuede('finanzas') ? '<button data-act="app-informe"><i>↗</i>Informe</button>' : '') + '</div>' +
+        '<div class="appx-titulo"><b>Lo que vence</b></div><div class="appx-lista">' +
+        (vencen || '<div class="appx-vacio">Nada pendiente.</div>') + '</div>';
+    }
     return '<div class="appx-hero"><div class="k">Este mes</div><div class="n">' + delMes + ' ' + W.actas + '</div>' +
       '<div class="s">' + abiertas.length + ' ' + W.tareas + ' ' + W.abiertas + '</div>' +
       '<div class="pie"><div>Gasto<b>' + esc(gasto) + '</b></div><div>Recordatorios<b>' + recs.length + '</b></div><div>' + W.actas.charAt(0).toUpperCase() + W.actas.slice(1) + '<b>' + actas.length + '</b></div></div></div>' +
       '<div class="appx-acciones">' +
-      '<button data-act="grabar"><i style="background:#7B2D3A;color:#fff;border-color:#7B2D3A">●</i>Grabar</button>' +
+      (appGraba() ? '<button data-act="grabar"><i style="background:#7B2D3A;color:#fff;border-color:#7B2D3A">●</i>Grabar</button>' : '') +
       '<button data-act="app-tareas"><i>✓</i>Tareas</button>' +
-      '<button data-act="app-chat"><i>✉</i>Asistente</button>' +
-      '<button data-act="app-informe"><i>↗</i>Informe</button></div>' +
+      (appPuede('chat') ? '<button data-act="app-chat"><i>✉</i>Asistente</button>' : '') +
+      (appPuede('informe') ? '<button data-act="app-informe"><i>↗</i>Informe</button>' : '') + '</div>' +
       '<div class="appx-titulo"><b>Últimas actas</b><a href="#" data-act="app-actas">Ver todas</a></div>' +
       '<div class="appx-lista">' + (recientes || '<div class="appx-vacio">Aún no hay actas. Pulsa Grabar.</div>') + '</div>' +
       (vencen ? '<div class="appx-titulo"><b>Lo que vence</b></div><div class="appx-lista">' + vencen + '</div>' : '');
@@ -3006,9 +3025,11 @@ window.addEventListener("error", function (ev) {
     var b = function (id, ico, txt) {
       return '<button class="' + (tab === id ? 'on' : '') + '" data-act="app-tab" data-t="' + id + '"><i>' + ico + '</i>' + txt + '</button>';
     };
-    return '<div class="appx-tabs">' + b('inicio', '⌂', 'Inicio') + b('actas', '≡', 'Actas') +
-      '<button class="appx-rec" data-act="grabar" aria-label="Grabar">●</button>' +
-      b('informe', '↗', 'Informe') + b('perfil', '☺', 'Perfil') + '</div>';
+    return '<div class="appx-tabs">' + b('inicio', '⌂', 'Inicio') +
+      (appPuede('grabaciones') ? b('actas', '≡', 'Actas') : '') +
+      (appGraba() ? '<button class="appx-rec" data-act="grabar" aria-label="Grabar">●</button>' : '') +
+      (appPuede('informe') ? b('informe', '↗', 'Informe') : '') +
+      b('perfil', '☺', 'Perfil') + '</div>';
   }
 
   function hojaActa(id) {
@@ -3600,6 +3621,10 @@ window.addEventListener("error", function (ev) {
     var mapa = { actas: 'grabaciones', tareas: 'tareas', chat: 'chat', hoy: 'main', informe: 'informe', auditoria: 'auditoria', equipo: 'usuarios' };
     var q = new URLSearchParams(location.search);
     var comoApp = q.get('app') === '1' || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    var rolPrev = q.get('rol');
+    if (rolPrev && ROLES[rolPrev] && (S.rol === 'holding' || (window.__SEED && window.__SEED.__yo && window.__SEED.__yo.rol === 'admin'))) {
+      S.rol = rolPrev;
+    }
     var destino = mapa[q.get('sec') || ''] || mapa[h] || null;
     var aplicar = function () { if (destino && S.sec !== destino) { S.sec = destino; render(); } };
     if (destino) { setTimeout(aplicar, 200); setTimeout(aplicar, 800); setTimeout(aplicar, 1600); }
