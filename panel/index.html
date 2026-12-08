@@ -3410,6 +3410,7 @@ window.addEventListener("error", function (ev) {
     if (e.target.id === "rango") render();
     if (e.target.id === "lang") { S.lang = e.target.value; render(); return; }
     if (e.target.id === "rol") {
+      window.__rolManual = true;
       S.rol = e.target.value;
       if (ROLES[S.rol].mods.indexOf(S.sec) < 0) S.sec = ROLES[S.rol].mods[0];
       render(); return;
@@ -4001,7 +4002,7 @@ window.addEventListener("error", function (ev) {
 
         var ponerRol = function () {
           var s2 = document.getElementById('rol');
-          if (s2 && s2.value !== rol) { s2.value = rol; s2.dispatchEvent(new Event('change', { bubbles: true })); }
+          if (s2 && !window.__rolManual && s2.value !== rol) { s2.value = rol; s2.dispatchEvent(new Event('change', { bubbles: true })); }
           var caja = document.querySelector('.rol-sel');
           if (caja) {
             if (rol !== 'holding') { caja.style.display = 'none'; }
