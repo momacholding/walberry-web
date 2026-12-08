@@ -4352,7 +4352,7 @@ window.addEventListener("error", function (ev) {
           '<div class="vivo"><i></i><span>' + (S.lang === "en" ? "Recording" : "Grabando") + '</span></div>' +
           '<div class="pista">' + (S.lang === "en" ? "Tap the logo to return" : "Toca el logo para volver") + "</div></div>";
       }
-      return '<div class="appx" style="padding:0">' + vRecord() + "</div>";
+      return '<div class="appx" style="padding:0 0 calc(80px + env(safe-area-inset-bottom,0px))">' + vRecord() + "</div>" + appTabs("");
     }
     if (secApp) {
       var en2 = S.lang === "en";
@@ -6120,6 +6120,7 @@ window.addEventListener("error", function (ev) {
     if (act === "rec-pausa") { e.preventDefault(); if (window.aviso) window.aviso(S.lang === "en" ? "Pause is not available in this build." : "La pausa no está en esta versión."); return; }
     if (act === "app-tab") {
       e.preventDefault();
+      if (window.__recRec) { if (window.aviso) window.aviso(S.lang === "en" ? "Stop the recording first." : "Detén la grabación primero."); return; }
       var t = el.dataset.t;
       if (t === "asistente") { S.sec = "chat"; window.__appChat = true; window.__appTab = "asistente"; render(); return; }
       S.sec = "main"; window.__appChat = false;
