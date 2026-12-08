@@ -20,7 +20,17 @@
   if(!t) return;
   var api=(location.hostname==='localhost'||location.hostname==='127.0.0.1')?'http://localhost:8787':'https://api.walberryholdings.com';
   window.__API=api;
-  document.write('<scr'+'ipt src="'+api+'/api/panel/estado.js?token='+encodeURIComponent(t)+'"><\/scr'+'ipt>');
+  var ticket='';
+  try{
+    var x=new XMLHttpRequest();
+    x.open('POST', api+'/api/panel/ticket', false);
+    x.setRequestHeader('Authorization','Bearer '+t);
+    x.setRequestHeader('Content-Type','application/json');
+    x.send('{}');
+    if(x.status===200){ ticket=(JSON.parse(x.responseText)||{}).ticket||''; }
+  }catch(e){}
+  var q = ticket ? ('?ticket='+encodeURIComponent(ticket)) : ('?token='+encodeURIComponent(t));
+  document.write('<scr'+'ipt src="'+api+'/api/panel/estado.js'+q+'"><\/scr'+'ipt>');
 })();
 </script>
 <script>
@@ -1417,23 +1427,23 @@ window.addEventListener("error", function (ev) {
   /* roles aprobados: 5 + la vista del holding */
   var ROLES = {
     holding: { nom: "CEO del grupo", corto: "Holding",
-      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas"] },
+      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas", "tareas", "auditoria"] },
     owner: { nom: "CEO de empresa", corto: "CEO empresa",
-      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "herramientas", "modelo"] },
+      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "herramientas", "modelo", "tareas"] },
     finanzas: { nom: "Finanzas", corto: "Finanzas",
-      mods: ["main", "chat", "asistente", "datainfo", "trabajos", "finanzas"] },
+      mods: ["main", "chat", "asistente", "datainfo", "trabajos", "finanzas", "tareas"] },
     direccion: { nom: "Dirección", corto: "Dirección",
-      mods: ["main", "chat", "asistente", "grabaciones", "datainfo", "trabajos"] },
+      mods: ["main", "chat", "asistente", "grabaciones", "datainfo", "trabajos", "tareas"] },
     colaborador: { nom: "Colaborador", corto: "Colaborador",
-      mods: ["main", "chat", "asistente", "trabajos"] },
+      mods: ["main", "chat", "asistente", "trabajos", "tareas"] },
     auditor: { nom: "Auditor", corto: "Auditor",
-      mods: ["main", "trabajos", "datainfo", "finanzas", "conexiones"] }
+      mods: ["main", "trabajos", "datainfo", "finanzas", "conexiones", "tareas"] }
   };
 
   var MODULOS = [["main", "Hoy"], ["chat", "Chat"], ["usuarios", "Usuarios"], ["asistente", "Asistente"],
     ["grabaciones", "Actas"], ["datainfo", "Data info"], ["trabajos", "Trabajos"],
     ["finanzas", "Finanzas"], ["conexiones", "Conexiones"], ["herramientas", "Herramientas"],
-    ["modelo", "Modelo"], ["vistas", "Vistas por rol"]];
+    ["modelo", "Modelo"], ["vistas", "Vistas por rol"], ["tareas", "Tareas"], ["auditoria", "Auditoría"]];
 
   var COMPILADO = "6 dic 2026 · 07:45";
 
@@ -1725,7 +1735,7 @@ window.addEventListener("error", function (ev) {
       datainfo: ["datainfo", "Data info", "data", 0], trabajos: ["trabajos", "Trabajos", "check", 0],
       finanzas: ["finanzas", "Finanzas", "wallet", 0], conexiones: ["conexiones", "Conexiones", "net", 0],
       herramientas: ["herramientas", "Herramientas", "tools", 0], modelo: ["modelo", "Modelo", "layers", 0],
-      vistas: ["vistas", "Vistas por rol", "users", 0] };
+      vistas: ["vistas", "Vistas por rol", "users", 0], tareas: ["tareas", "Tareas", "check", 0], auditoria: ["auditoria", "Auditoría", "layers", 0] };
     var permitidos = ROLES[S.rol].mods;
     var orden = MODULOS.map(function (m) { return m[0]; });
     var porOrden = function (a, b) { return orden.indexOf(a) - orden.indexOf(b); };
@@ -1776,6 +1786,8 @@ window.addEventListener("error", function (ev) {
     asistente: ["Asistente", "Lo de hoy, la semana y el mes"],
     grabaciones: ["Actas", "Tus reuniones numeradas, con acuerdos y propuestas"],
     vistas: ["Vistas por rol", "Qué ve cada persona al entrar"],
+    tareas: ["Tareas", "Lo que aprobaste en las actas, y lo que queda hecho"],
+    auditoria: ["Auditoría", "Quién hizo qué, cuándo y desde dónde"],
     datainfo: ["Data info", "Documentos, equipo y enlaces por empresa"],
     trabajos: ["Trabajos", "Qué está en marcha y qué falta para cerrarlo"],
     finanzas: ["Finanzas", "Ventas, equilibrio y tesorería"],
@@ -2208,6 +2220,97 @@ window.addEventListener("error", function (ev) {
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (l) { V.users = Array.isArray(l) ? l : []; V.cargando = false; render(); })
       .catch(function () { V.users = []; V.cargando = false; render(); });
+  }
+
+  /* ------------------------------------------------------------------ tareas */
+  function vTareas() {
+    var T = window.__TAREAS || (window.__TAREAS = { datos: null, cargando: false, filtro: 'abiertas' });
+    if (!T.datos && !T.cargando) cargarTareas();
+    if (!T.datos) return '<div class="card"><div class="cuerpo"><b>Cargando tareas…</b></div></div>';
+    var d = T.datos, ab = d.abiertas || [], he = d.hechas || [], rec = (d.recordatorios || []).filter(function (r) { return r.estado !== 'hecho'; });
+    var item = function (t) {
+      return '<div class="accion" style="align-items:flex-start">' +
+        '<input type="checkbox" data-act="tarea-hecha" data-id="' + t.id + '" aria-label="Marcar hecha" style="margin-top:4px;width:16px;height:16px">' +
+        '<div class="crece"><b>' + esc(t.titulo) + '</b>' +
+        (t.detalle ? '<div class="m">' + esc(t.detalle) + '</div>' : '') +
+        '<div class="m">' + (t.fecha ? esc(t.fecha) : 'sin fecha') + (t.sociedad ? ' · ' + esc(t.sociedad) : '') +
+        ' · <span class="mono" style="font-size:10.5px">' + esc(t.origen || 'manual') + '</span></div></div></div>';
+    };
+    var hecho = function (t) {
+      return '<div class="fila" style="padding:7px 0;opacity:.62"><span style="color:#1F4A3F">✓</span>' +
+        '<div class="crece"><b style="font-weight:500">' + esc(t.titulo) + '</b>' +
+        '<div class="m">' + (t.fecha ? esc(t.fecha) + ' · ' : '') + 'hecha</div></div>' +
+        '<button class="btn btn-sm" data-act="tarea-abrir" data-id="' + t.id + '">Reabrir</button></div>';
+    };
+    var recs = rec.map(function (r) {
+      return '<div class="accion"><div class="crece"><b>⏰ ' + esc(r.texto) + '</b><div class="m">' + (r.cuando ? esc(r.cuando) : 'sin fecha') +
+        (r.estado === 'avisado' ? ' · avisado' : '') + '</div></div>' +
+        '<button class="btn btn-sm" data-act="rec-hecho" data-id="' + r.id + '">Hecho</button></div>';
+    }).join('');
+
+    return '<div class="dos-col" style="display:grid;grid-template-columns:1fr 380px;gap:16px;align-items:start">' +
+      '<div class="card"><div class="cuerpo">' +
+      '<div style="display:flex;align-items:baseline;gap:10px"><h3 style="margin:0">Tareas abiertas</h3><span class="chip">' + ab.length + '</span></div>' +
+      '<p class="m" style="margin:6px 0 10px">Salen de las actas que apruebas. Marca la casilla y desaparecen de la lista.</p>' +
+      (ab.length ? ab.map(item).join('') : '<div class="empty">Nada pendiente. Buena señal.</div>') +
+      (he.length ? '<div class="bloque" style="margin-top:16px"><h3 style="font-size:13px">Hechas recientemente</h3>' + he.slice(0, 8).map(hecho).join('') + '</div>' : '') +
+      '</div></div>' +
+      '<div class="card"><div class="cuerpo"><h3 style="margin:0 0 8px">Recordatorios</h3>' +
+      (recs || '<div class="empty">Sin recordatorios pendientes.</div>') +
+      '<p class="m" style="margin-top:10px">Si vinculas Telegram, te aviso el día que toca.</p></div></div></div>';
+  }
+
+  function cargarTareas() {
+    var T = window.__TAREAS || (window.__TAREAS = { datos: null, cargando: false });
+    T.cargando = true;
+    var tk = null; try { tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {}
+    fetch((window.__API || '') + '/api/tareas', { headers: { 'Authorization': 'Bearer ' + tk } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { T.datos = d; T.cargando = false; render(); })
+      .catch(function () { T.datos = { abiertas: [], hechas: [], recordatorios: [] }; T.cargando = false; render(); });
+  }
+
+  function cambiarTarea(id, estado) {
+    var tk = null; try { tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {}
+    fetch((window.__API || '') + '/api/tareas/' + id + '/estado', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
+      body: JSON.stringify({ estado: estado }) })
+      .then(function () { window.__TAREAS = null; cargarTareas(); });
+  }
+
+  /* ------------------------------------------------------------------ auditoría */
+  function vAuditoria() {
+    var A = window.__AUDIT || (window.__AUDIT = { lista: null, cargando: false, q: '' });
+    if (!A.lista && !A.cargando) cargarAuditoria(A.q);
+    var filas = !A.lista ? '<div class="m">Cargando…</div>' : (A.lista.length ? A.lista.map(function (f) {
+      var cuando = String(f.creado || '').slice(0, 16).replace('T', ' ');
+      var color = /fallido|revocar/.test(f.accion) ? '#7B2D3A' : (/alta|acceso/.test(f.accion) ? '#1F4A3F' : '#112A46');
+      return '<tr><td class="mono" style="font-size:11.5px;white-space:nowrap">' + esc(cuando) + '</td>' +
+        '<td><b style="color:' + color + ';font-size:12px">' + esc(f.accion) + '</b></td>' +
+        '<td style="font-size:12.5px">' + esc(f.email || '—') + '</td>' +
+        '<td style="font-size:12.5px;color:#5C6B78">' + esc(f.detalle || '') + '</td>' +
+        '<td class="mono" style="font-size:11px;color:#8a8578">' + esc(f.ip || '') + '</td></tr>';
+    }).join('') : '<tr><td colspan="5"><div class="empty">Sin registros que coincidan.</div></td></tr>');
+    return '<div class="card"><div class="cuerpo">' +
+      '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
+      '<h3 style="margin:0">Registro de cambios</h3>' +
+      '<a class="btn btn-sm" href="' + (window.__API || '') + '/api/admin/auditoria.csv" style="margin-left:auto">Descargar CSV</a></div>' +
+      '<p class="m" style="margin:6px 0 10px">Accesos, altas, revocaciones, cambios de clave, de ámbito, gastos y tareas. Últimos 300.</p>' +
+      '<input id="busca-audit" placeholder="Buscar por acción, correo o detalle…" value="' + esc(A.q) + '" style="width:100%;max-width:420px;margin-bottom:10px">' +
+      '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse">' +
+      '<tr><th style="text-align:left;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8a8578">Cuándo</th>' +
+      '<th style="text-align:left">Acción</th><th style="text-align:left">Usuario</th><th style="text-align:left">Detalle</th><th style="text-align:left">IP</th></tr>' +
+      filas + '</table></div></div></div>';
+  }
+
+  function cargarAuditoria(q) {
+    var A = window.__AUDIT || (window.__AUDIT = { lista: null, cargando: false, q: '' });
+    A.q = q || ''; A.cargando = true;
+    var tk = null; try { tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {}
+    fetch((window.__API || '') + '/api/admin/auditoria?q=' + encodeURIComponent(A.q), { headers: { 'Authorization': 'Bearer ' + tk } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (l) { A.lista = Array.isArray(l) ? l : []; A.cargando = false; render(); })
+      .catch(function () { A.lista = []; A.cargando = false; render(); });
   }
 
   /* ------------------------------------------------------------------ data info */
@@ -3039,6 +3142,8 @@ window.addEventListener("error", function (ev) {
       if (S.sec === "herramientas") return vHerramientas();
       if (S.sec === "modelo") return vModelo();
       if (S.sec === "vistas") return vVistas();
+      if (S.sec === "tareas") return vTareas();
+      if (S.sec === "auditoria") return vAuditoria();
       return vChat();
     } catch (err) {
       if (window.console) window.console.error(err);
@@ -3354,6 +3459,15 @@ window.addEventListener("error", function (ev) {
     if (!el) return;
     var act = el.getAttribute("data-act");
     if (act === "grabar") { e.preventDefault(); return grabarReunion(); }
+    if (act === "tarea-hecha") { return cambiarTarea(el.dataset.id, "hecha"); }
+    if (act === "tarea-abrir") { e.preventDefault(); return cambiarTarea(el.dataset.id, "abierta"); }
+    if (act === "rec-hecho") {
+      e.preventDefault();
+      var tkR = null; try { tkR = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (err) {}
+      return fetch((window.__API || '') + '/api/recordatorios/' + el.dataset.id + '/hecho', { method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tkR }, body: '{}' })
+        .then(function () { window.__TAREAS = null; cargarTareas(); });
+    }
     if (act === "ver-acta") { e.preventDefault(); return abrirActa(el.dataset.id); }
     if (act === "acta-aceptar") { e.preventDefault(); return aceptarPropuestaActa(el.dataset.id); }
     if (act === "acta-md") {
@@ -3375,6 +3489,12 @@ window.addEventListener("error", function (ev) {
   document.addEventListener("input", function (e) {
     if (e.target.id === "comp") { S.borrador = e.target.value; return; }
     if (e.target.id === "busca-grab") { S.buscaGrab = e.target.value; render(); return; }
+    if (e.target.id === "busca-audit") {
+      var va = e.target.value; if (window.__AUDIT) window.__AUDIT.q = va;
+      clearTimeout(window.__auditT);
+      window.__auditT = setTimeout(function () { cargarAuditoria(va); var c2 = document.getElementById('busca-audit'); if (c2) { c2.focus(); try { c2.setSelectionRange(va.length, va.length); } catch (err) {} } }, 320);
+      return;
+    }
     if (e.target.id === "busca-acta") {
       var vq = e.target.value;
       if (window.__ACTAS) window.__ACTAS.q = vq;
