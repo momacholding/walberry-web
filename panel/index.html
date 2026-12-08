@@ -1085,6 +1085,42 @@ td.r,th.r{text-align:right}
 .hh-ms{color:var(--tenue);font-size:11px}
 .hh-fecha{color:var(--tenue);font-size:11px}
 
+
+/* ---------- herramientas: tarjetas ---------- */
+.herr-top{display:flex;align-items:flex-end;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.herr-busca{margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--borde);border-radius:11px;padding:0 11px;height:38px;min-width:240px}
+.herr-busca input{border:0;outline:0;font:inherit;font-size:12.5px;background:none;flex:1;min-width:0}
+.herr-bar{display:flex;align-items:center;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.pastilla{border:1px solid var(--borde);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;color:var(--mute);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.pastilla span{font-size:10.5px;background:var(--suave);border-radius:999px;padding:1px 6px;color:var(--tenue)}
+.pastilla.on{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.pastilla.on span{background:rgba(255,255,255,.18);color:#fff}
+.herr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.hf{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:15px 16px 13px;display:flex;flex-direction:column;gap:10px;transition:box-shadow .15s,border-color .15s}
+.hf:hover{box-shadow:0 10px 26px rgba(16,24,40,.07)}
+.hf.on{border-color:#cfe0d9}
+.hf-cab{display:flex;align-items:center;gap:11px}
+.hf-ico{width:38px;height:38px;border-radius:11px;background:var(--acento-sup);color:var(--acento);display:grid;place-items:center;font-size:15px;flex:none}
+.hf-tit{flex:1;min-width:0}
+.hf-tit b{display:block;font-size:13.5px;color:var(--tinta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hf-tit span{font-size:11px;color:var(--tenue)}
+.hf-desc{font-size:12.5px;color:var(--tinta2);line-height:1.5;margin:0;flex:1}
+.hf-meta{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--tenue);flex-wrap:wrap}
+.hf-chip{margin-left:auto;font-size:10.5px;padding:2px 8px;border-radius:999px;background:var(--suave);color:var(--tenue)}
+.hf-chip.si{background:var(--acento-sup);color:var(--acento)}
+.hf-acc{display:flex;gap:8px;border-top:1px solid var(--linea2);padding-top:10px}
+.hf-acc .btn{flex:1}
+.asig-lista{display:flex;flex-direction:column;gap:4px;max-height:52vh;overflow:auto}
+.asig-fila{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer}
+.asig-fila:hover{background:var(--suave)}
+.asig-txt{flex:1;min-width:0}
+.asig-txt b{display:block;font-size:13px}
+.asig-txt small{font-size:11px;color:var(--mute)}
+@media (max-width:640px){
+  .herr-grid{grid-template-columns:1fr}
+  .herr-busca{margin-left:0;width:100%}
+}
+
 /* ---------- quién trabaja con quién ---------- */
 .red-cab{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--linea2)}
 .red-cab b{font-size:14px}
@@ -3794,83 +3830,123 @@ window.addEventListener("error", function (ev) {
 
   /* --- herramientas (skills) --- */
   function cargarHerramientas() {
-    var T = window.__TOOLS || (window.__TOOLS = { datos: null, sel: null, res: null, ocupado: false });
+    var T = window.__TOOLS || (window.__TOOLS = { datos: null, sel: null, res: null });
     if (T.cargando) return;
     T.cargando = true;
     fetch((window.__API || "") + "/api/herramientas", { headers: { "Authorization": "Bearer " + tokenPanel() } })
       .then(function (r) { return r.ok ? r.json() : { error: "No se pudieron leer las herramientas." }; })
       .then(function (d) {
         T.datos = d; T.cargando = false;
-        if (!T.sel && d.catalogo && d.catalogo.length) T.sel = d.catalogo[0].id;
         if (S.sec === "herramientas") render();
       })
       .catch(function () { T.cargando = false; T.datos = { error: "Sin conexión." }; render(); });
   }
 
-  function herramientasCambiar(id, activa) {
-    var T = window.__TOOLS;
-    fetch((window.__API || "") + "/api/herramientas/" + id + "/estado", { method: "POST",
+  function herramientasCambiar(id, activa, usuario) {
+    var cuerpo = { activa: activa };
+    if (usuario) cuerpo.usuario_id = Number(usuario);
+    return fetch((window.__API || "") + "/api/herramientas/" + id + "/estado", { method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() },
-      body: JSON.stringify({ activa: activa }) })
+      body: JSON.stringify(cuerpo) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        if (!j.ok) { if (window.aviso) window.aviso(j.message || "No se pudo cambiar."); return; }
-        var h = T.datos.catalogo.filter(function (x) { return x.id === id; })[0];
-        if (h) h.activa = j.activa;
-        render();
-        if (window.aviso) window.aviso(h ? (h.nombre + (j.activa ? " activada." : " desactivada.")) : "Guardado.");
+        if (!j.ok) { if (window.aviso) window.aviso(j.message || "No se pudo cambiar."); return j; }
+        cargarHerramientas();
+        return j;
       });
   }
 
   function herramientaProbar(id, params) {
     var T = window.__TOOLS;
-    T.res = { cargando: true }; T.ocupado = true; render();
+    T.res = { cargando: true }; render();
     fetch((window.__API || "") + "/api/herramientas/" + id + "/probar", { method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() },
       body: JSON.stringify(params || {}) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (x) {
-        T.ocupado = false;
         T.res = { ok: x.ok, ms: x.j.ms, datos: x.j.resultado, error: x.j.resultado && x.j.resultado.error };
         cargarHerramientas(); render();
       })
-      .catch(function () { T.ocupado = false; T.res = { error: "No se pudo ejecutar." }; render(); });
+      .catch(function () { T.res = { error: "No se pudo ejecutar." }; render(); });
   }
 
   function vHerramientas() {
-    var T = window.__TOOLS || (window.__TOOLS = { datos: null, sel: null, res: null });
+    var T = window.__TOOLS || (window.__TOOLS = { datos: null, sel: null, res: null, filtro: "todas", q: "" });
     if (!T.datos && !T.cargando) cargarHerramientas();
     if (!T.datos) return '<div class="card"><div class="cuerpo" style="display:flex;gap:10px;align-items:center"><span class="girando"></span><b>Cargando herramientas…</b></div></div>';
     if (T.datos.error) return '<div class="card"><div class="cuerpo"><b>' + esc(T.datos.error) + '</b> <button class="btn btn-sm" data-act="herr-refrescar">Reintentar</button></div></div>';
 
     var cat = T.datos.catalogo || [];
-    if (!T.sel) T.sel = cat[0] && cat[0].id;
-    var sel = cat.filter(function (h) { return h.id === T.sel; })[0] || cat[0];
     var activas = cat.filter(function (h) { return h.activa; }).length;
+    var q = String(T.q || "").toLowerCase();
+    var filtro = T.filtro || "todas";
+    var vista = cat.filter(function (h) {
+      if (filtro === "activas" && !h.activa) return false;
+      if (filtro === "apagadas" && h.activa) return false;
+      if (q && (h.nombre + " " + h.categoria + " " + h.descripcion).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
 
-    var lista = cat.map(function (h) {
+    var chips = [["todas", "Todas", cat.length], ["activas", "Activas", activas], ["apagadas", "Sin activar", cat.length - activas]]
+      .map(function (f) {
+        return '<button class="pastilla' + (filtro === f[0] ? " on" : "") + '" data-act="herr-filtro" data-f="' + f[0] + '">' + f[1] + " <span>" + f[2] + "</span></button>";
+      }).join("");
+
+    var tarjetas = vista.map(function (h) {
       var uso = (T.datos.uso || {})[h.id] || { n: 0, ms: 0 };
-      return '<button class="herr-item' + (h.id === sel.id ? " on" : "") + '" data-act="herr-sel" data-id="' + h.id + '">' +
-        '<span class="hi-ico">' + (h.modelo ? "◆" : h.categoria.charAt(0)) + "</span>" +
-        '<span class="hi-txt"><b>' + esc(h.nombre) + "</b><small>" + esc(h.categoria) +
-        (h.modelo ? ' · usa el modelo' : "") + " · " + uso.n + " usos</small></span>" +
-        '<span class="hi-estado' + (h.activa ? " on" : "") + '"></span></button>';
+      return '<article class="hf' + (h.activa ? " on" : "") + '">' +
+        '<div class="hf-cab"><span class="hf-ico">' + (h.modelo ? "◆" : "▣") + "</span>" +
+        '<div class="hf-tit"><b>' + esc(h.nombre) + "</b><span>" + esc(h.categoria) + (h.modelo ? " · consume modelo" : "") + "</span></div>" +
+        '<label class="interruptor" title="' + (h.activa ? "Desactivar" : "Activar") + '"><input type="checkbox"' + (h.activa ? " checked" : "") +
+        ' data-act="herr-toggle" data-id="' + h.id + '"><span></span></label></div>' +
+        '<p class="hf-desc">' + esc(h.descripcion) + "</p>" +
+        '<div class="hf-meta"><span>' + uso.n + " usos</span>" + (uso.n ? "<span>·</span><span>" + uso.ms + " ms medio</span>" : "") +
+        '<span class="hf-chip' + (h.activa ? " si" : "") + '">' + (h.activa ? "activa" : "apagada") + "</span></div>" +
+        '<div class="hf-acc">' +
+        '<button class="btn btn-sm btn-p" data-act="herr-abrir" data-id="' + h.id + '"' + (h.activa ? "" : " disabled") + ">Probar</button>" +
+        (T.datos.puedeGestionar ? '<button class="btn btn-sm" data-act="herr-asignar" data-id="' + h.id + '">Asignar</button>' : "") +
+        "</div></article>";
     }).join("");
 
-    var aviso = sel.activa ? "" : '<div class="aviso av" style="margin-bottom:12px"><b>Desactivada en tu cuenta.</b> ' +
-      (sel.auto ? "Puedes activarla tú mismo." : "La habilita tu responsable desde aquí abajo.") + "</div>";
+    return '<div class="herr-top"><div><h1 style="font-size:20px;margin:0">Herramientas</h1>' +
+      '<div class="m" style="font-size:12.5px;color:var(--mute);margin-top:3px">Skills que cada persona tiene activadas en su cuenta. Se ejecutan con sus datos.</div></div>' +
+      '<div class="herr-busca">' + ico("search", 15) + '<input id="herrBusca" value="' + esc(T.q || "") + '" placeholder="Buscar herramienta"></div></div>' +
+      '<div class="herr-bar">' + chips + '<span class="m" style="margin-left:auto;font-size:11.5px;color:var(--tenue)">' + activas + " de " + cat.length + " activas en tu cuenta</span></div>" +
+      (vista.length ? '<div class="herr-grid">' + tarjetas + "</div>" : '<div class="empty" style="padding:36px;text-align:center">Ninguna herramienta coincide.</div>') +
+      modalHerramienta();
+  }
+
+  function modalHerramienta() {
+    var T = window.__TOOLS, M = window.__herrModal;
+    if (!M) return "";
+    var h = (T.datos.catalogo || []).filter(function (x) { return x.id === M.id; })[0];
+    if (!h) return "";
+
+    if (M.tipo === "asignar") {
+      var gente = T.datos.personas || [];
+      return '<div class="capa" data-act="herr-cerrar"><div class="modal" data-act="herr-nada" role="dialog" aria-modal="true" aria-label="Asignar">' +
+        '<div class="m-cab"><div><h2>Asignar «' + esc(h.nombre) + '»</h2>' +
+        '<div class="m">Elige quién la tiene disponible. Se aplica al instante.</div></div>' +
+        '<button class="btn btn-sm" data-act="herr-cerrar" aria-label="Cerrar">✕</button></div>' +
+        '<div class="m-cuerpo"><div class="asig-lista">' + (gente.length ? gente.map(function (p) {
+          var on = (p.activas || []).indexOf(h.id) >= 0;
+          return '<label class="asig-fila"><span class="av">' + esc(String(p.nombre).split(" ").map(function (x) { return x[0]; }).join("").slice(0, 2)) + "</span>" +
+            '<span class="asig-txt"><b>' + esc(p.nombre) + '</b><small>' + esc(p.sociedad) + " · " + esc(p.rol) + "</small></span>" +
+            '<span class="interruptor"><input type="checkbox"' + (on ? " checked" : "") + ' data-act="herr-para" data-id="' + h.id + '" data-u="' + p.id + '"><span></span></span></label>';
+        }).join("") : '<div class="empty">Sin personas a tu cargo.</div>') + "</div></div>" +
+        '<div class="m-pie"><button class="btn" data-act="herr-cerrar">Listo</button></div></div></div>';
+    }
 
     var campos = "";
-    if (sel.id === "resumen_acta") {
+    if (h.id === "resumen_acta") {
       campos = '<label class="campo"><span>Acta</span><select id="h_acta">' + (window.__ACTAS_LISTA || []).map(function (a) {
-        return '<option value="' + a.id + '">' + esc(a.numero + " · " + String(a.titulo || "").slice(0, 50)) + "</option>"; }).join("") +
-        "</select></label>";
+        return '<option value="' + a.id + '">' + esc(a.numero + " · " + String(a.titulo || "").slice(0, 46)) + "</option>"; }).join("") + "</select></label>";
       if (!window.__ACTAS_LISTA) cargarListaActas();
-    } else if (sel.id === "buscar_documentos") {
+    } else if (h.id === "buscar_documentos") {
       campos = '<label class="campo"><span>Qué buscar</span><input id="h_q" placeholder="contrato, Nortia, anexo…"></label>';
-    } else if (sel.id === "gastos_categoria") {
+    } else if (h.id === "gastos_categoria") {
       campos = '<label class="campo"><span>Mes</span><input id="h_mes" type="month" value="' + new Date().toISOString().slice(0, 7) + '"></label>';
-    } else if (sel.id === "redactar_correo") {
+    } else if (h.id === "redactar_correo") {
       campos = '<div class="rej2"><label class="campo"><span>Para</span><input id="h_para" placeholder="Sr. Almeida (Nortia)"></label>' +
         '<label class="campo"><span>Asunto</span><input id="h_asunto" placeholder="Cierre del tramo puente"></label></div>' +
         '<label class="campo"><span>Puntos a cubrir</span><textarea id="h_puntos" rows="4" placeholder="Confirmar reunión del jueves a las 10:00…"></textarea></label>';
@@ -3880,43 +3956,17 @@ window.addEventListener("error", function (ev) {
     if (T.res) {
       if (T.res.cargando) res = '<div class="herr-res"><span class="girando"></span> Ejecutando…</div>';
       else if (T.res.error) res = '<div class="herr-res mal"><b>No se pudo ejecutar.</b> ' + esc(T.res.error) + "</div>";
-      else res = '<div class="herr-res"><div class="hr-cab">Resultado · ' + T.res.ms + ' ms</div>' + pintarResultado(sel, T.res.datos) + "</div>";
+      else res = '<div class="herr-res"><div class="hr-cab">Resultado · ' + T.res.ms + ' ms</div>' + pintarResultado(h, T.res.datos) + "</div>";
     }
 
-    var matriz = "";
-    if (T.datos.puedeGestionar && (T.datos.personas || []).length) {
-      matriz = '<div class="card" style="margin-top:14px"><header><b>Quién tiene qué</b><span class="chip">' + T.datos.personas.length + ' personas</span></header>' +
-        '<div style="overflow:auto"><table class="tabla-herr"><thead><tr><th>Persona</th>' +
-        cat.map(function (h) { return "<th>" + esc(h.nombre) + "</th>"; }).join("") + "</tr></thead><tbody>" +
-        T.datos.personas.map(function (p) {
-          return "<tr><td><b>" + esc(p.nombre) + "</b><div class=\"m\">" + esc(p.sociedad) + " · " + esc(p.rol) + "</div></td>" +
-            cat.map(function (h) {
-              var on = (p.activas || []).indexOf(h.id) >= 0;
-              return '<td><button class="chk-herr' + (on ? " on" : "") + '" data-act="herr-para" data-id="' + h.id + '" data-u="' + p.id + '" aria-pressed="' + on + '">' + (on ? "✓" : "") + "</button></td>";
-            }).join("") + "</tr>";
-        }).join("") + "</tbody></table></div></div>";
-    }
-
-    var ultimos = (T.datos.ultimos || []).filter(function (x) { return x.herramienta === sel.id; }).slice(0, 5);
-    var hist = ultimos.length ? '<div class="herr-hist"><div class="red-tit">Últimas ejecuciones</div>' + ultimos.map(function (x) {
-      return '<div class="hh-fila"><span class="punto' + (x.ok ? " on" : "") + '"></span><span>' + esc(x.detalle || "") + "</span>" +
-        '<span class="hh-ms">' + x.ms + ' ms</span><span class="hh-fecha">' + esc(String(x.creado).slice(11, 16)) + "</span></div>";
-    }).join("") + "</div>" : "";
-
-    return '<div class="dos-panes herr"><div class="pane-lista"><div class="pane-cab"><h2>Herramientas</h2>' +
-      '<span class="cuenta num">' + activas + "/" + cat.length + "</span></div>" + lista + "</div>" +
-      '<div class="pila"><div class="card"><div class="cuerpo">' +
-      '<div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:6px"><div style="flex:1">' +
-      "<h2 style=\"font-size:16px;margin:0\">" + esc(sel.nombre) + "</h2>" +
-      '<div class="m" style="font-size:12px;color:var(--mute);margin-top:3px">' + esc(sel.categoria) +
-      (sel.modelo ? " · consume modelo" : " · no usa modelo") + " · " + sel.veces + " usos</div></div>" +
-      '<label class="interruptor"><input type="checkbox"' + (sel.activa ? " checked" : "") + ' data-act="herr-toggle" data-id="' + sel.id + '"><span></span></label></div>' +
-      '<p style="font-size:12.5px;color:var(--tinta2);line-height:1.55;margin:6px 0 14px">' + esc(sel.descripcion) + "</p>" +
-      aviso + campos +
-      '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-p" data-act="herr-run" data-id="' + sel.id + '"' + (sel.activa ? "" : " disabled") + ">" +
-      (T.ocupado ? "Ejecutando…" : "Probar") + "</button>" +
-      (sel.id === "exportar_tareas" ? "" : "") + '<span class="m" style="font-size:11.5px;color:var(--tenue);align-self:center">Se ejecuta con tus datos</span></div>' +
-      res + hist + "</div></div>" + matriz + "</div></div>";
+    return '<div class="capa" data-act="herr-cerrar"><div class="modal" data-act="herr-nada" role="dialog" aria-modal="true" aria-label="Probar">' +
+      '<div class="m-cab"><div><h2>' + esc(h.nombre) + '</h2><div class="m">' + esc(h.categoria) +
+      (h.modelo ? " · consume modelo" : "") + "</div></div>" +
+      '<button class="btn btn-sm" data-act="herr-cerrar" aria-label="Cerrar">✕</button></div>' +
+      '<div class="m-cuerpo"><p style="font-size:12.5px;color:var(--mute);margin:0 0 12px;line-height:1.5">' + esc(h.descripcion) + "</p>" +
+      campos + '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-p" data-act="herr-run" data-id="' + h.id + '">Ejecutar</button>' +
+      '<span class="m" style="align-self:center;font-size:11.5px;color:var(--tenue)">Con tus datos, no con los de otro</span></div>' + res + "</div>" +
+      '<div class="m-pie"><button class="btn" data-act="herr-cerrar">Cerrar</button></div></div></div>';
   }
 
   function cargarListaActas() {
@@ -3935,7 +3985,7 @@ window.addEventListener("error", function (ev) {
     if (sel.id === "buscar_documentos") {
       if (!d.resultados.length) return '<div class="m">Sin coincidencias.</div>';
       return d.resultados.map(function (r) {
-        return '<div class="hr-bloque"><b>' + esc(r.nombre) + '</b> <span class="chip">' + esc(r.origen) + "</span><p class=\"mono\" style=\"font-size:11.5px\">" + esc(r.fragmento) + "</p></div>";
+        return '<div class="hr-bloque"><b>' + esc(r.nombre) + '</b> <span class="chip">' + esc(r.origen) + '</span><p class="mono" style="font-size:11.5px">' + esc(r.fragmento) + "</p></div>";
       }).join("");
     }
     if (sel.id === "gastos_categoria") {
@@ -4444,7 +4494,11 @@ window.addEventListener("error", function (ev) {
       }
       window.__menu = null; render();
     },
-    "herr-sel": function (d) { window.__TOOLS.sel = d.id; window.__TOOLS.res = null; render(); },
+    "herr-abrir": function (d) { window.__herrModal = { tipo: "probar", id: d.id }; window.__TOOLS.res = null; render(); },
+    "herr-asignar": function (d) { window.__herrModal = { tipo: "asignar", id: d.id }; render(); },
+    "herr-nada": function (d, ev) { if (ev) { ev.stopPropagation(); } },
+    "herr-cerrar": function () { window.__herrModal = null; if (window.__TOOLS) window.__TOOLS.res = null; render(); },
+    "herr-filtro": function (d) { window.__TOOLS.filtro = d.f; render(); },
     "herr-refrescar": function () { window.__TOOLS.datos = null; cargarHerramientas(); },
     "herr-run": function (d) {
       var v = function (id) { var el = document.getElementById(id); return el ? el.value : ""; };
@@ -4455,26 +4509,14 @@ window.addEventListener("error", function (ev) {
       if (d.id === "redactar_correo") { p.para = v("h_para"); p.asunto = v("h_asunto"); p.puntos = v("h_puntos"); }
       herramientaProbar(d.id, p);
     },
-    "herr-para": function (d) {
-      var boton = document.querySelector('[data-act="herr-para"][data-id="' + d.id + '"][data-u="' + d.u + '"]');
-      var on = boton && boton.getAttribute("aria-pressed") === "true";
-      fetch((window.__API || "") + "/api/herramientas/" + d.id + "/estado", { method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() },
-        body: JSON.stringify({ activa: !on, usuario_id: Number(d.u) }) })
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
-          if (!j.ok) { if (window.aviso) window.aviso(j.message || "No se pudo cambiar."); return; }
-          cargarHerramientas();
-        });
-    },
     "herr-csv": function () {
-      var T = window.__TOOLS, d = T.res && T.res.datos; if (!d || !d.csv) return;
+      var d = window.__TOOLS.res && window.__TOOLS.res.datos; if (!d || !d.csv) return;
       var b = new Blob([d.csv], { type: "text/csv;charset=utf-8" });
       var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = d.nombre || "tareas.csv"; a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
     },
     "herr-copiar": function () {
-      var T = window.__TOOLS, d = T.res && T.res.datos; if (!d || !d.texto) return;
+      var d = window.__TOOLS.res && window.__TOOLS.res.datos; if (!d || !d.texto) return;
       try { navigator.clipboard.writeText(d.texto); if (window.aviso) window.aviso("Copiado."); } catch (e) {}
     },
     "red-refresh": function () { window.__RED.datos = null; cargarRed(); },
@@ -4928,6 +4970,15 @@ window.addEventListener("error", function (ev) {
   });
   document.addEventListener("input", function (e) {
     if (e.target.id === "comp") { S.borrador = e.target.value; return; }
+    if (e.target.id === "herrBusca") {
+      var vh = e.target.value; window.__TOOLS.q = vh;
+      clearTimeout(window.__herrQ);
+      window.__herrQ = setTimeout(function () {
+        render(); var c = document.getElementById("herrBusca");
+        if (c) { c.focus(); try { c.setSelectionRange(vh.length, vh.length); } catch (err) {} }
+      }, 240);
+      return;
+    }
     if (e.target.id === "busca-grab") { S.buscaGrab = e.target.value; render(); return; }
     if (e.target.id === "busca-audit") {
       var va = e.target.value; if (window.__AUDIT) window.__AUDIT.q = va;
@@ -4977,6 +5028,10 @@ window.addEventListener("error", function (ev) {
   document.addEventListener("change", function (e) {
     if (e.target.getAttribute && e.target.getAttribute("data-act") === "herr-toggle") {
       herramientasCambiar(e.target.getAttribute("data-id"), e.target.checked);
+      return;
+    }
+    if (e.target.getAttribute && e.target.getAttribute("data-act") === "herr-para") {
+      herramientasCambiar(e.target.getAttribute("data-id"), e.target.checked, e.target.getAttribute("data-u"));
       return;
     }
     if (e.target.id === "camara") {
@@ -5069,6 +5124,7 @@ window.addEventListener("error", function (ev) {
       var b = document.getElementById("buscador");
       if (b) { e.preventDefault(); b.focus(); return; }
     }
+    if (e.key === "Escape" && window.__herrModal) { window.__herrModal = null; render(); return; }
     if (e.key === "Escape" && window.__menu) { window.__menu = null; render(); return; }
     if (e.key === "Escape" && (S.onb || S.conn || S.perfil)) {
       S.onb = null; S.conn = null; S.perfil = null; render(); return;
