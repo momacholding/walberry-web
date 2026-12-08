@@ -1079,6 +1079,8 @@ td.r,th.r{text-align:right}
 .c-cab b{display:block;font-size:13.5px;line-height:1.25}
 .c-cab .m{display:block;font-size:11.5px;color:var(--mute)}
 .c-cab .mail{color:var(--tenue);font-size:11px}
+.c-edit{margin-left:auto;background:none;border:0;font:inherit;font-size:11.5px;color:var(--acento);cursor:pointer;padding:5px 7px;border-radius:7px}
+.c-edit:hover{background:var(--acento-sup)}
 .c-sec{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue);padding:12px 10px 5px;font-weight:600}
 .cuenta-panel a.opt{text-decoration:none}
 .c-pie{border-top:1px solid var(--linea2);margin-top:8px;padding:7px 0 2px;display:flex;flex-direction:column;gap:3px}
@@ -2016,9 +2018,16 @@ window.addEventListener("error", function (ev) {
       if (o.href) return '<a class="opt" href="' + o.href + '">' + etiqueta + "</a>";
       return '<button type="button" class="opt" data-act="' + o.act + '">' + etiqueta + "</button>";
     };
-    return '<div class="c-cab"><span class="av lg">' + esc(ini) + "</span><div><b>" + esc(nombre) + "</b>" +
-      '<span class="m">' + esc((y.rol || rol) + (y.sociedad ? " · " + y.sociedad : "")) + "</span>" +
-      (correo ? '<span class="m mail">' + esc(correo) + "</span>" : "") + "</div></div>" +
+    var cab = window.__editNombre
+      ? '<div class="c-cab"><span class="av lg">' + esc(ini) + '</span><div style="flex:1;min-width:0">' +
+        '<input id="nomYo" value="' + esc(nombre) + '" maxlength="60" aria-label="Tu nombre" style="width:100%;padding:7px 9px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px">' +
+        '<div style="display:flex;gap:6px;margin-top:7px"><button type="button" class="btn btn-p btn-sm" data-act="nom-guardar">Guardar</button>' +
+        '<button type="button" class="btn btn-sm" data-act="nom-cancelar">Cancelar</button></div></div></div>'
+      : '<div class="c-cab"><span class="av lg">' + esc(ini) + "</span><div><b>" + esc(nombre) + "</b>" +
+        '<span class="m">' + esc((y.rol || rol) + (y.sociedad ? " · " + y.sociedad : "")) + "</span>" +
+        (correo ? '<span class="m mail">' + esc(correo) + "</span>" : "") + "</div>" +
+        '<button type="button" class="c-edit" data-act="nom-editar">Cambiar</button></div>';
+    return cab +
       '<div class="c-sec">' + (y.rol === "admin" || rol === "holding" ? "Administración" : "Módulos") + "</div>" +
       [].concat((y.rol === "admin" || rol === "holding") ? [{ href: "admin.html", t: "Administración", sub: "Cuentas, roles y auditoría" }] : [], [
         { href: "equipo.html", t: "Mi equipo" },
@@ -4085,6 +4094,24 @@ window.addEventListener("error", function (ev) {
     "chat-nueva": function () {
       S.mensajes.asistente = [{ de: "bot", t: "Nueva conversación. ¿En qué te ayudo?", h: "ahora" }];
       S.borrador = ""; S.pend = []; render();
+    },
+    "nom-editar": function () { window.__editNombre = true; render(); var i = document.getElementById("nomYo"); if (i) { i.focus(); i.select(); } },
+    "nom-cancelar": function () { window.__editNombre = false; render(); },
+    "nom-guardar": function () {
+      var i = document.getElementById("nomYo"); if (!i) return;
+      var nombre = String(i.value || "").trim();
+      if (nombre.length < 2) { if (window.aviso) window.aviso("Escribe tu nombre (2 caracteres o más)."); return; }
+      fetch((window.__API || "") + "/api/mi-perfil", { method: "PATCH",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() },
+        body: JSON.stringify({ nombre: nombre }) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          if (!x.ok) { if (window.aviso) window.aviso(x.j.message || "No se pudo guardar."); return; }
+          if (window.__SEED && window.__SEED.__yo) window.__SEED.__yo.nombre = x.j.nombre;
+          window.__editNombre = false; render();
+          if (window.aviso) window.aviso("Nombre actualizado.");
+        })
+        .catch(function () { if (window.aviso) window.aviso("No se pudo guardar el nombre."); });
     },
     salir: function () {
       try { sessionStorage.removeItem("wb-token"); sessionStorage.removeItem("walberry-token"); sessionStorage.clear(); } catch (e) {}
