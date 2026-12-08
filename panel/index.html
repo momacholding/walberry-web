@@ -2119,16 +2119,33 @@ window.addEventListener("error", function (ev) {
           '<div class="m">' + esc(p.tipo) + (p.fecha ? ' · ' + esc(p.fecha) : '') + (p.responsable ? ' · ' + esc(p.responsable) : '') + '</div>' +
           (p.detalle ? '<div class="m">' + esc(p.detalle) + '</div>' : '') + '</div>' + et + '</div>';
       }).join('');
+      var editando = !!A.editando;
+      var linea = function (id, etiqueta, valor, alto) {
+        return '<div style="margin-bottom:10px"><label for="' + id + '" style="display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8a8578;margin-bottom:4px">' + etiqueta + '</label>' +
+          '<textarea id="' + id + '" rows="' + (alto || 3) + '" style="width:100%;font-size:13.5px;line-height:1.5">' + esc(valor || '') + '</textarea></div>';
+      };
+      var formulario = linea('ed-titulo', 'Título', d.titulo, 1) +
+        linea('ed-resumen', 'Resumen', ac.resumen, 3) +
+        linea('ed-acuerdos', 'Acuerdos (uno por línea)', (ac.acuerdos || []).map(function (x) { return x.tarea || x; }).join('\n'), 4) +
+        linea('ed-pasos', 'Próximos pasos (uno por línea)', (ac.proximos_pasos || []).map(function (x) { return x.tarea || x; }).join('\n'), 3) +
+        linea('ed-riesgos', 'Riesgos (uno por línea)', (ac.riesgos || []).map(function (x) { return x.texto || x; }).join('\n'), 3) +
+        linea('ed-texto', 'Transcripción', d.texto, 6) +
+        '<div style="display:flex;gap:8px"><button class="btn btn-p btn-sm" data-act="acta-guardar" data-id="' + d.id + '">Guardar cambios</button>' +
+        '<button class="btn btn-sm" data-act="acta-cancelar">Cancelar</button></div>' +
+        '<p class="m" style="margin-top:8px">Se guarda el original aparte: nada se pierde.</p>';
       det = '<div class="card"><div class="cuerpo">' +
-        '<div class="m" style="letter-spacing:.14em;text-transform:uppercase;font-size:10.5px">' + esc(d.numero) + '</div>' +
+        '<div class="m" style="letter-spacing:.14em;text-transform:uppercase;font-size:10.5px">' + esc(d.numero) +
+        (d.editada ? ' · <span style="color:#A8894F">editada</span>' : '') + '</div>' +
         '<h2 style="margin:4px 0 2px">' + esc(d.titulo || 'Reunión') + '</h2>' +
         '<div class="m">' + esc(String(d.creado || '').slice(0, 16).replace('T', ' ')) + ' · ' + Math.round((d.segundos || 0) / 60 * 10) / 10 + ' min' + (d.sociedad ? ' · ' + esc(d.sociedad) : '') + '</div>' +
-        (ac.resumen ? '<div class="bloque"><h3>Resumen</h3><p>' + esc(ac.resumen) + '</p></div>' : '') +
-        lista2('Acuerdos', ac.acuerdos) + lista2('Próximos pasos', ac.proximos_pasos) + lista2('Riesgos', ac.riesgos) +
+        (editando ? '<div class="bloque"><h3>Editar acta</h3>' + formulario + '</div>' :
+        ((ac.resumen ? '<div class="bloque"><h3>Resumen</h3><p>' + esc(ac.resumen) + '</p></div>' : '') +
+        lista2('Acuerdos', ac.acuerdos) + lista2('Próximos pasos', ac.proximos_pasos) + lista2('Riesgos', ac.riesgos))) +
         '<div class="bloque"><h3>Propuestas <span class="chip">' + (d.propuestas || []).length + '</span></h3>' +
         (props || '<p class="m">Esta acta no generó propuestas.</p>') + '</div>' +
         '<div class="bloque"><h3>Transcripción</h3><div class="m" style="max-height:220px;overflow:auto;line-height:1.6;white-space:pre-wrap">' + esc(d.texto || '') + '</div></div>' +
         '<div style="display:flex;gap:8px;margin-top:14px">' +
+        (!editando ? '<button class="btn btn-sm" data-act="acta-editar" data-id="' + d.id + '">Editar acta</button>' : '') +
         '<button class="btn btn-sm" data-act="acta-md" data-id="' + d.id + '">Descargar .md</button>' +
         '<button class="btn btn-sm" data-act="acta-chat" data-id="' + d.id + '">Llevar al chat</button></div>' +
         '</div></div>';
@@ -2305,6 +2322,7 @@ window.addEventListener("error", function (ev) {
 
   /* ------------------------------------------------------------------ auditoría */
   function vAuditoria() {
+    setTimeout(cargarRetencion, 0);
     var A = window.__AUDIT || (window.__AUDIT = { lista: null, cargando: false, q: '' });
     if (!A.lista && !A.cargando) cargarAuditoria(A.q);
     var filas = !A.lista ? '<div class="m">Cargando…</div>' : (A.lista.length ? A.lista.map(function (f) {
@@ -2325,7 +2343,24 @@ window.addEventListener("error", function (ev) {
       '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse">' +
       '<tr><th style="text-align:left;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8a8578">Cuándo</th>' +
       '<th style="text-align:left">Acción</th><th style="text-align:left">Usuario</th><th style="text-align:left">Detalle</th><th style="text-align:left">IP</th></tr>' +
-      filas + '</table></div></div></div>';
+      filas + '</table></div></div></div>' +
+      '<div class="card" style="margin-top:16px"><div class="cuerpo">' +
+      '<h3 style="margin:0 0 4px">Retención de documentos</h3>' +
+      '<p class="m" style="margin:0 0 10px" id="retTexto">Consultando…</p>' +
+      '<button class="btn btn-sm" data-act="purgar-docs">Purgar los caducados</button></div></div>';
+  }
+
+  function cargarRetencion() {
+    var caja = document.getElementById('retTexto');
+    if (!caja) return;
+    var tk = null; try { tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {}
+    fetch((window.__API || '') + '/api/admin/retencion', { headers: { 'Authorization': 'Bearer ' + tk } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) { caja.textContent = 'Solo administración.'; return; }
+        caja.textContent = d.documentos + ' documentos guardados · se borran a los ' + d.dias + ' días · caducados ahora: ' + d.caducados + '.';
+      })
+      .catch(function () { caja.textContent = 'No se pudo consultar.'; });
   }
 
   function cargarAuditoria(q) {
@@ -3485,6 +3520,13 @@ window.addEventListener("error", function (ev) {
     if (!el) return;
     var act = el.getAttribute("data-act");
     if (act === "grabar") { e.preventDefault(); return grabarReunion(); }
+    if (act === "purgar-docs") {
+      e.preventDefault();
+      var tkP = null; try { tkP = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (err2) {}
+      return fetch((window.__API || '') + '/api/admin/retencion', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tkP }, body: '{}' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (window.aviso) window.aviso('Documentos purgados: ' + d.borrados); cargarRetencion(); });
+    }
     if (act === "tarea-hecha") { return cambiarTarea(el.dataset.id, "hecha"); }
     if (act === "tarea-abrir") { e.preventDefault(); return cambiarTarea(el.dataset.id, "abierta"); }
     if (act === "rec-hecho") {
@@ -3495,6 +3537,24 @@ window.addEventListener("error", function (ev) {
         .then(function () { window.__TAREAS = null; cargarTareas(); });
     }
     if (act === "ver-acta") { e.preventDefault(); return abrirActa(el.dataset.id); }
+    if (act === "acta-editar") { e.preventDefault(); window.__ACTAS.editando = true; render(); return; }
+    if (act === "acta-cancelar") { e.preventDefault(); window.__ACTAS.editando = false; render(); return; }
+    if (act === "acta-guardar") {
+      e.preventDefault();
+      var fals = function (id) { var x = document.getElementById(id); return x ? x.value : ''; };
+      var tkE = null; try { tkE = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (err) {}
+      var cuerpoE = { titulo: fals('ed-titulo'), resumen: fals('ed-resumen'),
+        acuerdos: fals('ed-acuerdos').split('\n'), proximos_pasos: fals('ed-pasos').split('\n'), riesgos: fals('ed-riesgos').split('\n'),
+        texto: fals('ed-texto') };
+      return fetch((window.__API || '') + '/api/actas/' + el.dataset.id, { method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tkE }, body: JSON.stringify(cuerpoE) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d.ok) { window.__ACTAS.editando = false; abrirActa(d.id); window.aviso('Acta actualizada. Guardada la versión original.'); }
+          else if (window.aviso) window.aviso(d.message || 'No se pudo guardar.');
+        })
+        .catch(function () { if (window.aviso) window.aviso('No se pudo guardar el acta.'); });
+    }
     if (act === "acta-aceptar") { e.preventDefault(); return aceptarPropuestaActa(el.dataset.id); }
     if (act === "acta-md") {
       e.preventDefault();
@@ -3991,6 +4051,8 @@ window.addEventListener("error", function (ev) {
     document.body.appendChild(caja);
     setTimeout(function () { caja.remove(); }, 4200);
   }
+  window.mostrarAviso = mostrarAviso;
+  window.aviso = function (t) { try { mostrarAviso(t); } catch (e) {} };
 
   function abrirPropuestas(lista, acta) {
     var tipos = { tarea: 'Tarea', recordatorio: 'Recordatorio', reunion: 'Reunión' };
