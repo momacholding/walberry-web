@@ -1989,6 +1989,15 @@ html,body{max-width:100%;overflow-x:hidden}
 .seg3 button{flex:1;border:1px solid #EAE5DC;background:#fff;border-radius:12px;padding:10px 8px;font:inherit;font-size:12.5px;font-weight:600;color:#14284B;cursor:pointer}
 .seg3 button.on{background:#EDF3EF;border-color:#BCD2C5;color:#1F4A3F}
 
+
+/* ====== grabación en curso: pantalla negra con logo ====== */
+.rec-negro{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;z-index:70;cursor:pointer}
+.rec-negro img{width:min(64vw,260px);height:auto;display:block;opacity:.98}
+.rec-negro .pista{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.38);font-weight:600}
+.rec-negro .vivo{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.55);font-size:12.5px}
+.rec-negro .vivo i{width:8px;height:8px;border-radius:50%;background:#8B323B;display:block;animation:recPulso2 1.6s ease-in-out infinite}
+@keyframes recPulso2{0%,100%{opacity:.35}50%{opacity:1}}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#112A46">
@@ -4335,6 +4344,12 @@ window.addEventListener("error", function (ev) {
     var D = datosApp();
     var secApp = seccionesApp().filter(function (x) { return x.id === S.sec && !(x.id === "chat" && window.__appChat); })[0];
     if (window.__rec) {
+      if (window.__recLogo && window.__recRec) {
+        return '<div class="rec-negro" data-act="rec-logo-salir" role="button" aria-label="' + (S.lang === "en" ? "Back to recording" : "Volver a la grabación") + '">' +
+          '<img src="assets/logo-blanco.png" alt="Walberry">' +
+          '<div class="vivo"><i></i><span>' + (S.lang === "en" ? "Recording" : "Grabando") + '</span></div>' +
+          '<div class="pista">' + (S.lang === "en" ? "Tap the logo to return" : "Toca el logo para volver") + "</div></div>";
+      }
       return '<div class="appx" style="padding:0">' + vRecord() + "</div>";
     }
     if (secApp) {
@@ -4421,6 +4436,7 @@ window.addEventListener("error", function (ev) {
     window.__recOn = true;
     try { window.__arrancarGrabacion(modo); window.__recErr = ""; } catch (e) { window.__recErr = String(e && e.message || e); }
     window.__recRec = true;
+    window.__recLogo = true;
     render();
     setInterval(function () {
       var t = document.getElementById("wbTiempo");
@@ -6081,11 +6097,21 @@ window.addEventListener("error", function (ev) {
     }
     if (act === "rec-modo") { e.preventDefault(); window.__recModo = el.getAttribute("data-m") || "rapido"; render(); return; }
     if (act === "rec-start") { e.preventDefault(); window.__recIniciar(); return; }
+    if (act === "rec-logo-salir") {
+      e.preventDefault();
+      window.__recLogo = false;
+      render();
+      setTimeout(function () {
+        var es = document.getElementById("wbEstado");
+        if (es) es.textContent = (S.lang === "en") ? "Recording" : "Grabando";
+      }, 60);
+      return;
+    }
     if (act === "rec-stop") {
       e.preventDefault();
       var bpar = document.getElementById("recParar") || document.getElementById("wbParar");
       if (bpar) bpar.click();
-      setTimeout(function () { window.__recRec = false; window.__rec = false; window.__recOn = false; render(); }, 1200);
+      setTimeout(function () { window.__recRec = false; window.__rec = false; window.__recOn = false; window.__recLogo = false; render(); }, 1500);
       return;
     }
     if (act === "rec-marca") { e.preventDefault(); if (window.aviso) window.aviso(S.lang === "en" ? "Marked." : "Marcado."); return; }
@@ -6539,8 +6565,9 @@ window.addEventListener("error", function (ev) {
     if (window.__sesionAudio) { try { window.__sesionAudio.parar(); } catch (e) {} return; }
     var tkAhora = null;
     try { tkAhora = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {}
-    if (!tkAhora) { mostrarAviso('No hay sesión abierta. Te llevo al acceso para entrar.'); setTimeout(function () { location.href = 'acceso.html'; }, 1600); return; }
-    if (!navigator.mediaDevices || !window.MediaRecorder) { alert('Este navegador no permite grabar audio.'); return; }
+    var esEN = (typeof S !== "undefined" && S.lang === "en");
+    if (!tkAhora) { mostrarAviso(esEN ? "No session. Taking you to sign in." : "No hay sesión abierta. Te llevo al acceso para entrar."); setTimeout(function () { location.href = 'acceso.html'; }, 1600); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { alert(esEN ? "This browser cannot record audio." : "Este navegador no permite grabar audio."); return; }
     elegirModo(function (modo) {
       if (!modo) return;
       arrancarGrabacion(modo);
