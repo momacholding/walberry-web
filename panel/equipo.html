@@ -96,6 +96,15 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 async function pide(ruta,opciones={}){
   const r=await fetch(API+ruta,{...opciones,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(opciones.headers||{})}});
   if(r.status===401){ sessionStorage.removeItem('wb-token'); location.replace('https://walberryholdings.com/acceso.html'); throw new Error('sesión'); }
+  if(r.status===403){
+    const d=await r.json().catch(()=>({}));
+    document.body.innerHTML='<div style="max-width:520px;margin:14vh auto;padding:26px 28px;background:#F6F3EC;color:#112A46;border-radius:14px;font-family:system-ui,sans-serif;line-height:1.5">'
+      +'<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">Mi equipo</div>'
+      +'<h2 style="margin:8px 0 6px;font-weight:600">Tu rol no gestiona equipo</h2>'
+      +'<p style="margin:0 0 16px;color:#5C6B78">'+(d.message||'Sin permiso.')+'</p>'
+      +'<a href="index.html" style="display:inline-block;background:#112A46;color:#F6F3EC;padding:10px 16px;border-radius:8px;text-decoration:none;font-size:14px">Volver al panel</a></div>';
+    throw new Error('sin permiso');
+  }
   if(!r.ok) throw new Error((await r.json().catch(()=>({}))).message||'Error '+r.status);
   return r.json();
 }

@@ -3060,6 +3060,8 @@ window.addEventListener("error", function (ev) {
     app.innerHTML = '<div class="app' + (S.menu ? " abierto" : "") + '">' + rail() +
       '<div class="velo" data-act="menu-cerrar"></div><main class="main">' + cabecera() + cuerpo + "</main></div>" + modalOnb() + modalConn() + modalPerfil();
     aplicarIdioma();
+    try { window.__rolActual = S.rol; } catch (e) {}
+    try { if (typeof monta === 'function') monta(); } catch (e) {}
     if (S.sec === "chat" && !activo) {
       var hilo = document.getElementById("hilo");
       if (hilo) hilo.scrollTop = hilo.scrollHeight;
@@ -3954,21 +3956,19 @@ window.addEventListener("error", function (ev) {
 
   function monta(){
     var rail=document.querySelector('aside.rail');
-    if(!rail || rail.querySelector('.rail-acciones')) return !!rail;
+    if(!rail) return false;
+    var previo=rail.querySelector('.rail-acciones'); if(previo) previo.remove();
     var y=window.__SEED&&window.__SEED.__yo;
+    var rolVista = window.__rolActual || (document.getElementById('rol') && document.getElementById('rol').value) || 'holding';
     var caja=document.createElement('div'); caja.className='rail-acciones';
-    if(y && y.rol==='admin'){
-      var a=document.createElement('a'); a.href='admin.html'; a.textContent='Administración';
-      caja.appendChild(a);
-    }
-    var eq=document.createElement('a'); eq.href='equipo.html'; eq.textContent='Mi equipo';
-    caja.appendChild(eq);
-    var co=document.createElement('a'); co.href='correo.html'; co.textContent='Mi correo';
-    caja.appendChild(co);
-    var cn=document.createElement('a'); cn.href='conectores.html'; cn.id='lnkConectores'; cn.textContent='Conectores';
-    caja.appendChild(cn);
-    var ga=document.createElement('a'); ga.href='gastos.html'; ga.textContent='Gastos';
-    caja.appendChild(ga);
+    var enlaceRail=function(href,txt,id){
+      var a=document.createElement('a'); a.href=href; a.textContent=txt; if(id) a.id=id; caja.appendChild(a); return a;
+    };
+    if(y && y.rol==='admin') enlaceRail('admin.html','Administración');
+    if(['holding','owner','direccion'].indexOf(rolVista)>=0) enlaceRail('equipo.html','Mi equipo');
+    enlaceRail('correo.html','Mi correo');
+    if(['holding','owner','finanzas','direccion','auditor'].indexOf(rolVista)>=0) enlaceRail('conectores.html','Conectores','lnkConectores');
+    enlaceRail('gastos.html','Gastos');
     var cuenta=document.createElement('a'); cuenta.href='#'; cuenta.textContent='Mi cuenta';
     cuenta.addEventListener('click',function(ev){ ev.preventDefault(); abrirCuenta(); });
     caja.appendChild(cuenta);
