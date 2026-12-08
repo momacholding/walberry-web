@@ -1568,6 +1568,161 @@ td.r,th.r{text-align:right}
 .app-seccion .m-row,.app-seccion .cd-lista{margin-left:0;margin-right:0}
 .app-seccion .m-empty{margin:0 0 14px}
 
+
+/* ===================== WALBERRY AI-OS · sistema 4 pantallas ===================== */
+.appx{background:#F7F4EF;color:#14284B;min-height:100vh;padding:0 0 calc(92px + env(safe-area-inset-bottom,0px))}
+.appx *{box-sizing:border-box}
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 4px}
+.hdr .k{font-size:13px;color:#6B7280;margin:0 0 2px}
+.hdr .t{font-size:29px;line-height:1.1;font-weight:800;letter-spacing:-.035em;color:#14284B;margin:0}
+.hdr-acc{display:flex;align-items:center;gap:10px;padding-top:2px}
+.ico-btn{width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid #EAE5DC;box-shadow:0 2px 8px rgba(20,40,75,.04);display:grid;place-items:center;color:#14284B;cursor:pointer;padding:0}
+.ico-btn svg{width:18px;height:18px}
+.ico-btn.solido{background:#14284B;border-color:#14284B;color:#fff}
+.ico-btn .punto{position:absolute;width:8px;height:8px;border-radius:50%;background:#8B323B;top:7px;right:7px}
+.ico-btn.rel{position:relative}
+.avatar{width:42px;height:42px;border-radius:50%;background:#14284B;color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;position:relative;border:0;cursor:pointer;padding:0}
+.avatar .estado{position:absolute;bottom:0;right:0;width:11px;height:11px;border-radius:50%;background:#16A34A;border:2px solid #F7F4EF}
+.card{background:#fff;border:1px solid #EAE5DC;border-radius:20px;box-shadow:0 2px 8px rgba(20,40,75,.04);margin:14px 16px 0;padding:16px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.card-h b{font-size:16px;font-weight:700;letter-spacing:-.01em;color:#14284B}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.badge i{width:6px;height:6px;border-radius:50%;background:currentColor;display:block}
+.badge.ok{background:#DCFCE7;color:#15803D;border:1px solid rgba(22,163,74,.2)}
+.badge.warn{background:#FEF3C7;color:#B45309;border:1px solid rgba(217,119,6,.2)}
+.badge.neutral{background:#F1F5F9;color:#475569;border:1px solid #E2E8F0}
+.metricas{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center}
+.metricas>div{padding:0 6px}
+.metricas>div+div{border-left:1px solid #EAE5DC}
+.metricas svg{width:16px;height:16px;color:#27426E;margin:0 auto 6px;display:block}
+.metricas b{display:block;font-size:20px;font-weight:800;color:#14284B;letter-spacing:-.02em}
+.metricas span{font-size:11.5px;color:#6B7280;display:block;margin-top:2px}
+.seg2{display:inline-flex;background:#F7F4EF;border:1px solid #EAE5DC;border-radius:999px;padding:3px}
+.seg2 button{border:0;background:none;font:inherit;font-size:11.5px;font-weight:600;color:#6B7280;padding:5px 12px;border-radius:999px;cursor:pointer;line-height:1.2}
+.seg2 button.on{background:#fff;color:#14284B;box-shadow:0 1px 3px rgba(20,40,75,.1)}
+.donut-fila{display:flex;align-items:center;gap:18px}
+.donut{position:relative;width:104px;height:104px;flex:none}
+.donut svg{width:104px;height:104px;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:10}
+.donut .trazo{stroke:#EFECE6}
+.donut .avance{stroke:#14284B;stroke-linecap:round}
+.donut .centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.donut .centro b{font-size:18px;font-weight:800;color:#14284B;line-height:1}
+.donut .centro span{font-size:9.5px;color:#6B7280;margin-top:3px}
+.donut-lado{flex:1;min-width:0}
+.donut-lado b{display:block;font-size:14px;font-weight:700;color:#14284B}
+.donut-lado p{font-size:11.5px;color:#6B7280;line-height:1.5;margin:3px 0 0}
+.barra{height:8px;border-radius:999px;background:#F7F4EF;overflow:hidden;margin-top:12px}
+.barra i{display:block;height:100%;background:#14284B;border-radius:999px}
+.racha{background:#8B323B;color:#fff;border-radius:20px;margin:14px 16px 0;padding:16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 20px rgba(139,50,59,.22)}
+.racha .fuego{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.racha .fuego svg{width:22px;height:22px;color:#fff}
+.racha b{display:block;font-size:15.5px;font-weight:800;letter-spacing:-.01em}
+.racha p{font-size:11.5px;color:rgba(255,255,255,.85);margin:2px 0 0;line-height:1.35}
+.racha .semana{margin-left:auto;flex:none;text-align:center}
+.racha .semana .letras{display:flex;gap:6px;font-size:9px;font-weight:600;color:rgba(255,255,255,.75);margin-bottom:4px}
+.racha .semana .letras span{width:18px;text-align:center}
+.racha .semana .dias{display:flex;gap:6px}
+.racha .semana .dias span{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:9px;font-weight:700;color:rgba(255,255,255,.85)}
+.racha .semana .dias span.hecho{background:#fff;color:#8B323B}
+.barras2{display:flex;align-items:flex-end;gap:8px;height:132px;margin-top:16px}
+.barras2 .dia{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+.barras2 .pista{width:100%;max-width:28px;flex:1;background:#F7F4EF;border-radius:10px;display:flex;align-items:flex-end;overflow:hidden}
+.barras2 .pista i{display:block;width:100%;background:#B9C6D8;border-radius:10px 10px 8px 8px;color:#14284B;font-size:10px;font-weight:700;text-align:center;padding-top:3px}
+.barras2 .dia.hoy .pista i{background:#14284B;color:#fff}
+.barras2 .dia span{font-size:10px;color:#6B7280}
+.barras2 .dia.hoy span{color:#14284B;font-weight:700}
+.barras2 .punto{width:5px;height:5px;border-radius:50%;background:#14284B;margin-top:-3px}
+.cta-fila{display:flex;justify-content:flex-end;margin-top:16px}
+.cta{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px;border-radius:999px;background:#8B323B;color:#fff;border:0;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(139,50,59,.28)}
+.cta:active{background:#71262E}
+.cta svg{width:16px;height:16px}
+.buscador{position:relative;margin:14px 16px 0}
+.buscador svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:#6B7280}
+.buscador input{width:100%;height:46px;padding:0 16px 0 42px;border-radius:999px;background:#fff;border:1px solid #EAE5DC;font:inherit;font-size:13px;color:#14284B;box-shadow:0 2px 8px rgba(20,40,75,.04);outline:none}
+.buscador input::placeholder{color:#9CA3AF}
+.buscador input:focus{border-color:#14284B}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid #EAE5DC;background:#fff;color:#14284B;font:inherit;font-size:11.5px;font-weight:600;padding:7px 13px;border-radius:999px;cursor:pointer}
+.chip.on{background:#14284B;border-color:#14284B;color:#fff}
+.lista{background:#fff;border:1px solid #EAE5DC;border-radius:20px;box-shadow:0 2px 8px rgba(20,40,75,.04);margin:14px 16px 0;overflow:hidden}
+.fila{display:flex;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid #EAE5DC;width:100%;background:#fff;border-left:0;border-right:0;border-top:0;text-align:left;font:inherit;cursor:pointer}
+.fila:last-child{border-bottom:0}
+.fila .cuerpo{flex:1;min-width:0}
+.fila .meta{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#6B7280;margin-bottom:5px;flex-wrap:wrap}
+.codigo{background:#F7F4EF;color:#14284B;font-weight:700;padding:2px 7px;border-radius:6px;font-size:10px;letter-spacing:.02em}
+.fila b{display:block;font-size:13.5px;font-weight:700;color:#14284B;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fila .sub{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.fila .sub em{font-style:normal;font-size:11px;color:#6B7280}
+.fila .chev{color:#9CA3AF;font-size:18px;flex:none}
+.check{width:22px;height:22px;border-radius:50%;border:1.6px solid #CBD5E1;background:#fff;flex:none;cursor:pointer;padding:0;margin-top:1px}
+.check:active{border-color:#14284B;background:#14284B}
+.tarea{padding:15px 16px;border-bottom:1px solid #EAE5DC;display:flex;gap:12px;align-items:flex-start}
+.tarea:last-child{border-bottom:0}
+.tarea .cuerpo{flex:1;min-width:0}
+.tarea b{display:block;font-size:13.5px;font-weight:700;color:#14284B;line-height:1.35}
+.tarea .linea{font-size:11px;color:#6B7280;margin-top:3px;line-height:1.5}
+.tarea .etiqueta{display:inline-block;margin-top:8px;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:600;background:#F7F4EF;color:#14284B;border:1px solid #EAE5DC}
+.tabs{display:flex;gap:20px;border-bottom:1px solid #EAE5DC;margin:16px 16px 0;overflow-x:auto}
+.tabs button{border:0;background:none;font:inherit;font-size:12px;font-weight:600;color:#6B7280;padding:0 0 9px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:#14284B;border-bottom-color:#14284B}
+.seccion-t{display:flex;align-items:center;justify-content:space-between;margin:18px 16px 0}
+.seccion-t b{font-size:14px;font-weight:700;color:#14284B}
+.resumen{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center}
+.resumen b{display:block;font-size:21px;font-weight:800;color:#14284B}
+.resumen span{font-size:11px;color:#6B7280}
+.resumen .p{color:#2563EB}
+.resumen .ok{color:#16A34A}
+.fila-cuenta{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #EAE5DC;padding:14px 16px;font:inherit;cursor:pointer}
+.fila-cuenta:last-child{border-bottom:0}
+.fila-cuenta .ico{width:34px;height:34px;border-radius:10px;background:#F7F4EF;display:grid;place-items:center;flex:none}
+.fila-cuenta .ico svg{width:16px;height:16px;color:#14284B}
+.fila-cuenta .tx{flex:1;min-width:0}
+.fila-cuenta b{display:block;font-size:13px;font-weight:700;color:#14284B}
+.fila-cuenta small{display:block;font-size:11px;color:#6B7280;margin-top:1px}
+.fila-cuenta .chev{color:#9CA3AF;font-size:17px}
+.salir{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 32px);margin:14px 16px 0;height:48px;border-radius:16px;background:#fff;border:1px solid #EAE5DC;color:#8B323B;font:inherit;font-size:13.5px;font-weight:700;box-shadow:0 2px 8px rgba(20,40,75,.04);cursor:pointer}
+.salir svg{width:16px;height:16px}
+.rol{display:inline-block;margin-left:6px;padding:3px 8px;border-radius:6px;background:#F7F4EF;border:1px solid #EAE5DC;font-size:10px;font-weight:700;color:#14284B}
+.wa-nav{background:rgba(255,255,255,.96);border-top:1px solid #EAE5DC;height:calc(70px + env(safe-area-inset-bottom,0px));padding:0 4px env(safe-area-inset-bottom,0px);display:flex;align-items:stretch;justify-content:space-around;position:fixed;left:0;right:0;bottom:0;z-index:60;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.wa-nav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:10.5px;font-weight:600;color:#9CA3AF;cursor:pointer;position:relative;padding:8px 2px 6px}
+.wa-nav button.on{color:#14284B}
+.wa-nav button.on:before{content:"";position:absolute;top:0;width:22px;height:3px;border-radius:0 0 3px 3px;background:#14284B}
+.wa-nav button svg{width:21px;height:21px}
+.wa-menu{width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid #EAE5DC;display:grid;place-items:center;color:#14284B;cursor:pointer;padding:0}
+.wa-menu svg{width:18px;height:18px}
+.wa-volver{width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid #EAE5DC;display:grid;place-items:center;color:#14284B;cursor:pointer;padding:0;font-size:16px}
+@media (max-width:360px){.hdr .t{font-size:25px}.racha .semana{display:none}}
+
+
+/* densidad: todo el inicio cabe en una pantalla sin tapar la barra */
+.hdr{padding:calc(12px + env(safe-area-inset-top,0px)) 16px 2px}
+.hdr .t{font-size:27px}
+.hdr-acc{padding-top:0}
+.card{margin:12px 16px 0;padding:14px}
+.card-h{margin-bottom:10px}
+.metricas svg{width:15px;height:15px;margin-bottom:4px}
+.metricas b{font-size:19px}
+.donut,.donut svg{width:92px;height:92px}
+.donut .centro b{font-size:17px}
+.donut .centro span{font-size:9px}
+.donut-lado p{font-size:11px;line-height:1.45}
+.barra{margin-top:9px;height:7px}
+.racha{margin:12px 16px 0;padding:14px}
+.racha .fuego{width:40px;height:40px;border-radius:12px}
+.racha b{font-size:15px}
+.barras2{height:100px;margin-top:10px;gap:7px}
+.barras2 .pista i{font-size:9.5px}
+.cta-fila{margin-top:10px}
+.cta{height:44px;font-size:13px}
+
+
+.barras2 .dia{justify-content:flex-end}
+.barras2 .val{font-size:9.5px;color:#6B7280;height:12px;line-height:12px}
+.barras2 .dia.hoy .val{color:#14284B;font-weight:700}
+.barras2 .pista i{font-size:0;padding:0}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#112A46">
@@ -3697,22 +3852,49 @@ window.addEventListener("error", function (ev) {
   function appTareas() {
     var A = window.__MT || (window.__MT = { datos: null, c: false });
     if (!A.datos && !A.c) { A.c = true; pedir("/api/tareas").then(function (d) { A.datos = d || { abiertas: [], hechas: [], recordatorios: [] }; A.c = false; render(); }); }
-    if (!A.datos) return '<div class="m-empty"><span class="girando"></span></div>';
+    if (!A.datos) return '<div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div>';
     var en = S.lang === "en";
     var ab = A.datos.abiertas || [], he = A.datos.hechas || [], rec = A.datos.recordatorios || [];
-    var abiertas = ab.map(function (t) {
-      return waRow({ t: t.titulo, s: (t.vence ? fechaCorta(t.vence) + " · " : "") + (t.detalle ? String(t.detalle).slice(0, 34) : ""), check: true, act: "mt-marcar", id: t.id });
+    var hoy = new Date().toISOString().slice(0, 10);
+    var tab = window.__taskTab || "all";
+    var dentro = function (t) {
+      if (tab === "all") return true;
+      if (!t.vence) return tab === "today";
+      if (tab === "today") return t.vence === hoy;
+      if (tab === "upcoming") return t.vence > hoy;
+      return t.vence < hoy;
+    };
+    var visibles = ab.filter(dentro);
+    var cliente = function (t) {
+      if (t.sociedad) return t.sociedad;
+      var m = String(t.detalle || "").match(/cliente\s+([A-Za-zÁÉÍÓÚÑ][\wáéíóúñ]+)/i);
+      return m ? m[1] : "";
+    };
+    var tarjetas = visibles.map(function (t) {
+      var chip = cliente(t);
+      return '<div class="tarea"><button class="check" data-act="mt-marcar" data-id="' + t.id + '" aria-label="' + (en ? "Complete" : "Completar") + '"></button>' +
+        '<div class="cuerpo"><b>' + esc(t.titulo) + "</b>" +
+        '<div class="linea">' + (t.vence ? "📅 " + fechaCorta(t.vence) : "") + (chip ? " • " + esc(chip) : "") +
+        (t.detalle ? " • " + esc(String(t.detalle).slice(0, 54)) : "") + "</div>" +
+        (chip ? '<span class="etiqueta">' + esc(chip) + "</span>" : "") + "</div></div>";
     }).join("");
-    var records = rec.filter(function (r) { return r.estado !== "hecho"; }).map(function (r) {
-      return waRow({ t: r.texto, s: r.vence ? fechaCorta(r.vence) : "" });
+    var proximas = rec.filter(function (r) { return r.estado !== "hecho"; }).slice(0, 4).map(function (r) {
+      return '<div class="tarea"><div class="cuerpo"><b>' + esc(r.texto) + '</b><div class="linea">' + (r.vence ? "📅 " + fechaCorta(r.vence) : esc(r.cuando || "")) + "</div></div></div>";
     }).join("");
-    var hechas = he.slice(0, 6).map(function (t) { return waRow({ t: t.titulo, s: en ? "done" : "hecha" }); }).join("");
-    return cabSec(en ? "What is pending" : "Lo que queda", en ? "Tasks" : "Tareas", { accion: '<button class="wa-volver" data-act="mt-recargar" aria-label="' + (en ? "Refresh" : "Actualizar") + '">↻</button>' }) +
-      '<div class="cd" style="margin-top:0"><div class="tres"><div><b>' + ab.length + "</b><span>" + (en ? "Open" : "Abiertas") + "</span></div>" +
-      "<div><b>" + he.length + "</b><span>" + (en ? "Done" : "Hechas") + "</span></div><div><b>" + rec.length + "</b><span>" + (en ? "Reminders" : "Avisos") + "</span></div></div></div>" +
-      '<div class="wa-sec">' + (en ? "Open" : "Abiertas") + "</div>" + (abiertas ? '<div class="cd-lista">' + abiertas + "</div>" : '<div class="m-empty">' + (en ? "Nothing pending." : "Nada pendiente.") + "</div>") +
-      (records ? '<div class="wa-sec">' + (en ? "Reminders" : "Recordatorios") + '</div><div class="cd-lista">' + records + "</div>" : "") +
-      (hechas ? '<div class="wa-sec">' + (en ? "Done" : "Hechas") + '</div><div class="cd-lista">' + hechas + "</div>" : "");
+    var tabs = [["today", en ? "Today" : "Hoy"], ["upcoming", en ? "Upcoming" : "Próximas"], ["overdue", en ? "Overdue" : "Vencidas"], ["all", en ? "All" : "Todas"]];
+
+    return '<header class="hdr"><div><p class="k">' + (en ? "What is pending" : "Lo que queda") + '</p><h1 class="t">' + (en ? "Tasks" : "Tareas") + "</h1></div>" +
+      '<div class="hdr-acc"><button class="ico-btn" data-act="mt-recargar" aria-label="' + (en ? "Sync" : "Sincronizar") + '">' + ico("sync") + "</button>" +
+      '<button class="ico-btn solido" data-act="tarea-nueva" aria-label="' + (en ? "Add task" : "Nueva tarea") + '">' + ico("mas") + "</button></div></header>" +
+      '<div class="card"><div class="resumen"><div><b>' + ab.length + '</b><span><span class="p">●</span> ' + (en ? "Open" : "Abiertas") + "</span></div>" +
+      "<div><b>" + he.length + '</b><span><span class="ok">✓</span> ' + (en ? "Done" : "Hechas") + "</span></div>" +
+      "<div><b>" + rec.length + "</b><span>🔔 " + (en ? "Reminders" : "Avisos") + "</span></div></div></div>" +
+      '<div class="seccion-t"><b>' + (en ? "Open tasks" : "Abiertas") + " (" + visibles.length + ")</b></div>" +
+      '<div class="tabs">' + tabs.map(function (x) {
+        return '<button class="' + (tab === x[0] ? "on" : "") + '" data-act="task-tab" data-t="' + x[0] + '">' + x[1] + "</button>";
+      }).join("") + "</div>" +
+      (tarjetas ? '<div class="lista">' + tarjetas + "</div>" : '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px;padding:28px">' + (en ? "Nothing here." : "Nada por aquí.") + "</div>") +
+      (tab === "all" && proximas ? '<div class="seccion-t"><b>' + (en ? "Reminders" : "Recordatorios") + '</b></div><div class="lista">' + proximas + "</div>" : "");
   }
 
   function appFin() {
@@ -3896,84 +4078,118 @@ window.addEventListener("error", function (ev) {
     var lunes = new Date(hoyD); lunes.setDate(hoyD.getDate() - dow); lunes.setHours(0, 0, 0, 0);
     var semana = actas.filter(function (a) { return new Date(a.creado) >= lunes; });
     var seg = semana.reduce(function (x, a) { return x + (Number(a.segundos) || 0); }, 0);
-    var horas = (seg / 3600);
-    var horasTxt = horas >= 1 ? horas.toFixed(1) : Math.max(0, Math.round(seg / 60)) + "m";
+    var hh = Math.floor(seg / 3600), mm = Math.round((seg % 3600) / 60);
+    var grabado = hh ? hh + "h " + (mm < 10 ? "0" + mm : mm) + "m" : mm + "m";
 
     var total = abiertas.length + hechas.length;
     var pct = total ? Math.round((hechas.length / total) * 100) : 0;
-    var circunf = 2 * Math.PI * 42;
-    var anillo = '<svg class="ring" viewBox="0 0 104 104"><circle class="fondo" cx="52" cy="52" r="42"></circle>' +
-      '<circle class="prog" cx="52" cy="52" r="42" stroke-dasharray="' + circunf.toFixed(1) + '" stroke-dashoffset="' +
-      (circunf * (1 - pct / 100)).toFixed(1) + '"></circle></svg>';
+    var circ = 2 * Math.PI * 40;
+    var donut = '<div class="donut"><svg viewBox="0 0 100 100"><circle class="trazo" cx="50" cy="50" r="40"></circle>' +
+      '<circle class="avance" cx="50" cy="50" r="40" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + (circ * (1 - pct / 100)).toFixed(1) + '"></circle></svg>' +
+      '<div class="centro"><b>' + pct + '%</b><span>' + (hechas.length + " / " + total + (en ? " tasks" : " tareas")) + "</span></div></div>";
 
-    // racha: días consecutivos con actas
-    var dias = {};
-    actas.forEach(function (a) { var k = String(a.creado).slice(0, 10); dias[k] = 1; });
-    var racha = 0; var d0 = new Date();
-    for (var i = 0; i < 60; i++) {
-      var k = d0.toISOString().slice(0, 10);
-      if (dias[k]) { racha++; d0.setDate(d0.getDate() - 1); }
-      else if (i === 0) { d0.setDate(d0.getDate() - 1); }
+    // racha
+    var dias = {}; actas.forEach(function (a) { dias[String(a.creado).slice(0, 10)] = 1; });
+    var racha = 0, dd = new Date();
+    for (var i = 0; i < 90; i++) {
+      var k = dd.toISOString().slice(0, 10);
+      if (dias[k]) { racha++; dd.setDate(dd.getDate() - 1); }
+      else if (i === 0) { dd.setDate(dd.getDate() - 1); }
       else break;
     }
-    if (!racha) racha = semana.length ? 1 : 0;
-
-    // barras: actas por día de esta semana
-    var etiquetas = en ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
-    var porDia = [0, 0, 0, 0, 0, 0, 0];
-    semana.forEach(function (a) { var dd = (new Date(a.creado).getDay() + 6) % 7; porDia[dd]++; });
-    var maxD = Math.max.apply(null, porDia.concat([1]));
-    var barras = porDia.map(function (v, i) {
-      var h = Math.max(6, Math.round(v / maxD * 100));
-      return '<div class="d' + (i === dow ? " hoy" : "") + '"><div class="pista"><i style="height:' + h + '%"></i></div><span>' + etiquetas[i] + "</span></div>";
+    var letras = en ? ["M", "T", "W", "T", "F"] : ["L", "M", "X", "J", "V"];
+    var marcas = letras.map(function (L, i) {
+      var f = new Date(lunes); f.setDate(lunes.getDate() + i);
+      var hecho = !!dias[f.toISOString().slice(0, 10)] || i < racha;
+      return '<span class="' + (hecho ? "hecho" : "") + '">' + (hecho ? "✓" : "") + "</span>";
     }).join("");
 
-    return '<div class="wa-top"><div class="wa-hello"><div class="h">' + (en ? "Good morning," : "Buenos días,") + "</div>" +
-      '<div class="n">' + (en ? "Ready to work?" : "¿Listo para trabajar?") + '</div></div>' +
-      '<button class="wa-av" data-act="app-menu" aria-label="' + (en ? "Menu" : "Menú") + '">' + esc(String(nombre).split(" ").filter(Boolean).map(function (x) { return x[0]; }).join("").slice(0, 2).toUpperCase()) + "</button></div>" +
+    // barras
+    var etiquetas = en ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+    var porDia = [0, 0, 0, 0, 0, 0, 0];
+    semana.forEach(function (a) { porDia[(new Date(a.creado).getDay() + 6) % 7]++; });
+    var maxD = Math.max.apply(null, porDia.concat([1]));
+    var barras = porDia.map(function (v, i) {
+      var h = Math.max(4, Math.round(v / maxD * 100));
+      return '<div class="dia' + (i === dow ? " hoy" : "") + '"><span class="val">' + (v ? v : "") + '</span><div class="pista"><i style="height:' + h + '%"></i></div>' +
+        "<span>" + etiquetas[i] + "</span>" + (i === dow ? '<span class="punto"></span>' : "") + "</div>";
+    }).join("");
 
-      '<div class="cd" style="margin-top:18px"><div class="cd-h"><b>' + (en ? "This week" : "Esta semana") + "</b>" +
-      '<span class="pill' + (semana.length ? " ok" : "") + '">' + (semana.length ? (en ? "On track" : "Al día") : (en ? "No data" : "Sin datos")) + "</span></div>" +
-      '<div class="tres"><div><b>' + semana.length + "</b><span>" + (en ? "Meetings" : "Reuniones") + "</span></div>" +
-      "<div><b>" + horasTxt + "</b><span>" + (en ? "Recorded" : "Grabado") + "</span></div>" +
-      "<div><b>" + hechas.length + "</b><span>" + (en ? "Tasks done" : "Tareas hechas") + "</span></div></div></div>" +
+    var ini2 = String(nombre).split(" ").filter(Boolean).map(function (x) { return x[0]; }).join("").slice(0, 2).toUpperCase();
 
-      '<div class="cd"><div class="cd-h"><b>' + (en ? "Activity" : "Actividad") + '</b><div class="seg"><button class="on">' + (en ? "Today" : "Hoy") + "</button></div></div>" +
-      '<div class="anillo-cd">' + anillo +
-      '<div class="txt"><div class="big">' + hechas.length + "<small> / " + total + (en ? " tasks" : " tareas") + "</small></div>" +
-      '<div class="est">' + (pct >= 60 ? (en ? "On track" : "Al día") : (en ? "Keep going" : "Sigue así")) + "</div>" +
-      '<div class="sub">' + (en ? "You have completed " + pct + "% of your daily goal." : "Has completado el " + pct + "% de tu objetivo.") + "</div></div></div></div>" +
+    return '<header class="hdr"><div><p class="k">' + (en ? "Good morning," : "Buenos días,") + "</p>" +
+      '<h1 class="t">' + (en ? "Ready to work?" : "¿Listo para trabajar?") + "</h1></div>" +
+      '<div class="hdr-acc"><button class="ico-btn rel" data-act="app-menu" aria-label="' + (en ? "Notifications" : "Avisos") + '">' + ico("campana") + '<span class="punto"></span></button>' +
+      '<button class="avatar" data-act="app-menu" aria-label="' + (en ? "Account" : "Cuenta") + '">' + esc(ini2) + '<span class="estado"></span></button></div></header>' +
 
-      '<div class="streak"><div class="ico">◆</div><div><b>' + racha + (en ? " day streak" : (racha === 1 ? " día seguido" : " días seguidos")) + "</b>" +
-      '<span>' + (en ? "Unstoppable. Keep the momentum going." : "No lo dejes. Mantén el ritmo.") + '</span></div><div class="ok">✓</div></div>' +
+      '<div class="card"><div class="card-h"><b>' + (en ? "This week" : "Esta semana") + '</b>' +
+      '<span class="badge ok"><i></i>' + (en ? "On track" : "Al día") + "</span></div>" +
+      '<div class="metricas"><div>' + ico("calendario") + "<b>" + semana.length + "</b><span>" + (en ? "Meetings" : "Reuniones") + "</span></div>" +
+      "<div>" + ico("micro") + "<b>" + grabado + "</b><span>" + (en ? "Recorded" : "Grabado") + "</span></div>" +
+      "<div>" + ico("check") + "<b>" + hechas.length + "/" + total + "</b><span>" + (en ? "Tasks done" : "Tareas hechas") + "</span></div></div></div>" +
 
-      '<div class="cd"><div class="cd-h"><div style="flex:1"><b>' + (en ? "Weekly activity" : "Actividad semanal") + "</b>" +
-      '<div style="font-size:11px;color:#8A8578;margin-top:2px">' + (en ? "Meetings per day" : "Reuniones por día") + "</div></div>" +
-      '<div class="seg"><button class="on">' + (en ? "Week" : "Semana") + "</button><button data-act=\"wa-mes\">" + (en ? "Month" : "Mes") + "</button></div></div>" +
-      '<div class="barras">' + barras + "</div></div>" +
+      '<div class="card"><div class="card-h"><b>' + (en ? "Activity" : "Actividad") + '</b>' +
+      '<div class="seg2"><button class="on">' + (en ? "Today" : "Hoy") + '</button><button data-act="wa-semana">' + (en ? "Week" : "Semana") + "</button></div></div>" +
+      '<div class="donut-fila">' + donut + '<div class="donut-lado"><b>' + (pct >= 60 ? (en ? "On track" : "Al día") : (en ? "Keep going" : "Sigue así")) + "</b>" +
+      "<p>" + (en ? "You have completed " + pct + "% of your daily goal." : "Has completado el " + pct + "% de tu objetivo diario.") + "</p>" +
+      '<div class="barra"><i style="width:' + pct + '%"></i></div></div></div></div>' +
 
-      '<div style="padding:0 18px 6px"><button class="wa-btn wine" data-act="grabar">● ' + (en ? "Record meeting" : "Grabar reunión") + "</button></div>" +
-      '<div class="wa-sec">' + (en ? "Latest minutes" : "Últimas actas") + "</div>" +
-      (actas.length ? '<div class="wa-h">' + actas.slice(0, 5).map(function (a) {
-        return '<button class="wa-hcard" data-act="app-ver" data-id="' + a.id + '">' +
-          '<span class="k">' + esc(a.numero || "") + '</span><span class="t" style="color:#112A46;font-weight:600;line-height:1.3;display:block">' +
-          esc(String(a.resumen || "").slice(0, 46)) + '</span><span style="font-size:10.5px;color:#8A8578">' + esc(String(a.creado).slice(0, 10)) + "</span></button>";
-      }).join("") + "</div>" : '<div class="m-empty">' + (en ? "No minutes yet." : "Aún no hay actas.") + "</div>");
+      '<div class="racha"><div class="fuego">' + ico("llama") + '</div><div><b>' + racha + (en ? " day streak" : (racha === 1 ? " día seguido" : " días seguidos")) + "</b>" +
+      "<p>" + (en ? "Unstoppable. Keep the momentum going." : "Imparable. No pierdas el ritmo.") + '</p></div>' +
+      '<div class="semana"><div class="letras">' + letras.map(function (L) { return "<span>" + L + "</span>"; }).join("") + '</div><div class="dias">' + marcas + "</div></div></div>" +
+
+      '<div class="card"><div class="card-h"><div><b>' + (en ? "Weekly activity" : "Actividad semanal") + "</b>" +
+      '<p style="font-size:11.5px;color:#6B7280;margin:2px 0 0">' + (en ? "Meetings per day" : "Reuniones por día") + "</p></div>" +
+      '<div class="seg2"><button class="on">' + (en ? "Week" : "Semana") + '</button><button data-act="wa-mes">' + (en ? "Month" : "Mes") + "</button></div></div>" +
+      '<div class="barras2">' + barras + "</div>" +
+      '<div class="cta-fila"><button class="cta" data-act="grabar">' + ico("micro") + (en ? " Record meeting" : " Grabar reunión") + "</button></div></div>";
   }
 
   function appActas(D) {
-    var actas = D.actas || [];
     var en = S.lang === "en";
-    var q = (S.appQ || '').toLowerCase();
-    var lista = actas.filter(function (a) { return !q || (a.numero + ' ' + (a.resumen || '')).toLowerCase().indexOf(q) >= 0; });
+    var actas = (D.actas || []).slice();
+    if (window.__minOrden === "viejo") actas.reverse();
+    var q = (S.appQ || "").toLowerCase();
+    var filtro = window.__minFiltro || "all";
+    var estado = function (a) {
+      if (!a.propuestas) return "draft";
+      if (a.aceptadas >= a.propuestas) return "ok";
+      if (a.aceptadas > 0) return "partial";
+      return "pending";
+    };
+    var lista = actas.filter(function (a) {
+      var e = estado(a);
+      if (filtro === "pending" && !(e === "pending" || e === "partial")) return false;
+      if (filtro === "approved" && e !== "ok") return false;
+      if (filtro === "draft" && e !== "draft") return false;
+      return !q || (a.numero + " " + (a.resumen || "")).toLowerCase().indexOf(q) >= 0;
+    });
+    var chips = [["all", en ? "All" : "Todas"], ["pending", en ? "Pending approval" : "Por aprobar"],
+      ["approved", en ? "Approved" : "Aprobadas"], ["draft", en ? "Drafts" : "Borradores"]];
+    var insignia = function (a) {
+      var e = estado(a);
+      if (e === "ok") return '<span class="badge ok">✓ ' + a.aceptadas + "/" + a.propuestas + " " + (en ? "Approved" : "aprobadas") + "</span>";
+      if (e === "pending") return '<span class="badge warn">' + (en ? "Pending" : "Pendiente") + "</span>";
+      if (e === "partial") return '<span class="badge warn">' + a.aceptadas + "/" + a.propuestas + " " + (en ? "approved" : "aprobadas") + "</span>";
+      return '<span class="badge neutral">' + (en ? "Draft" : "Borrador") + "</span>";
+    };
     var filas = lista.map(function (a) {
-      return waRow({ t: a.numero + " · " + String(a.resumen || "").slice(0, 40), s: String(a.creado).slice(0, 10) +
-        (a.propuestas ? " · " + a.aceptadas + "/" + a.propuestas + (en ? " approved" : " aprobadas") : ""), act: "app-ver", id: a.id, chev: true });
+      var min = Math.round((Number(a.segundos) || 0) / 60);
+      return '<button class="fila" data-act="app-ver" data-id="' + a.id + '"><div class="cuerpo">' +
+        '<div class="meta"><span class="codigo">' + esc(a.numero || "") + '</span><span>• ' + esc(String(a.creado).slice(0, 10)) + "</span></div>" +
+        "<b>" + esc(String(a.resumen || a.titulo || "").slice(0, 62)) + "</b>" +
+        '<div class="sub"><em>' + (en ? "Audio recording" : "Grabación") + (min ? " · " + min + " min" : "") + "</em>" + insignia(a) + "</div></div>" +
+        '<span class="chev">›</span></button>';
     }).join("");
-    return cabSec(en ? "Your meetings" : "Tus reuniones", en ? "Minutes" : "Actas", {}) +
-      '<div style="padding:4px 18px 14px"><input id="appBusca" placeholder="' + (en ? "Search minutes" : "Buscar acta") + '" value="' + esc(S.appQ || '') +
-      '" style="width:100%;height:48px;padding:0 18px;border-radius:24px;border:1px solid #EFEAE0;background:#fff;font:inherit;font-size:13px"></div>' +
-      (filas ? '<div class="cd-lista">' + filas + "</div>" : '<div class="m-empty">' + (en ? "No minutes match." : "Sin actas que coincidan.") + "</div>");
+
+    return '<header class="hdr"><div><p class="k">' + (en ? "Your meetings" : "Tus reuniones") + '</p><h1 class="t">' + (en ? "Minutes" : "Actas") + "</h1></div>" +
+      '<div class="hdr-acc"><button class="ico-btn" data-act="min-orden" aria-label="' + (en ? "Sort" : "Ordenar") + '">' + ico("orden") + "</button>" +
+      '<button class="ico-btn solido" data-act="grabar" aria-label="' + (en ? "New" : "Nueva") + '">' + ico("mas") + "</button></div></header>" +
+      '<div class="buscador">' + ico("lupa") + '<input id="appBusca" placeholder="' + (en ? "Search minutes..." : "Buscar actas...") + '" value="' + esc(S.appQ || "") + '"></div>' +
+      '<div class="chips">' + chips.map(function (c) {
+        return '<button class="chip' + (filtro === c[0] ? " on" : "") + '" data-act="min-filtro" data-f="' + c[0] + '">' + c[1] + "</button>";
+      }).join("") + "</div>" +
+      (filas ? '<div class="lista">' + filas + "</div>" : '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px;padding:28px">' + (en ? "No minutes match." : "Ninguna acta coincide.") + "</div>");
   }
 
   function appInforme(D) {
@@ -4005,42 +4221,42 @@ window.addEventListener("error", function (ev) {
     var t = D.tareas || {}, hechas = (t.hechas || []).length, abiertas = (t.abiertas || []).length;
     var total = hechas + abiertas, pct = total ? Math.round((hechas / total) * 100) : 0;
     var me = D.me || {};
-    var circunf = 2 * Math.PI * 42;
-    var anillo = '<svg class="ring" viewBox="0 0 104 104"><circle class="fondo" cx="52" cy="52" r="42"></circle>' +
-      '<circle class="prog" cx="52" cy="52" r="42" stroke-dasharray="' + circunf.toFixed(1) + '" stroke-dashoffset="' + (circunf * (1 - pct / 100)).toFixed(1) + '"></circle></svg>';
-    var filas = waRow({ t: en ? "Account and security" : "Cuenta y seguridad", s: en ? "Password, two-factor, sessions" : "Contraseña, doble factor, sesiones", act: "app-cuenta", chev: true }) +
-      waRow({ t: en ? "Tools" : "Herramientas", s: en ? "Your skills" : "Tus skills", act: "app-ir-herr", chev: true }) +
-      waRow({ t: en ? "Team network" : "Red del equipo", s: en ? "Who works with whom" : "Quién trabaja con quién", act: "app-ir-red", chev: true }) +
-      waRow({ t: en ? "Language" : "Idioma", s: S.lang === "en" ? "English · tap to switch" : "Español · toca para cambiar", act: "app-idioma", chev: true });
-    return cabSec(en ? "Signed in as" : "Sesión de", me.nombre || "Walberry", {}) +
-      '<div class="cd" style="margin-top:0"><div class="anillo-cd">' + anillo +
-      '<div class="txt"><div class="big">' + pct + '<small>%</small></div>' +
-      '<div class="est">' + (pct >= 60 ? (en ? "On track" : "Al día") : (en ? "Keep going" : "Sigue así")) + "</div>" +
-      '<div class="sub">' + esc((me.rol || "") + (me.sociedad ? " · " + me.sociedad : "")) + "</div></div></div></div>" +
-      '<div class="wa-sec">' + (en ? "Account" : "Cuenta") + '</div><div class="cd-lista">' + filas + "</div>" +
-      '<div style="padding:0 18px 10px"><button class="wa-btn soft" data-act="salir">' + (en ? "Sign out" : "Salir") + "</button></div>";
+    var circ = 2 * Math.PI * 40;
+    var donut = '<div class="donut"><svg viewBox="0 0 100 100"><circle class="trazo" cx="50" cy="50" r="40"></circle>' +
+      '<circle class="avance" cx="50" cy="50" r="40" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + (circ * (1 - pct / 100)).toFixed(1) + '"></circle></svg>' +
+      '<div class="centro"><b>' + pct + "%</b></div></div>";
+    var filas = [
+      ["escudo", en ? "Account and security" : "Cuenta y seguridad", en ? "Password, two-factor, sessions" : "Contraseña, doble factor, sesiones", "app-cuenta"],
+      ["llave", en ? "Tools & Skills" : "Herramientas y skills", en ? "Your skills & AI configuration" : "Tus skills y configuración del asistente", "app-ir-herr"],
+      ["equipo", en ? "Team network" : "Red del equipo", en ? "Who works with whom" : "Quién trabaja con quién", "app-ir-red"],
+      ["globo", en ? "Language" : "Idioma", S.lang === "en" ? "English (tap to switch)" : "Español (toca para cambiar)", "app-idioma"]
+    ].map(function (f) {
+      return '<button class="fila-cuenta" data-act="' + f[3] + '"><span class="ico">' + ico(f[0]) + "</span>" +
+        '<span class="tx"><b>' + f[1] + "</b><small>" + f[2] + '</small></span><span class="chev">›</span></button>';
+    }).join("");
+
+    return '<header class="hdr"><div><p class="k">' + (en ? "Signed in as" : "Sesión de") + '</p><h1 class="t">' + esc(me.nombre || "Walberry") + "</h1></div>" +
+      '<div class="hdr-acc"><button class="ico-btn" data-act="app-menu" aria-label="' + (en ? "Settings" : "Ajustes") + '">' + ico("llave") + "</button>" +
+      '<button class="ico-btn" data-act="app-menu" aria-label="' + (en ? "Alerts" : "Avisos") + '">' + ico("campana2") + "</button></div></header>" +
+      '<div class="card"><div class="donut-fila">' + donut + '<div class="donut-lado">' +
+      "<b>" + esc(me.nombre || "") + '<span class="rol">' + esc(me.rol === "admin" ? (en ? "Administrator" : "Administrador") : (me.rol || "")) + "</span></b>" +
+      '<p><strong style="color:#14284B">' + (pct >= 60 ? (en ? "On track" : "Al día") : (en ? "Keep going" : "Sigue así")) + "</strong> • " +
+      (en ? "You have completed " + pct + "% of today's goals" : "Has completado el " + pct + "% de tus objetivos de hoy") + "</p>" +
+      '<div class="barra"><i style="width:' + pct + '%"></i></div></div></div></div>' +
+      '<div class="seccion-t"><b>' + (en ? "Account & Settings" : "Cuenta y ajustes") + '</b></div>' +
+      '<div class="lista" style="margin-top:10px">' + filas + "</div>" +
+      '<button class="salir" data-act="salir">' + ico("salir") + (en ? "Sign out" : "Salir") + "</button>";
   }
 
-  var NAVI = {
-    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.8V21h14V9.8"/></svg>',
-    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H19v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M8 4v16"/></svg>',
-    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>',
-    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
-    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
-    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7l8 5.5L20 7"/></svg>',
-    refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/></svg>'
-  };
-  function navIco(k) { return '<span class="wa-i">' + (NAVI[k] || "") + "</span>"; }
   function appTabs(tab) {
     var en = S.lang === "en";
-    var b = function (id, ico, txt) {
-      return '<button class="' + (tab === id ? "on" : "") + '" data-act="app-tab" data-t="' + id + '"><i>' + ico + '</i>' + txt + "</button>";
+    var b = function (id, k, txt) {
+      return '<button class="' + (tab === id ? "on" : "") + '" data-act="app-tab" data-t="' + id + '">' + ico(k) + "<span>" + txt + "</span></button>";
     };
-    return '<nav class="wa-nav">' + b("inicio", navIco("home"), en ? "Home" : "Inicio") +
-      (appPuede("grabaciones") ? b("actas", navIco("book"), en ? "Minutes" : "Actas") : "") +
-      (appGraba() ? '<button class="wa-mas" data-act="grabar" aria-label="' + (en ? "Record" : "Grabar") + '">+</button>' : "") +
-      b("tareas", navIco("check"), en ? "Tasks" : "Tareas") +
-      b("perfil", navIco("user"), en ? "Profile" : "Perfil") + "</nav>";
+    return '<nav class="wa-nav" aria-label="' + (en ? "Main" : "Principal") + '">' + b("inicio", "casa", en ? "Home" : "Inicio") +
+      (appPuede("grabaciones") ? b("actas", "acta", en ? "Minutes" : "Actas") : "") +
+      b("tareas", "tareas", en ? "Tasks" : "Tareas") +
+      b("perfil", "perfil", en ? "Profile" : "Perfil") + "</nav>";
   }
 
   function hojaSecciones() {
@@ -5485,6 +5701,11 @@ window.addEventListener("error", function (ev) {
     if (act === "app-ir-herr") { e.preventDefault(); S.sec = "herramientas"; render(); return; }
     if (act === "app-ir-red") { e.preventDefault(); S.sec = "conexiones"; render(); return; }
     if (act === "wa-mes") { e.preventDefault(); if (window.aviso) window.aviso(S.lang === "en" ? "Monthly view coming next." : "La vista mensual llega en la siguiente iteración."); return; }
+    if (act === "min-filtro") { e.preventDefault(); window.__minFiltro = el.getAttribute("data-f") || "all"; render(); return; }
+    if (act === "min-orden") { e.preventDefault(); window.__minOrden = window.__minOrden === "viejo" ? "nuevo" : "viejo"; render(); return; }
+    if (act === "task-tab") { e.preventDefault(); window.__taskTab = el.getAttribute("data-t") || "today"; render(); return; }
+    if (act === "tarea-nueva") { e.preventDefault(); if (window.aviso) window.aviso(S.lang === "en" ? "New task: tell the assistant what to do." : "Nueva tarea: díselo al asistente."); S.sec = "chat"; S.chat = "asistente"; window.__appChat = true; render(); return; }
+    if (act === "wa-semana") { e.preventDefault(); if (window.aviso) window.aviso(S.lang === "en" ? "Weekly view coming next." : "La vista semanal llega después."); return; }
     if (act === "app-idioma") {
       e.preventDefault();
       S.lang = (S.lang === "en") ? "es" : "en";
