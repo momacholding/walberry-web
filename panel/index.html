@@ -1104,13 +1104,62 @@ td.r,th.r{text-align:right}
 .wa-nav .wa-i svg{width:21px;height:21px}
 .wa-menu svg{width:19px;height:19px}
 
+
+/* ---------- app: piel wellness (crema + tarjetas) ---------- */
+.appx{background:#F6F3EC;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.wa-top{padding:16px 20px 0;display:flex;align-items:center;gap:12px}
+.wa-hello{flex:1;min-width:0}
+.wa-hello .h{font-size:12.5px;color:#8A8578}
+.wa-hello .n{font-size:25px;font-weight:700;letter-spacing:-.03em;color:#112A46;margin-top:2px;line-height:1.15}
+.wa-av{width:46px;height:46px;border-radius:50%;background:#112A46;color:#F6F3EC;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none;position:relative}
+.wa-av:after{content:"";position:absolute;right:0;top:0;width:11px;height:11px;border-radius:50%;background:#7B2D3A;border:2px solid #F6F3EC}
+.cd{background:#fff;border-radius:24px;box-shadow:0 12px 28px rgba(17,42,70,.07);padding:18px;margin:0 18px 14px}
+.cd-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.cd-h b{font-size:15px;font-weight:600;color:#112A46;letter-spacing:-.01em;flex:1}
+.pill{font-size:10.5px;padding:4px 10px;border-radius:999px;background:#F7E9EA;color:#7B2D3A;font-weight:600}
+.pill.ok{background:#EAF2EE;color:#1F4A3F}
+.tres{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center}
+.tres div+div{border-left:1px solid #F1EDE3}
+.tres b{display:block;font-size:23px;font-weight:700;color:#112A46;letter-spacing:-.02em}
+.tres span{font-size:10.5px;color:#8A8578}
+.anillo-cd{display:flex;align-items:center;gap:16px}
+.anillo-cd .txt{flex:1;min-width:0}
+.anillo-cd .big{font-size:32px;font-weight:700;color:#112A46;letter-spacing:-.03em;line-height:1}
+.anillo-cd .big small{font-size:13px;font-weight:500;color:#8A8578;letter-spacing:0}
+.anillo-cd .est{font-size:12px;color:#2D5F8B;font-weight:600;margin-top:10px}
+.anillo-cd .sub{font-size:11.5px;color:#8A8578;margin-top:4px;line-height:1.45}
+.ring{width:104px;height:104px;flex:none;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11;stroke-linecap:round}
+.ring .fondo{stroke:#F1EDE3}
+.ring .prog{stroke:#2D5F8B;transition:stroke-dashoffset .6s}
+.streak{background:linear-gradient(135deg,#7B2D3A,#95394A);border-radius:24px;padding:18px;margin:0 18px 14px;display:flex;align-items:center;gap:14px;color:#F6F3EC;box-shadow:0 14px 30px rgba(123,45,58,.22)}
+.streak .ico{width:46px;height:46px;border-radius:14px;background:rgba(246,243,236,.16);display:grid;place-items:center;font-size:20px;flex:none}
+.streak b{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.streak span{display:block;font-size:11.5px;opacity:.85;margin-top:2px;line-height:1.4}
+.streak .ok{margin-left:auto;width:26px;height:26px;border-radius:50%;background:rgba(246,243,236,.2);display:grid;place-items:center;font-size:12px;flex:none}
+.barras{display:flex;align-items:flex-end;gap:9px;height:150px;margin-top:6px}
+.barras .d{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%}
+.barras .pista{width:100%;flex:1;background:#F4F1E9;border-radius:10px;display:flex;align-items:flex-end;overflow:hidden}
+.barras .pista i{display:block;width:100%;background:#C9D8E4;border-radius:10px;transition:height .4s}
+.barras .d.hoy .pista i{background:#2D5F8B}
+.barras .d span{font-size:9.5px;color:#8A8578}
+.barras .d.hoy span{color:#112A46;font-weight:700}
+.seg{display:inline-flex;background:#F4F1E9;border-radius:999px;padding:3px}
+.seg button{border:0;background:none;font:inherit;font-size:11px;color:#8A8578;padding:5px 12px;border-radius:999px;cursor:pointer}
+.seg button.on{background:#fff;color:#112A46;font-weight:600;box-shadow:0 2px 6px rgba(17,42,70,.08)}
+.wa-nav{height:calc(76px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:rgba(255,255,255,.98);border-top:1px solid #EFEAE0;justify-content:space-between;padding-left:8px;padding-right:8px}
+.wa-nav button{flex:1;font-size:9px;gap:3px}
+.wa-nav button.on{color:#7B2D3A}
+.wa-nav button.on i{color:#7B2D3A}
+.wa-mas{width:56px;height:56px;border-radius:50%;background:#112A46;color:#fff;display:grid;place-items:center;font-size:24px;border:5px solid #F6F3EC;margin-top:-26px;flex:none;box-shadow:0 10px 22px rgba(17,42,70,.25)}
+
 /* ---------- app: sistema visual ---------- */
 .wm-cab{display:flex;align-items:flex-start;gap:10px;margin:0 20px 14px}
 .wm-cab h2{font-size:26px;font-weight:700;letter-spacing:-.03em;color:#112A46;margin:0}
 .wm-cab .n{font-size:12px;color:#8A8578;margin-top:4px}
 .m-sec,.wm-sec{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8A8578;margin:20px 20px 10px;font-weight:700}
-.m-card,.wm-card{background:#F6F3EC;border:1px solid #EFEAE0;border-radius:20px;padding:16px;margin:0 20px}
-.m-row,.wm-row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #F0ECE4;border-radius:16px;padding:13px 14px;margin:0 20px 9px;min-height:58px}
+.m-card,.wm-card{background:#fff;border:0;border-radius:24px;padding:18px;margin:0 18px 14px;box-shadow:0 12px 28px rgba(17,42,70,.07)}
+.m-row,.wm-row{display:flex;align-items:center;gap:12px;background:#fff;border:0;border-radius:20px;padding:14px 16px;margin:0 18px 10px;min-height:60px;box-shadow:0 8px 22px rgba(17,42,70,.06)}
 .m-row .t,.wm-row .t{flex:1;min-width:0}
 .m-row b,.wm-row b{display:block;font-size:13.5px;color:#112A46;font-weight:600;line-height:1.3}
 .m-row small,.wm-row small{font-size:11.5px;color:#8A8578;display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1118,7 +1167,7 @@ td.r,th.r{text-align:right}
 .m-chip,.wm-chip{font-size:10.5px;padding:3px 9px;border-radius:999px;background:#F2EEE5;color:#5C6B78;white-space:nowrap}
 .m-chip.al{background:#F7E9EA;color:#7B2D3A}
 .m-kpi{font-size:32px;font-weight:700;color:#112A46;letter-spacing:-.02em;line-height:1.05;margin-top:8px}
-.m-empty,.wm-empty{margin:0 20px;padding:26px 16px;text-align:center;color:#8A8578;font-size:12.5px;border:1px dashed #E4DDCE;border-radius:18px}
+.m-empty,.wm-empty{margin:0 18px;padding:28px 16px;text-align:center;color:#8A8578;font-size:12.5px;border:1px dashed #E4DDCE;border-radius:20px;background:rgba(255,255,255,.5)}
 .m-av,.wm-av{width:40px;height:40px;border-radius:50%;background:#112A46;color:#F6F3EC;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
 .m-chk{width:28px;height:28px;border-radius:50%;border:1.8px solid #D5D2C8;background:#fff;flex:none;cursor:pointer;transition:background .12s,border-color .12s}
 .m-chk:active{background:#1F4A3F;border-color:#1F4A3F}
@@ -1262,8 +1311,8 @@ td.r,th.r{text-align:right}
 
 
 /* hoja de cuenta en la app */
-.appx-lista{display:flex;flex-direction:column;gap:9px;padding:0 20px}
-.appx-item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #F0ECE4;border-radius:16px;padding:13px 14px;cursor:pointer;min-height:60px}
+.appx-lista{display:flex;flex-direction:column;gap:10px;padding:0 18px}
+.appx-item{display:flex;align-items:center;gap:12px;background:#fff;border:0;border-radius:20px;padding:14px 16px;cursor:pointer;min-height:64px;box-shadow:0 8px 22px rgba(17,42,70,.06)}
 .appx-item .i{width:40px;height:40px;border-radius:12px;background:#F6F3EC;color:#112A46;display:grid;place-items:center;font-size:15px;flex:none}
 .appx-item .t{flex:1;min-width:0}
 .appx-item .t b{display:block;font-size:13.5px;color:#112A46}
@@ -3683,43 +3732,76 @@ window.addEventListener("error", function (ev) {
 
   function appInicio(D) {
     var en = S.lang === "en";
-    var t = D.tareas || {}, abiertas = t.abiertas || [], recs = (t.recordatorios || []).filter(function (r) { return r.estado !== "hecho"; });
+    var t = D.tareas || {}, abiertas = t.abiertas || [], hechas = t.hechas || [];
     var actas = D.actas || [];
-    var mes = new Date().toISOString().slice(0, 7);
-    var delMes = actas.filter(function (a) { return String(a.creado).slice(0, 7) === mes; }).length;
-    var total = abiertas.length + (t.hechas || []).length;
-    var pct = total ? Math.round(((t.hechas || []).length / total) * 100) : 0;
     var nombre = (D.me && D.me.nombre) || "Walberry";
-    var loc = { es: "es-ES", en: "en-GB", ar: "ar", zh: "zh-CN" }[S.lang || "en"] || "en-GB";
-    var hoy = new Date().toLocaleDateString(loc, { day: "numeric", month: "long" });
+    var hoyD = new Date(); var dow = (hoyD.getDay() + 6) % 7;
+    var lunes = new Date(hoyD); lunes.setDate(hoyD.getDate() - dow); lunes.setHours(0, 0, 0, 0);
+    var semana = actas.filter(function (a) { return new Date(a.creado) >= lunes; });
+    var seg = semana.reduce(function (x, a) { return x + (Number(a.segundos) || 0); }, 0);
+    var horas = (seg / 3600);
+    var horasTxt = horas >= 1 ? horas.toFixed(1) : Math.max(0, Math.round(seg / 60)) + "m";
 
-    var recientes = actas.slice(0, 5).map(function (a) {
-      return '<button class="wa-hcard" data-act="app-ver" data-id="' + a.id + '" style="text-align:left;border:1px solid #EFEAE0">' +
-        '<span class="k">' + esc(a.numero || "") + '</span>' +
-        '<span class="t" style="font-size:12.5px;color:#112A46;font-weight:600;line-height:1.3;display:block">' +
-        esc(String(a.resumen || a.titulo || "").slice(0, 48)) + "</span>" +
-        '<span style="font-size:10.5px;color:#8A8578">' + esc(String(a.creado).slice(0, 10)) + "</span></button>";
+    var total = abiertas.length + hechas.length;
+    var pct = total ? Math.round((hechas.length / total) * 100) : 0;
+    var circunf = 2 * Math.PI * 42;
+    var anillo = '<svg class="ring" viewBox="0 0 104 104"><circle class="fondo" cx="52" cy="52" r="42"></circle>' +
+      '<circle class="prog" cx="52" cy="52" r="42" stroke-dasharray="' + circunf.toFixed(1) + '" stroke-dashoffset="' +
+      (circunf * (1 - pct / 100)).toFixed(1) + '"></circle></svg>';
+
+    // racha: días consecutivos con actas
+    var dias = {};
+    actas.forEach(function (a) { var k = String(a.creado).slice(0, 10); dias[k] = 1; });
+    var racha = 0; var d0 = new Date();
+    for (var i = 0; i < 60; i++) {
+      var k = d0.toISOString().slice(0, 10);
+      if (dias[k]) { racha++; d0.setDate(d0.getDate() - 1); }
+      else if (i === 0) { d0.setDate(d0.getDate() - 1); }
+      else break;
+    }
+    if (!racha) racha = semana.length ? 1 : 0;
+
+    // barras: actas por día de esta semana
+    var etiquetas = en ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+    var porDia = [0, 0, 0, 0, 0, 0, 0];
+    semana.forEach(function (a) { var dd = (new Date(a.creado).getDay() + 6) % 7; porDia[dd]++; });
+    var maxD = Math.max.apply(null, porDia.concat([1]));
+    var barras = porDia.map(function (v, i) {
+      var h = Math.max(6, Math.round(v / maxD * 100));
+      return '<div class="d' + (i === dow ? " hoy" : "") + '"><div class="pista"><i style="height:' + h + '%"></i></div><span>' + etiquetas[i] + "</span></div>";
     }).join("");
 
-    return '<div class="wa-top"><button class="wa-menu" data-act="app-menu" aria-label="Menú">' + NAVI.menu + '</button>' +
-      '<div class="der"><button class="wa-menu" data-act="app-chat" aria-label="Asistente">' + NAVI.mail + '</button></div></div>' +
-      '<h1 class="wa-h1">' + (en ? "Hello, " : "Hola, ") + esc(nombre.split(" ")[0]) + "</h1>" +
-      '<div class="wa-sub"><span>' + esc(hoy) + "</span><span>·</span><span><b>" + actas.length + "</b> " + (en ? "minutes" : "actas") + "</span>" +
-      "<span><b>" + abiertas.length + "</b> " + (en ? "open" : "abiertas") + "</span></div>" +
-      '<div class="wa-sec">' + (en ? "My progress" : "Mi progreso") + "</div>" +
-      '<div class="wa-grid2">' +
-      '<div class="wa-tile"><div><b>' + delMes + "</b><div style=\"font-size:11.5px;color:#8A8578;margin-top:2px\">" + (en ? "minutes this month" : "actas este mes") + "</div></div>" +
-      '<div class="bar"><i style="width:' + Math.min(100, delMes * 8) + '%"></i></div></div>' +
-      '<div class="wa-tile"><div><b>' + pct + "%</b><div style=\"font-size:11.5px;color:#8A8578;margin-top:2px\">" + (en ? "tasks done" : "tareas hechas") + "</div></div>" +
-      '<div class="bar"><i style="width:' + pct + '%"></i></div></div></div>' +
-      '<div class="wa-sec">' + (en ? "Quick action" : "Acción rápida") + "</div>" +
-      '<div style="padding:0 20px"><button class="wa-btn wine" data-act="grabar">● ' + (en ? "Record meeting" : "Grabar reunión") + "</button></div>" +
+    return '<div class="wa-top"><div class="wa-hello"><div class="h">' + (en ? "Good morning," : "Buenos días,") + "</div>" +
+      '<div class="n">' + (en ? "Ready to work?" : "¿Listo para trabajar?") + '</div></div>' +
+      '<button class="wa-av" data-act="app-menu" aria-label="' + (en ? "Menu" : "Menú") + '">' + esc(String(nombre).split(" ").filter(Boolean).map(function (x) { return x[0]; }).join("").slice(0, 2).toUpperCase()) + "</button></div>" +
+
+      '<div class="cd" style="margin-top:18px"><div class="cd-h"><b>' + (en ? "This week" : "Esta semana") + "</b>" +
+      '<span class="pill' + (semana.length ? " ok" : "") + '">' + (semana.length ? (en ? "On track" : "Al día") : (en ? "No data" : "Sin datos")) + "</span></div>" +
+      '<div class="tres"><div><b>' + semana.length + "</b><span>" + (en ? "Meetings" : "Reuniones") + "</span></div>" +
+      "<div><b>" + horasTxt + "</b><span>" + (en ? "Recorded" : "Grabado") + "</span></div>" +
+      "<div><b>" + hechas.length + "</b><span>" + (en ? "Tasks done" : "Tareas hechas") + "</span></div></div></div>" +
+
+      '<div class="cd"><div class="cd-h"><b>' + (en ? "Activity" : "Actividad") + '</b><div class="seg"><button class="on">' + (en ? "Today" : "Hoy") + "</button></div></div>" +
+      '<div class="anillo-cd">' + anillo +
+      '<div class="txt"><div class="big">' + hechas.length + "<small> / " + total + (en ? " tasks" : " tareas") + "</small></div>" +
+      '<div class="est">' + (pct >= 60 ? (en ? "On track" : "Al día") : (en ? "Keep going" : "Sigue así")) + "</div>" +
+      '<div class="sub">' + (en ? "You have completed " + pct + "% of your daily goal." : "Has completado el " + pct + "% de tu objetivo.") + "</div></div></div></div>" +
+
+      '<div class="streak"><div class="ico">◆</div><div><b>' + racha + (en ? " day streak" : (racha === 1 ? " día seguido" : " días seguidos")) + "</b>" +
+      '<span>' + (en ? "Unstoppable. Keep the momentum going." : "No lo dejes. Mantén el ritmo.") + '</span></div><div class="ok">✓</div></div>' +
+
+      '<div class="cd"><div class="cd-h"><div style="flex:1"><b>' + (en ? "Weekly activity" : "Actividad semanal") + "</b>" +
+      '<div style="font-size:11px;color:#8A8578;margin-top:2px">' + (en ? "Meetings per day" : "Reuniones por día") + "</div></div>" +
+      '<div class="seg"><button class="on">' + (en ? "Week" : "Semana") + "</button><button data-act=\"wa-mes\">" + (en ? "Month" : "Mes") + "</button></div></div>" +
+      '<div class="barras">' + barras + "</div></div>" +
+
+      '<div style="padding:0 18px 6px"><button class="wa-btn wine" data-act="grabar">● ' + (en ? "Record meeting" : "Grabar reunión") + "</button></div>" +
       '<div class="wa-sec">' + (en ? "Latest minutes" : "Últimas actas") + "</div>" +
-      (recientes ? '<div class="wa-h">' + recientes + "</div>" : '<div class="m-empty">' + (en ? "No minutes yet." : "Aún no hay actas.") + "</div>") +
-      '<div class="wa-sec">' + (en ? "Invoices" : "Facturas") + "</div>" + '<div style="padding:0 20px">' + bloqueFacturas(true) + "</div>" +
-      (recs.length ? '<div class="wa-sec">' + (en ? "Due soon" : "Lo que vence") + "</div>" + recs.slice(0, 3).map(function (r) {
-        return '<div class="m-row"><span class="m-dot"></span><div class="t"><b>' + esc(r.texto) + "</b><small>" + esc(r.vence || "") + "</small></div></div>";
-      }).join("") : "");
+      (actas.length ? '<div class="wa-h">' + actas.slice(0, 5).map(function (a) {
+        return '<button class="wa-hcard" data-act="app-ver" data-id="' + a.id + '">' +
+          '<span class="k">' + esc(a.numero || "") + '</span><span class="t" style="color:#112A46;font-weight:600;line-height:1.3;display:block">' +
+          esc(String(a.resumen || "").slice(0, 46)) + '</span><span style="font-size:10.5px;color:#8A8578">' + esc(String(a.creado).slice(0, 10)) + "</span></button>";
+      }).join("") + "</div>" : '<div class="m-empty">' + (en ? "No minutes yet." : "Aún no hay actas.") + "</div>");
   }
 
   function appActas(D) {
@@ -3810,6 +3892,7 @@ window.addEventListener("error", function (ev) {
     };
     return '<nav class="wa-nav">' + b("inicio", navIco("home"), en ? "Home" : "Inicio") +
       (appPuede("grabaciones") ? b("actas", navIco("book"), en ? "Minutes" : "Actas") : "") +
+      (appGraba() ? '<button class="wa-mas" data-act="grabar" aria-label="' + (en ? "Record" : "Grabar") + '">+</button>' : "") +
       b("tareas", navIco("check"), en ? "Tasks" : "Tareas") +
       b("perfil", navIco("user"), en ? "Profile" : "Perfil") + "</nav>";
   }
@@ -3817,7 +3900,8 @@ window.addEventListener("error", function (ev) {
   function hojaSecciones() {
     if (window.__appMas !== true) return "";
     var en = S.lang === "en";
-    var lista = seccionesApp().map(function (x) {
+    var lista = '<button type="button" class="opt" data-act="app-chat"><span class="flag">✉</span><span class="opt-t">' +
+      (en ? "Assistant" : "Asistente") + "</span></button>" + seccionesApp().map(function (x) {
       return '<button type="button" class="opt" data-act="app-ir" data-s="' + x.id + '"><span class="flag">' + x.i + "</span>" +
         '<span class="opt-t">' + esc(en ? x.e : x.t) + "</span></button>";
     }).join("");
@@ -5254,6 +5338,7 @@ window.addEventListener("error", function (ev) {
     if (act === "app-menu") { e.preventDefault(); window.__appMas = true; render(); return; }
     if (act === "app-ir-herr") { e.preventDefault(); S.sec = "herramientas"; render(); return; }
     if (act === "app-ir-red") { e.preventDefault(); S.sec = "conexiones"; render(); return; }
+    if (act === "wa-mes") { e.preventDefault(); if (window.aviso) window.aviso(S.lang === "en" ? "Monthly view coming next." : "La vista mensual llega en la siguiente iteración."); return; }
     if (act === "app-idioma") {
       e.preventDefault();
       S.lang = (S.lang === "en") ? "es" : "en";
