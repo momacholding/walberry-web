@@ -1086,6 +1086,10 @@ td.r,th.r{text-align:right}
 .hh-fecha{color:var(--tenue);font-size:11px}
 
 
+
+.logo{overflow:hidden;padding:0;background:none}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+
 /* ---------- herramientas: tarjetas ---------- */
 .herr-top{display:flex;align-items:flex-end;gap:16px;margin-bottom:14px;flex-wrap:wrap}
 .herr-busca{margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--borde);border-radius:11px;padding:0 11px;height:38px;min-width:240px}
@@ -2080,7 +2084,7 @@ window.addEventListener("error", function (ev) {
         (i[3] ? '<span class="badge-n">' + i[3] + "</span>" : "") + "</a></li>";
     };
     return '<aside class="rail">' +
-      '<div class="marca"><div class="logo">W</div><div><b>Walberry</b><span>AI-OS</span></div></div>' +
+      '<div class="marca"><div class="logo"><img src="assets/app-192.png" alt="Walberry"></div><div><b>Walberry</b><span>AI-OS</span></div></div>' +
       '<nav aria-label="Secciones"><div class="grupo-nav">General</div><ul>' + items.map(enlace).join("") + "</ul>" +
       (sistema.length ? '<div class="grupo-nav">Sistema</div><ul>' + sistema.map(enlace).join("") + "</ul>" : "") +
       "</nav>" +
