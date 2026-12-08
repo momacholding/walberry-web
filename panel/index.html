@@ -1935,10 +1935,16 @@ window.addEventListener("error", function (ev) {
   }
 
   /* ------------------------------------------------------------------ chat */
-  function vChat() {
+  function vChat(solo) {
     var c = null, i;
     for (i = 0; i < CHATS.length; i++) if (CHATS[i].id === S.chat) c = CHATS[i];
-    var lista = CHATS.map(function (x) {
+    if (!c) c = CHATS[0];
+    var soloAsistente = solo || S.sec === 'asistente';
+    if (!soloAsistente && S.chat === 'asistente') {
+      var otra = CHATS.filter(function (x) { return x.id !== 'asistente'; })[0];
+      if (otra) { S.chat = otra.id; c = otra; }
+    }
+    var lista = CHATS.filter(function (x) { return x.id !== 'asistente'; }).map(function (x) {
       var msgs = S.mensajes[x.id] || x.msgs;
       var ult = msgs[msgs.length - 1] || { t: "", h: "" };
       var previa = ult.t || (ult.adj && ult.adj.length ? "Archivo adjunto" : "");
@@ -1982,9 +1988,7 @@ window.addEventListener("error", function (ev) {
         adj + (m.t ? esc(m.t) : "") + '<div class="h">' + esc(m.h) + "</div></div>";
     }).join("");
 
-    return '<div class="chat">' +
-      '<div class="chat-lista"><header><b>Conversaciones</b><span class="chip">' + CHATS.length + "</span></header>" + lista + "</div>" +
-      '<div class="chat-panel">' +
+    var paneles = '<div class="chat-panel">' +
       '<div class="chat-cab"><div class="av' + (c.tipo === "bot" ? " g" : "") + '">' +
       esc(iniChat(c)) + "</div><div><b>" + esc(c.nom) + '</b><div class="m">' +
       esc(c.sub) + "</div></div>" +
@@ -2015,6 +2019,11 @@ window.addEventListener("error", function (ev) {
         "</div>" +
         '<button class="btn btn-p" data-act="enviar" aria-label="Enviar mensaje">' + ico("send", 15) + " Enviar</button>" +
         "</div>") + "</div></div>";
+
+    if (soloAsistente) return '<div class="chat" style="grid-template-columns:1fr">' + paneles + "</div>";
+    var listaHtml = '<div class="chat-lista"><header><b>Conversaciones</b><span class="chip">' +
+      (CHATS.length - 1) + "</span></header>" + lista + "</div>";
+    return '<div class="chat">' + listaHtml + paneles + "</div>";
   }
 
   /* ------------------------------------------------------------------ usuarios */
@@ -2098,6 +2107,12 @@ window.addEventListener("error", function (ev) {
   }
 
   function vAsistente() {
+    var sub = S.asistTab || "chat";
+    var pestanas = '<div class="tabs" role="tablist" style="margin-bottom:12px">' +
+      [["chat", "Chat"], ["tareas", "Tareas y agenda"]].map(function (t) {
+        return '<button role="tab" aria-selected="' + (sub === t[0]) + '" data-act="asisttab" data-t="' + t[0] + '">' + t[1] + "</button>";
+      }).join("") + "</div>";
+    if (sub === "chat") { S.chat = "asistente"; return pestanas + '<div style="min-height:60vh">' + vChat(true) + "</div>"; }
     var per = { dia: "Hoy", semana: "Semana", mes: "Mes" };
     var tareas = TAREAS[S.periodo] || TAREAS.dia;
     var clave = function (idx) { return S.periodo + "-" + idx; };
@@ -2133,7 +2148,7 @@ window.addEventListener("error", function (ev) {
         esc(d.e + " · " + d.h) + '</small></span><span class="kind k-rev">' + esc(d.k) + "</span></div>";
     }).join("");
 
-    return '<div class="sub-barra"><div class="seg-control">' + seg + "</div>" +
+    return pestanas + '<div class="sub-barra"><div class="seg-control">' + seg + "</div>" +
       '<button class="btn btn-p" data-act="nueva">' + ico("plus", 15) + " Nueva orden</button></div>" +
       '<div class="tiles">' +
       '<div class="tile"><div class="tile-cab"><span class="ico-cuad">' + ico("check", 15) + "</span>Pendientes</div>" +
@@ -3034,7 +3049,7 @@ window.addEventListener("error", function (ev) {
       return '<div class="appx" style="padding-bottom:0">' +
         '<div class="appx-cab" style="padding-bottom:6px"><button class="ico" data-act="app-chat-volver" aria-label="Volver" style="border:1px solid #e6e1d5">←</button>' +
         '<div><h1>Asistente</h1><div class="m">' + esc(nom0.split(' ')[0] || 'Walberry') + '</div></div></div>' +
-        '<div class="appx-cuerpo" style="padding:0;display:flex;flex-direction:column;min-height:0">' + vChat() + '</div></div>';
+        '<div class="appx-cuerpo" style="padding:0;display:flex;flex-direction:column;min-height:0">' + vChat(true) + '</div></div>';
     }
     if (!appPuede(S.appTab === 'actas' ? 'grabaciones' : S.appTab === 'informe' ? 'informe' : 'main')) S.appTab = 'inicio';
     if (!window.__appTab) window.__appTab = 'inicio';
@@ -3889,6 +3904,7 @@ window.addEventListener("error", function (ev) {
     "usuarios-de": function (d) { S.usuario = d.u || "lucia"; S.sec = "usuarios"; render(); },
     toggle: function (d) { S.abierto[d.e] = !S.abierto[d.e]; render(); },
     tabdata: function (d) { S.tabData = d.t; render(); },
+    asisttab: function (d) { S.asistTab = d.t; if (d.t === 'chat') S.chat = 'asistente'; render(); },
     emp: function (d) { S.empresaData = d.e; S.editEmpresa = false; render(); },
     "emp-editar": function () { S.editEmpresa = true; render(); },
     "emp-cancelar": function () { S.editEmpresa = false; render(); },
