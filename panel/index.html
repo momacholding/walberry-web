@@ -2431,6 +2431,31 @@ window.addEventListener("error", function (ev) {
     if (c.tipo === "bot") return "AW";
     return c.nom.split(" ").map(function (x) { return x.charAt(0); }).slice(0, 2).join("");
   }
+
+  var FIC = {
+    campana: '<path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9"/>',
+    campana2: '<path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9"/>',
+    calendario: '<path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"/>',
+    micro: '<path d="M19 11a7 7 0 0 1-7 7m0 0a7 7 0 0 1-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 0 1-3-3V5a3 3 0 1 1 6 0v6a3 3 0 0 1-3 3z"/>',
+    check: '<path d="M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>',
+    llama: '<path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67z"/>',
+    casa: '<path d="M3 12l9-9 9 9M5 10v10a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1V10"/>',
+    acta: '<path d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z"/>',
+    tareas: '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9l2 2 4-4"/>',
+    perfil: '<path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z"/>',
+    mas: '<path d="M12 5v14m7-7H5"/>',
+    orden: '<path d="M3 4h18M6 12h12M10 20h4"/>',
+    sync: '<path d="M4 4v5h.582m15.356 2A8.001 8.001 0 0 0 4.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 0 1-15.357-2m15.357 2H15"/>',
+    lupa: '<path d="M21 21l-4.35-4.35M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/>',
+    escudo: '<path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/><path d="M9.5 12.5l1.8 1.8 3.4-3.6"/>',
+    llave: '<path d="M14.7 6.3a4 4 0 1 0 3 6.9l3.8 3.8-2 2-3.8-3.8a4 4 0 0 1-6.9-3L5 8.4 7 6.4l3.8 3.8"/>',
+    equipo: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M15 20a5 5 0 0 1 6-4"/>',
+    globo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/>',
+    salir: '<path d="M15 12H4m0 0l3.5-3.5M4 12l3.5 3.5"/><path d="M10 4h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-8"/>'
+  };
+  function fic(k) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (FIC[k] || "") + "</svg>";
+  }
   function ico(n, s) {
     var t = 'width="' + (s || 17) + '" height="' + (s || 17) + '" viewBox="0 0 24 24" fill="none" ' +
       'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
@@ -3884,8 +3909,8 @@ window.addEventListener("error", function (ev) {
     var tabs = [["today", en ? "Today" : "Hoy"], ["upcoming", en ? "Upcoming" : "Próximas"], ["overdue", en ? "Overdue" : "Vencidas"], ["all", en ? "All" : "Todas"]];
 
     return '<header class="hdr"><div><p class="k">' + (en ? "What is pending" : "Lo que queda") + '</p><h1 class="t">' + (en ? "Tasks" : "Tareas") + "</h1></div>" +
-      '<div class="hdr-acc"><button class="ico-btn" data-act="mt-recargar" aria-label="' + (en ? "Sync" : "Sincronizar") + '">' + ico("sync") + "</button>" +
-      '<button class="ico-btn solido" data-act="tarea-nueva" aria-label="' + (en ? "Add task" : "Nueva tarea") + '">' + ico("mas") + "</button></div></header>" +
+      '<div class="hdr-acc"><button class="ico-btn" data-act="mt-recargar" aria-label="' + (en ? "Sync" : "Sincronizar") + '">' + fic("sync") + "</button>" +
+      '<button class="ico-btn solido" data-act="tarea-nueva" aria-label="' + (en ? "Add task" : "Nueva tarea") + '">' + fic("mas") + "</button></div></header>" +
       '<div class="card"><div class="resumen"><div><b>' + ab.length + '</b><span><span class="p">●</span> ' + (en ? "Open" : "Abiertas") + "</span></div>" +
       "<div><b>" + he.length + '</b><span><span class="ok">✓</span> ' + (en ? "Done" : "Hechas") + "</span></div>" +
       "<div><b>" + rec.length + "</b><span>🔔 " + (en ? "Reminders" : "Avisos") + "</span></div></div></div>" +
@@ -4119,14 +4144,14 @@ window.addEventListener("error", function (ev) {
 
     return '<header class="hdr"><div><p class="k">' + (en ? "Good morning," : "Buenos días,") + "</p>" +
       '<h1 class="t">' + (en ? "Ready to work?" : "¿Listo para trabajar?") + "</h1></div>" +
-      '<div class="hdr-acc"><button class="ico-btn rel" data-act="app-menu" aria-label="' + (en ? "Notifications" : "Avisos") + '">' + ico("campana") + '<span class="punto"></span></button>' +
+      '<div class="hdr-acc"><button class="ico-btn rel" data-act="app-menu" aria-label="' + (en ? "Notifications" : "Avisos") + '">' + fic("campana") + '<span class="punto"></span></button>' +
       '<button class="avatar" data-act="app-menu" aria-label="' + (en ? "Account" : "Cuenta") + '">' + esc(ini2) + '<span class="estado"></span></button></div></header>' +
 
       '<div class="card"><div class="card-h"><b>' + (en ? "This week" : "Esta semana") + '</b>' +
       '<span class="badge ok"><i></i>' + (en ? "On track" : "Al día") + "</span></div>" +
-      '<div class="metricas"><div>' + ico("calendario") + "<b>" + semana.length + "</b><span>" + (en ? "Meetings" : "Reuniones") + "</span></div>" +
-      "<div>" + ico("micro") + "<b>" + grabado + "</b><span>" + (en ? "Recorded" : "Grabado") + "</span></div>" +
-      "<div>" + ico("check") + "<b>" + hechas.length + "/" + total + "</b><span>" + (en ? "Tasks done" : "Tareas hechas") + "</span></div></div></div>" +
+      '<div class="metricas"><div>' + fic("calendario") + "<b>" + semana.length + "</b><span>" + (en ? "Meetings" : "Reuniones") + "</span></div>" +
+      "<div>" + fic("micro") + "<b>" + grabado + "</b><span>" + (en ? "Recorded" : "Grabado") + "</span></div>" +
+      "<div>" + fic("check") + "<b>" + hechas.length + "/" + total + "</b><span>" + (en ? "Tasks done" : "Tareas hechas") + "</span></div></div></div>" +
 
       '<div class="card"><div class="card-h"><b>' + (en ? "Activity" : "Actividad") + '</b>' +
       '<div class="seg2"><button class="on">' + (en ? "Today" : "Hoy") + '</button><button data-act="wa-semana">' + (en ? "Week" : "Semana") + "</button></div></div>" +
@@ -4134,7 +4159,7 @@ window.addEventListener("error", function (ev) {
       "<p>" + (en ? "You have completed " + pct + "% of your daily goal." : "Has completado el " + pct + "% de tu objetivo diario.") + "</p>" +
       '<div class="barra"><i style="width:' + pct + '%"></i></div></div></div></div>' +
 
-      '<div class="racha"><div class="fuego">' + ico("llama") + '</div><div><b>' + racha + (en ? " day streak" : (racha === 1 ? " día seguido" : " días seguidos")) + "</b>" +
+      '<div class="racha"><div class="fuego">' + fic("llama") + '</div><div><b>' + racha + (en ? " day streak" : (racha === 1 ? " día seguido" : " días seguidos")) + "</b>" +
       "<p>" + (en ? "Unstoppable. Keep the momentum going." : "Imparable. No pierdas el ritmo.") + '</p></div>' +
       '<div class="semana"><div class="letras">' + letras.map(function (L) { return "<span>" + L + "</span>"; }).join("") + '</div><div class="dias">' + marcas + "</div></div></div>" +
 
@@ -4142,7 +4167,7 @@ window.addEventListener("error", function (ev) {
       '<p style="font-size:11.5px;color:#6B7280;margin:2px 0 0">' + (en ? "Meetings per day" : "Reuniones por día") + "</p></div>" +
       '<div class="seg2"><button class="on">' + (en ? "Week" : "Semana") + '</button><button data-act="wa-mes">' + (en ? "Month" : "Mes") + "</button></div></div>" +
       '<div class="barras2">' + barras + "</div>" +
-      '<div class="cta-fila"><button class="cta" data-act="grabar">' + ico("micro") + (en ? " Record meeting" : " Grabar reunión") + "</button></div></div>";
+      '<div class="cta-fila"><button class="cta" data-act="grabar">' + fic("micro") + (en ? " Record meeting" : " Grabar reunión") + "</button></div></div>";
   }
 
   function appActas(D) {
@@ -4183,9 +4208,9 @@ window.addEventListener("error", function (ev) {
     }).join("");
 
     return '<header class="hdr"><div><p class="k">' + (en ? "Your meetings" : "Tus reuniones") + '</p><h1 class="t">' + (en ? "Minutes" : "Actas") + "</h1></div>" +
-      '<div class="hdr-acc"><button class="ico-btn" data-act="min-orden" aria-label="' + (en ? "Sort" : "Ordenar") + '">' + ico("orden") + "</button>" +
-      '<button class="ico-btn solido" data-act="grabar" aria-label="' + (en ? "New" : "Nueva") + '">' + ico("mas") + "</button></div></header>" +
-      '<div class="buscador">' + ico("lupa") + '<input id="appBusca" placeholder="' + (en ? "Search minutes..." : "Buscar actas...") + '" value="' + esc(S.appQ || "") + '"></div>' +
+      '<div class="hdr-acc"><button class="ico-btn" data-act="min-orden" aria-label="' + (en ? "Sort" : "Ordenar") + '">' + fic("orden") + "</button>" +
+      '<button class="ico-btn solido" data-act="grabar" aria-label="' + (en ? "New" : "Nueva") + '">' + fic("mas") + "</button></div></header>" +
+      '<div class="buscador">' + fic("lupa") + '<input id="appBusca" placeholder="' + (en ? "Search minutes..." : "Buscar actas...") + '" value="' + esc(S.appQ || "") + '"></div>' +
       '<div class="chips">' + chips.map(function (c) {
         return '<button class="chip' + (filtro === c[0] ? " on" : "") + '" data-act="min-filtro" data-f="' + c[0] + '">' + c[1] + "</button>";
       }).join("") + "</div>" +
@@ -4231,13 +4256,13 @@ window.addEventListener("error", function (ev) {
       ["equipo", en ? "Team network" : "Red del equipo", en ? "Who works with whom" : "Quién trabaja con quién", "app-ir-red"],
       ["globo", en ? "Language" : "Idioma", S.lang === "en" ? "English (tap to switch)" : "Español (toca para cambiar)", "app-idioma"]
     ].map(function (f) {
-      return '<button class="fila-cuenta" data-act="' + f[3] + '"><span class="ico">' + ico(f[0]) + "</span>" +
+      return '<button class="fila-cuenta" data-act="' + f[3] + '"><span class="ico">' + fic(f[0]) + "</span>" +
         '<span class="tx"><b>' + f[1] + "</b><small>" + f[2] + '</small></span><span class="chev">›</span></button>';
     }).join("");
 
     return '<header class="hdr"><div><p class="k">' + (en ? "Signed in as" : "Sesión de") + '</p><h1 class="t">' + esc(me.nombre || "Walberry") + "</h1></div>" +
-      '<div class="hdr-acc"><button class="ico-btn" data-act="app-menu" aria-label="' + (en ? "Settings" : "Ajustes") + '">' + ico("llave") + "</button>" +
-      '<button class="ico-btn" data-act="app-menu" aria-label="' + (en ? "Alerts" : "Avisos") + '">' + ico("campana2") + "</button></div></header>" +
+      '<div class="hdr-acc"><button class="ico-btn" data-act="app-menu" aria-label="' + (en ? "Settings" : "Ajustes") + '">' + fic("llave") + "</button>" +
+      '<button class="ico-btn" data-act="app-menu" aria-label="' + (en ? "Alerts" : "Avisos") + '">' + fic("campana2") + "</button></div></header>" +
       '<div class="card"><div class="donut-fila">' + donut + '<div class="donut-lado">' +
       "<b>" + esc(me.nombre || "") + '<span class="rol">' + esc(me.rol === "admin" ? (en ? "Administrator" : "Administrador") : (me.rol || "")) + "</span></b>" +
       '<p><strong style="color:#14284B">' + (pct >= 60 ? (en ? "On track" : "Al día") : (en ? "Keep going" : "Sigue así")) + "</strong> • " +
@@ -4245,13 +4270,13 @@ window.addEventListener("error", function (ev) {
       '<div class="barra"><i style="width:' + pct + '%"></i></div></div></div></div>' +
       '<div class="seccion-t"><b>' + (en ? "Account & Settings" : "Cuenta y ajustes") + '</b></div>' +
       '<div class="lista" style="margin-top:10px">' + filas + "</div>" +
-      '<button class="salir" data-act="salir">' + ico("salir") + (en ? "Sign out" : "Salir") + "</button>";
+      '<button class="salir" data-act="salir">' + fic("salir") + (en ? "Sign out" : "Salir") + "</button>";
   }
 
   function appTabs(tab) {
     var en = S.lang === "en";
     var b = function (id, k, txt) {
-      return '<button class="' + (tab === id ? "on" : "") + '" data-act="app-tab" data-t="' + id + '">' + ico(k) + "<span>" + txt + "</span></button>";
+      return '<button class="' + (tab === id ? "on" : "") + '" data-act="app-tab" data-t="' + id + '">' + fic(k) + "<span>" + txt + "</span></button>";
     };
     return '<nav class="wa-nav" aria-label="' + (en ? "Main" : "Principal") + '">' + b("inicio", "casa", en ? "Home" : "Inicio") +
       (appPuede("grabaciones") ? b("actas", "acta", en ? "Minutes" : "Actas") : "") +
