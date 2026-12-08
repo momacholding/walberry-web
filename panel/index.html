@@ -3529,25 +3529,36 @@ window.addEventListener("error", function (ev) {
 
     function a16k(flotantes, muestra) {
       return new Promise(function (resolve) {
+        var resuelto = false;
+        var acaba = function (buf) { if (!resuelto) { resuelto = true; resolve(buf); } };
+        setTimeout(function () { acaba(aWav(flotantes, muestra)); }, 2500);
         try {
           var destino = Math.max(1, Math.round(flotantes.length * 16000 / muestra));
           var off = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, destino, 16000);
           var b = off.createBuffer(1, flotantes.length, muestra);
           b.copyToChannel(flotantes, 0);
           var src = off.createBufferSource(); src.buffer = b; src.connect(off.destination); src.start();
-          off.startRendering().then(function (r) { resolve(aWav(r.getChannelData(0), 16000)); })
-             .catch(function () { resolve(aWav(flotantes, muestra)); });
-        } catch (e) { resolve(aWav(flotantes, muestra)); }
+          off.startRendering().then(function (r) { acaba(aWav(r.getChannelData(0), 16000)); })
+             .catch(function () { acaba(aWav(flotantes, muestra)); });
+        } catch (e) { acaba(aWav(flotantes, muestra)); }
       });
     }
 
-    function subir(dataUrl) {
+    var fallosTramo = 0;
+    function subir(dataUrl, intento) {
+      intento = intento || 1;
       return fetch(api + '/api/audio/sesion/' + sesionId + '/trozo', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
         body: JSON.stringify({ data: dataUrl })
       }).then(function (r) {
         return r.json().then(function (d) { if (!r.ok) throw new Error(d.message || r.status); return d; });
+      }).catch(function (e) {
+        if (intento < 3 && /NetworkError|Failed to fetch|timeout|red/i.test(String(e.message))) {
+          return new Promise(function (ok) { setTimeout(ok, 800 * intento); }).then(function () { return subir(dataUrl, intento + 1); });
+        }
+        fallosTramo++;
+        throw e;
       });
     }
 
@@ -3578,7 +3589,7 @@ window.addEventListener("error", function (ev) {
       fuente.connect(proc); proc.connect(mudo); mudo.connect(ctx.destination);
 
       var cola = [], subiendo = false, cerrando = false;
-      var SEG = Number(window.__trozoSegundos || 60);
+      var SEG = Number(window.__trozoSegundos || 30);
 
       function tomarTramo() {
         if (!muestras) return null;
@@ -3626,33 +3637,58 @@ window.addEventListener("error", function (ev) {
           method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk }, body: '{}'
         }).then(function (r) { return r.json().then(function (x) { if (!r.ok) throw new Error(x.message || r.status); return x; }); })
           .then(function (acta) { cerrarTodo(); alCerrarReunion(acta); })
-          .catch(function (e) { cerrarTodo(); alert('No se pudo cerrar la grabación: ' + e.message); });
+          .catch(function (e) { cerrarTodo(); mostrarAviso('No se pudo cerrar la grabación: ' + e.message); });
       }
 
       window.__sesionAudio = { parar: function () {
         if (parado) return;
         parado = true; enCierre = true;
+        setTimeout(function () {
+          if (!document.getElementById('wbPropOk') && !document.getElementById('wbActaCerrar')) {
+            mostrarAviso('La transcripción sigue en curso. Si no aparece en un minuto, dime qué ves y lo reviso.');
+          }
+        }, 60000);
         var e2 = document.getElementById('wbEstado');
         if (e2) e2.innerHTML = '<span class="wbSpin"></span> transcribiendo la reunión…';
         var bar2 = document.getElementById('wbParar');
         if (bar2) { bar2.disabled = true; bar2.textContent = 'Cerrando…'; }
-        if (!sesionId) { cerrarTodo(); return; }
+        if (!sesionId) { cerrarTodo(); mostrarAviso('No se pudo crear la sesión de grabación. Inténtalo otra vez.'); return; }
         cortar();
         cerrando = true;
         if (!cola.length && !subiendo) finalizar();
         else procesarCola();
+        var visto = -1, quieto = 0;
+        var vigia = setInterval(function () {
+          if (!window.__sesionAudio) { clearInterval(vigia); return; }
+          var marca = tramos + ':' + cola.length + ':' + (subiendo ? 1 : 0);
+          if (marca === visto) { quieto++; } else { visto = marca; quieto = 0; }
+          if (quieto >= 20) { clearInterval(vigia); estado('forzando el cierre…'); finalizar(); }
+        }, 1000);
       } };
 
       return fetch(api + '/api/audio/sesion', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
         body: JSON.stringify({ titulo: 'Reunión ' + new Date().toLocaleString('es-ES'), modo: modo })
-      }).then(function (r) { return r.json(); }).then(function (d) {
+      }).then(function (r) {
+        if (r.status === 401) { throw new Error('sesión caducada'); }
+        return r.json().then(function (d) { if (!r.ok || !d.id) throw new Error(d.message || ('error ' + r.status)); return d; });
+      }).then(function (d) {
         sesionId = d.id;
         if (boton) { boton.style.color = '#B00020'; boton.title = 'Grabando… pulsa para parar'; }
         estado('grabando');
         procesarCola();
       });
-    }).catch(function () { cerrarTodo(); alert('No pude acceder al micrófono. Revisa el permiso del navegador.'); });
+    }).catch(function (e) {
+      cerrarTodo();
+      if (String(e && e.message) === 'sesión caducada') {
+        mostrarAviso('Tu sesión caducó. Vuelve a entrar para grabar.');
+        setTimeout(function () { location.href = 'acceso.html'; }, 2200);
+      } else if (/micrófono|Permission|NotAllowed/i.test(String(e && e.message))) {
+        mostrarAviso('No pude acceder al micrófono. Revisa el permiso del navegador.');
+      } else {
+        mostrarAviso('La grabación no arrancó: ' + (e && e.message ? e.message : 'error desconocido'));
+      }
+    });
   }
 
   function alCerrarReunion(d) {
@@ -3665,11 +3701,22 @@ window.addEventListener("error", function (ev) {
       ta.value = 'Acta de la reunión (' + (d.segundos || 0) + ' s): ' + (a.resumen || d.texto || '').slice(0, 600)
         + '\nAcuerdos: ' + ((a.acuerdos || []).join('; ') || '—')
         + '\nPróximos pasos: ' + ((a.proximos_pasos || []).map(function (p) { return (p.tarea || p) + (p.responsable ? ' (' + p.responsable + ')' : ''); }).join('; ') || '—');
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
       var enviar = document.querySelector('[data-act="enviar"]');
-      if (enviar) setTimeout(function () { enviar.click(); }, 150);
+      if (enviar) setTimeout(function () { enviar.click(); }, 200);
+      else enviarAlChatDirecto(ta.value);
     }
-    if (d.propuestas && d.propuestas.length) setTimeout(function () { abrirPropuestas(d.propuestas, d); }, 400);
-    else mostrarAviso('Acta guardada. No he detectado tareas nuevas.');
+    setTimeout(function () { abrirPropuestas(d.propuestas || [], d); }, 450);
+  }
+
+  function enviarAlChatDirecto(texto) {
+    var tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token');
+    fetch((window.__API || '') + '/api/chat', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
+      body: JSON.stringify({ mensaje: texto, historial: [] }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { mostrarAviso('Acta enviada al asistente.'); })
+      .catch(function () { mostrarAviso('No se pudo enviar el acta al asistente.'); });
   }
 
   function mostrarAviso(txt) {
@@ -3686,7 +3733,8 @@ window.addEventListener("error", function (ev) {
     capa.style.cssText = 'position:fixed;inset:0;background:rgba(8,19,31,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px';
     var c = document.createElement('div');
     c.style.cssText = 'background:#F6F3EC;color:#112A46;padding:22px 24px;border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)';
-    var filas = lista.map(function (p, i) {
+    var a0 = acta || {};
+    var filas = (lista.length ? lista : []).map(function (p, i) {
       return '<label style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #e2ddd0;cursor:pointer">'
         + '<input type="checkbox" data-prop="' + p.id + '" checked style="margin-top:3px;width:16px;height:16px">'
         + '<span style="flex:1"><b style="font-size:14px">' + (p.titulo || '') + '</b>'
@@ -3695,10 +3743,13 @@ window.addEventListener("error", function (ev) {
         + (p.detalle ? '<div style="font-size:12.5px;color:#5C6B78;margin-top:2px">' + p.detalle + '</div>' : '')
         + '</span></label>';
     }).join('');
-    c.innerHTML = '<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">Reunión de ' + (acta && acta.segundos ? acta.segundos + ' s' : 'hoy') + '</div>'
-      + '<div style="font-size:19px;margin:6px 0 4px">Esto he entendido de la reunión</div>'
-      + '<div style="font-size:13px;color:#5C6B78;margin-bottom:6px">Desmarca lo que no quieras guardar.</div>'
-      + filas
+    c.innerHTML = '<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">Reunión de ' + (a0.segundos ? a0.segundos + ' s' : 'hoy') + '</div>'
+      + '<div style="font-size:19px;margin:6px 0 4px">' + (lista.length ? 'Esto he entendido de la reunión' : 'Acta guardada') + '</div>'
+      + (a0.acuerdos && a0.acuerdos.resumen ? '<div style="font-size:13.5px;line-height:1.5;color:#3c4a56;border-left:2px solid #D9C3A5;padding-left:10px;margin:8px 0">' + a0.acuerdos.resumen + '</div>' : '')
+      + (a0.texto ? '<div style="font-size:12px;color:#5C6B78;max-height:110px;overflow:auto;margin:8px 0;line-height:1.5">' + a0.texto.slice(0, 900) + '</div>' : '')
+      + (lista.length ? '<div style="font-size:13px;color:#5C6B78;margin:10px 0 2px">Desmarca lo que no quieras guardar.</div>' + filas
+                      : '<div style="font-size:13px;color:#5C6B78;margin:10px 0">No he detectado tareas nuevas. El acta ya está en el chat.</div>')
+      + '<div style="font-size:11.5px;color:#8a8578;margin-top:12px">' + (a0.trozos || 0) + ' tramos · ' + (a0.segundos || 0) + ' s de audio' + (a0.fallos ? ' · ' + a0.fallos + ' con error' : '') + '</div>'
       + '<div style="display:flex;gap:10px;margin-top:18px">'
       + '<button id="wbPropOk" style="flex:1;padding:11px;border:0;border-radius:8px;background:#112A46;color:#F6F3EC;cursor:pointer">Guardar seleccionadas</button>'
       + '<button id="wbPropNo" style="padding:11px 16px;border:1px solid #d8d3c6;background:transparent;border-radius:8px;cursor:pointer">Ahora no</button></div>';
