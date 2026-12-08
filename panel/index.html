@@ -2022,7 +2022,7 @@ window.addEventListener("error", function (ev) {
         '<button class="clip" data-act="clip" aria-label="Adjuntar archivo" title="Adjuntar imagen, vídeo o archivo">' + ico("clip", 17) + "</button>" +
         '<button class="clip" data-act="camara" aria-label="Hacer una foto" title="Hacer una foto con el móvil">' + ico("cam", 17) + "</button>" +
         '<input id="archivo" type="file" multiple hidden accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt">' +
-        '<input id="camara" type="file" accept="image/*" capture="environment" hidden>' +
+        '<input id="camara" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">' +
         '<div class="comp-campo">' +
         (S.pend.length ? '<div class="pend">' + S.pend.map(function (a, k) {
           return '<span class="p">' + (a.tipo === "imagen" ? "Imagen" : (a.tipo === "video" ? "Vídeo" : "Archivo")) +
@@ -3082,7 +3082,7 @@ window.addEventListener("error", function (ev) {
       '<div class="appx-cab"><span class="av">' + esc(ini) + '</span><div><h1>' + esc(nombre.split(' ')[0]) + '</h1><div class="m">' + esc(hoy) + '</div></div>' +
       '<div class="der"><a class="ico" href="#" data-act="app-chat" aria-label="Asistente">✉</a>' +
       '<a class="ico" href="#" data-act="app-cuenta" aria-label="Cuenta">⚙</a></div></div>' +
-      '<div class="appx-cuerpo">' + cuerpo + '</div><input id="camara" type="file" accept="image/*" capture="environment" hidden>' + appTabs(tab) + '</div>';
+      '<div class="appx-cuerpo">' + cuerpo + '</div><input id="camara" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">' + appTabs(tab) + '</div>';
   }
 
   function palabras() {
@@ -3702,11 +3702,14 @@ window.addEventListener("error", function (ev) {
     try { Object.keys(window.__SEED.estado).forEach(function(k){ S[k] = window.__SEED.estado[k]; }); } catch(e) {}
   }
   window.__volcar = function(){
+    var estado = {};
+    for (var k in S) if (k !== 'pend' && k !== 'errAdj') estado[k] = S[k];
+    estado.pend = [];
     return { datos: { EMPRESAS:EMPRESAS, PERSONAS:PERSONAS, BOTS:BOTS, CHATS:CHATS, AGENDA:AGENDA,
       TAREAS:TAREAS, ORDENES:ORDENES, LISTO:LISTO, CARPETAS:CARPETAS, TRABAJOS:TRABAJOS,
       FINANZAS:FINANZAS, DOCS:DOCS, HERRAMIENTAS:HERRAMIENTAS, CONEXIONES:CONEXIONES,
       GRABACIONES:GRABACIONES, FUENTES:FUENTES, CATALOGO:CATALOGO, CONECTORES:CONECTORES,
-      ROLES:ROLES, ITEMS_HOY:ITEMS_HOY, INCID:INCID }, estado: S };
+      ROLES:ROLES, ITEMS_HOY:ITEMS_HOY, INCID:INCID }, estado: estado };
   };
   var __ultimo = "", __temporizador = null, __guardando = false;
   function __guardar(){
@@ -3725,6 +3728,7 @@ window.addEventListener("error", function (ev) {
   ["click","change","input","keyup"].forEach(function(ev){ document.addEventListener(ev, __programar, true); });
   window.__guardarPanel = __guardar;
 
+  S.pend = []; S.errAdj = "";
   CHATS.forEach(function (c) { if (!S.mensajes[c.id] || !S.mensajes[c.id].length) S.mensajes[c.id] = c.msgs.slice(); });
 
   function tam(n) {
@@ -3850,6 +3854,7 @@ window.addEventListener("error", function (ev) {
     sec: function (d) { S.sec = d.s; S.borrador = ""; S.menu = false; render(); },
     chat: function (d) { S.chat = d.c; S.borrador = ""; S.pend = []; S.errAdj = ""; render(); },
     clip: function () { var el = document.getElementById("archivo"); if (el) el.click(); },
+    camara: function () { var el = document.getElementById("camara"); if (el) { el.value = ""; el.click(); } },
     quitar: function (d) { S.pend.splice(parseInt(d.k, 10), 1); render(); },
     enviar: function () {
       var ta = document.getElementById("comp");
