@@ -4425,9 +4425,15 @@ window.addEventListener("error", function (ev) {
     setInterval(function () {
       var t = document.getElementById("wbTiempo");
       var l = document.getElementById("wbNivel");
-      if (!t) return;
+      var e = document.getElementById("wbEstado");
       if (l) l.className = "rec-ondas" + (window.__sesionAudio ? " live" : "");
-    }, 800);
+      if (e && S.lang === "en") {
+        var x = e.textContent.trim();
+        var mapa = { "grabando": "Recording", "conectando…": "Connecting…", "guardando": "Saving…", "guardando…": "Saving…", "cerrando…": "Finishing…" };
+        var y = mapa[x] || x.replace(/^transcribiendo · cola (\d+)$/, "Transcribing · queue $1").replace(/^transcribiendo$/, "Transcribing…");
+        if (y !== x) e.textContent = y;
+      }
+    }, 500);
   };
   function appInicio(D) {
     var en = S.lang === "en";
