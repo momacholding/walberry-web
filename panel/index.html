@@ -2104,6 +2104,21 @@ html,body{max-width:100%;overflow-x:hidden}
 .gas-fila .cat{display:inline-block;font-size:9.5px;background:#F2EEE5;color:#5C6B78;border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:1px}
 .fac-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;padding:0 18px}
 
+
+/* ====== pantalla 11: personas ====== */
+.per-fila{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #EAE5DC;background:#fff;width:100%;text-align:left;border-left:0;border-right:0;border-top:0;font:inherit;cursor:pointer}
+.per-fila:last-child{border-bottom:0}
+.per-fila .t{flex:1;min-width:0}
+.per-fila b{display:block;font-size:13.5px;font-weight:700;color:#14284B}
+.per-fila small{display:block;font-size:11px;color:#8A8578;margin-top:2px}
+.per-soc{display:flex;align-items:center;gap:8px;margin:16px 20px 8px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8A8578;font-weight:700}
+.per-hoja{position:fixed;inset:0;background:rgba(8,19,31,.45);z-index:80;display:flex;align-items:flex-end}
+.per-hoja .c{background:#F7F4EF;width:100%;border-radius:24px 24px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px));max-height:80vh;overflow:auto}
+.per-hoja .cab{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.per-hoja .cab b{font-size:17px;color:#14284B;display:block}
+.per-hoja .cab span{font-size:11.5px;color:#6B7280}
+.per-hoja .cerrar{position:absolute;right:16px;top:14px;border:0;background:#fff;border-radius:50%;width:30px;height:30px;cursor:pointer;color:#6B7280}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#112A46">
@@ -4430,7 +4445,7 @@ window.addEventListener("error", function (ev) {
 
   function vistaApp(id) {
     switch (id) {
-      case "usuarios": return appGente();
+      case "usuarios": return vPersonasApp();
       case "grabaciones": return appActas(window.__APPD || {});
       case "datainfo": return appData();
       case "trabajos": return vTrabajos();
@@ -4467,6 +4482,13 @@ window.addEventListener("error", function (ev) {
     if (t.id === "ntTitulo") window.__nt.titulo = t.value;
     if (t.id === "ntNota") window.__nt.nota = t.value;
     if (t.id === "ntFecha") window.__nt.vence = t.value;
+    if (t.id === "perBusca") {
+      var q = t.value.toLowerCase();
+      window.__perQ = t.value;
+      Array.prototype.forEach.call(document.querySelectorAll(".per-fila"), function (f) {
+        f.style.display = (!q || f.textContent.toLowerCase().indexOf(q) >= 0) ? "" : "none";
+      });
+    }
   });
 
   window.__irSeccion = function (sec) { try { window.__appMas = false; S.sec = sec; render(); } catch (e) {} };
@@ -4840,6 +4862,72 @@ window.addEventListener("error", function (ev) {
       '<div class="seccion-t"><b>' + (en ? "Receipt photos" : "Fotos de recibos") + '</b><span style="font-size:11px;color:#6B7280">' + img.length + "</span></div>" +
       '<div style="margin-top:10px">' + bloqueFacturas(true) + "</div></div>";
   }
+  function vPersonasApp() {
+    var en = S.lang === "en";
+    var G = window.__MG || (window.__MG = { datos: null, c: false });
+    if (!G.datos && !G.c) { G.c = true; pedir("/api/conexiones").then(function (d) { G.datos = (d && d.personas) || []; G.c = false; render(); }); }
+    if (!G.datos) return '<div class="appx"><header class="hdr"><div><p class="k">' + (en ? "The group" : "El grupo") + '</p><h1 class="t">' + (en ? "People" : "Usuarios") + "</h1></div></header><div class=\"card\" style=\"text-align:center;padding:30px\"><span class=\"girando\"></span></div></div>";
+    var q = String(window.__perQ || "").toLowerCase();
+    var emp = window.__perEmp || "all";
+    var gente = G.datos.filter(function (p) {
+      if (emp !== "all" && String(p.sociedad || "") !== emp) return false;
+      return !q || (p.nombre + " " + p.rol + " " + p.sociedad).toLowerCase().indexOf(q) >= 0;
+    });
+    var sociedades = [];
+    G.datos.forEach(function (p) { var s2 = p.sociedad || "—"; if (sociedades.indexOf(s2) < 0) sociedades.push(s2); });
+    var grupos = {};
+    gente.forEach(function (p) { var k = p.sociedad || (en ? "No company" : "Sin sociedad"); (grupos[k] = grupos[k] || []).push(p); });
+    var bloques = Object.keys(grupos).sort().map(function (k) {
+      return '<div class="per-soc">' + esc(k) + '<span style="flex:1;height:1px;background:#E6E1D6"></span>' + grupos[k].length + "</div>" +
+        '<div class="lista" style="margin:0 16px">' + grupos[k].map(function (p) {
+          var ini = String(p.nombre || "?").split(" ").filter(Boolean).map(function (x) { return x[0]; }).join("").slice(0, 2).toUpperCase();
+          return '<button class="per-fila" data-act="per-abrir" data-id="' + p.id + '"><span class="wa-av2">' + esc(ini) + "</span>" +
+            '<span class="t"><b>' + esc(p.nombre) + "</b><small>" + esc(p.rol || "") + "</small></span>" +
+            '<span class="badge ' + (p.activo ? "ok" : "neutral") + '">' + esc(p.activo ? (en ? "active" : "activo") : haceEN(p.hace)) + "</span></button>";
+        }).join("") + "</div>";
+    }).join("");
+    return '<div class="appx"><header class="hdr"><div><p class="k">' + (en ? "The group · " : "El grupo · ") + G.datos.length + (en ? " people" : " personas") +
+      '</p><h1 class="t">' + (en ? "People" : "Usuarios") + '</h1></div>' +
+      '<div class="hdr-acc"><button class="ico-btn" data-act="per-recargar" aria-label="' + (en ? "Refresh" : "Actualizar") + '">' + fic("sync") + "</button></div></header>" +
+      '<div class="buscador">' + fic("lupa") + '<input id="perBusca" value="' + esc(window.__perQ || "") + '" placeholder="' + (en ? "Search people" : "Buscar persona") + '"></div>' +
+      '<div class="chips"><button class="chip' + (emp === "all" ? " on" : "") + '" data-act="per-emp" data-f="all">' + (en ? "All" : "Todas") + "</button>" +
+      sociedades.map(function (s2) { return '<button class="chip' + (emp === s2 ? " on" : "") + '" data-act="per-emp" data-f="' + esc(s2) + '">' + esc(s2) + "</button>"; }).join("") + "</div>" +
+      (bloques || '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px">' + (en ? "Nobody matches." : "Nadie coincide.") + "</div>") +
+      (window.__perSel ? hojaPersona() : "") + "</div>";
+  }
+
+  function hojaPersona() {
+    var en = S.lang === "en";
+    var p = (window.__MG && window.__MG.datos || []).filter(function (x) { return String(x.id) === String(window.__perSel); })[0];
+    if (!p) return "";
+    var ini = String(p.nombre || "?").split(" ").filter(Boolean).map(function (x) { return x[0]; }).join("").slice(0, 2).toUpperCase();
+    var chat = (typeof CHATS !== "undefined" ? CHATS : []).filter(function (c) { return c.nom === p.nombre; })[0];
+    return '<div class="per-hoja" data-act="per-cerrar"><div class="c" data-act="per-nada" style="position:relative">' +
+      '<button class="cerrar" data-act="per-cerrar" aria-label="' + (en ? "Close" : "Cerrar") + '">✕</button>' +
+      '<div class="cab"><span class="wa-av2" style="width:52px;height:52px;font-size:15px">' + esc(ini) + "</span>" +
+      '<div><b>' + esc(p.nombre) + "</b><span>" + esc((p.rol || "") + (p.sociedad && p.sociedad !== "—" ? " · " + p.sociedad : "")) + "</span></div></div>" +
+      '<div class="resumen" style="background:#fff;border:1px solid #EAE5DC;border-radius:16px;padding:12px 6px">' +
+      "<div><b>" + p.tareasAbiertas + '</b><span>' + (en ? "open tasks" : "abiertas") + "</span></div>" +
+      "<div><b>" + p.actas + '</b><span>' + (en ? "minutes" : "actas") + "</span></div>" +
+      "<div><b>" + p.mensajes + '</b><span>' + (en ? "queries" : "consultas") + "</span></div></div>" +
+      '<div style="display:flex;gap:10px;margin-top:16px">' +
+      '<button class="wa-btn" data-act="per-mensaje" data-id="' + p.id + '">' + (en ? "Message" : "Mensaje") + "</button>" +
+      '<button class="wa-btn soft" data-act="per-cerrar" style="flex:1">' + (en ? "Close" : "Cerrar") + "</button></div></div></div>";
+  }
+
+  window.__abrirPersonaChat = function () {
+    var p = (window.__MG && window.__MG.datos || []).filter(function (x) { return String(x.id) === String(window.__perSel); })[0];
+    if (!p) { window.__perSel = null; render(); return; }
+    var chat = (typeof CHATS !== "undefined" ? CHATS : []).filter(function (c) { return c.nom === p.nombre; })[0];
+    if (!chat) {
+      chat = { id: "p" + p.id, nom: p.nombre, sub: p.sociedad || "", tipo: "persona", noLeidos: 0, msgs: [] };
+      CHATS.push(chat);
+      S.mensajes[chat.id] = S.mensajes[chat.id] || [];
+    }
+    window.__perSel = null;
+    window.__chatTeam = chat.id;
+    render();
+  };
   function appInicio(D) {
     var en = S.lang === "en";
     var t = D.tareas || {}, abiertas = t.abiertas || [], hechas = t.hechas || [];
@@ -6518,6 +6606,12 @@ window.addEventListener("error", function (ev) {
     if (act === "app-informe") { e.preventDefault(); window.__appTab = "informe"; render(); return; }
     if (act === "app-tareas") { e.preventDefault(); S.sec = "tareas"; window.__appTab = "inicio"; render(); return; }
     if (act === "app-chat") { e.preventDefault(); window.__asis = true; render(); return; }
+    if (act === "per-abrir") { e.preventDefault(); window.__perSel = el.dataset.id; render(); return; }
+    if (act === "per-cerrar") { e.preventDefault(); window.__perSel = null; render(); return; }
+    if (act === "per-nada") { e.preventDefault(); return; }
+    if (act === "per-emp") { e.preventDefault(); window.__perEmp = el.dataset.f || "all"; render(); return; }
+    if (act === "per-recargar") { e.preventDefault(); window.__MG = { datos: null, c: false }; render(); return; }
+    if (act === "per-mensaje") { e.preventDefault(); window.__abrirPersonaChat(); return; }
     if (act === "gas-cat") { e.preventDefault(); window.__gasCat = el.dataset.f || "all"; render(); return; }
     if (act === "gas-refresh") { e.preventDefault(); window.__MF = { gastos: null, c: false }; window.__IMG = null; render(); return; }
     if (act === "gas-foto") {
