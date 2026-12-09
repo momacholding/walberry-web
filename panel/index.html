@@ -2298,6 +2298,7 @@ html,body{max-width:100%;overflow-x:hidden}
   .neg-prob{display:block;font-size:10.5px;color:#8A8578;font-weight:600;text-align:right}
   .neg-stale{font-size:10px;font-weight:700;color:#7B2D3A;background:#F6E7E9;border-radius:99px;padding:2px 8px}
   .neg-weighted{font-size:12px;color:#6B7280;margin-top:4px}
+  .neg-file{display:flex;align-items:center;gap:8px;font-size:12px;color:#4B5563;background:#F7F4EF;border:1px solid #EFE9DE;border-radius:9px;padding:6px 9px;margin-bottom:6px}
   .ag-ghost.on{background:#14284B;color:#fff;border-color:#14284B}
   .neg-board{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
   .neg-col{background:#F7F4EF;border:1px solid #EFE9DE;border-radius:14px;padding:10px;min-width:200px}
@@ -3842,6 +3843,9 @@ window.addEventListener("error", function (ev) {
         '<div class="ag-grid2"><div><label class="ag-label">Value</label><input id="conValor" class="ag-input" type="number" min="0" step="100" value="' + Number(ed.valor || 0) + '"></div><div><label class="ag-label">Currency</label><input id="conMoneda" class="ag-input" value="' + esc(ed.moneda || "AED") + '"></div></div>' +
         '<label class="ag-label">Renewal</label><select id="conRenov" class="ag-input">' + ["manual","auto","no"].map(function (t) { return '<option' + (ed.renovacion === t ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select>' +
         '<label class="ag-label">Notes</label><textarea id="conNotas" class="ag-area" rows="3">' + esc(ed.notas || "") + '</textarea>' +
+        '<label class="ag-label" style="margin-top:12px">Document</label>' +
+        (ed.archivo_nombre ? '<div class="neg-file">' + esc(ed.archivo_nombre) + ' <button class="chip" data-act="con-doc" data-id="' + ed.id + '">Open</button></div>' : '') +
+        '<input id="conFile" class="ag-input" type="file" accept=".pdf,.doc,.docx,image/*" style="padding:6px">' +
         '<div class="ag-actions"><button class="ag-primary" data-act="con-save" data-id="' + (ed.id || 0) + '">Save contract</button><button class="ag-ghost" data-act="con-cerrar">Cancel</button></div>' +
         '</div></div>';
     }
@@ -4050,7 +4054,7 @@ window.addEventListener("error", function (ev) {
             '<div class="ag-minirow" style="margin:0"><button class="ag-ghost sm" data-act="ag-trig-toggle" data-id="' + t.id + '" data-a="' + (t.activo ? 0 : 1) + '">' + (t.activo ? (en ? "Pause" : "Pausar") : (en ? "Activate" : "Activar")) + '</button>' +
             '<button class="ag-ghost sm" data-act="ag-trig-del" data-id="' + t.id + '">✕</button></div></div>';
         }).join("") : '<p class="ag-note">' + (en ? "No triggers. The seat only runs when you press Run." : "Sin disparadores. Solo corre cuando pulsas Ejecutar.") + '</p>') +
-        '<div class="ag-trig-new"><select id="trigTipo" class="ag-input"><option value="diario">' + (en ? "Daily brief" : "Brief diario") + '</option><option value="evento" data-ev="acta_nueva">' + (en ? "When a new minute is recorded" : "Cuando se graba un acta") + '</option><option value="evento" data-ev="negocio_etapa">' + (en ? "When a deal changes stage" : "Cuando un negocio cambia de etapa") + '</option><option value="evento" data-ev="negocio_parado">' + (en ? "When deals go stale" : "Cuando un negocio se queda parado") + '</option></select>' +
+        '<div class="ag-trig-new"><select id="trigTipo" class="ag-input"><option value="diario">' + (en ? "Daily brief" : "Brief diario") + '</option><option value="evento" data-ev="acta_nueva">' + (en ? "When a new minute is recorded" : "Cuando se graba un acta") + '</option><option value="evento" data-ev="negocio_etapa">' + (en ? "When a deal changes stage" : "Cuando un negocio cambia de etapa") + '</option><option value="evento" data-ev="negocio_parado">' + (en ? "When deals go stale" : "Cuando un negocio se queda parado") + '</option><option value="evento" data-ev="contrato_por_vencer">' + (en ? "When contracts expire soon" : "Cuando un contrato está por vencer") + '</option></select>' +
         '<div class="ag-grid2" style="margin-top:8px"><input id="trigHora" class="ag-input" type="time" value="08:00"><select id="trigDias" class="ag-input"><option value="1,2,3,4,5,6,7">' + (en ? "Every day" : "Cada día") + '</option><option value="1,2,3,4,5">' + (en ? "Weekdays" : "Lun–Vie") + '</option></select></div>' +
         '<input id="trigInstr" class="ag-input" style="margin-top:8px" placeholder="' + (en ? "Instruction for the run (optional)" : "Instrucción de la ejecución (opcional)") + '">' +
         '<div class="ag-minirow"><button class="ag-ghost sm" data-act="ag-trig-add" data-id="' + ag.id + '">' + (en ? "Add trigger" : "Añadir disparador") + '</button></div></div></div>' +
@@ -7356,7 +7360,27 @@ window.addEventListener("error", function (ev) {
       };
       if (!bodyC.contraparte.trim()) { if (window.aviso) window.aviso("Counterparty is required."); return; }
       pedir("/api/contratos" + (idc ? "/" + idc : ""), { method: idc ? "PATCH" : "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify(bodyC) })
-        .then(function (r) { if (!r || !r.ok) { if (window.aviso) window.aviso((r && r.message) || "Error"); return; } window.__conOpen = null; window.__CON = null; render(); });
+        .then(function (r) {
+          if (!r || !r.ok) { if (window.aviso) window.aviso((r && r.message) || "Error"); return; }
+          var cid = idc || r.id;
+          var fi = document.getElementById("conFile");
+          var f = fi && fi.files && fi.files[0];
+          var subir = function () { window.__conOpen = null; window.__CON = null; render(); };
+          if (!f) return subir();
+          var fr = new FileReader();
+          fr.onload = function () {
+            pedir("/api/contratos/" + cid + "/archivo", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify({ nombre: f.name, mime: f.type || "application/octet-stream", base64: String(fr.result) }) })
+              .then(function (x) { if (!x || !x.ok) { if (window.aviso) window.aviso((x && x.message) || "Upload failed"); } subir(); });
+          };
+          fr.readAsDataURL(f);
+        });
+      return;
+    }
+    if (act === "con-doc") {
+      e.preventDefault();
+      fetch("https://api.walberryholdings.com/api/contratos/" + Number(el.dataset.id) + "/archivo", { headers: { "Authorization": "Bearer " + tokenPanel() } })
+        .then(function (r) { return r.blob(); })
+        .then(function (b) { var u = URL.createObjectURL(b); window.open(u, "_blank"); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); });
       return;
     }
     if (act === "con-del") {
