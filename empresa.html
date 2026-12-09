@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Empresa | Walberry</title>
+<title>Company | Walberry</title>
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <meta name="theme-color" content="#08131F">
 <meta name="robots" content="noindex, follow">
@@ -39,18 +39,18 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 </head>
 <body>
 <header><div class="wrap bar">
-  <a href="index.html" aria-label="Walberry, inicio"><img src="assets/img/logo-blanco.png" alt="Walberry — Holding Group" width="939" height="198"></a>
-  <a class="volver" href="index.html#cartera">← Volver a la cartera</a>
+  <a href="index.html" aria-label="Walberry, home"><img src="assets/img/logo-blanco.png" alt="Walberry — Holding Group" width="939" height="198"></a>
+  <a class="volver" href="index.html#cartera">← Back to the portfolio</a>
 </div></header>
 <main><div class="wrap" id="empresa"></div></main>
-<footer><div class="wrap"><span>Walberry Holding Group</span><a href="index.html#contacto">Contacto</a></div></footer>
+<footer><div class="wrap"><span>Walberry Holding Group</span><a href="index.html#contacto">Contact</a></div></footer>
 <script>
 var EMPRESAS = {
-  treg: { nombre:"TREG", largo:"Top Real Estate Group", sector:"Real estate internacional", sede:"Dubái", desc:"Sociedad inmobiliaria internacional del grupo, dedicada a conectar promotores y compradores en el Golfo.", web:"https://tregholdings.com/", logo:"assets/socios/treg.svg", alt:"TREG, Top Real Estate Group" },
-  gulfbridge: { nombre:"Gulf Bridge FEC", sector:"Asesoría estratégica", sede:"Dubái", desc:"Asesoría estratégica y oportunidad global para empresas y family offices.", web:"https://gulfbridge.com.kw/", logo:"assets/socios/gulfbridge.svg", alt:"Gulf Bridge FEC" },
-  blackfield: { nombre:"Blackfield Management", sector:"Soporte técnico", sede:"Málaga (España)", desc:"Soporte y operaciones de TI para el grupo y para terceros, con turnos 24/7 en dos idiomas.", web:null, texto:true },
-  blockestate: { nombre:"BlockEstate", sector:"Real estate digital", sede:"Dubái", desc:"Compra, alquiler y gestión de activos residenciales con una capa digital.", web:"https://blockestate.ae/", logo:"assets/socios/blockestate.svg", alt:"BlockEstate" },
-  topexpo: { nombre:"Top Expo Group", sector:"Ferias y exposiciones", sede:"Málaga", desc:"Marketing y eventos para marcas del sur de Europa.", web:null, logo:"assets/socios/topexpo.svg", alt:"Top Expo Group" }
+  treg: { nombre:"TREG", largo:"Top Real Estate Group", sector:"International real estate", sede:"Dubai", desc:"The group's international real estate company, connecting developers and buyers across the Gulf.", web:"https://tregholdings.com/", logo:"assets/socios/treg.svg", alt:"TREG, Top Real Estate Group" },
+  gulfbridge: { nombre:"Gulf Bridge FEC", sector:"Strategic advisory", sede:"Dubai", desc:"Strategic advisory and global opportunity for companies and family offices.", web:"https://gulfbridge.com.kw/", logo:"assets/socios/gulfbridge.svg", alt:"Gulf Bridge FEC" },
+  blackfield: { nombre:"Blackfield Management", sector:"IT support", sede:"Málaga, Spain", desc:"IT support and operations for the group and for third parties, with 24/7 shifts in two languages.", web:null, texto:true },
+  blockestate: { nombre:"BlockEstate", sector:"Digital real estate", sede:"Dubai", desc:"Buying, leasing and management of residential assets with a digital layer.", web:"https://blockestate.ae/", logo:"assets/socios/blockestate.svg", alt:"BlockEstate" },
+  topexpo: { nombre:"Top Expo Group", sector:"Trade fairs and exhibitions", sede:"Málaga, Spain", desc:"Marketing and events for brands across southern Europe.", web:null, logo:"assets/socios/topexpo.svg", alt:"Top Expo Group" }
 };
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var id=(new URLSearchParams(location.search).get('e')||'treg').toLowerCase();
@@ -60,11 +60,11 @@ var logo=e.texto
   ? '<div class="wordmark">'+esc(e.nombre)+'</div>'
   : '<img src="'+esc(e.logo)+'" alt="'+esc(e.alt||e.nombre)+'">';
 var botones = e.web
-  ? '<a class="btn oro" href="'+esc(e.web)+'" target="_blank" rel="noopener">Visitar sitio oficial ↗</a><a class="btn" href="index.html#contacto">Hablar con el grupo</a>'
-  : '<a class="btn" href="index.html#contacto">Hablar con el grupo</a>';
+  ? '<a class="btn oro" href="'+esc(e.web)+'" target="_blank" rel="noopener">Visit official website ↗</a><a class="btn" href="index.html#contacto">Talk to the group</a>'
+  : '<a class="btn" href="index.html#contacto">Talk to the group</a>';
 document.getElementById('empresa').innerHTML =
   '<div class="logo-card">'+logo+'</div>'+
-  '<p class="kicker">Sociedad del grupo</p>'+
+  '<p class="kicker">Group company</p>'+
   '<h1>'+esc(e.nombre)+'</h1>'+
   '<p class="meta">'+esc(e.sector)+' · '+esc(e.sede)+'</p>'+
   '<p class="lead">'+esc(e.desc)+'</p>'+
