@@ -1407,6 +1407,21 @@ td.r,th.r{text-align:right}
 .rt-vence{font-size:10.5px;color:#8a5a12;margin-top:3px}
 .red-trabajo.hecho{opacity:.62}
 .red-pie{padding:10px 22px 16px;font-size:11px;color:var(--tenue)}
+.red-cab .live{display:inline-flex;align-items:center;gap:5px;color:#1F4A3F;font-size:11px;font-weight:650}
+.red-cab .live i{width:6px;height:6px;border-radius:50%;background:#1F8A5B;box-shadow:0 0 0 4px rgba(31,138,91,.13);display:inline-block}
+.rb-orb{position:relative;width:58px;height:58px;margin:0 auto 7px;display:grid;place-items:center}
+.rb-orb-ic{position:relative;z-index:2;width:44px;height:44px;border-radius:15px;background:#1F4A3F;color:#F6F3EC;display:grid;place-items:center;box-shadow:0 8px 18px rgba(31,74,63,.22)}
+.rb-orb-ic svg{width:23px;height:23px}
+.rb-pulse{position:absolute;inset:4px;border:1px solid rgba(31,74,63,.28);border-radius:50%;animation:rbPulse 2.4s ease-out infinite}
+.rb-pulse.d2{animation-delay:1.2s}
+@keyframes rbPulse{0%{transform:scale(.78);opacity:.75}100%{transform:scale(1.35);opacity:0}}
+.rb-live{display:inline-flex;align-items:center;gap:5px;margin:3px auto 0;font-size:10px;color:#1F4A3F;background:#EAF4EC;border:1px solid #D5E7D8;border-radius:99px;padding:3px 8px}
+.rb-live .punto{width:5px;height:5px}
+.red-live-note{font-size:10.5px;line-height:1.45;color:#607362;text-align:center;max-width:215px;margin:2px auto 0}
+.red-mov .rm-hora{font-size:10px;color:#9A9488;white-space:nowrap;margin-left:auto}
+.red-mov .rm-fila{border-radius:7px}
+.red-trabajo{cursor:default}
+@media(max-width:980px){.red-wrap{grid-template-columns:1fr;gap:14px;padding:14px 16px 4px}.red-svg{display:none}.red-cen{order:-1}.red-col{gap:7px}.red-trabajo,.red-persona{padding:10px 12px}.red-brain{max-width:310px;margin:0 auto;width:100%}.red-cab{padding:13px 16px}.red-mov{padding:8px 16px 4px}.red-pie{padding:8px 16px 14px}}
 .red-mov{padding:6px 22px 4px;border-top:1px solid var(--linea2)}
 .rm-lista{display:flex;flex-direction:column;gap:2px;margin-top:6px}
 .rm-fila{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:9px;font-size:12px;color:var(--tinta2)}
@@ -7034,37 +7049,47 @@ window.addEventListener("error", function (ev) {
       }, 20000);
     }
     var en = S.lang === "en";
-    var cab = secHead(en ? "Live activity" : "Actividad real", en ? "Team network" : "Red del equipo",
+    var cab = secHead(en ? "Live activity" : "Actividad real", en ? "Bot network" : "Red del bot",
       '<button class="ico-btn" data-act="red-refresh" aria-label="' + (en ? "Refresh" : "Actualizar") + '">' + fic("sync") + "</button>");
     if (!X.datos) return cab + '<div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div>';
     if (X.datos.error) return cab + '<div class="card" style="text-align:center;font-size:12.5px">' + (en ? "Could not load." : "No se pudo cargar.") +
       ' <button class="chip" data-act="red-refresh">' + (en ? "Retry" : "Reintentar") + "</button></div>";
 
-    var d = X.datos, b = d.brain || {}, gente = d.personas || [], trabajos = d.trabajos || [];
+    var d = X.datos, b = d.brain || {}, gente = d.personas || [], trabajos = d.trabajos || [], movs = d.movimientos || [];
     var hora = new Date(d.actualizado || Date.now()).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
     var personas = gente.map(function (p) {
       var ini = String(p.nombre || "?").split(" ").filter(Boolean).map(function (x) { return x[0]; }).join("").slice(0, 2).toUpperCase();
-      return '<div class="fila" style="cursor:default"><span class="wa-av2">' + esc(ini) + '</span><div class="cuerpo"><b>' + esc(p.nombre) +
-        '<span class="badge ' + (p.activo ? "ok" : "neutral") + '" style="margin-left:6px">' + esc(p.activo ? (en ? "active" : "activo") : haceEN(p.hace)) + "</span></b>" +
-        '<div class="sub"><em>' + esc(p.sociedad) + " · " + esc(p.rol) + "</em></div>" +
-        '<div class="sub" style="gap:10px"><em>' + p.tareasAbiertas + (en ? " tasks" : " tareas") + "</em><em>" + p.actas + (en ? " minutes" : " actas") +
-        "</em><em>" + p.mensajes + (en ? " queries" : " consultas") + "</em></div></div></div>";
+      return '<div class="red-persona' + (p.activo ? " viva" : "") + '" data-id="' + p.id + '">' +
+        '<div class="rp-cab"><span class="punto' + (p.activo ? " on" : "") + '"></span><b>' + esc(p.nombre) + "</b>" +
+        '<span class="rp-hace">' + esc(p.activo ? (en ? "online" : "en línea") : haceEN(p.hace)) + "</span></div>" +
+        '<div class="rp-sub">' + esc(p.sociedad || "—") + " · " + esc(p.rol || "") + "</div>" +
+        '<div class="rp-accion ' + (p.accion ? "" : "vacia") + '">' + esc(p.accion || (en ? "No recent activity" : "Sin actividad reciente")) + "</div>" +
+        '<div class="rp-datos"><span>' + p.tareasAbiertas + (en ? " open tasks" : " tareas") + '</span><span>' + p.actas + (en ? " minutes" : " actas") + '</span><span>' + p.mensajes + (en ? " queries" : " consultas") + "</span></div></div>";
     }).join("");
-    var trabajo = trabajos.slice(0, 6).map(function (t) {
-      return '<div class="fila" style="cursor:default"><div class="cuerpo"><b>' + esc(t.titulo) + '</b><div class="sub"><em>' +
-        esc(t.persona) + " · " + esc(t.estado) + (t.vence ? (en ? " · due " : " · vence ") + esc(String(t.vence).slice(0, 10)) : "") + "</em></div></div></div>";
+    var tareas = trabajos.slice(0, 8).map(function (t) {
+      var pid = t.personaId || (gente.filter(function (p) { return p.nombre === t.persona; })[0] || {}).id || "";
+      return '<div class="red-trabajo" data-persona="' + pid + '"><b>' + esc(t.titulo) + '</b><div class="rt-sub">' + esc(t.persona || "—") + " · " + esc(t.estado || "") + '</div>' +
+        (t.vence ? '<div class="rt-vence">' + (en ? "Due " : "Vence ") + esc(String(t.vence).slice(0, 10)) + "</div>" : "") + "</div>";
+    }).join("");
+    var movimientos = movs.slice(0, 7).map(function (m) {
+      return '<div class="rm-fila"><span class="punto on"></span><span class="rm-quien">' + esc(m.quien || "Walberry") + '</span><span class="rm-que">' + esc(m.que || "") + '</span><span class="rm-hora">' + esc(m.hace || String(m.t || "").slice(11, 16)) + "</span></div>";
     }).join("");
 
     return cab +
-      '<div class="card"><div class="tres"><div><b>' + (b.activas || 0) + "</b><span>" + (en ? "Active" : "Activos") + "</span></div>" +
-      "<div><b>" + (b.mensajes || 0) + "</b><span>" + (en ? "Queries" : "Consultas") + "</span></div>" +
-      "<div><b>" + (b.actas || 0) + "</b><span>" + (en ? "Minutes" : "Actas") + "</span></div></div>" +
-      '<div style="display:flex;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #EAE5DC;font-size:11px;color:#6B7280">' +
-      "<span>" + (b.minutos || 0) + " min</span><span>·</span><span>" + (b.documentos || 0) + " docs</span><span>·</span><span>" +
-      (b.tareasAbiertas || 0) + " " + (en ? "open tasks" : "abiertas") + "</span><span>·</span><span>" + (b.msMedio || 0) + " ms</span></div></div>" +
-      '<div class="seccion-t"><b>' + (en ? "People" : "Personas") + " (" + gente.length + ")</b></div>" +
-      '<div class="lista" style="margin-top:10px">' + personas + "</div>" +
-      (trabajo ? '<div class="seccion-t"><b>' + (en ? "Work in progress" : "Trabajo en curso") + '</b></div><div class="lista" style="margin-top:10px">' + trabajo + "</div>" : "");
+      '<div class="red-cab"><div><b>' + (en ? "Walberry is connected to the business" : "Walberry está conectado al negocio") + '</b><div class="m">' + (en ? "Live view of people, tasks and the brain in the middle. Dashed lines are data in transit." : "Vista en vivo de personas, tareas y el cerebro en el centro. Las líneas discontinuas son datos en tránsito.") + '</div></div>' +
+      '<div class="red-hora"><span class="live"><i></i>' + (en ? "live" : "en vivo") + ' · ' + esc(hora) + '</span></div></div>' +
+      '<div class="red-wrap" id="redWrap"><svg class="red-svg" id="redSvg" aria-hidden="true"></svg>' +
+      '<div class="red-col"><div class="red-tit">' + (en ? "People" : "Personas") + ' · ' + gente.length + '</div>' + (personas || '<div class="m" style="padding:10px;color:#8A8578">' + (en ? "No people." : "Sin personas.") + "</div>") + '</div>' +
+      '<div class="red-cen"><div class="red-tit">' + (en ? "Walberry brain" : "Cerebro Walberry") + '</div><div class="red-brain" id="redBrain">' +
+      '<div class="rb-orb"><span class="rb-pulse"></span><span class="rb-pulse d2"></span><span class="rb-orb-ic">' + fic("spark") + '</span></div>' +
+      '<b>Walberry</b><span>AI-OS · ' + (en ? "business brain" : "cerebro de negocio") + '</span>' +
+      '<div class="rb-live"><span class="punto on"></span>' + (en ? "Working live" : "Trabajando en vivo") + '</div>' +
+      '<div class="rb-num">' + (b.mensajes || 0) + '<small>' + (en ? "queries understood" : "consultas entendidas") + '</small></div>' +
+      '<ul><li><b>' + (b.activas || 0) + "</b> " + (en ? "active people" : "personas activas") + "</li><li><b>" + (b.tareasAbiertas || 0) + "</b> " + (en ? "open tasks" : "tareas abiertas") + "</li><li><b>" + (b.documentos || 0) + "</b> " + (en ? "documents read" : "documentos leídos") + "</li><li><b>" + (b.msMedio || 0) + " ms</b> " + (en ? "average response" : "respuesta media") + "</li></ul></div>" +
+      '<div class="red-live-note">' + (en ? "I read mail, minutes, documents and tasks. I suggest; I never act without you." : "Leo correo, actas, documentos y tareas. Sugiero; nunca actúo sin ti.") + "</div></div>" +
+      '<div class="red-col"><div class="red-tit">' + (en ? "Work in progress" : "Trabajo en curso") + ' · ' + trabajos.length + '</div>' + (tareas || '<div class="m" style="padding:10px;color:#8A8578">' + (en ? "No open work." : "Sin trabajo abierto.") + "</div>") + '</div></div>' +
+      '<div class="red-mov"><div class="red-tit">' + (en ? "Live activity" : "Actividad en vivo") + '</div><div class="rm-lista">' + (movimientos || '<div class="red-pie">' + (en ? "No activity yet." : "Sin actividad todavía.") + "</div>") + '</div></div>' +
+      '<div class="red-pie">' + (en ? "Every line moves when the brain reads, answers or creates a task. It refreshes every 20 seconds." : "Cada línea se mueve cuando el cerebro lee, responde o crea una tarea. Se actualiza cada 20 segundos.") + "</div>";
   }
 
   function tradAccion(t) {
