@@ -2294,6 +2294,20 @@ html,body{max-width:100%;overflow-x:hidden}
   .neg-val{font-size:14px;font-weight:700;color:#14284B;white-space:nowrap}
   .neg-acc{display:flex;gap:6px}
   .neg-acc .chip{height:30px;font-size:11px;padding:0 9px}
+  .neg-next{font-size:11px;color:#4B5563;margin-top:3px}
+  .neg-prob{display:block;font-size:10.5px;color:#8A8578;font-weight:600;text-align:right}
+  .neg-stale{font-size:10px;font-weight:700;color:#7B2D3A;background:#F6E7E9;border-radius:99px;padding:2px 8px}
+  .neg-weighted{font-size:12px;color:#6B7280;margin-top:4px}
+  .ag-ghost.on{background:#14284B;color:#fff;border-color:#14284B}
+  .neg-board{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+  .neg-col{background:#F7F4EF;border:1px solid #EFE9DE;border-radius:14px;padding:10px;min-width:200px}
+  .neg-col-h{display:flex;justify-content:space-between;font-size:11.5px;color:#14284B;margin-bottom:8px;text-transform:capitalize}
+  .neg-col-h span{color:#8A8578;font-weight:600}
+  .neg-card{background:#fff;border:1px solid #EAE5DC;border-radius:10px;padding:9px 10px;margin-bottom:8px;cursor:pointer}
+  .neg-card b{font-size:12px;color:#14284B}
+  .neg-card-val{font-size:12px;font-weight:700;color:#14284B;margin-top:3px}
+  .neg-hist{display:flex;justify-content:space-between;font-size:11.5px;color:#4B5563;padding:4px 0;border-top:1px solid #F0EBE1;text-transform:capitalize}
+  .neg-hist-list{margin-top:4px}
   .ag-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .ag-grid{min-width:0}
   .ag-grid .card{margin:0;min-width:0;overflow:hidden}
@@ -3801,39 +3815,77 @@ window.addEventListener("error", function (ev) {
     var N = window.__NEG, empresas = N.empresas || [], puede = !!N.puede;
     var lista = N.negocios || [];
     var abiertos = lista.filter(function (x) { return x.estado === "abierto"; });
-    var totales = {};
-    abiertos.forEach(function (x) { totales[x.moneda] = (totales[x.moneda] || 0) + Number(x.valor || 0); });
-    var totalTxt = Object.keys(totales).map(function (m) { return Number(totales[m]).toLocaleString("en-GB", { maximumFractionDigits: 0 }) + " " + m; }).join(" · ") || "—";
+    var bruto = {}, pond = {}, hoy = new Date().toISOString().slice(0, 10);
+    var estancados = 0;
+    abiertos.forEach(function (x) {
+      var v = Number(x.valor || 0), p = Number(x.probabilidad || 0);
+      bruto[x.moneda] = (bruto[x.moneda] || 0) + v;
+      pond[x.moneda] = (pond[x.moneda] || 0) + v * p / 100;
+      var dias = x.movido ? (Date.now() - Date.parse(x.movido)) / 86400000 : 99;
+      if ((x.proxima_fecha && x.proxima_fecha < hoy) || dias > 21) estancados++;
+    });
+    var fmt = function (o) { return Object.keys(o).map(function (m) { return Number(o[m]).toLocaleString("en-GB", { maximumFractionDigits: 0 }) + " " + m; }).join(" · ") || "—"; };
     var etapaLbl = function (e) { return en ? e : ({ lead: "inicial", contacto: "contacto", propuesta: "propuesta", negociacion: "negociación", cerrado: "cerrado", perdido: "perdido" }[e] || e); };
+    var estancado = function (x) {
+      if (x.estado !== "abierto") return false;
+      var dias = x.movido ? (Date.now() - Date.parse(x.movido)) / 86400000 : 99;
+      return (x.proxima_fecha && x.proxima_fecha < hoy) || dias > 21;
+    };
+    var vista = window.__negVista || "lista";
     var filas = lista.map(function (x) {
       var b = x.estado !== "abierto" ? "neutral" : (x.etapa === "negociacion" ? "warn" : x.etapa === "propuesta" ? "ok" : "neutral");
-      return '<div class="neg-row"><div class="neg-main"><b>' + esc(x.nombre) + '</b><div class="neg-sub">' + esc([x.contacto, x.email].filter(Boolean).join(" · ") || "—") + '</div></div>' +
-        '<div class="neg-mid"><span class="badge ' + b + '">' + esc(etapaLbl(x.etapa)) + '</span>' + (x.cierre ? '<span class="neg-date">' + esc(x.cierre) + '</span>' : "") + '</div>' +
-        '<div class="neg-val">' + Number(x.valor || 0).toLocaleString("en-GB", { maximumFractionDigits: 0 }) + ' ' + esc(x.moneda) + '</div>' +
-        (puede ? '<div class="neg-acc"><button class="chip" data-act="neg-edit" data-id="' + x.id + '">Edit</button><button class="chip" data-act="neg-del" data-id="' + x.id + '">✕</button></div>' : "") + '</div>';
+      return '<div class="neg-row"' + (puede ? ' data-act="neg-edit" data-id="' + x.id + '" style="cursor:pointer"' : "") + '>' +
+        '<div class="neg-main"><b>' + esc(x.nombre) + '</b>' +
+        '<div class="neg-sub">' + esc([x.contacto, x.email].filter(Boolean).join(" · ") || "—") + (x.responsable ? ' · <b style="color:#4B5563">' + esc(x.responsable) + "</b>" : "") + '</div>' +
+        (x.proxima_accion ? '<div class="neg-next">→ ' + esc(x.proxima_accion) + (x.proxima_fecha ? " · " + esc(x.proxima_fecha) : "") + '</div>' : "") + '</div>' +
+        '<div class="neg-mid"><span class="badge ' + b + '">' + esc(etapaLbl(x.etapa)) + '</span>' +
+        (estancado(x) ? '<span class="neg-stale">' + (en ? "stale" : "parado") + '</span>' : (x.cierre ? '<span class="neg-date">' + esc(x.cierre) + '</span>' : "")) + '</div>' +
+        '<div class="neg-val">' + Number(x.valor || 0).toLocaleString("en-GB", { maximumFractionDigits: 0 }) + ' ' + esc(x.moneda) + '<span class="neg-prob">' + Number(x.probabilidad || 0) + '%</span></div>' +
+        (puede ? '<div class="neg-acc"><button class="chip" data-act="neg-del" data-id="' + x.id + '">✕</button></div>' : "") + '</div>';
     }).join("");
+    var embudo = ["lead", "contacto", "propuesta", "negociacion"].map(function (et) {
+      var items = abiertos.filter(function (x) { return x.etapa === et; });
+      var tot = items.reduce(function (a, x) { return a + Number(x.valor || 0); }, 0);
+      return '<div class="neg-col"><div class="neg-col-h"><b>' + etapaLbl(et) + '</b><span>' + items.length + " · " + tot.toLocaleString("en-GB", { maximumFractionDigits: 0 }) + '</span></div>' +
+        items.map(function (x) {
+          return '<div class="neg-card"' + (puede ? ' data-act="neg-edit" data-id="' + x.id + '"' : "") + '><b>' + esc(x.nombre) + '</b>' +
+            '<div class="neg-sub">' + esc(x.responsable || x.contacto || "—") + '</div>' +
+            '<div class="neg-card-val">' + Number(x.valor || 0).toLocaleString("en-GB", { maximumFractionDigits: 0 }) + ' ' + esc(x.moneda) + '</div>' +
+            (x.proxima_fecha ? '<div class="neg-date">' + esc(x.proxima_fecha) + '</div>' : "") + '</div>';
+        }).join("") + '</div>';
+    }).join("");
+
     var hoja = "";
     if (window.__negOpen !== null && window.__negOpen !== undefined) {
       var ed = window.__negOpen ? lista.filter(function (x) { return x.id === window.__negOpen; })[0] || {} : {};
       var esNuevo = !window.__negOpen;
+      var hist = (window.__negHist || []).map(function (h) { return '<div class="neg-hist"><span>' + esc(h.etapa) + '</span><span class="neg-date">' + esc(String(h.creado).slice(0, 10)) + '</span></div>'; }).join("");
       hoja = '<div class="ag-velo" data-act="neg-cerrar"></div><div class="ag-modal"><div class="ag-modal-h"><div><div class="ag-kicker">' + (esNuevo ? "New deal" : "Edit deal") + '</div><h2>' + esc(ed.nombre || "Deal") + '</h2></div><button class="ag-x" data-act="neg-cerrar">✕</button></div>' +
         '<div class="ag-modal-b">' +
         '<label class="ag-label">Name</label><input id="negNombre" class="ag-input" value="' + esc(ed.nombre || "") + '">' +
         '<div class="ag-grid2"><div><label class="ag-label">Contact</label><input id="negContacto" class="ag-input" value="' + esc(ed.contacto || "") + '"></div><div><label class="ag-label">Email</label><input id="negEmail" class="ag-input" value="' + esc(ed.email || "") + '"></div></div>' +
+        '<div class="ag-grid2"><div><label class="ag-label">Owner</label><input id="negResp" class="ag-input" value="' + esc(ed.responsable || "") + '" placeholder="' + (en ? "Who moves it" : "Quién lo mueve") + '"></div><div><label class="ag-label">Origin</label><input id="negOrigen" class="ag-input" value="' + esc(ed.origen || "") + '" placeholder="' + (en ? "Referral, campaign…" : "Referido, campaña…") + '"></div></div>' +
         '<div class="ag-grid2"><div><label class="ag-label">Stage</label><select id="negEtapa" class="ag-input">' + ["lead","contacto","propuesta","negociacion","cerrado","perdido"].map(function (e) { return '<option value="' + e + '"' + (ed.etapa === e ? " selected" : "") + '>' + e + '</option>'; }).join("") + '</select></div>' +
         '<div><label class="ag-label">Status</label><select id="negEstado" class="ag-input">' + ["abierto","cerrado","perdido"].map(function (e) { return '<option value="' + e + '"' + (ed.estado === e ? " selected" : "") + '>' + e + '</option>'; }).join("") + '</select></div></div>' +
         '<div class="ag-grid2"><div><label class="ag-label">Value</label><input id="negValor" class="ag-input" type="number" min="0" step="100" value="' + Number(ed.valor || 0) + '"></div>' +
         '<div><label class="ag-label">Currency</label><input id="negMoneda" class="ag-input" value="' + esc(ed.moneda || "AED") + '"></div></div>' +
-        '<label class="ag-label">Expected close</label><input id="negCierre" class="ag-input" type="date" value="' + esc(ed.cierre || "") + '">' +
+        '<div class="ag-grid2"><div><label class="ag-label">Probability %</label><input id="negProb" class="ag-input" type="number" min="0" max="100" step="5" value="' + Number(ed.probabilidad || 0) + '"></div>' +
+        '<div><label class="ag-label">Expected close</label><input id="negCierre" class="ag-input" type="date" value="' + esc(ed.cierre || "") + '"></div></div>' +
+        '<div class="ag-grid2"><div><label class="ag-label">Next action</label><input id="negAccion" class="ag-input" value="' + esc(ed.proxima_accion || "") + '" placeholder="' + (en ? "Send proposal" : "Enviar propuesta") + '"></div>' +
+        '<div><label class="ag-label">Next date</label><input id="negFecha" class="ag-input" type="date" value="' + esc(ed.proxima_fecha || "") + '"></div></div>' +
         '<label class="ag-label">Notes</label><textarea id="negNotas" class="ag-area" rows="3">' + esc(ed.notas || "") + '</textarea>' +
+        (hist ? '<div class="ag-label" style="margin-top:14px">Stage history</div><div class="neg-hist-list">' + hist + '</div>' : "") +
         '<div class="ag-actions"><button class="ag-primary" data-act="neg-save" data-id="' + (ed.id || 0) + '">Save deal</button><button class="ag-ghost" data-act="neg-cerrar">Cancel</button></div>' +
         '</div></div>';
     }
     return '<div class="ag-page"><header class="hdr"><div><p class="k">Pipeline</p><h1 class="t">Business</h1></div>' +
       '<div class="hdr-acc">' + (puede ? '<button class="ico-btn solido" data-act="neg-add">' + fic("mas") + "</button>" : "") + '</div></header>' +
       (empresas.length > 1 ? '<div class="chips" style="padding-top:0">' + empresas.map(function (e) { return '<button class="chip' + (N.actual === e.id ? " on" : "") + '" data-act="neg-empresa" data-e="' + e.id + '">' + esc(e.nombre) + '</button>'; }).join("") + '</div>' : "") +
-      '<div class="card" style="margin:14px 0"><div class="ag-usage-row"><span>Open pipeline</span><span>' + abiertos.length + ' deals</span></div><div style="font-size:26px;font-weight:800;color:#14284B;letter-spacing:-.02em;margin-top:6px">' + totalTxt + '</div></div>' +
-      '<div class="neg-list">' + (filas || '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px;padding:24px">No deals yet. Add the first one.</div>') + '</div>' +
+      '<div class="card" style="margin:14px 0"><div class="ag-usage-row"><span>Open pipeline · ' + abiertos.length + ' deals</span><span>' + estancados + ' stale</span></div>' +
+      '<div style="font-size:26px;font-weight:800;color:#14284B;letter-spacing:-.02em;margin-top:6px">' + fmt(bruto) + '</div>' +
+      '<div class="neg-weighted">Weighted · ' + fmt(pond) + '</div></div>' +
+      '<div class="ag-minirow" style="margin:0 0 12px"><button class="ag-ghost sm' + (vista === "lista" ? " on" : "") + '" data-act="neg-vista" data-v="lista">List</button><button class="ag-ghost sm' + (vista === "embudo" ? " on" : "") + '" data-act="neg-vista" data-v="embudo">Board</button></div>' +
+      (vista === "embudo" ? '<div class="neg-board">' + embudo + '</div>' : '<div class="neg-list">' + (filas || '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px;padding:24px">No deals yet. Add the first one.</div>') + '</div>') +
       hoja + '</div>';
   }
 
@@ -3946,7 +3998,7 @@ window.addEventListener("error", function (ev) {
             '<div class="ag-minirow" style="margin:0"><button class="ag-ghost sm" data-act="ag-trig-toggle" data-id="' + t.id + '" data-a="' + (t.activo ? 0 : 1) + '">' + (t.activo ? (en ? "Pause" : "Pausar") : (en ? "Activate" : "Activar")) + '</button>' +
             '<button class="ag-ghost sm" data-act="ag-trig-del" data-id="' + t.id + '">✕</button></div></div>';
         }).join("") : '<p class="ag-note">' + (en ? "No triggers. The seat only runs when you press Run." : "Sin disparadores. Solo corre cuando pulsas Ejecutar.") + '</p>') +
-        '<div class="ag-trig-new"><select id="trigTipo" class="ag-input"><option value="diario">' + (en ? "Daily brief" : "Brief diario") + '</option><option value="evento">' + (en ? "When a new minute is recorded" : "Cuando se graba un acta") + '</option></select>' +
+        '<div class="ag-trig-new"><select id="trigTipo" class="ag-input"><option value="diario">' + (en ? "Daily brief" : "Brief diario") + '</option><option value="evento" data-ev="acta_nueva">' + (en ? "When a new minute is recorded" : "Cuando se graba un acta") + '</option><option value="evento" data-ev="negocio_etapa">' + (en ? "When a deal changes stage" : "Cuando un negocio cambia de etapa") + '</option></select>' +
         '<div class="ag-grid2" style="margin-top:8px"><input id="trigHora" class="ag-input" type="time" value="08:00"><select id="trigDias" class="ag-input"><option value="1,2,3,4,5,6,7">' + (en ? "Every day" : "Cada día") + '</option><option value="1,2,3,4,5">' + (en ? "Weekdays" : "Lun–Vie") + '</option></select></div>' +
         '<input id="trigInstr" class="ag-input" style="margin-top:8px" placeholder="' + (en ? "Instruction for the run (optional)" : "Instrucción de la ejecución (opcional)") + '">' +
         '<div class="ag-minirow"><button class="ag-ghost sm" data-act="ag-trig-add" data-id="' + ag.id + '">' + (en ? "Add trigger" : "Añadir disparador") + '</button></div></div></div>' +
@@ -7230,8 +7282,9 @@ window.addEventListener("error", function (ev) {
     if (act === "dash-asis") { e.preventDefault(); window.__dash = false; window.__asis = true; window.__fotos = false; window.__rec = false; render(); return; }
     if (act === "dash-team") { e.preventDefault(); window.__dash = false; window.__fotos = false; window.__asis = false; window.__rec = false; S.sec = "chat"; render(); return; }
     if (act === "neg-empresa") { e.preventDefault(); window.__negEmpresa = el.dataset.e; window.__NEG = null; render(); return; }
-    if (act === "neg-add") { e.preventDefault(); window.__negOpen = 0; render(); return; }
-    if (act === "neg-edit") { e.preventDefault(); window.__negOpen = Number(el.dataset.id); render(); return; }
+    if (act === "neg-add") { e.preventDefault(); window.__negOpen = 0; window.__negHist = null; render(); return; }
+    if (act === "neg-vista") { e.preventDefault(); window.__negVista = el.dataset.v; render(); return; }
+    if (act === "neg-edit") { e.preventDefault(); window.__negOpen = Number(el.dataset.id); window.__negHist = null; render(); pedir("/api/negocios/" + window.__negOpen).then(function (d) { window.__negHist = (d && d.historial) || []; render(); }); return; }
     if (act === "neg-cerrar") { e.preventDefault(); window.__negOpen = null; render(); return; }
     if (act === "neg-save") {
       e.preventDefault();
@@ -7246,7 +7299,12 @@ window.addEventListener("error", function (ev) {
         valor: Number((document.getElementById("negValor") || {}).value || 0),
         moneda: (document.getElementById("negMoneda") || {}).value || "AED",
         cierre: (document.getElementById("negCierre") || {}).value || "",
-        notas: (document.getElementById("negNotas") || {}).value || ""
+        notas: (document.getElementById("negNotas") || {}).value || "",
+        responsable: (document.getElementById("negResp") || {}).value || "",
+        origen: (document.getElementById("negOrigen") || {}).value || "",
+        probabilidad: Number((document.getElementById("negProb") || {}).value || 0),
+        proxima_accion: (document.getElementById("negAccion") || {}).value || "",
+        proxima_fecha: (document.getElementById("negFecha") || {}).value || ""
       };
       if (!cuerpoN.nombre.trim()) { if (window.aviso) window.aviso(S.lang === "en" ? "Name is required." : "Falta el nombre."); return; }
       pedir("/api/negocios" + (idn ? "/" + idn : ""), { method: idn ? "PATCH" : "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify(cuerpoN) })
@@ -7305,7 +7363,8 @@ window.addEventListener("error", function (ev) {
     if (act === "ag-trig-add") {
       e.preventDefault();
       var tt = document.getElementById("trigTipo"), thh = document.getElementById("trigHora"), tdd = document.getElementById("trigDias"), tii = document.getElementById("trigInstr");
-      var cuerpoT = { tipo: tt ? tt.value : "diario", hora: thh ? thh.value : "08:00", dias: tdd ? tdd.value : "1,2,3,4,5", instruccion: tii ? tii.value : "" };
+      var evSel = tt && tt.options[tt.selectedIndex] ? tt.options[tt.selectedIndex].getAttribute("data-ev") : "";
+      var cuerpoT = { tipo: tt ? tt.value : "diario", hora: thh ? thh.value : "08:00", dias: tdd ? tdd.value : "1,2,3,4,5", instruccion: tii ? tii.value : "", evento: evSel || "" };
       pedir("/api/agentes/" + Number(el.dataset.id) + "/disparadores", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify(cuerpoT) })
         .then(function (r) { if (!r || !r.ok) { if (window.aviso) window.aviso((r && r.message) || "Error"); return; } if (window.aviso) window.aviso(S.lang === "en" ? "Trigger added." : "Disparador añadido."); return pedir("/api/agentes/" + window.__agAbierto).then(function (d) { window.__agDet = d; render(); }); });
       return;
