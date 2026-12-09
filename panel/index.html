@@ -5,7 +5,7 @@
   <script>try{if(window.top!==window.self){window.top.location.replace(window.self.location.href);}}catch(e){}
   window.L = function (es, en) { var l = window.__lang || "en"; return l === "en" ? en : es; };</script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <script>
 /* carga del estado guardado en el servidor antes de arrancar el panel */
@@ -877,13 +877,14 @@ td.r,th.r{text-align:right}
 
 @media (max-width:1080px){
   .app{grid-template-columns:1fr;min-height:100vh;min-height:100dvh}
-  .rail{position:fixed;top:0;bottom:0;left:0;width:286px;max-width:86vw;z-index:70;
+  .rail{position:fixed;top:0;bottom:0;left:0;width:286px;max-width:86vw;z-index:70;height:auto;
     transform:translateX(-102%);transition:transform .22s ease;background:#fff;
     border-right:1px solid var(--linea);border-bottom:0;padding:16px 12px;overflow-y:auto}
   .app.abierto .rail{transform:none;box-shadow:0 24px 60px rgba(16,22,31,.22)}
   .app.abierto .velo{display:block;position:fixed;inset:0;background:rgba(16,22,31,.42);z-index:65}
   .solo-movil{display:inline-flex}
-  .barra{position:sticky;top:0;z-index:50}
+  .barra{position:sticky;top:0;z-index:50;padding-top:max(8px,env(safe-area-inset-top))}
+  .rail{padding-top:calc(16px + env(safe-area-inset-top))}
   .lienzo{max-width:none}
   .contenido{padding:16px 18px 44px}
 }
@@ -8258,14 +8259,19 @@ window.addEventListener("error", function (ev) {
       }
       navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flujo) {
         var trozos = [];
-        var rec = new MediaRecorder(flujo);
+        var opciones = {};
+        var candidatos = ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus", "audio/webm"];
+        for (var ci = 0; ci < candidatos.length; ci++) {
+          if (!MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(candidatos[ci])) { opciones.mimeType = candidatos[ci]; break; }
+        }
+        var rec = MediaRecorder.isTypeSupported ? new MediaRecorder(flujo, opciones) : new MediaRecorder(flujo);
         window.__asisGrab = rec;
         rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) trozos.push(ev.data); };
         rec.onstop = function () {
           flujo.getTracks().forEach(function (t) { t.stop(); });
           if (btnV) btnV.classList.remove("on");
           window.__asisGrab = null;
-          var blob = new Blob(trozos, { type: "audio/webm" });
+          var blob = new Blob(trozos, { type: rec.mimeType || opciones.mimeType || "audio/webm" });
           var fr = new FileReader();
           fr.onload = function () {
             var ta = document.getElementById("asisTxt");
@@ -9282,11 +9288,11 @@ window.addEventListener("error", function (ev) {
     var c = document.createElement('div');
     c.style.cssText = 'background:#F6F3EC;color:#112A46;padding:22px 24px;border-radius:14px;max-width:420px;width:100%;line-height:1.55;box-shadow:0 20px 50px rgba(0,0,0,.35)';
     c.innerHTML = '<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">Instalar</div>' +
-      '<h3 style="margin:6px 0 8px">Walberry en tu pantalla de inicio</h3>' +
+      '<h3 style="margin:6px 0 8px">Walberry on your home screen</h3>' +
       (ios
-        ? '<p style="margin:0 0 8px">En Safari: toca <b>Compartir</b> (el cuadro con la flecha) y elige <b>Añadir a pantalla de inicio</b>.</p><p style="margin:0;color:#5C6B78;font-size:13px">Se abre a pantalla completa, sin barra de navegador.</p>'
-        : '<p style="margin:0 0 8px">En Chrome: menú <b>⋮</b> → <b>Instalar aplicación</b>.</p><p style="margin:0;color:#5C6B78;font-size:13px">Si no aparece, usa el menú del navegador → Añadir a pantalla de inicio.</p>') +
-      '<button id="cerrarInst" style="margin-top:16px;width:100%;padding:10px;border:0;border-radius:8px;background:#112A46;color:#F6F3EC;font-size:14px">Entendido</button>';
+        ? '<p style="margin:0 0 8px">In Safari: tap <b>Share</b> (the box with the arrow) and choose <b>Add to Home Screen</b>.</p><p style="margin:0;color:#5C6B78;font-size:13px">It opens full screen, without browser bars.</p>'
+        : '<p style="margin:0 0 8px">In Chrome: menu <b>⋮</b> → <b>Install app</b>.</p><p style="margin:0;color:#5C6B78;font-size:13px">If it does not appear, use the browser menu → Add to Home screen.</p>') +
+      '<button id="cerrarInst" style="margin-top:16px;width:100%;padding:10px;border:0;border-radius:8px;background:#112A46;color:#F6F3EC;font-size:14px">Got it</button>';
     capa.appendChild(c); document.body.appendChild(capa);
     c.querySelector('#cerrarInst').onclick = function () { capa.remove(); };
     capa.addEventListener('click', function (e) { if (e.target === capa) capa.remove(); });
@@ -9302,26 +9308,26 @@ window.addEventListener("error", function (ev) {
     var enlaceRail=function(href,txt,id){
       var a=document.createElement('a'); a.href=href; a.textContent=txt; if(id) a.id=id; caja.appendChild(a); return a;
     };
-    if(y && y.rol==='admin') enlaceRail('admin.html','Administración');
-    if(['holding','owner','direccion'].indexOf(rolVista)>=0) enlaceRail('equipo.html','Mi equipo');
-    enlaceRail('correo.html','Mi correo');
-    if(['holding','owner','finanzas','direccion','auditor'].indexOf(rolVista)>=0) enlaceRail('conectores.html','Conectores','lnkConectores');
-    enlaceRail('gastos.html','Gastos');
+    if(y && y.rol==='admin') enlaceRail('admin.html', S.lang === 'en' ? 'Administration' : 'Administración');
+    if(['holding','owner','direccion'].indexOf(rolVista)>=0) enlaceRail('equipo.html', S.lang === 'en' ? 'My team' : 'Mi equipo');
+    enlaceRail('correo.html', S.lang === 'en' ? 'My email' : 'Mi correo');
+    if(['holding','owner','finanzas','direccion','auditor'].indexOf(rolVista)>=0) enlaceRail('conectores.html', S.lang === 'en' ? 'Connections' : 'Conectores', 'lnkConectores');
+    enlaceRail('gastos.html', S.lang === 'en' ? 'Expenses' : 'Gastos');
     var dePie = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
     if (!dePie) {
       var ins = document.createElement('a'); ins.href = '#';
-      ins.textContent = 'Instalar app';
+      ins.textContent = S.lang === 'en' ? 'Install app' : 'Instalar app';
       ins.addEventListener('click', function (ev) { ev.preventDefault(); if (window.instalarApp) window.instalarApp(); });
       caja.appendChild(ins);
     }
-    var cuenta=document.createElement('a'); cuenta.href='#'; cuenta.textContent='Mi cuenta';
+    var cuenta=document.createElement('a'); cuenta.href='#'; cuenta.textContent = S.lang === 'en' ? 'My account' : 'Mi cuenta';
     cuenta.addEventListener('click',function(ev){ ev.preventDefault(); abrirCuenta(); });
     caja.appendChild(cuenta);
-    var tg=document.createElement('a'); tg.href='#'; tg.textContent='Vincular Telegram';
+    var tg=document.createElement('a'); tg.href='#'; tg.textContent = S.lang === 'en' ? 'Link Telegram' : 'Vincular Telegram';
     tg.addEventListener('click', function (e) { e.preventDefault(); abrirCodigo(); });
     caja.appendChild(tg);
     var s=document.createElement('a'); s.href='#'; s.id='salirPanel';
-    s.textContent = (y && y.email) ? ('Salir · ' + y.email) : 'Salir';
+    s.textContent = (y && y.email) ? ((S.lang === 'en' ? 'Sign out · ' : 'Salir · ') + y.email) : (S.lang === 'en' ? 'Sign out' : 'Salir');
     if(y && y.nombre) s.title = y.nombre + (y.rol ? ' · ' + y.rol : '');
     s.addEventListener('click', function(e){
       e.preventDefault();
