@@ -2217,6 +2217,14 @@ html,body{max-width:100%;overflow-x:hidden}
     padding: 11px 24px; align-items: center;
   }
   .main > .barra .busq-wrap, .main > .barra .der { top: auto; }
+
+  /* Agents: la sección scrollea dentro del dashboard, no la página */
+  .ag-page { height: calc(100vh - 151px); overflow-y: auto; overflow-x: hidden; padding-right: 8px; overscroll-behavior: contain; }
+  .ag-page::-webkit-scrollbar { width: 8px; }
+  .ag-page::-webkit-scrollbar-thumb { background: #D9D2C4; border-radius: 8px; }
+  .ag-page .card { width: 100%; }
+  .contenido:has(.ag-page) { padding-bottom: 0; }
+  .ag-page .hdr { position: sticky; top: 0; background: #F6F3EC; z-index: 3; padding-top: 4px; }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#112A46">
@@ -3694,13 +3702,13 @@ window.addEventListener("error", function (ev) {
           window.__AGP = d; window.__agEmpresa = d.actual;
           render();
         });
-        return '<div class="appx"><header class="hdr"><div><p class="k">' + (en ? "Seats" : "Puestos") + '</p><h1 class="t">Agents</h1></div></header><div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div></div>';
+        return '<div class="ag-page"><header class="hdr"><div><p class="k">' + (en ? "Seats" : "Puestos") + '</p><h1 class="t">Agents</h1></div></header><div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div></div>';
       }
       window.__AGP = window.__AGC[clave];
       if (window.__AGP && window.__AGP.actual) window.__agEmpresa = window.__AGP.actual;
     }
     var P = window.__AGP, puede = !!P.puede, empresas = P.empresas || [];
-    if (!empresas.length) return '<div class="appx"><header class="hdr"><div><p class="k">Seats</p><h1 class="t">Agents</h1></div></header>' +
+    if (!empresas.length) return '<div class="ag-page"><header class="hdr"><div><p class="k">Seats</p><h1 class="t">Agents</h1></div></header>' +
       '<div class="card" style="text-align:center;padding:28px"><b style="color:#14284B">' + (en ? "No company assigned" : "Sin empresa asignada") + '</b>' +
       '<p style="font-size:12px;color:#6B7280;margin:8px 0 0">' + (en ? "Your profile has no company matching a seat board." : "Tu perfil no tiene una empresa que coincida.") + '</p></div></div>';
     var filas = (P.puestos || []).map(function (p) {
@@ -3769,7 +3777,7 @@ window.addEventListener("error", function (ev) {
         (runs ? '<div style="margin-top:12px"><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8A8578;font-weight:700">' + (en ? "Activity" : "Actividad") + "</div>" + runs + "</div>" : "") + "</div>";
     }
 
-    return '<div class="appx"><header class="hdr"><div><p class="k">' + (en ? "Seats" : "Puestos") + '</p><h1 class="t">' + (en ? "Agents" : "Agentes") + '</h1></div>' +
+    return '<div class="ag-page"><header class="hdr"><div><p class="k">' + (en ? "Seats" : "Puestos") + '</p><h1 class="t">' + (en ? "Agents" : "Agentes") + '</h1></div>' +
       '<div class="hdr-acc"><button class="ico-btn" data-act="ag-refresh">' + fic("sync") + "</button></div></header>" +
       '<div style="font-size:11px;color:#8A8578;margin:-6px 0 10px;letter-spacing:.04em">' + esc((empresas.filter(function (e) { return e.id === P.actual; })[0] || {}).nombre || "") + "</div>" +
       (empresas.length > 1 ? '<div class="chips" style="padding-top:0">' + empresas.map(function (e) {
