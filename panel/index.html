@@ -3969,7 +3969,7 @@ window.addEventListener("error", function (ev) {
       var b = x.estado !== "vigente" ? "neutral" : vencido ? "warn" : porVencer ? "warn" : "ok";
       var lbl = x.estado !== "vigente" ? x.estado : vencido ? (en ? "expired" : "vencido") : porVencer ? (en ? "expiring" : "por vencer") : (en ? "active" : "vigente");
       return '<div class="neg-row"' + (puede ? ' data-act="con-edit" data-id="' + x.id + '" style="cursor:pointer"' : "") + '>' +
-        '<div class="neg-main"><b>' + esc(x.contraparte) + '</b><div class="neg-sub">' + esc(x.tipo || "") + (x.notas ? " · " + esc(String(x.notas).slice(0, 80)) : "") + '</div></div>' +
+        '<div class="neg-main"><b>' + esc(x.contraparte) + '</b><div class="neg-sub">' + esc(x.tipo || "") + (x.notas ? " · " + esc(String(x.notas).slice(0, 80)) : "") + ((x.negocios || []).length ? " · Deal: " + esc((x.negocios || []).map(function (n) { return n.nombre; }).join(", ")) : "") + '</div></div>' +
         '<div class="neg-mid"><span class="badge ' + b + '">' + esc(lbl) + '</span>' + (x.fin ? '<span class="neg-date">' + esc(x.fin) + '</span>' : "") + '</div>' +
         '<div class="neg-val">' + Number(x.valor || 0).toLocaleString("en-GB", { maximumFractionDigits: 0 }) + ' ' + esc(x.moneda) + '</div>' +
         (puede ? '<div class="neg-acc"><button class="chip" data-act="con-del" data-id="' + x.id + '">✕</button></div>' : "") + '</div>';
