@@ -2146,9 +2146,9 @@ html,body{max-width:100%;overflow-x:hidden}
 .dash-t{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 14px}
 .dash-t b{font-size:16px;color:#14284B;letter-spacing:-.01em}
 .dash-t span{font-size:11px;color:#8A8578}
-.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;padding-bottom:8px}
-.dash-tile{background:#fff;border:1px solid #EAE5DC;border-radius:18px;padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;font:inherit;font-size:11px;font-weight:700;color:#14284B;box-shadow:0 2px 8px rgba(20,40,75,.04);cursor:pointer;line-height:1.2;text-align:center}
-.dash-tile svg{width:22px;height:22px;color:#1F4A3F}
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding-bottom:8px}
+.dash-tile{background:#fff;border:1px solid #EAE5DC;border-radius:16px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;font:inherit;font-size:10.5px;font-weight:700;color:#14284B;box-shadow:0 2px 8px rgba(20,40,75,.04);cursor:pointer;line-height:1.15;text-align:center}
+.dash-tile svg{width:20px;height:20px;color:#1F4A3F}
 .dash-tile:active{background:#F1EDE3}
 
 </style>
@@ -4528,19 +4528,20 @@ window.addEventListener("error", function (ev) {
   function dashSheet() {
     var en = S.lang === "en";
     var items = [
-      ["home", "casa", en ? "Today" : "Hoy", "app-tab", "inicio"],
+      ["home", "casa", en ? "Home" : "Inicio", "app-tab", "inicio"],
+      ["fotos", "camara", en ? "Photos" : "Fotos", "dash-fotos", ""],
       ["rec", "micro", en ? "Record" : "Grabar", "rec-abrir", ""],
+      ["asis", "send", en ? "Assistant" : "Asistente", "dash-asis", ""],
       ["min", "acta", en ? "Minutes" : "Actas", "dash-min", ""],
-      ["acta", "acta", en ? "Minute" : "Acta", "dash-acta", ""],
       ["tasks", "tareas", en ? "Tasks" : "Tareas", "app-tab", "tareas"],
       ["new", "mas", en ? "New task" : "Nueva tarea", "dash-new", ""],
-      ["asis", "send", en ? "Assistant" : "Asistente", "dash-asis", ""],
-      ["team", "equipo", en ? "Team chat" : "Chat equipo", "dash-team", ""],
       ["gas", "acta", en ? "Expenses" : "Gastos", "dash-gas", ""],
-      ["people", "perfil", en ? "People" : "Personas", "dash-people", ""],
+      ["people", "equipo", en ? "People" : "Personas", "dash-people", ""],
       ["alerts", "campana", en ? "Alerts" : "Avisos", "dash-alerts", ""],
-      ["profile", "perfil", en ? "Profile" : "Perfil", "app-tab", "perfil"]
+      ["profile", "perfil", en ? "Profile" : "Perfil", "app-tab", "perfil"],
+      ["team", "equipo", en ? "Team chat" : "Chat equipo", "dash-team", ""]
     ];
+
     return '<div class="dash-capa' + (window.__dash ? " on" : "") + '" data-act="dash-cerrar"></div>' +
       '<div class="dash-panel' + (window.__dash ? " on" : "") + '" id="dashPanel">' +
       '<div class="dash-asa" data-act="dash-cerrar"></div>' +
@@ -4553,6 +4554,9 @@ window.addEventListener("error", function (ev) {
     window.__lang = S.lang;
     var D = datosApp();
     var secApp = seccionesApp().filter(function (x) { return x.id === S.sec && !(x.id === "chat" && window.__appChat); })[0];
+    if (window.__fotos) {
+      return '<div class="appx" style="padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))">' + vFotosApp() + "</div>" + appTabs("");
+    }
     if (window.__avisos) {
       return '<div class="appx" style="padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))">' + vAvisosApp() + "</div>" + appTabs("");
     }
@@ -5034,6 +5038,25 @@ window.addEventListener("error", function (ev) {
       }).join("") + "</div>" +
       (filas ? '<div class="lista" style="margin-top:12px">' + filas + "</div>" : '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px;padding:28px">' + (en ? "Nothing needs you right now." : "No hay nada pendiente.") + "</div>") +
       '<p style="font-size:11px;color:#8A8578;text-align:center;margin:16px 24px;line-height:1.5">' + (en ? "Alerts combine proposals to approve, tasks due today and reminders." : "Los avisos juntan propuestas por aprobar, tareas que vencen hoy y recordatorios.") + "</p></div>";
+  }
+  function vFotosApp() {
+    var en = S.lang === "en";
+    var D = asegurarImagenes();
+    if (!D.lista) return '<div class="appx"><header class="hdr"><div><p class="k">' + (en ? "Receipts and invoices" : "Recibos y facturas") + '</p><h1 class="t">' + (en ? "Photos" : "Fotos") + "</h1></div></header><div class=\"card\" style=\"text-align:center;padding:30px\"><span class=\"girando\"></span></div></div>";
+    var lista = D.lista || [];
+    var grid = lista.map(function (i) {
+      var imp = i.gasto_importe ? (i.gasto_importe + " " + (i.gasto_moneda || "")) : "";
+      return '<figure class="fac" data-act="fac-abrir" data-id="' + i.id + '" style="margin:0;cursor:pointer">' +
+        '<img data-img="' + i.id + '" alt="" style="width:100%;height:120px;object-fit:cover;border-radius:14px;background:#EFEBE1;display:block">' +
+        '<figcaption style="margin-top:6px"><b style="font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(i.tipo || i.nombre) + "</b>" +
+        '<span style="font-size:10px;color:#8A8578">' + esc(imp || String(i.creado).slice(0, 10)) + "</span></figcaption></figure>";
+    }).join("");
+    return '<div class="appx"><header class="hdr"><div><p class="k">' + (en ? "Receipts and invoices · " : "Recibos y facturas · ") + lista.length +
+      '</p><h1 class="t">' + (en ? "Photos" : "Fotos") + '</h1></div>' +
+      '<div class="hdr-acc"><button class="ico-btn solido" data-act="gas-foto" aria-label="' + (en ? "Take a photo" : "Hacer foto") + '">' + fic("camara") + "</button></div></header>" +
+      (grid ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 20px">' + grid + "</div>"
+        : '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px">' + (en ? "No photos yet. Take one and it is saved here." : "Aún no hay fotos. Haz una y se guarda aquí.") + "</div>") +
+      "</div>";
   }
   function appInicio(D) {
     var en = S.lang === "en";
@@ -6722,6 +6745,7 @@ window.addEventListener("error", function (ev) {
     if (act === "dash-asis") { e.preventDefault(); window.__dash = false; window.__asis = true; render(); return; }
     if (act === "dash-team") { e.preventDefault(); window.__dash = false; S.sec = "chat"; render(); return; }
     if (act === "dash-gas") { e.preventDefault(); window.__dash = false; S.sec = "finanzas"; render(); return; }
+    if (act === "dash-fotos") { e.preventDefault(); window.__dash = false; window.__fotos = true; render(); return; }
     if (act === "dash-people") { e.preventDefault(); window.__dash = false; S.sec = "usuarios"; render(); return; }
     if (act === "dash-alerts") { e.preventDefault(); window.__dash = false; window.__avisos = true; render(); return; }
     if (act === "dash-acta") {
