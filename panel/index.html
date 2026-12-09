@@ -2280,6 +2280,20 @@ html,body{max-width:100%;overflow-x:hidden}
   .ag-dec-meta{font-size:10.5px;color:#8A8578;margin-top:5px;text-transform:capitalize}
   .ag-teach{margin-top:16px;border-top:1px solid #F0EBE1;padding-top:14px}
   .ag-mem{font-size:12px;color:#4B5563;line-height:1.5;margin:8px 0 0;padding-left:18px}
+  .ag-triggers{margin-top:16px;border-top:1px solid #F0EBE1;padding-top:14px}
+  .ag-trig{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border:1px solid #EFE9DE;border-radius:12px;padding:10px 12px;margin:8px 0;background:#FCFBF8}
+  .ag-trig b{font-size:12.5px;color:#14284B}
+  .ag-trig-new{margin-top:12px}
+  .neg-list{display:flex;flex-direction:column;gap:10px}
+  .neg-row{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #EAE5DC;border-radius:14px;padding:12px 14px}
+  .neg-main{flex:1;min-width:0}
+  .neg-main b{font-size:14px;color:#14284B}
+  .neg-sub{font-size:11.5px;color:#6B7280;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .neg-mid{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+  .neg-date{font-size:10.5px;color:#8A8578}
+  .neg-val{font-size:14px;font-weight:700;color:#14284B;white-space:nowrap}
+  .neg-acc{display:flex;gap:6px}
+  .neg-acc .chip{height:30px;font-size:11px;padding:0 9px}
   .ag-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .ag-grid{min-width:0}
   .ag-grid .card{margin:0;min-width:0;overflow:hidden}
@@ -2697,9 +2711,9 @@ window.addEventListener("error", function (ev) {
   /* roles aprobados: 5 + la vista del holding */
   var ROLES = {
     holding: { nom: "CEO del grupo", corto: "Holding",
-      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas", "tareas", "auditoria", "informe", "agentes"] },
+      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas", "tareas", "auditoria", "informe", "agentes", "negocios"] },
     owner: { nom: "CEO de empresa", corto: "CEO empresa",
-      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "herramientas", "modelo", "tareas", "informe", "agentes"] },
+      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "herramientas", "modelo", "tareas", "informe", "agentes", "negocios"] },
     finanzas: { nom: "Finanzas", corto: "Finanzas",
       mods: ["main", "chat", "asistente", "datainfo", "trabajos", "finanzas", "tareas", "informe"] },
     direccion: { nom: "Dirección", corto: "Dirección",
@@ -2713,7 +2727,7 @@ window.addEventListener("error", function (ev) {
   var MODULOS = [["main", "Hoy"], ["chat", "Chat"], ["usuarios", "Usuarios"], ["asistente", "Asistente"],
     ["grabaciones", "Actas"], ["datainfo", "Data info"], ["trabajos", "Trabajos"],
     ["finanzas", "Finanzas"], ["conexiones", "Conexiones"], ["herramientas", "Herramientas"],
-    ["modelo", "Modelo"], ["vistas", "Vistas por rol"], ["tareas", "Tareas"], ["auditoria", "Auditoría"], ["informe", "Informe"], ["agentes", "Agents"]];
+    ["modelo", "Modelo"], ["vistas", "Vistas por rol"], ["tareas", "Tareas"], ["auditoria", "Auditoría"], ["informe", "Informe"], ["agentes", "Agents"], ["negocios", "Business"]];
 
 
   var COMPILADO = "6 dic 2026 · 07:45";
@@ -3067,7 +3081,7 @@ window.addEventListener("error", function (ev) {
       datainfo: ["datainfo", "Data info", "data", 0], trabajos: ["trabajos", "Trabajos", "check", 0],
       finanzas: ["finanzas", "Finanzas", "wallet", 0], conexiones: ["conexiones", "Conexiones", "net", 0],
       herramientas: ["herramientas", "Herramientas", "tools", 0], modelo: ["modelo", "Modelo", "layers", 0],
-      vistas: ["vistas", "Vistas por rol", "users", 0], tareas: ["tareas", "Tareas", "check", 0], auditoria: ["auditoria", "Auditoría", "layers", 0], informe: ["informe", "Informe", "data", 0], agentes: ["agentes", "Agents", "users", 0] };
+      vistas: ["vistas", "Vistas por rol", "users", 0], tareas: ["tareas", "Tareas", "check", 0], auditoria: ["auditoria", "Auditoría", "layers", 0], informe: ["informe", "Informe", "data", 0], agentes: ["agentes", "Agents", "users", 0], negocios: ["negocios", "Business", "wallet", 0] };
     var permitidos = ROLES[S.rol].mods;
     var orden = MODULOS.map(function (m) { return m[0]; });
     var porOrden = function (a, b) { return orden.indexOf(a) - orden.indexOf(b); };
@@ -3774,6 +3788,55 @@ window.addEventListener("error", function (ev) {
     });
   }
 
+  function vNegocios() {
+    var en = S.lang === "en";
+    var quiere = window.__negEmpresa || "";
+    if (!window.__NEG || (quiere && window.__NEG.actual !== quiere)) {
+      pedir("/api/negocios" + (quiere ? "?sociedad=" + encodeURIComponent(quiere) : "")).then(function (d) {
+        if (!d) return;
+        window.__NEG = d; if (d.actual) window.__negEmpresa = d.actual; render();
+      });
+      return '<div class="ag-page"><header class="hdr"><div><p class="k">Pipeline</p><h1 class="t">Business</h1></div></header><div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div></div>';
+    }
+    var N = window.__NEG, empresas = N.empresas || [], puede = !!N.puede;
+    var lista = N.negocios || [];
+    var abiertos = lista.filter(function (x) { return x.estado === "abierto"; });
+    var totales = {};
+    abiertos.forEach(function (x) { totales[x.moneda] = (totales[x.moneda] || 0) + Number(x.valor || 0); });
+    var totalTxt = Object.keys(totales).map(function (m) { return Number(totales[m]).toLocaleString("en-GB", { maximumFractionDigits: 0 }) + " " + m; }).join(" · ") || "—";
+    var etapaLbl = function (e) { return en ? e : ({ lead: "inicial", contacto: "contacto", propuesta: "propuesta", negociacion: "negociación", cerrado: "cerrado", perdido: "perdido" }[e] || e); };
+    var filas = lista.map(function (x) {
+      var b = x.estado !== "abierto" ? "neutral" : (x.etapa === "negociacion" ? "warn" : x.etapa === "propuesta" ? "ok" : "neutral");
+      return '<div class="neg-row"><div class="neg-main"><b>' + esc(x.nombre) + '</b><div class="neg-sub">' + esc([x.contacto, x.email].filter(Boolean).join(" · ") || "—") + '</div></div>' +
+        '<div class="neg-mid"><span class="badge ' + b + '">' + esc(etapaLbl(x.etapa)) + '</span>' + (x.cierre ? '<span class="neg-date">' + esc(x.cierre) + '</span>' : "") + '</div>' +
+        '<div class="neg-val">' + Number(x.valor || 0).toLocaleString("en-GB", { maximumFractionDigits: 0 }) + ' ' + esc(x.moneda) + '</div>' +
+        (puede ? '<div class="neg-acc"><button class="chip" data-act="neg-edit" data-id="' + x.id + '">Edit</button><button class="chip" data-act="neg-del" data-id="' + x.id + '">✕</button></div>' : "") + '</div>';
+    }).join("");
+    var hoja = "";
+    if (window.__negOpen !== null && window.__negOpen !== undefined) {
+      var ed = window.__negOpen ? lista.filter(function (x) { return x.id === window.__negOpen; })[0] || {} : {};
+      var esNuevo = !window.__negOpen;
+      hoja = '<div class="ag-velo" data-act="neg-cerrar"></div><div class="ag-modal"><div class="ag-modal-h"><div><div class="ag-kicker">' + (esNuevo ? "New deal" : "Edit deal") + '</div><h2>' + esc(ed.nombre || "Deal") + '</h2></div><button class="ag-x" data-act="neg-cerrar">✕</button></div>' +
+        '<div class="ag-modal-b">' +
+        '<label class="ag-label">Name</label><input id="negNombre" class="ag-input" value="' + esc(ed.nombre || "") + '">' +
+        '<div class="ag-grid2"><div><label class="ag-label">Contact</label><input id="negContacto" class="ag-input" value="' + esc(ed.contacto || "") + '"></div><div><label class="ag-label">Email</label><input id="negEmail" class="ag-input" value="' + esc(ed.email || "") + '"></div></div>' +
+        '<div class="ag-grid2"><div><label class="ag-label">Stage</label><select id="negEtapa" class="ag-input">' + ["lead","contacto","propuesta","negociacion","cerrado","perdido"].map(function (e) { return '<option value="' + e + '"' + (ed.etapa === e ? " selected" : "") + '>' + e + '</option>'; }).join("") + '</select></div>' +
+        '<div><label class="ag-label">Status</label><select id="negEstado" class="ag-input">' + ["abierto","cerrado","perdido"].map(function (e) { return '<option value="' + e + '"' + (ed.estado === e ? " selected" : "") + '>' + e + '</option>'; }).join("") + '</select></div></div>' +
+        '<div class="ag-grid2"><div><label class="ag-label">Value</label><input id="negValor" class="ag-input" type="number" min="0" step="100" value="' + Number(ed.valor || 0) + '"></div>' +
+        '<div><label class="ag-label">Currency</label><input id="negMoneda" class="ag-input" value="' + esc(ed.moneda || "AED") + '"></div></div>' +
+        '<label class="ag-label">Expected close</label><input id="negCierre" class="ag-input" type="date" value="' + esc(ed.cierre || "") + '">' +
+        '<label class="ag-label">Notes</label><textarea id="negNotas" class="ag-area" rows="3">' + esc(ed.notas || "") + '</textarea>' +
+        '<div class="ag-actions"><button class="ag-primary" data-act="neg-save" data-id="' + (ed.id || 0) + '">Save deal</button><button class="ag-ghost" data-act="neg-cerrar">Cancel</button></div>' +
+        '</div></div>';
+    }
+    return '<div class="ag-page"><header class="hdr"><div><p class="k">Pipeline</p><h1 class="t">Business</h1></div>' +
+      '<div class="hdr-acc">' + (puede ? '<button class="ico-btn solido" data-act="neg-add">' + fic("mas") + "</button>" : "") + '</div></header>' +
+      (empresas.length > 1 ? '<div class="chips" style="padding-top:0">' + empresas.map(function (e) { return '<button class="chip' + (N.actual === e.id ? " on" : "") + '" data-act="neg-empresa" data-e="' + e.id + '">' + esc(e.nombre) + '</button>'; }).join("") + '</div>' : "") +
+      '<div class="card" style="margin:14px 0"><div class="ag-usage-row"><span>Open pipeline</span><span>' + abiertos.length + ' deals</span></div><div style="font-size:26px;font-weight:800;color:#14284B;letter-spacing:-.02em;margin-top:6px">' + totalTxt + '</div></div>' +
+      '<div class="neg-list">' + (filas || '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px;padding:24px">No deals yet. Add the first one.</div>') + '</div>' +
+      hoja + '</div>';
+  }
+
   function vAgentes() {
     var en = S.lang === "en";
     var quiere = window.__agEmpresa || "";
@@ -3876,6 +3939,17 @@ window.addEventListener("error", function (ev) {
         '<button class="ag-ghost" data-act="ag-pausa" data-id="' + ag.id + '" data-e="' + (ag.estado === "pausado" ? "activo" : "pausado") + '">' + (ag.estado === "pausado" ? (en ? "Activate" : "Activar") : (en ? "Pause" : "Pausar")) + '</button></div>' +
         (window.__agRun ? '<div style="padding:14px 0"><span class="girando"></span></div>' : "") +
         '<div class="ag-activity"><div class="ag-kicker">' + (en ? "Activity" : "Actividad") + '</div>' + (runs || '<p class="ag-note">' + (en ? "No runs yet." : "Sin ejecuciones todavía.") + '</p>') + '</div>' +
+        '<div class="ag-triggers"><div class="ag-kicker">' + (en ? "Triggers" : "Disparadores") + '</div>' +
+        ((A.disparadores || []).length ? (A.disparadores || []).map(function (t) {
+          var et = t.tipo === "evento" ? (en ? "New minute recorded" : "Acta nueva") : (en ? "Daily · " : "Diario · ") + t.hora + " · " + (t.dias || "");
+          return '<div class="ag-trig"><div><b>' + esc(et) + '</b>' + (t.instruccion ? '<div class="ag-dec-why">' + esc(t.instruccion) + '</div>' : '') + '</div>' +
+            '<div class="ag-minirow" style="margin:0"><button class="ag-ghost sm" data-act="ag-trig-toggle" data-id="' + t.id + '" data-a="' + (t.activo ? 0 : 1) + '">' + (t.activo ? (en ? "Pause" : "Pausar") : (en ? "Activate" : "Activar")) + '</button>' +
+            '<button class="ag-ghost sm" data-act="ag-trig-del" data-id="' + t.id + '">✕</button></div></div>';
+        }).join("") : '<p class="ag-note">' + (en ? "No triggers. The seat only runs when you press Run." : "Sin disparadores. Solo corre cuando pulsas Ejecutar.") + '</p>') +
+        '<div class="ag-trig-new"><select id="trigTipo" class="ag-input"><option value="diario">' + (en ? "Daily brief" : "Brief diario") + '</option><option value="evento">' + (en ? "When a new minute is recorded" : "Cuando se graba un acta") + '</option></select>' +
+        '<div class="ag-grid2" style="margin-top:8px"><input id="trigHora" class="ag-input" type="time" value="08:00"><select id="trigDias" class="ag-input"><option value="1,2,3,4,5,6,7">' + (en ? "Every day" : "Cada día") + '</option><option value="1,2,3,4,5">' + (en ? "Weekdays" : "Lun–Vie") + '</option></select></div>' +
+        '<input id="trigInstr" class="ag-input" style="margin-top:8px" placeholder="' + (en ? "Instruction for the run (optional)" : "Instrucción de la ejecución (opcional)") + '">' +
+        '<div class="ag-minirow"><button class="ag-ghost sm" data-act="ag-trig-add" data-id="' + ag.id + '">' + (en ? "Add trigger" : "Añadir disparador") + '</button></div></div></div>' +
         '<div class="ag-decisions"><div class="ag-kicker">' + (en ? "Decisions" : "Decisiones") + '</div>' +
         ((A.decisiones || []).length ? (A.decisiones || []).map(function (d) {
           var b = d.estado === "aprobada" ? "ok" : d.estado === "rechazada" ? "neutral" : "warn";
@@ -6506,6 +6580,7 @@ window.addEventListener("error", function (ev) {
       if (S.sec === "tareas") return vTareas();
       if (S.sec === "auditoria") return vAuditoria();
       if (S.sec === "agentes") return vAgentes();
+      if (S.sec === "negocios") return vNegocios();
       if (S.sec === "informe") return vInforme();
       return vChat();
     } catch (err) {
@@ -7154,6 +7229,37 @@ window.addEventListener("error", function (ev) {
     if (act === "dash-new") { e.preventDefault(); window.__dash = false; window.__fotos = false; window.__asis = false; window.__rec = false; window.__ntOpen = true; window.__nt = { empresa: "", vence: "", prioridad: "media" }; render(); return; }
     if (act === "dash-asis") { e.preventDefault(); window.__dash = false; window.__asis = true; window.__fotos = false; window.__rec = false; render(); return; }
     if (act === "dash-team") { e.preventDefault(); window.__dash = false; window.__fotos = false; window.__asis = false; window.__rec = false; S.sec = "chat"; render(); return; }
+    if (act === "neg-empresa") { e.preventDefault(); window.__negEmpresa = el.dataset.e; window.__NEG = null; render(); return; }
+    if (act === "neg-add") { e.preventDefault(); window.__negOpen = 0; render(); return; }
+    if (act === "neg-edit") { e.preventDefault(); window.__negOpen = Number(el.dataset.id); render(); return; }
+    if (act === "neg-cerrar") { e.preventDefault(); window.__negOpen = null; render(); return; }
+    if (act === "neg-save") {
+      e.preventDefault();
+      var idn = Number(el.dataset.id);
+      var cuerpoN = {
+        sociedad: (window.__NEG || {}).actual,
+        nombre: (document.getElementById("negNombre") || {}).value || "",
+        contacto: (document.getElementById("negContacto") || {}).value || "",
+        email: (document.getElementById("negEmail") || {}).value || "",
+        etapa: (document.getElementById("negEtapa") || {}).value || "lead",
+        estado: (document.getElementById("negEstado") || {}).value || "abierto",
+        valor: Number((document.getElementById("negValor") || {}).value || 0),
+        moneda: (document.getElementById("negMoneda") || {}).value || "AED",
+        cierre: (document.getElementById("negCierre") || {}).value || "",
+        notas: (document.getElementById("negNotas") || {}).value || ""
+      };
+      if (!cuerpoN.nombre.trim()) { if (window.aviso) window.aviso(S.lang === "en" ? "Name is required." : "Falta el nombre."); return; }
+      pedir("/api/negocios" + (idn ? "/" + idn : ""), { method: idn ? "PATCH" : "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify(cuerpoN) })
+        .then(function (r) { if (!r || !r.ok) { if (window.aviso) window.aviso((r && r.message) || "Error"); return; } window.__negOpen = null; window.__NEG = null; render(); });
+      return;
+    }
+    if (act === "neg-del") {
+      e.preventDefault();
+      if (!window.confirm(S.lang === "en" ? "Delete this deal?" : "¿Borrar este negocio?")) return;
+      pedir("/api/negocios/" + Number(el.dataset.id), { method: "DELETE", headers: { "Authorization": "Bearer " + tokenPanel() } })
+        .then(function () { window.__NEG = null; render(); });
+      return;
+    }
     if (act === "ir-agentes") { e.preventDefault(); S.sec = "agentes"; render(); return; }
     if (act === "ag-refresh") { e.preventDefault(); window.__AGC = {}; window.__AGP = null; render(); return; }
     if (act === "ag-empresa") { e.preventDefault(); window.__agEmpresa = el.dataset.e; window.__AGP = null; window.__agEquipo = null; render(); return; }
@@ -7194,6 +7300,27 @@ window.addEventListener("error", function (ev) {
       e.preventDefault();
       pedir("/api/agentes/" + Number(el.dataset.id) + "/estado", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify({ estado: el.dataset.e }) })
         .then(function () { window.__agDet = null; window.__AGP = null; render(); pedir("/api/agentes/" + window.__agAbierto).then(function (d) { window.__agDet = d; render(); }); });
+      return;
+    }
+    if (act === "ag-trig-add") {
+      e.preventDefault();
+      var tt = document.getElementById("trigTipo"), thh = document.getElementById("trigHora"), tdd = document.getElementById("trigDias"), tii = document.getElementById("trigInstr");
+      var cuerpoT = { tipo: tt ? tt.value : "diario", hora: thh ? thh.value : "08:00", dias: tdd ? tdd.value : "1,2,3,4,5", instruccion: tii ? tii.value : "" };
+      pedir("/api/agentes/" + Number(el.dataset.id) + "/disparadores", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify(cuerpoT) })
+        .then(function (r) { if (!r || !r.ok) { if (window.aviso) window.aviso((r && r.message) || "Error"); return; } if (window.aviso) window.aviso(S.lang === "en" ? "Trigger added." : "Disparador añadido."); return pedir("/api/agentes/" + window.__agAbierto).then(function (d) { window.__agDet = d; render(); }); });
+      return;
+    }
+    if (act === "ag-trig-toggle") {
+      e.preventDefault();
+      pedir("/api/disparadores/" + Number(el.dataset.id), { method: "PATCH", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify({ activo: Number(el.dataset.a) }) })
+        .then(function () { return pedir("/api/agentes/" + window.__agAbierto).then(function (d) { window.__agDet = d; render(); }); });
+      return;
+    }
+    if (act === "ag-trig-del") {
+      e.preventDefault();
+      if (!window.confirm(S.lang === "en" ? "Delete this trigger?" : "¿Borrar este disparador?")) return;
+      pedir("/api/disparadores/" + Number(el.dataset.id), { method: "DELETE", headers: { "Authorization": "Bearer " + tokenPanel() } })
+        .then(function () { return pedir("/api/agentes/" + window.__agAbierto).then(function (d) { window.__agDet = d; render(); }); });
       return;
     }
     if (act === "ag-dec") {
