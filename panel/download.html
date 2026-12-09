@@ -14,16 +14,33 @@ h1{font-size:30px;line-height:1.12;font-weight:500;margin:10px 0 8px}p{color:var
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
 h2{font-size:16px;margin:0 0 6px}.btn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:10px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;margin-top:12px}
 .btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}small{color:var(--muted);display:block;margin-top:9px}
+.inapp{background:#fff5e8;border-color:#e3c79c}.inapp b{color:var(--ink)}[hidden]{display:none!important}
 </style>
 </head>
 <body><main>
 <p class="kicker">Walberry AI-OS</p>
 <h1>Install the app</h1>
 <p>The internal system in your pocket. Choose your phone.</p>
+<section class="card inapp" id="inapp" hidden><b>You are in Telegram or another in-app browser.</b><p>APK downloads are often blocked there. Open this page in Chrome to download and install.</p><a class="btn sec" id="chromeBtn" href="#">Open in Chrome</a></section>
 <section class="card"><h2>Android</h2><p>Download the signed APK and open it. Android will ask you to allow installs from this browser.</p>
-<a class="btn" href="downloads/walberry.apk">Download Android APK</a><small>If your phone warns about an unknown app, choose Settings → Allow from this source, then Install.</small></section>
+<a class="btn" id="apkLink" href="downloads/walberry.apk" download="walberry.apk" type="application/vnd.android.package-archive">Download Android APK</a><small>If your phone warns about an unknown app, choose Settings → Allow from this source, then Install.</small><p style="margin-top:14px"><b>No file needed:</b> open the web app in Chrome and choose <b>Install app</b> from the menu.</p></section>
 <section class="card"><h2>iPhone</h2><p>Use Safari. Add Walberry to your Home Screen; it opens full screen like an app.</p>
 <a class="btn sec" href="https://panel.walberryholdings.com/acceso.html">Open in Safari</a><a class="btn sec" href="https://api.walberryholdings.com/download/walberry.mobileconfig">Add to Home Screen profile</a><small>Or download the profile, then open Settings → Profile Downloaded → Install. This is a Home Screen web clip, not a native App Store app. A TestFlight build will follow once Apple approval is complete.</small></section>
 <section class="card"><h2>Any browser</h2><p>Chrome or Edge on Android can install the PWA from the browser menu.</p><a class="btn sec" href="https://panel.walberryholdings.com/">Open the web app</a></section>
 <p><a href="https://walberryholdings.com/">← Walberry Holdings</a></p>
-</main></body></html>
+</main>
+<script>
+(function(){
+  var ua=navigator.userAgent||'';
+  var android=/Android/i.test(ua);
+  var inApp=/Telegram|FBAN|FBAV|Instagram|Line|WhatsApp|Snapchat/i.test(ua);
+  if (inApp && android) {
+    document.getElementById('inapp').hidden=false;
+    var target='https://panel.walberryholdings.com/downloads/walberry.apk';
+    var fallback='https://panel.walberryholdings.com/download.html';
+    document.getElementById('chromeBtn').href='intent://panel.walberryholdings.com/downloads/walberry.apk#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(fallback)+';end';
+  }
+  if (!android) document.getElementById('inapp').hidden=true;
+})();
+</script>
+</body></html>
