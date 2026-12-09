@@ -2726,13 +2726,13 @@ window.addEventListener("error", function (ev) {
   /* roles aprobados: 5 + la vista del holding */
   var ROLES = {
     holding: { nom: "CEO del grupo", corto: "Holding",
-      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas", "tareas", "auditoria", "informe", "agentes", "negocios", "contratos"] },
+      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas", "tareas", "auditoria", "informe", "agentes", "negocios", "contratos", "productos"] },
     owner: { nom: "CEO de empresa", corto: "CEO empresa",
-      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "herramientas", "modelo", "tareas", "informe", "agentes", "negocios", "contratos"] },
+      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "herramientas", "modelo", "tareas", "informe", "agentes", "negocios", "contratos", "productos"] },
     finanzas: { nom: "Finanzas", corto: "Finanzas",
       mods: ["main", "chat", "asistente", "datainfo", "trabajos", "finanzas", "tareas", "informe"] },
     direccion: { nom: "Dirección", corto: "Dirección",
-      mods: ["main", "chat", "asistente", "grabaciones", "datainfo", "trabajos", "tareas", "informe", "agentes", "negocios", "contratos"] },
+      mods: ["main", "chat", "asistente", "grabaciones", "datainfo", "trabajos", "tareas", "informe", "agentes", "negocios", "contratos", "productos"] },
     colaborador: { nom: "Colaborador", corto: "Colaborador",
       mods: ["main", "chat", "asistente", "trabajos", "tareas", "grabaciones"] },
     auditor: { nom: "Auditor", corto: "Auditor",
@@ -2742,7 +2742,7 @@ window.addEventListener("error", function (ev) {
   var MODULOS = [["main", "Hoy"], ["chat", "Chat"], ["usuarios", "Usuarios"], ["asistente", "Asistente"],
     ["grabaciones", "Actas"], ["datainfo", "Data info"], ["trabajos", "Trabajos"],
     ["finanzas", "Finanzas"], ["conexiones", "Conexiones"], ["herramientas", "Herramientas"],
-    ["modelo", "Modelo"], ["vistas", "Vistas por rol"], ["tareas", "Tareas"], ["auditoria", "Auditoría"], ["informe", "Informe"], ["agentes", "Agents"], ["negocios", "Business"], ["contratos", "Contracts"]];
+    ["modelo", "Modelo"], ["vistas", "Vistas por rol"], ["tareas", "Tareas"], ["auditoria", "Auditoría"], ["informe", "Informe"], ["agentes", "Agents"], ["negocios", "Business"], ["contratos", "Contracts"], ["productos", "Products"]];
 
 
   var COMPILADO = "6 dic 2026 · 07:45";
@@ -3096,7 +3096,7 @@ window.addEventListener("error", function (ev) {
       datainfo: ["datainfo", "Data info", "data", 0], trabajos: ["trabajos", "Trabajos", "check", 0],
       finanzas: ["finanzas", "Finanzas", "wallet", 0], conexiones: ["conexiones", "Conexiones", "net", 0],
       herramientas: ["herramientas", "Herramientas", "tools", 0], modelo: ["modelo", "Modelo", "layers", 0],
-      vistas: ["vistas", "Vistas por rol", "users", 0], tareas: ["tareas", "Tareas", "check", 0], auditoria: ["auditoria", "Auditoría", "layers", 0], informe: ["informe", "Informe", "data", 0], agentes: ["agentes", "Agents", "users", 0], negocios: ["negocios", "Business", "wallet", 0], contratos: ["contratos", "Contracts", "doc", 0] };
+      vistas: ["vistas", "Vistas por rol", "users", 0], tareas: ["tareas", "Tareas", "check", 0], auditoria: ["auditoria", "Auditoría", "layers", 0], informe: ["informe", "Informe", "data", 0], agentes: ["agentes", "Agents", "users", 0], negocios: ["negocios", "Business", "wallet", 0], contratos: ["contratos", "Contracts", "doc", 0], productos: ["productos", "Products", "grid", 0] };
     var permitidos = ROLES[S.rol].mods;
     var orden = MODULOS.map(function (m) { return m[0]; });
     var porOrden = function (a, b) { return orden.indexOf(a) - orden.indexOf(b); };
@@ -3801,6 +3801,63 @@ window.addEventListener("error", function (ev) {
         return '<option value="' + x.id + '">' + esc(x.nombre) + " · " + esc(x.rol) + "</option>";
       }).join("");
     });
+  }
+
+  function vProductos() {
+    var en = S.lang === "en";
+    var quiere = window.__prdEmpresa || "";
+    if (!window.__PRD || (quiere && window.__PRD.actual !== quiere)) {
+      pedir("/api/productos" + (quiere ? "?sociedad=" + encodeURIComponent(quiere) : "")).then(function (d) {
+        if (!d) return;
+        window.__PRD = d; if (d.actual) window.__prdEmpresa = d.actual;
+        if (!window.__prdEquipo || window.__prdEqEmp !== d.actual) {
+          window.__prdEqEmp = d.actual;
+          pedir("/api/negocios/equipo?sociedad=" + encodeURIComponent(d.actual)).then(function (eq) { window.__prdEquipo = eq; render(); });
+        }
+        render();
+      });
+      return '<div class="ag-page"><header class="hdr"><div><p class="k">Portfolio</p><h1 class="t">Products</h1></div></header><div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div></div>';
+    }
+    var P = window.__PRD, empresas = P.empresas || [], puede = !!P.puede;
+    var lista = P.productos || [];
+    var activos = lista.filter(function (x) { return x.estado === "activo"; });
+    var lineas = { marketing: "Marketing", business: "Business Advisory", technology: "Technology", holding: "Holding" };
+    var conteo = {};
+    activos.forEach(function (x) { conteo[x.linea] = (conteo[x.linea] || 0) + 1; });
+    var filas = lista.map(function (x) {
+      var b = x.estado === "activo" ? "ok" : x.estado === "desarrollo" ? "warn" : "neutral";
+      return '<div class="neg-row"' + (puede ? ' data-act="prd-edit" data-id="' + x.id + '" style="cursor:pointer"' : "") + '>' +
+        '<div class="neg-main"><b>' + esc(x.nombre) + '</b><div class="neg-sub">' + esc(lineas[x.linea] || x.linea) + (x.responsable ? " · " + esc(x.responsable) : "") + (x.descripcion ? " · " + esc(String(x.descripcion).slice(0, 70)) : "") + '</div></div>' +
+        '<div class="neg-mid"><span class="badge ' + b + '">' + esc(x.estado) + '</span></div>' +
+        '<div class="neg-val">' + Number(x.precio || 0).toLocaleString("en-GB", { maximumFractionDigits: 0 }) + ' ' + esc(x.moneda) + '</div>' +
+        (puede ? '<div class="neg-acc"><button class="chip" data-act="prd-del" data-id="' + x.id + '">✕</button></div>' : "") + '</div>';
+    }).join("");
+    var hoja = "";
+    if (window.__prdOpen !== null && window.__prdOpen !== undefined) {
+      var ed = window.__prdOpen ? lista.filter(function (x) { return x.id === window.__prdOpen; })[0] || {} : {};
+      var eq = window.__prdEquipo || { personas: [], agentes: [] };
+      var ops = '<option value="">Unassigned</option>';
+      if (eq.personas && eq.personas.length) ops += '<optgroup label="People">' + eq.personas.map(function (x) { return '<option data-tipo="persona" data-id="' + x.id + '"' + (ed.responsable === x.nombre && ed.responsable_tipo === "persona" ? " selected" : "") + '>' + esc(x.nombre) + '</option>'; }).join("") + '</optgroup>';
+      if (eq.agentes && eq.agentes.length) ops += '<optgroup label="Agents">' + eq.agentes.map(function (x) { return '<option data-tipo="agente" data-id="' + x.id + '"' + (ed.responsable === x.nombre && ed.responsable_tipo === "agente" ? " selected" : "") + '>' + esc(x.nombre) + ' · ' + esc(x.detalle || "") + '</option>'; }).join("") + '</optgroup>';
+      if (ed.responsable && !((eq.personas || []).some(function (x) { return x.nombre === ed.responsable; }) || (eq.agentes || []).some(function (x) { return x.nombre === ed.responsable; }))) ops += '<option selected data-tipo="' + esc(ed.responsable_tipo || "") + '" data-id="' + (ed.responsable_id || "") + '">' + esc(ed.responsable) + '</option>';
+      hoja = '<div class="ag-velo" data-act="prd-cerrar"></div><div class="ag-modal"><div class="ag-modal-h"><div><div class="ag-kicker">' + (window.__prdOpen ? "Edit product" : "New product") + '</div><h2>' + esc(ed.nombre || "Product") + '</h2></div><button class="ag-x" data-act="prd-cerrar">✕</button></div>' +
+        '<div class="ag-modal-b">' +
+        '<label class="ag-label">Name</label><input id="prdNombre" class="ag-input" value="' + esc(ed.nombre || "") + '">' +
+        '<div class="ag-grid2"><div><label class="ag-label">Line</label><select id="prdLinea" class="ag-input">' + Object.keys(lineas).map(function (k) { return '<option value="' + k + '"' + (ed.linea === k ? " selected" : "") + '>' + lineas[k] + '</option>'; }).join("") + '</select></div>' +
+        '<div><label class="ag-label">Status</label><select id="prdEstado" class="ag-input">' + ["idea","desarrollo","activo","retirado"].map(function (k) { return '<option' + (ed.estado === k ? " selected" : "") + '>' + k + '</option>'; }).join("") + '</select></div></div>' +
+        '<label class="ag-label">Owner</label><select id="prdResp" class="ag-input">' + ops + '</select>' +
+        '<div class="ag-grid2"><div><label class="ag-label">Price</label><input id="prdPrecio" class="ag-input" type="number" min="0" step="100" value="' + Number(ed.precio || 0) + '"></div><div><label class="ag-label">Currency</label><input id="prdMoneda" class="ag-input" value="' + esc(ed.moneda || "AED") + '"></div></div>' +
+        '<label class="ag-label">Description</label><textarea id="prdDesc" class="ag-area" rows="3">' + esc(ed.descripcion || "") + '</textarea>' +
+        '<div class="ag-actions"><button class="ag-primary" data-act="prd-save" data-id="' + (ed.id || 0) + '">Save product</button><button class="ag-ghost" data-act="prd-cerrar">Cancel</button></div>' +
+        '</div></div>';
+    }
+    return '<div class="ag-page"><header class="hdr"><div><p class="k">Portfolio</p><h1 class="t">Products</h1></div>' +
+      '<div class="hdr-acc">' + (puede ? '<button class="ico-btn solido" data-act="prd-add">' + fic("mas") + "</button>" : "") + '</div></header>' +
+      (empresas.length > 1 ? '<div class="chips" style="padding-top:0">' + empresas.map(function (e) { return '<button class="chip' + (P.actual === e.id ? " on" : "") + '" data-act="prd-empresa" data-e="' + e.id + '">' + esc(e.nombre) + '</button>'; }).join("") + '</div>' : "") +
+      '<div class="card" style="margin:14px 0"><div class="ag-usage-row"><span>' + activos.length + ' active products</span><span>' + lista.length + ' total</span></div>' +
+      '<div style="font-size:13px;color:#4B5563;margin-top:8px">' + Object.keys(lineas).filter(function (k) { return conteo[k]; }).map(function (k) { return lineas[k] + ": " + conteo[k]; }).join(" · ") + '</div></div>' +
+      '<div class="neg-list">' + (filas || '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px;padding:24px">No products yet.</div>') + '</div>' +
+      hoja + '</div>';
   }
 
   function vContratos() {
@@ -6703,6 +6760,7 @@ window.addEventListener("error", function (ev) {
       if (S.sec === "agentes") return vAgentes();
       if (S.sec === "negocios") return vNegocios();
       if (S.sec === "contratos") return vContratos();
+      if (S.sec === "productos") return vProductos();
       if (S.sec === "informe") return vInforme();
       return vChat();
     } catch (err) {
@@ -7351,6 +7409,38 @@ window.addEventListener("error", function (ev) {
     if (act === "dash-new") { e.preventDefault(); window.__dash = false; window.__fotos = false; window.__asis = false; window.__rec = false; window.__ntOpen = true; window.__nt = { empresa: "", vence: "", prioridad: "media" }; render(); return; }
     if (act === "dash-asis") { e.preventDefault(); window.__dash = false; window.__asis = true; window.__fotos = false; window.__rec = false; render(); return; }
     if (act === "dash-team") { e.preventDefault(); window.__dash = false; window.__fotos = false; window.__asis = false; window.__rec = false; S.sec = "chat"; render(); return; }
+    if (act === "prd-empresa") { e.preventDefault(); window.__prdEmpresa = el.dataset.e; window.__PRD = null; window.__prdEquipo = null; render(); return; }
+    if (act === "prd-add") { e.preventDefault(); window.__prdOpen = 0; render(); return; }
+    if (act === "prd-edit") { e.preventDefault(); window.__prdOpen = Number(el.dataset.id); render(); return; }
+    if (act === "prd-cerrar") { e.preventDefault(); window.__prdOpen = null; render(); return; }
+    if (act === "prd-save") {
+      e.preventDefault();
+      var idp = Number(el.dataset.id);
+      var sel = document.getElementById("prdResp");
+      var bodyP = {
+        sociedad: (window.__PRD || {}).actual,
+        nombre: (document.getElementById("prdNombre") || {}).value || "",
+        linea: (document.getElementById("prdLinea") || {}).value || "marketing",
+        estado: (document.getElementById("prdEstado") || {}).value || "activo",
+        precio: Number((document.getElementById("prdPrecio") || {}).value || 0),
+        moneda: (document.getElementById("prdMoneda") || {}).value || "AED",
+        descripcion: (document.getElementById("prdDesc") || {}).value || "",
+        responsable: sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text.split(" · ")[0] : "",
+        responsable_tipo: sel && sel.options[sel.selectedIndex] ? (sel.options[sel.selectedIndex].getAttribute("data-tipo") || "") : "",
+        responsable_id: sel && sel.options[sel.selectedIndex] ? Number(sel.options[sel.selectedIndex].getAttribute("data-id") || 0) : 0
+      };
+      if (!bodyP.nombre.trim()) { if (window.aviso) window.aviso("Name is required."); return; }
+      pedir("/api/productos" + (idp ? "/" + idp : ""), { method: idp ? "PATCH" : "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify(bodyP) })
+        .then(function (r) { if (!r || !r.ok) { if (window.aviso) window.aviso((r && r.message) || "Error"); return; } window.__prdOpen = null; window.__PRD = null; render(); });
+      return;
+    }
+    if (act === "prd-del") {
+      e.preventDefault();
+      if (!window.confirm(S.lang === "en" ? "Delete this product?" : "¿Borrar este producto?")) return;
+      pedir("/api/productos/" + Number(el.dataset.id), { method: "DELETE", headers: { "Authorization": "Bearer " + tokenPanel() } })
+        .then(function () { window.__PRD = null; render(); });
+      return;
+    }
     if (act === "con-empresa") { e.preventDefault(); window.__conEmpresa = el.dataset.e; window.__CON = null; render(); return; }
     if (act === "con-add") { e.preventDefault(); window.__conOpen = 0; render(); return; }
     if (act === "con-edit") { e.preventDefault(); window.__conOpen = Number(el.dataset.id); render(); return; }
