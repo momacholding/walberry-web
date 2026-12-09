@@ -4725,7 +4725,10 @@ window.addEventListener("error", function (ev) {
           '<button class="rec-btn" data-act="rec-marca" aria-label="' + (en ? "Mark" : "Marcar") + '">' + fic("marca") + "</button>"
         : '<button class="rec-main" data-act="rec-start" aria-label="' + (en ? "Start" : "Empezar") + '">' + fic("micro") + "</button>") +
       "</div>" +
-      '<p class="rec-hint">' + (en ? "Keep the screen on while recording. iOS pauses the microphone if you lock it." : "No bloquees la pantalla mientras grabas. iOS pausa el micrófono si la bloqueas.") + "</p></div>";
+      '<p class="rec-hint">' + (en ? "Keep the screen on while recording. iOS pauses the microphone if you lock it." : "No bloquees la pantalla mientras grabas. iOS pausa el micrófono si la bloqueas.") + "</p>" +
+      (rec ? "" : '<div style="margin-top:12px"><input id="impAudio" type="file" accept="audio/*" style="display:none">' +
+        '<button class="chip" data-act="rec-import" style="height:44px;font-size:12.5px">' + (en ? "Import an audio file" : "Importar un audio") + "</button>" +
+        '<p style="font-size:10.5px;color:#8A8578;margin:8px 0 0">' + (en ? "From your phone recorder, Zoom, Teams or WhatsApp. Up to 20 minutes." : "Desde la grabadora del móvil, Zoom, Teams o WhatsApp. Hasta 20 minutos.") + "</p></div>") + "</div>";
   }
 
   window.__recIniciar = function () {
@@ -6822,6 +6825,7 @@ window.addEventListener("error", function (ev) {
       window.__rec = false; render(); return;
     }
     if (act === "rec-modo") { e.preventDefault(); window.__recModo = el.getAttribute("data-m") || "rapido"; render(); return; }
+    if (act === "rec-import") { e.preventDefault(); var inp = document.getElementById("impAudio"); if (inp) inp.click(); return; }
     if (act === "rec-start") { e.preventDefault(); window.__recIniciar(); return; }
     if (act === "rec-logo-salir") {
       e.preventDefault();
@@ -8300,6 +8304,41 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     }, 60000);
   })();
 
-</script>
+
+  /* importar un audio ya grabado: se transcribe y se crea el acta */
+  document.addEventListener("change", function (ev) {
+    var inp = ev.target;
+    if (!inp || inp.id !== "impAudio" || !inp.files || !inp.files[0]) return;
+    var en = true;
+    try { en = (localStorage.getItem("wb-lang") || localStorage.getItem("walberry-lang") || "en") !== "es"; } catch (e) {}
+    var tk = "";
+    try { tk = sessionStorage.getItem("wb-token") || sessionStorage.getItem("walberry-token") || localStorage.getItem("wb-token") || ""; } catch (e) {}
+    var f = inp.files[0];
+    if (f.size > 24 * 1024 * 1024) {
+      if (window.aviso) window.aviso(en ? "That file is over 24 MB. Trim it or export a smaller version." : "El archivo pasa de 24 MB. Recórtalo o expórtalo más pequeño.");
+      return;
+    }
+    var est = document.getElementById("wbEstado");
+    var poner = function (t) { if (est) est.textContent = t; };
+    poner(en ? "Importing and transcribing…" : "Importando y transcribiendo…");
+    var lector = new FileReader();
+    lector.onload = function () {
+      fetch((window.__API || "https://api.walberryholdings.com") + "/api/audio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk },
+        body: JSON.stringify({ data: lector.result, titulo: (f.name || "Imported call").replace(/\.[a-z0-9]+$/i, "") })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (r) {
+          if (!r.ok) { poner((en ? "Could not import: " : "No se pudo importar: ") + (r.j.message || "error")); return; }
+          if (window.aviso) window.aviso(en ? "Imported. Minutes #" + r.j.id + " created." : "Importado. Acta #" + r.j.id + " creada.");
+          window.__APPD = null;
+          window.__rec = false; window.__recRec = false; window.__recOn = false; window.__recLogo = false;
+          if (window.__irSeccion) window.__irSeccion("grabaciones");
+        })
+        .catch(function () { poner(en ? "Network error while importing." : "Error de red al importar."); });
+    };
+    lector.readAsDataURL(f);
+  });
+  </script>
 </body>
 </html>
