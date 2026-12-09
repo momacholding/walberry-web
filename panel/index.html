@@ -4136,23 +4136,30 @@ window.addEventListener("error", function (ev) {
     return { kind: "task", id: "t" + t.id, fecha: String(t.vence || "").slice(0, 10), hora: calHoraTarea(t),
       titulo: t.titulo || "Task", sub: t.sociedad || "", tema: temaDeTexto(t.titulo || ""), raw: t };
   }
+  function calInvalidar() {
+    var C = window.__CAL; if (!C) return;
+    C.actas = null; C.tareas = null; C.eventos = null; C.c = false;
+  }
   function calendarioHTML() {
-    var C = window.__CAL || (window.__CAL = { actas: null, tareas: null, c: false, y: null, m: null, sel: null, pais: null });
+    var C = window.__CAL || (window.__CAL = { actas: null, tareas: null, eventos: null, c: false, y: null, m: null, sel: null, pais: null });
     if (C.tareas === undefined) C.tareas = null;
+    if (C.eventos === undefined) C.eventos = null;
     if (!C.pais) C.pais = calPaisInicial();
     var en = S.lang === "en";
     var hoy = new Date(), hoyIso = calISO(hoy);
     if (C.y === null || C.m === null) { C.y = hoy.getFullYear(); C.m = hoy.getMonth(); C.sel = hoyIso; }
     if (!C.sel) C.sel = (C.y === hoy.getFullYear() && C.m === hoy.getMonth()) ? hoyIso : calISO(new Date(C.y, C.m, 1));
-    if ((C.actas === null || C.tareas === null) && !C.c) {
+    if ((C.actas === null || C.tareas === null || C.eventos === null) && !C.c) {
       C.c = true;
-      Promise.all([pedir("/api/actas"), pedir("/api/tareas")]).then(function (rs) {
+      Promise.all([pedir("/api/actas"), pedir("/api/tareas"), pedir("/api/eventos")]).then(function (rs) {
         C.actas = Array.isArray(rs[0]) ? rs[0] : [];
         C.tareas = rs[1] || { abiertas: [], hechas: [] };
+        C.eventos = (rs[2] && rs[2].eventos) || [];
         C.c = false; render();
       }).catch(function () {
         C.actas = Array.isArray(C.actas) ? C.actas : [];
         C.tareas = C.tareas || { abiertas: [], hechas: [] };
+        C.eventos = C.eventos || [];
         C.c = false; render();
       });
     }
@@ -4167,6 +4174,12 @@ window.addEventListener("error", function (ev) {
       if (!t.vence) return;
       var ev = calEventoDeTarea(t);
       if (ev.fecha) (porDia[ev.fecha] || (porDia[ev.fecha] = [])).push(ev);
+    });
+    (C.eventos || []).forEach(function (e) {
+      var fecha = String(e.fecha || '').slice(0, 10);
+      if (!fecha) return;
+      var tema = /zoom|teams|videollamada|video.?call/i.test(e.titulo || '') ? 'zoom' : /vuelo|viaje|travel|hotel|aeropuerto/i.test(e.titulo || '') ? 'travel' : /contrato|firma|contract/i.test(e.titulo || '') ? 'contract' : /caf[eé]|coffee/i.test(e.titulo || '') ? 'coffee' : 'meeting';
+      (porDia[fecha] || (porDia[fecha] = [])).push({ kind: 'event', id: 'e' + e.id, fecha: fecha, hora: String(e.hora || '09:00').slice(0, 5), titulo: e.titulo || 'Meeting', sub: e.lugar || e.empresa || '', tema: tema, raw: e });
     });
     Object.keys(porDia).forEach(function (k) {
       porDia[k].sort(function (a, b) { return String(a.hora).localeCompare(String(b.hora)); });
@@ -4209,11 +4222,11 @@ window.addEventListener("error", function (ev) {
     }).join("");
     var listaFest = festMes.length ? '<div class="cal-hols"><div class="cal-sub"><b>' + (en ? "Holidays this month" : "Festivos del mes") + "</b><span>" + festMes.length + "</span></div>" +
       festMes.map(function (f) { return '<div class="cal-hol"><span class="cal-hol-f">' + esc(new Date(f.fecha + "T12:00:00").toLocaleDateString(en ? "en-GB" : "es-ES", { day: "2-digit", month: "short" })) + "</span><span>" + esc(f.nombre) + "</span></div>"; }).join("") + "</div>" : "";
-    var carga = (C.actas === null || C.tareas === null) ? '<div class="cal-cargando"><span class="girando"></span> ' + (en ? "Loading agenda…" : "Cargando agenda…") + "</div>" : "";
+    var carga = (C.actas === null || C.tareas === null || C.eventos === null) ? '<div class="cal-cargando"><span class="girando"></span> ' + (en ? "Loading agenda…" : "Cargando agenda…") + "</div>" : "";
     return '<div class="card cal-card">' +
       '<div class="cal-top"><div><div class="cal-kicker">' + (en ? "Meetings, tasks & public holidays" : "Reuniones, tareas y festivos") + '</div><div class="cal-title">' + (en ? "Calendar" : "Calendario") + "</div></div>" +
       '<label class="cal-pais"><span>' + (en ? "Holidays in" : "Festivos en") + '</span><select id="calPais">' + opciones + "</select></label></div>" +
-      '<div class="cal-toolbar"><button class="cal-nav" data-act="cal-mes" data-d="-1" aria-label="Previous month">‹</button><b>' + esc(calMesTitulo(C.y, C.m)) + '</b><button class="cal-nav" data-act="cal-mes" data-d="1" aria-label="Next month">›</button><button class="cal-hoy" data-act="cal-hoy">' + (en ? "Today" : "Hoy") + "</button></div>" +
+      '<div class="cal-toolbar"><button class="cal-nav" data-act="cal-mes" data-d="-1" aria-label="Previous month">‹</button><b>' + esc(calMesTitulo(C.y, C.m)) + '</b><button class="cal-nav" data-act="cal-mes" data-d="1" aria-label="Next month">›</button><button class="cal-hoy" data-act="cal-hoy">' + (en ? "Today" : "Hoy") + '</button><button class="cal-nav" data-act="cal-refresh" aria-label="' + (en ? "Refresh agenda" : "Actualizar agenda") + '">↻</button></div>' +
       '<div class="cal-semana">' + cabecera + "</div><div class=\"cal-grid\">" + celdas.join("") + "</div>" +
       '<div class="cal-leyenda"><span><i class="cal-punto ev-punto"></i>' + (en ? "Scheduled" : "Agendado") + '</span><span><i class="cal-punto fest-punto"></i>' + (en ? "Public holiday" : "Festivo") + '</span><span class="cal-nota">' + (en ? "Islamic dates are expected and may move by one day." : "Las fechas islámicas son estimadas y pueden moverse un día.") + "</span></div>" +
       '<div class="cal-temario">' + temas + "</div>" + carga + detalle + listaFest + "</div>";
@@ -6379,6 +6392,7 @@ window.addEventListener("error", function (ev) {
       .then(function (d) {
         var t = d.respuesta || (en ? "(no answer)" : "(sin respuesta)");
         S.mensajes.asistente[hueco] = { de: "bot", t: t, h: en ? "now" : "ahora" };
+        calInvalidar();
         render();
         setTimeout(function () { var h = document.getElementById("asisHilo"); if (h) h.scrollTop = h.scrollHeight; }, 80);
       })
@@ -7959,6 +7973,7 @@ window.addEventListener("error", function (ev) {
                 return String(x).replace(/^https?:\/\//, "");
               }).join(" · ");
             }
+            calInvalidar();
             pinta(t);
           }).catch(function (e) {
             pinta("No he podido responder: " + e.message);
@@ -9005,6 +9020,7 @@ window.addEventListener("error", function (ev) {
       var dm = new Date((Cm.y === null || Cm.y === undefined ? new Date().getFullYear() : Cm.y), (Cm.m === null || Cm.m === undefined ? new Date().getMonth() : Cm.m) + signo, 1);
       Cm.y = dm.getFullYear(); Cm.m = dm.getMonth(); Cm.sel = null; render(); return;
     }
+    if (act === "cal-refresh") { e.preventDefault(); calInvalidar(); render(); return; }
     if (act === "cal-hoy") {
       e.preventDefault();
       var Ch = window.__CAL || (window.__CAL = {});
