@@ -95,8 +95,8 @@ textarea{min-height:96px;resize:vertical}
   <main>
     <div class="card">
       <p class="kicker">Acceso al panel</p>
-      <h1 id="titulo">Entra en Walberry AI-OS</h1>
-      <p class="sub" id="subtitulo">Usa tu correo corporativo y tu contraseña.</p>
+      <h1 id="titulo">Sign in to Walberry AI-OS</h1>
+      <p class="sub" id="subtitulo">Use your corporate email and password.</p>
 
       <div class="tabs" role="tablist" aria-label="Acceso o solicitud">
         <button role="tab" id="tab-login" aria-selected="true" aria-controls="panel-login" data-vista="login">Ingresar</button>
@@ -198,9 +198,9 @@ function vista(v){
   tabs.forEach(b=>b.setAttribute("aria-selected", String(b.dataset.vista===v)));
   $("#panel-login").hidden = v!=="login";
   $("#panel-alta").hidden  = v!=="alta";
-  $("#titulo").textContent = v==="login" ? "Entra en Walberry AI-OS" : "Solicita acceso";
+  $("#titulo").textContent = v==="login" ? "Sign in to Walberry AI-OS" : "Solicita acceso";
   $("#subtitulo").textContent = v==="login"
-    ? "Usa tu correo corporativo y tu contraseña."
+    ? "Use your corporate email and password."
     : "Cuéntanos quién eres y qué necesitas consultar. Te responderemos al correo.";
   limpia();
   (v==="login"?$("#email"):$("#nombre")).focus({preventScroll:true});
@@ -212,13 +212,13 @@ document.querySelectorAll("[data-ir]").forEach(b=>b.addEventListener("click",()=
 $("#panel-login").addEventListener("submit", async (e)=>{
   e.preventDefault(); limpia();
   const email=$("#email").value.trim(), pass=$("#pass").value;
-  if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return aviso("Escribe un correo válido.", true);
-  if(pass.length<8) return aviso("La contraseña debe tener al menos 8 caracteres.", true);
-  const btn=$("#btn-login"); btn.disabled=true; btn.textContent="Comprobando…";
+  if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return aviso("Enter a valid email.", true);
+  if(pass.length<8) return aviso("The password needs at least 8 characters.", true);
+  const btn=$("#btn-login"); btn.disabled=true; btn.textContent="Checking…";
   try{
     const r=await fetch(API+"/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({email,password:pass})});
-    if(!r.ok){ const t=await r.json().catch(()=>({})); throw new Error(t.message||"Correo o contraseña incorrectos."); }
+    if(!r.ok){ const t=await r.json().catch(()=>({})); throw new Error(t.message||"Wrong email or password."); }
     const d=await r.json();
     if(d.necesita2fa){
       pedirCodigo2fa(d.reto);
@@ -236,7 +236,7 @@ function pedirCodigo2fa(reto){
   const form=$("#panel-login");
   const cab=document.createElement("div");
   cab.className="aviso"; cab.style.marginBottom="12px";
-  cab.innerHTML="<b>Falta un paso.</b> Escribe el código de 6 dígitos de tu aplicación de autenticación.";
+  cab.innerHTML="<b>One more step.</b> Enter the 6-digit code from your authenticator app.";
   const campo=document.createElement("label"); campo.className="campo";
   campo.innerHTML='<span>Código de 6 dígitos</span><input id="cod2fa" inputmode="numeric" maxlength="9" autocomplete="one-time-code" placeholder="000000" style="letter-spacing:.35em;font-size:20px;text-align:center">';
   const ayuda=document.createElement("p"); ayuda.className="nota-campo";
@@ -246,7 +246,7 @@ function pedirCodigo2fa(reto){
   const cod=$("#cod2fa"); cod.focus();
   form.addEventListener("submit", async (ev)=>{
     ev.preventDefault();
-    b.disabled=true; b.textContent="Comprobando…";
+    b.disabled=true; b.textContent="Checking…";
     try{
       const r=await fetch(API+"/api/auth/2fa",{method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({reto, codigo:cod.value.replace(/\s/g,"").toUpperCase()})});
@@ -271,7 +271,7 @@ $("#panel-alta").addEventListener("submit", async (e)=>{
   if(!datos.nombre||!datos.empresa||!datos.cargo||datos.motivo.length<10)
     return aviso("Completa nombre, sociedad, cargo y cuéntanos brevemente qué necesitas.", true);
   if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(datos.email))
-    return aviso("Escribe un correo válido.", true);
+    return aviso("Enter a valid email.", true);
   const btn=$("#btn-alta"); btn.disabled=true; btn.textContent="Enviando…";
   try{
     if(API){

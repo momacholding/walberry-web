@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F4EF">
+<title>Walberry AI-OS</title>
+<link rel="icon" href="assets/app-192.png">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:#F7F4EF;color:#14284B;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+       display:flex;flex-direction:column;justify-content:space-between;padding:calc(28px + env(safe-area-inset-top,0px)) 26px calc(26px + env(safe-area-inset-bottom,0px));min-height:100vh}
+  .top{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#8A8578;font-weight:700}
+  .centro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:22px}
+  .logo{width:min(78vw,340px);height:auto;display:block}
+  .lema{font-size:14px;line-height:1.5;color:#6B7280;max-width:290px;margin:0}
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border-radius:18px;border:0;
+       background:#1F4A3F;color:#F6F3EC;font:inherit;font-size:15px;font-weight:700;cursor:pointer;
+       box-shadow:0 14px 28px rgba(31,74,63,.26);text-decoration:none}
+  .btn:active{box-shadow:0 0 0 1.6px rgba(255,255,255,.95),0 0 14px rgba(255,255,255,.55),0 0 30px rgba(190,255,225,.45);transform:scale(.99)}
+  .pie{text-align:center;font-size:11px;color:#8A8578;margin-top:14px}
+  .sec{font-size:12.5px;color:#6B7280;background:none;border:0;font:inherit;cursor:pointer;margin-top:12px}
+</style>
+</head>
+<body>
+  <div class="top">Walberry AI-OS</div>
+  <div class="centro">
+    <img class="logo" src="assets/logo-walberry.png" alt="Walberry">
+    <p class="lema">The group's daily operating system. Minutes, tasks and the assistant, in one place.</p>
+  </div>
+  <div>
+    <a class="btn" id="entrar" href="https://walberryholdings.com/acceso.html">Enter</a>
+    <p class="pie">Private access · Walberry Holding</p>
+  </div>
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('wb-token') || localStorage.getItem('walberry-token'); } catch (e) {}
+    if (t) {
+      var b = document.getElementById('entrar');
+      b.textContent = 'Continue';
+      b.href = '/?app=1';
+    }
+  })();
+</script>
+</body>
+</html>
