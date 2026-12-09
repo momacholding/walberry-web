@@ -2271,6 +2271,15 @@ html,body{max-width:100%;overflow-x:hidden}
   .ag-run-meta{font-size:11px;color:#8A8578}
   .ag-run-out{white-space:pre-wrap;font-size:12.5px;line-height:1.55;color:#1B2A3A;margin-top:6px;max-height:320px;overflow:auto;padding-right:4px}
   .ag-grid2{display:grid;grid-template-columns:1fr 150px;gap:12px}
+  .ag-decisions{margin-top:18px;border-top:1px solid #F0EBE1;padding-top:14px}
+  .ag-dec{border:1px solid #EFE9DE;border-radius:12px;padding:12px;margin:10px 0;background:#FCFBF8}
+  .ag-dec-top{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+  .ag-dec-top b{font-size:13px;color:#14284B;line-height:1.4;font-weight:600}
+  .ag-dec-top .badge{flex:0 0 auto;font-size:10px}
+  .ag-dec-why{font-size:12px;color:#6B7280;margin-top:6px;line-height:1.5}
+  .ag-dec-meta{font-size:10.5px;color:#8A8578;margin-top:5px;text-transform:capitalize}
+  .ag-teach{margin-top:16px;border-top:1px solid #F0EBE1;padding-top:14px}
+  .ag-mem{font-size:12px;color:#4B5563;line-height:1.5;margin:8px 0 0;padding-left:18px}
   .ag-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .ag-grid{min-width:0}
   .ag-grid .card{margin:0;min-width:0;overflow:hidden}
@@ -3867,6 +3876,20 @@ window.addEventListener("error", function (ev) {
         '<button class="ag-ghost" data-act="ag-pausa" data-id="' + ag.id + '" data-e="' + (ag.estado === "pausado" ? "activo" : "pausado") + '">' + (ag.estado === "pausado" ? (en ? "Activate" : "Activar") : (en ? "Pause" : "Pausar")) + '</button></div>' +
         (window.__agRun ? '<div style="padding:14px 0"><span class="girando"></span></div>' : "") +
         '<div class="ag-activity"><div class="ag-kicker">' + (en ? "Activity" : "Actividad") + '</div>' + (runs || '<p class="ag-note">' + (en ? "No runs yet." : "Sin ejecuciones todavía.") + '</p>') + '</div>' +
+        '<div class="ag-decisions"><div class="ag-kicker">' + (en ? "Decisions" : "Decisiones") + '</div>' +
+        ((A.decisiones || []).length ? (A.decisiones || []).map(function (d) {
+          var b = d.estado === "aprobada" ? "ok" : d.estado === "rechazada" ? "neutral" : "warn";
+          var est = d.estado === "aprobada" ? (en ? "approved" : "aprobada") : d.estado === "rechazada" ? (en ? "rejected" : "rechazada") : (en ? "pending" : "pendiente");
+          return '<div class="ag-dec"><div class="ag-dec-top"><b>' + esc(d.decision) + '</b><span class="badge ' + b + '">' + est + '</span></div>' +
+            (d.motivo ? '<div class="ag-dec-why">' + esc(d.motivo) + '</div>' : '') +
+            '<div class="ag-dec-meta">' + esc(d.confianza || "medium") + (d.necesita && d.necesita !== "none" ? " · needs: " + esc(d.necesita) : "") + (d.resultado ? " · " + esc(d.resultado) : "") + '</div>' +
+            (d.estado === "pendiente" && A.puede ? '<div class="ag-minirow"><button class="ag-ghost sm" data-act="ag-dec" data-id="' + d.id + '" data-e="aprobada">' + (en ? "Approve" : "Aprobar") + '</button><button class="ag-ghost sm" data-act="ag-dec" data-id="' + d.id + '" data-e="rechazada">' + (en ? "Reject" : "Rechazar") + '</button></div>' : "") +
+            '</div>';
+        }).join("") : '<p class="ag-note">' + (en ? "No decisions yet. Run the seat." : "Sin decisiones todavía.") + '</p>') + '</div>' +
+        '<div class="ag-teach"><div class="ag-kicker">' + (en ? "Teach this seat" : "Enseñar al puesto") + '</div>' +
+        '<textarea id="agNota" class="ag-area" rows="2" placeholder="' + (en ? "A rule, a priority, a correction. It will be part of every run." : "Una regla, una prioridad, una corrección. Entrará en cada ejecución.") + '"></textarea>' +
+        '<div class="ag-minirow"><button class="ag-ghost sm" data-act="ag-memoria" data-id="' + ag.id + '">' + (en ? "Save note" : "Guardar nota") + '</button></div>' +
+        ((A.memoria || []).length ? '<ul class="ag-mem">' + (A.memoria || []).slice(0, 6).map(function (m) { return '<li>' + esc(m.nota) + '</li>'; }).join("") + '</ul>' : "") + '</div>' +
         '</div></div>';
     }
 
@@ -7171,6 +7194,22 @@ window.addEventListener("error", function (ev) {
       e.preventDefault();
       pedir("/api/agentes/" + Number(el.dataset.id) + "/estado", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify({ estado: el.dataset.e }) })
         .then(function () { window.__agDet = null; window.__AGP = null; render(); pedir("/api/agentes/" + window.__agAbierto).then(function (d) { window.__agDet = d; render(); }); });
+      return;
+    }
+    if (act === "ag-dec") {
+      e.preventDefault();
+      var resul = el.dataset.e === "aprobada" ? (window.prompt(S.lang === "en" ? "Outcome (optional):" : "Resultado (opcional):", "") || "") : "";
+      pedir("/api/decisiones/" + Number(el.dataset.id) + "/estado", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify({ estado: el.dataset.e, resultado: resul }) })
+        .then(function (r) { if (!r || !r.ok) { if (window.aviso) window.aviso((r && r.message) || "Error"); return; } return pedir("/api/agentes/" + window.__agAbierto).then(function (d) { window.__agDet = d; render(); }); });
+      return;
+    }
+    if (act === "ag-memoria") {
+      e.preventDefault();
+      var nt = document.getElementById("agNota");
+      var vn = nt ? nt.value.trim() : "";
+      if (vn.length < 3) { if (window.aviso) window.aviso(S.lang === "en" ? "Write the note first." : "Escribe la nota primero."); return; }
+      pedir("/api/agentes/" + Number(el.dataset.id) + "/memoria", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify({ nota: vn }) })
+        .then(function (r) { if (!r || !r.ok) { if (window.aviso) window.aviso((r && r.message) || "Error"); return; } if (window.aviso) window.aviso(S.lang === "en" ? "Note saved. The seat will use it." : "Nota guardada. El puesto la usará."); return pedir("/api/agentes/" + window.__agAbierto).then(function (d) { window.__agDet = d; render(); }); });
       return;
     }
     if (act === "ag-copiar") {
