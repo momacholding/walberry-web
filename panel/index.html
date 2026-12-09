@@ -2270,7 +2270,12 @@ html,body{max-width:100%;overflow-x:hidden}
   .ag-run-out{white-space:pre-wrap;font-size:12.5px;line-height:1.55;color:#1B2A3A;margin-top:6px;max-height:320px;overflow:auto;padding-right:4px}
   .ag-grid2{display:grid;grid-template-columns:1fr 150px;gap:12px}
   .ag-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .ag-grid .card{margin-bottom:0}
+  .ag-grid{min-width:0}
+  .ag-grid .card{margin:0;min-width:0;overflow:hidden}
+  .ag-grid .card > div:first-child{min-width:0}
+  .ag-grid .card .badge{flex:0 0 auto;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}
+  .ag-grid .card b, .ag-grid .card [style*="font-weight:700"]{overflow-wrap:anywhere}
+  .ag-modal-h h2{overflow-wrap:anywhere}
   @media (max-width:900px){.ag-grid{grid-template-columns:1fr}}
   @media (max-width:1100px){.ag-modal{width:min(680px,calc(100vw - 48px));right:20px;top:76px;bottom:20px}}
 </style>
@@ -3761,10 +3766,10 @@ window.addEventListener("error", function (ev) {
       '<p style="font-size:12px;color:#6B7280;margin:8px 0 0">' + (en ? "Your profile has no company matching a seat board." : "Tu perfil no tiene una empresa que coincida.") + '</p></div></div>';
     var filas = (P.puestos || []).map(function (p) {
       var est = p.estado, pill, sub = '';
-      if (est === "persona") { pill = '<span class="badge ok">' + esc(p.persona || '') + "</span>"; }
+      if (est === "persona") { pill = '<span class="badge ok" title="' + esc(p.persona || '') + '">' + esc(p.persona || '') + "</span>"; }
       else if (est === "agente") {
         var pausa = p.agente_estado === "pausado";
-        pill = '<span class="badge ' + (pausa ? "neutral" : "warn") + '">' + esc(p.agente || 'Agent') + (pausa ? " · paused" : " · active") + "</span>";
+        pill = '<span class="badge ' + (pausa ? "neutral" : "warn") + '" title="' + esc(p.agente || 'Agent') + (pausa ? " · paused" : " · active") + '">' + esc(p.agente || 'Agent') + (pausa ? " · paused" : " · active") + "</span>";
       } else { pill = '<span class="badge neutral">' + (en ? "Vacant" : "Vacante") + "</span>"; }
       sub = '<div style="font-size:11.5px;color:#6B7280;line-height:1.4;margin-top:4px">' + esc((p.cometido || '').slice(0, 110)) + "</div>";
       var acc = "";
