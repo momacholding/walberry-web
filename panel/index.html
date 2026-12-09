@@ -786,6 +786,27 @@ body{color:var(--tinta); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe U
 .cal-dia.hoy{box-shadow:inset 0 0 0 1px #1F4A3F}
 .cal-dia.sel{background:#14284B;border-color:#14284B;color:#F6F3EC;box-shadow:none}
 .cal-dia.sel .cal-num{color:#F6F3EC}
+.cal-dia{min-height:82px;padding:7px 6px 6px;vertical-align:top}
+.cal-chips{display:flex;flex-direction:column;gap:3px;margin-top:4px;min-width:0}
+.cal-chip{display:flex;align-items:center;gap:3px;min-width:0;max-width:100%;border-left:2px solid var(--c,#6B7280);background:color-mix(in srgb, var(--c,#6B7280) 7%, #fff);border-radius:4px;padding:2px 4px;font-size:9px;line-height:1.25;color:#26374F;overflow:hidden;text-align:left}
+.cal-chip-ic{font-size:9px;flex:none}.cal-chip b{font-size:8.5px;font-weight:800;color:var(--c,#6B7280);flex:none}.cal-chip-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cal-dia.sel .cal-chip{background:rgba(255,255,255,.12);color:#fff;border-left-color:#fff}.cal-dia.sel .cal-chip b{color:#fff}
+.cal-more{font-size:8px;color:#8A8578;padding-left:3px}.cal-dia.sel .cal-more{color:#D8E3DA}
+.cal-temario{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 0;padding-top:9px;border-top:1px solid #EEEAE1}
+.cal-tema{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;color:#657064;background:#F8F6EF;border:1px solid #EEEAE1;border-radius:99px;padding:3px 7px;white-space:nowrap}
+.cal-tema span{font-size:11px;line-height:1}
+.cal-agenda-row{display:flex;align-items:flex-start;gap:9px;width:100%;text-align:left;border:0;border-top:1px solid #EEEAE1;background:transparent;padding:9px 0;font:inherit;color:#26374F;cursor:pointer}
+.cal-agenda-row:first-of-type{border-top:0}.cal-agenda-row.fest-row{cursor:default}
+.cal-agenda-time{font-size:10.5px;font-weight:800;color:#14284B;min-width:48px;padding-top:3px;font-variant-numeric:tabular-nums}
+.cal-agenda-ic{flex:none;width:25px;height:25px;border-radius:8px;background:#F3F0E6;display:grid;place-items:center;font-size:12px}
+.cal-agenda-row>div{min-width:0;padding-top:1px}.cal-agenda-row b{display:block;font-size:11.5px;line-height:1.3;color:#14284B}.cal-agenda-row small{display:block;font-size:10px;color:#7A756A;margin-top:2px;text-transform:capitalize}
+.cal-hours-empty{display:flex;align-items:baseline;gap:10px;padding:9px 0 3px;color:#7A756A}.cal-hours-empty b{font-size:11.5px;color:#14284B}.cal-hours-empty span{font-size:10.5px;color:#9A9488}
+@media(max-width:760px){
+.cal-dia{min-height:64px;padding:5px 4px}
+.cal-chip{padding:1px 2px;gap:2px;border-left-width:1px}.cal-chip-t{display:none}.cal-chip b{font-size:8px}.cal-chip-ic{font-size:8px}
+.cal-tema{font-size:8.5px;padding:2px 5px}.cal-tema span{font-size:9px}.cal-temario{gap:4px}
+.cal-agenda-time{min-width:44px;font-size:10px}.cal-agenda-row b{font-size:11px}
+}
 .cal-num{display:block;font-size:12px;font-weight:750;line-height:1.2}
 .cal-marcas{position:absolute;left:7px;bottom:6px;display:flex;gap:3px;align-items:center}
 .cal-punto{display:inline-block;width:5px;height:5px;border-radius:99px;background:#1F4A3F}
@@ -4074,24 +4095,81 @@ window.addEventListener("error", function (ev) {
     var en = S.lang === "en";
     return new Date(y, m, 1).toLocaleDateString(en ? "en-GB" : "es-ES", { month: "long", year: "numeric" });
   }
+  var CAL_TEMAS = [
+    { id: "coffee", icon: "☕", en: "Coffee", es: "Café", color: "#8A5A2B" },
+    { id: "contract", icon: "📄", en: "Contract", es: "Contrato", color: "#7B2D3A" },
+    { id: "meeting", icon: "👥", en: "Meeting", es: "Reunión", color: "#2D5F8B" },
+    { id: "travel", icon: "✈️", en: "Travel", es: "Viaje", color: "#1F4A3F" },
+    { id: "zoom", icon: "🎥", en: "Zoom", es: "Zoom", color: "#3D6F91" },
+    { id: "call", icon: "📞", en: "Call", es: "Llamada", color: "#A8894F" },
+    { id: "lunch", icon: "🍽️", en: "Lunch", es: "Comida", color: "#C06B3E" },
+    { id: "deadline", icon: "⏰", en: "Deadline", es: "Plazo", color: "#9A3E3E" },
+    { id: "document", icon: "📑", en: "Document", es: "Documento", color: "#556B2F" },
+    { id: "other", icon: "✓", en: "Task", es: "Tarea", color: "#6B7280" }
+  ];
+  function calTema(id) {
+    for (var i = 0; i < CAL_TEMAS.length; i++) if (CAL_TEMAS[i].id === id) return CAL_TEMAS[i];
+    return CAL_TEMAS[9];
+  }
+  function temaDeTexto(txt) {
+    var t = String(txt || "").toLowerCase();
+    if (/coffee|caf[eé]|desayuno|breakfast|brunch/.test(t)) return "coffee";
+    if (/contract|contrato|firma|signature|nda|acuerdo/.test(t)) return "contract";
+    if (/flight|vuelo|viaje|travel|hotel|aeropuerto|airport|traslado/.test(t)) return "travel";
+    if (/zoom|teams|meet|videollamada|video.?call|webex/.test(t)) return "zoom";
+    if (/llamada|call|tel[eé]fono|phone|whatsapp/.test(t)) return "call";
+    if (/lunch|comida|almuerzo|cena|dinner|restaurante/.test(t)) return "lunch";
+    if (/deadline|vence|vencimiento|due|plazo|entrega|urgente|urgent/.test(t)) return "deadline";
+    if (/document|documento|informe|report|pdf|propuesta|proposal|revisi[oó]n/.test(t)) return "document";
+    if (/meeting|reuni[oó]n|reunion|comit[eé]|board|junta|entrevista|interview/.test(t)) return "meeting";
+    return "other";
+  }
+  function calHoraTarea(t) {
+    var h = String((t && (t.hora || t.hora_vence)) || "09:00").trim();
+    return /^\d\d:\d\d/.test(h) ? h.slice(0, 5) : "09:00";
+  }
+  function calEventoDeActa(a) {
+    return { kind: "meeting", id: "m" + a.id, fecha: calFechaDe(a), hora: calHoraDe(a) || "09:00",
+      titulo: a.titulo || a.numero || "Meeting", sub: a.sociedad || "", tema: temaDeTexto((a.titulo || "") + " " + (a.resumen || "")), raw: a };
+  }
+  function calEventoDeTarea(t) {
+    return { kind: "task", id: "t" + t.id, fecha: String(t.vence || "").slice(0, 10), hora: calHoraTarea(t),
+      titulo: t.titulo || "Task", sub: t.sociedad || "", tema: temaDeTexto(t.titulo || ""), raw: t };
+  }
   function calendarioHTML() {
-    var C = window.__CAL || (window.__CAL = { actas: null, c: false, y: null, m: null, sel: null, pais: null });
+    var C = window.__CAL || (window.__CAL = { actas: null, tareas: null, c: false, y: null, m: null, sel: null, pais: null });
+    if (C.tareas === undefined) C.tareas = null;
     if (!C.pais) C.pais = calPaisInicial();
     var en = S.lang === "en";
     var hoy = new Date(), hoyIso = calISO(hoy);
     if (C.y === null || C.m === null) { C.y = hoy.getFullYear(); C.m = hoy.getMonth(); C.sel = hoyIso; }
     if (!C.sel) C.sel = (C.y === hoy.getFullYear() && C.m === hoy.getMonth()) ? hoyIso : calISO(new Date(C.y, C.m, 1));
-    if (C.actas === null && !C.c) {
+    if ((C.actas === null || C.tareas === null) && !C.c) {
       C.c = true;
-      pedir("/api/actas").then(function (d) { C.actas = Array.isArray(d) ? d : []; C.c = false; render(); })
-        .catch(function () { C.actas = []; C.c = false; render(); });
+      Promise.all([pedir("/api/actas"), pedir("/api/tareas")]).then(function (rs) {
+        C.actas = Array.isArray(rs[0]) ? rs[0] : [];
+        C.tareas = rs[1] || { abiertas: [], hechas: [] };
+        C.c = false; render();
+      }).catch(function () {
+        C.actas = Array.isArray(C.actas) ? C.actas : [];
+        C.tareas = C.tareas || { abiertas: [], hechas: [] };
+        C.c = false; render();
+      });
     }
     var fest = calFestivos(C.pais, C.y), festMap = {};
     fest.forEach(function (f) { (festMap[f.fecha] || (festMap[f.fecha] = [])).push(f); });
     var porDia = {};
     (C.actas || []).forEach(function (a) {
-      var k = calFechaDe(a);
-      if (k) (porDia[k] || (porDia[k] = [])).push(a);
+      var ev = calEventoDeActa(a);
+      if (ev.fecha) (porDia[ev.fecha] || (porDia[ev.fecha] = [])).push(ev);
+    });
+    ((C.tareas || {}).abiertas || []).concat((C.tareas || {}).hechas || []).forEach(function (t) {
+      if (!t.vence) return;
+      var ev = calEventoDeTarea(t);
+      if (ev.fecha) (porDia[ev.fecha] || (porDia[ev.fecha] = [])).push(ev);
+    });
+    Object.keys(porDia).forEach(function (k) {
+      porDia[k].sort(function (a, b) { return String(a.hora).localeCompare(String(b.hora)); });
     });
     var first = new Date(C.y, C.m, 1), inicio = (first.getDay() + 6) % 7;
     var celdas = [];
@@ -4099,10 +4177,15 @@ window.addEventListener("error", function (ev) {
       var d = new Date(C.y, C.m, 1 - inicio + i), iso = calISO(d);
       var otro = d.getMonth() !== C.m, diaFest = festMap[iso] || [], diaEv = porDia[iso] || [];
       var cls = "cal-dia" + (otro ? " otro" : "") + (diaFest.length ? " fest" : "") + (iso === hoyIso ? " hoy" : "") + (iso === C.sel ? " sel" : "");
-      celdas.push('<button class="' + cls + '" data-act="cal-dia" data-fecha="' + iso + '"' +
-        (diaFest.length ? ' title="' + esc(diaFest.map(function (f) { return f.nombre; }).join(" · ")) + '"' : "") + ">" +
-        '<span class="cal-num">' + d.getDate() + "</span>" +
-        '<span class="cal-marcas">' + (diaFest.length ? '<i class="cal-punto fest-punto"></i>' : "") + (diaEv.length ? '<i class="cal-punto ev-punto"></i>' : "") + "</span></button>");
+      var chips = diaEv.slice(0, 2).map(function (ev) {
+        var tm = calTema(ev.tema);
+        return '<span class="cal-chip" style="--c:' + tm.color + '"><span class="cal-chip-ic">' + tm.icon + '</span><b>' + esc(ev.hora) + '</b><span class="cal-chip-t">' + esc(String(ev.titulo).slice(0, 24)) + "</span></span>";
+      }).join("");
+      if (diaEv.length > 2) chips += '<span class="cal-more">+' + (diaEv.length - 2) + "</span>";
+      if (diaFest.length) chips += '<span class="cal-chip fest-chip"><span class="cal-chip-ic">🎉</span><span class="cal-chip-t">' + esc(diaFest[0].nombre.slice(0, 20)) + "</span></span>";
+      var tituloDia = diaEv.map(function (ev) { return ev.hora + " " + ev.titulo; }).concat(diaFest.map(function (f) { return f.nombre; })).join(" · ");
+      celdas.push('<button class="' + cls + '" data-act="cal-dia" data-fecha="' + iso + '"' + (tituloDia ? ' title="' + esc(tituloDia) + '"' : "") + ">" +
+        '<span class="cal-num">' + d.getDate() + "</span><span class=\"cal-chips\">" + chips + "</span></button>");
     }
     var cabecera = (en ? ["M", "T", "W", "T", "F", "S", "S"] : ["L", "M", "X", "J", "V", "S", "D"])
       .map(function (x) { return "<span>" + x + "</span>"; }).join("");
@@ -4112,23 +4195,28 @@ window.addEventListener("error", function (ev) {
     var festMes = fest.filter(function (f) { return Number(f.fecha.slice(5, 7)) === C.m + 1; });
     var selEv = porDia[C.sel] || [], selFest = festMap[C.sel] || [];
     var detalle = '<div class="cal-detalle"><div class="cal-detalle-cab"><b>' + esc(calFechaLarga(C.sel)) + "</b>" +
-      (selEv.length ? '<span class="badge neutral">' + selEv.length + " " + (en ? "meetings" : "reuniones") + "</span>" : "") + "</div>";
-    if (selFest.length) detalle += selFest.map(function (f) { return '<div class="cal-evento fest-evento"><span>🎉</span><div><b>' + esc(f.nombre) + '</b><small>' + (f.tipo === "islamic" ? (en ? "Expected Islamic holiday" : "Festivo islámico estimado") : (en ? "Public holiday" : "Festivo público")) + "</small></div></div>"; }).join("");
-    if (selEv.length) detalle += selEv.map(function (a) {
-      return '<button class="cal-evento" data-act="app-ver" data-id="' + a.id + '"><span>◉</span><div><b>' + esc(a.numero || "") + " · " + esc(a.titulo || a.resumen || (en ? "Meeting" : "Reunión")) + "</b><small>" + esc(calHoraDe(a)) + " · " + esc(a.sociedad || "") + "</small></div></button>";
+      (selEv.length ? '<span class="badge neutral">' + selEv.length + " " + (en ? "scheduled" : "agendado") + "</span>" : "") + "</div>";
+    if (selFest.length) detalle += selFest.map(function (f) { return '<div class="cal-agenda-row fest-row"><span class="cal-agenda-time">' + (en ? "All day" : "Todo el día") + '</span><span class="cal-agenda-ic">🎉</span><div><b>' + esc(f.nombre) + '</b><small>' + (f.tipo === "islamic" ? (en ? "Expected Islamic holiday" : "Festivo islámico estimado") : (en ? "Public holiday" : "Festivo público")) + "</small></div></div>"; }).join("");
+    if (selEv.length) detalle += selEv.map(function (ev) {
+      var tm = calTema(ev.tema);
+      var inner = '<span class="cal-agenda-time">' + esc(ev.hora) + '</span><span class="cal-agenda-ic" style="background:' + tm.color + '1a;color:' + tm.color + '">' + tm.icon + '</span><div><b>' + esc(ev.titulo) + '</b><small>' + esc((en ? tm.en : tm.es) + (ev.sub ? " · " + ev.sub : "") + (ev.kind === "task" ? (en ? " · task" : " · tarea") : "")) + "</small></div>";
+      return ev.kind === "meeting" ? '<button class="cal-agenda-row" data-act="app-ver" data-id="' + ev.raw.id + '">' + inner + "</button>" : '<div class="cal-agenda-row">' + inner + "</div>";
     }).join("");
-    if (!selEv.length && !selFest.length) detalle += '<p class="cal-vacio">' + (en ? "No meetings or holidays on this day." : "Sin reuniones ni festivos este día.") + "</p>";
+    if (!selEv.length && !selFest.length) detalle += '<div class="cal-hours-empty"><b>' + (en ? "No entries today" : "Sin entradas este día") + '</b><span>' + (en ? "08:00 — 18:00 · the day is free" : "08:00 — 18:00 · el día está libre") + "</span></div>";
     detalle += "</div>";
+    var temas = CAL_TEMAS.map(function (tm) {
+      return '<span class="cal-tema" style="--c:' + tm.color + '"><span>' + tm.icon + "</span>" + (en ? tm.en : tm.es) + "</span>";
+    }).join("");
     var listaFest = festMes.length ? '<div class="cal-hols"><div class="cal-sub"><b>' + (en ? "Holidays this month" : "Festivos del mes") + "</b><span>" + festMes.length + "</span></div>" +
       festMes.map(function (f) { return '<div class="cal-hol"><span class="cal-hol-f">' + esc(new Date(f.fecha + "T12:00:00").toLocaleDateString(en ? "en-GB" : "es-ES", { day: "2-digit", month: "short" })) + "</span><span>" + esc(f.nombre) + "</span></div>"; }).join("") + "</div>" : "";
-    var carga = C.actas === null ? '<div class="cal-cargando"><span class="girando"></span> ' + (en ? "Loading meetings…" : "Cargando reuniones…") + "</div>" : "";
+    var carga = (C.actas === null || C.tareas === null) ? '<div class="cal-cargando"><span class="girando"></span> ' + (en ? "Loading agenda…" : "Cargando agenda…") + "</div>" : "";
     return '<div class="card cal-card">' +
-      '<div class="cal-top"><div><div class="cal-kicker">' + (en ? "Meetings & public holidays" : "Reuniones y festivos") + '</div><div class="cal-title">' + (en ? "Calendar" : "Calendario") + "</div></div>" +
+      '<div class="cal-top"><div><div class="cal-kicker">' + (en ? "Meetings, tasks & public holidays" : "Reuniones, tareas y festivos") + '</div><div class="cal-title">' + (en ? "Calendar" : "Calendario") + "</div></div>" +
       '<label class="cal-pais"><span>' + (en ? "Holidays in" : "Festivos en") + '</span><select id="calPais">' + opciones + "</select></label></div>" +
       '<div class="cal-toolbar"><button class="cal-nav" data-act="cal-mes" data-d="-1" aria-label="Previous month">‹</button><b>' + esc(calMesTitulo(C.y, C.m)) + '</b><button class="cal-nav" data-act="cal-mes" data-d="1" aria-label="Next month">›</button><button class="cal-hoy" data-act="cal-hoy">' + (en ? "Today" : "Hoy") + "</button></div>" +
       '<div class="cal-semana">' + cabecera + "</div><div class=\"cal-grid\">" + celdas.join("") + "</div>" +
-      '<div class="cal-leyenda"><span><i class="cal-punto ev-punto"></i>' + (en ? "Meeting" : "Reunión") + '</span><span><i class="cal-punto fest-punto"></i>' + (en ? "Public holiday" : "Festivo") + "</span><span class=\"cal-nota\">" + (en ? "Islamic dates are expected and may move by one day." : "Las fechas islámicas son estimadas y pueden moverse un día.") + "</span></div>" +
-      carga + detalle + listaFest + "</div>";
+      '<div class="cal-leyenda"><span><i class="cal-punto ev-punto"></i>' + (en ? "Scheduled" : "Agendado") + '</span><span><i class="cal-punto fest-punto"></i>' + (en ? "Public holiday" : "Festivo") + '</span><span class="cal-nota">' + (en ? "Islamic dates are expected and may move by one day." : "Las fechas islámicas son estimadas y pueden moverse un día.") + "</span></div>" +
+      '<div class="cal-temario">' + temas + "</div>" + carga + detalle + listaFest + "</div>";
   }
 
   function vAsistente() {
