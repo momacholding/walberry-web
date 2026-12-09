@@ -7240,6 +7240,7 @@ window.addEventListener("error", function (ev) {
     if (q.get('accion') === 'grabar') setTimeout(function () { if (window.aviso) window.aviso('Pulsa el botón ● para grabar.'); }, 900);
   })();
 
+  window.__renderPanel = render;
   function render() {
     var activo = document.activeElement && document.activeElement.id;
     var pos = null;
@@ -7807,7 +7808,6 @@ window.addEventListener("error", function (ev) {
     }
     if (act === "rec-stop") {
       e.preventDefault();
-      var bpar = document.getElementById("recParar") || document.getElementById("wbParar");
       window.__rec = true;
       window.__recLogo = false;
       window.__fotos = false;
@@ -7815,7 +7815,15 @@ window.addEventListener("error", function (ev) {
       window.__appChat = false;
       window.__recTranscribing = true;
       window.__recCierreEstado = S.lang === "en" ? "Closing the audio and preparing the transcript…" : "Cerrando el audio y preparando la transcripción…";
-      if (bpar) bpar.click();
+      // Do not rely on the button's onclick: the recording view may have been
+      // re-rendered after the logo screen, which drops that handler.
+      if (window.__sesionAudio && window.__sesionAudio.parar) window.__sesionAudio.parar();
+      else {
+        window.__recTranscribing = false;
+        render();
+        if (window.aviso) window.aviso(S.lang === "en" ? "The recording is not active yet." : "La grabación todavía no está activa.");
+        return;
+      }
       render();
       return;
     }
@@ -9200,7 +9208,7 @@ window.addEventListener("error", function (ev) {
     if (d && d.id && !vacia) {
       window.__actaId = d.id;
       window.__actaCache = d;
-      render();
+      if (window.__renderPanel) window.__renderPanel();
       mostrarAviso(L('Transcripción lista. La tienes en el acta.', 'Transcript ready. It is in the minutes.'));
       return;
     }
