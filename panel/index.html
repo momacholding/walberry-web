@@ -3735,9 +3735,26 @@ window.addEventListener("error", function (ev) {
         '<button class="btn btn-sm" data-act="rec-hecho" data-id="' + r.id + '">Hecho</button></div>';
     }).join('');
 
+    var nt = window.__nt || (window.__nt = { empresa: "", vence: "", prioridad: "media" });
+    var ntModal = "";
+    if (window.__ntOpen) {
+      var chipsE = '<button class="chip' + (!nt.empresa ? " on" : "") + '" data-act="nt-emp" data-v="">Group</button>' +
+        (typeof EMPRESAS !== "undefined" ? EMPRESAS.slice(0, 7).map(function (e) { return '<button class="chip' + (nt.empresa === e.nom ? " on" : "") + '" data-act="nt-emp" data-v="' + esc(e.nom) + '">' + esc(e.nom) + "</button>"; }).join("") : "");
+      var chipsP = [["baja", "Low"], ["media", "Normal"], ["alta", "High"]].map(function (p) {
+        return '<button class="chip' + (nt.prioridad === p[0] ? " on" : "") + '" data-act="nt-prio" data-v="' + p[0] + '">' + p[1] + "</button>";
+      }).join("");
+      ntModal = '<div class="ag-velo" data-act="nt-cerrar"></div><div class="ag-modal"><div class="ag-modal-h"><div><div class="ag-kicker">Quick capture</div><h2>New task</h2></div><button class="ag-x" data-act="nt-cerrar">✕</button></div><div class="ag-modal-b">' +
+        '<label class="ag-label">Title</label><input id="ntTitulo" class="ag-input" value="' + esc(nt.titulo || "") + '" oninput="window.__nt.titulo=this.value" placeholder="What needs doing?">' +
+        '<label class="ag-label">Company</label><div class="chips" style="padding:0">' + chipsE + '</div>' +
+        '<label class="ag-label" style="margin-top:12px">Due</label><input id="ntFecha" class="ag-input" type="date" value="' + esc(nt.vence || "") + '" oninput="window.__nt.vence=this.value">' +
+        '<label class="ag-label" style="margin-top:12px">Priority</label><div class="chips" style="padding:0">' + chipsP + '</div>' +
+        '<label class="ag-label" style="margin-top:12px">Note</label><textarea id="ntNota" class="ag-area" rows="3" oninput="window.__nt.nota=this.value" placeholder="Context, client, what was agreed…">' + esc(nt.nota || "") + '</textarea>' +
+        '<div class="ag-actions"><button class="ag-primary" data-act="nt-save">Create task</button><button class="ag-ghost" data-act="nt-cerrar">Cancel</button></div></div></div>';
+    }
     return '<div class="dos-col" style="display:grid;grid-template-columns:1fr 380px;gap:16px;align-items:start">' +
       '<div class="card"><div class="cuerpo">' +
-      '<div style="display:flex;align-items:baseline;gap:10px"><h3 style="margin:0">Tareas abiertas</h3><span class="chip">' + ab.length + '</span></div>' +
+      '<div style="display:flex;align-items:baseline;gap:10px"><h3 style="margin:0">Tareas abiertas</h3><span class="chip">' + ab.length + '</span>' +
+      '<button class="btn btn-p btn-sm" data-act="tarea-nueva" style="margin-left:auto">+ Nueva tarea</button></div>' +
       '<p class="m" style="margin:6px 0 10px">Salen de las actas que apruebas. Marca la casilla y desaparecen de la lista.</p>' +
       (ab.length ? ab.map(item).join('') : '<div class="empty">Nada pendiente. Buena señal.</div>') +
       (he.length ? '<div class="bloque" style="margin-top:16px"><h3 style="font-size:13px">Hechas recientemente</h3>' + he.slice(0, 8).map(hecho).join('') + '</div>' : '') +
@@ -3747,7 +3764,7 @@ window.addEventListener("error", function (ev) {
       '<button class="btn btn-sm btn-p" data-act="cal-enlace">Obtener enlace</button></div></div></div>' +
       '<div class="card" style="margin-top:16px"><div class="cuerpo"><h3 style="margin:0 0 8px">Recordatorios</h3>' +
       (recs || '<div class="empty">Sin recordatorios pendientes.</div>') +
-      '<p class="m" style="margin-top:10px">Si vinculas Telegram, te aviso el día que toca.</p></div></div></div>';
+      '<p class="m" style="margin-top:10px">Si vinculas Telegram, te aviso el día que toca.</p></div></div></div>' + ntModal;
   }
 
   function cargarTareas() {
@@ -4231,10 +4248,10 @@ window.addEventListener("error", function (ev) {
     return '<div class="card"><div class="cuerpo">' +
       '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
       '<h3 style="margin:0">Registro de cambios</h3>' +
-      '<a class="btn btn-sm" href="' + (window.__API || '') + '/api/admin/auditoria.csv" style="margin-left:auto">Descargar CSV</a></div>' +
+      '<button class="btn btn-sm" data-act="audit-csv" style="margin-left:auto">Descargar CSV</button></div>' +
       '<p class="m" style="margin:6px 0 10px">Accesos, altas, revocaciones, cambios de clave, de ámbito, gastos y tareas. Últimos 300.</p>' +
       '<input id="busca-audit" placeholder="Buscar por acción, correo o detalle…" value="' + esc(A.q) + '" style="width:100%;max-width:420px;margin-bottom:10px">' +
-      '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse">' +
+      '<div style="overflow:auto;max-height:520px;border:1px solid #EFE9DE;border-radius:10px"><table style="width:100%;border-collapse:collapse">' +
       '<tr><th style="text-align:left;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8a8578">Cuándo</th>' +
       '<th style="text-align:left">Acción</th><th style="text-align:left">Usuario</th><th style="text-align:left">Detalle</th><th style="text-align:left">IP</th></tr>' +
       filas + '</table></div></div></div>' +
@@ -6029,72 +6046,56 @@ window.addEventListener("error", function (ev) {
 
   /* ------------------------------------------------------------------ HOY */
   function vHoy() {
-    if (window.matchMedia && window.matchMedia('(max-width:640px)').matches) return vHoyApp();
-    var todos = ITEMS_HOY.filter(function (i) { return !S.resueltos[i.id]; });
-    var items = todos.filter(function (i) { return S.ambito === "grupo" || i.e === S.ambito; });
-    if (S.ventana === "hoy") items = items.filter(function (i) { return i.dia <= 0; });
-    var sel = null;
-    for (var q = 0; q < items.length; q++) if (items[q].id === S.item) sel = items[q];
-    if (!sel) sel = items[0] || null;
-
-    var dec = todos.filter(function (i) { return i.k === "decision"; }).length;
-    var blo = todos.filter(function (i) { return i.k === "bloqueo"; }).length;
-    var caja = EMPRESAS.reduce(function (a, e) { return a + ((FINANZAS[e.id] || {}).caja || 0); }, 0);
-    var caidos = 0, i2, k2;
-    for (i2 = 0; i2 < EMPRESAS.length; i2++) {
-      var cs = S.conectores[EMPRESAS[i2].id] || {};
-      for (k2 in cs) if (cs[k2][0] === "error" || cs[k2][0] === "caducado") caidos++;
+    if (window.matchMedia && window.matchMedia("(max-width:640px)").matches) return vHoyApp();
+    var A = window.__APP;
+    if (!A || !A.tareas) {
+      if (!window.__hoyPedido) { window.__hoyPedido = true; cargarResumenApp(); }
     }
-
+    var ab = (A && A.tareas && A.tareas.abiertas) || [];
+    var actas = (A && A.actas) || [];
+    var iso = new Date().toISOString().slice(0, 10);
+    var items = ab.map(function (t) {
+      var soc = t.sociedad || "";
+      return { id: "t" + t.id, taskId: t.id, t: t.titulo, e: soc || "grupo", empNom: soc ? emp(soc).nom : "Group",
+        resp: "Mauro", falta: t.vence ? (t.vence < iso ? "vencida · " + t.vence : "vence " + t.vence) : "sin fecha",
+        prio: t.prioridad || "media", k: "revision", vence: t.vence || "—", imp: "—",
+        tip: t.detalle || "", hist: [[String(t.creado || "").slice(0, 10), t.detalle || "Sin detalle"]], origen: t.origen || "manual" };
+    });
+    var vis = items.filter(function (i) { return S.ambito === "grupo" || i.e === S.ambito; });
+    var sel = null;
+    for (var q = 0; q < vis.length; q++) if (vis[q].id === S.item) sel = vis[q];
+    if (!sel) sel = vis[0] || null;
     var tile = function (ic, et, v, base, tono, tip) {
       return '<div class="tile" title="' + esc(tip) + '"><div class="tile-cab"><span class="ico-cuad">' +
         ico(ic, 15) + "</span><span>" + esc(et) + "</span></div>" +
         '<div class="tile-v num' + (tono ? " " + tono : "") + '">' + v + "</div>" +
         '<div class="tile-b">' + base + "</div></div>";
     };
-
-    var KIND = { decision: "Decisión", bloqueo: "Bloqueo", alerta: "Alerta", cita: "Cita", revision: "Revisión" };
+    var pend = actas.reduce(function (a, x) { return a + Math.max(0, Number(x.propuestas || 0) - Number(x.aceptadas || 0)); }, 0);
+    var venc = ab.filter(function (t) { return t.vence && t.vence < iso; }).length;
+    var KIND = { decision: "Decisión", bloqueo: "Bloqueo", alerta: "Alerta", cita: "Cita", revision: "Tarea" };
     var KIND_C = { decision: "k-dec", bloqueo: "k-blo", alerta: "k-ale", cita: "k-cit", revision: "k-rev" };
-
-    var filas = items.map(function (i) {
-      return '<button class="it' + (sel && sel.id === i.id ? " on" : "") + '" data-act="item" data-i="' + i.id +
-        '" aria-current="' + (sel && sel.id === i.id) + '">' +
+    var filas = vis.map(function (i) {
+      return '<button class="it' + (sel && sel.id === i.id ? " on" : "") + '" data-act="item" data-i="' + i.id + '" aria-current="' + (sel && sel.id === i.id) + '">' +
         '<span class="prio p' + i.prio + '"></span>' +
-        '<span class="it-txt"><b>' + esc(i.t) + "</b><small>" + esc(emp(i.e).nom) + " · " + esc(i.resp) + "</small></span>" +
+        '<span class="it-txt"><b>' + esc(i.t) + "</b><small>" + esc(i.empNom) + " · " + esc(i.resp) + "</small></span>" +
         '<span class="it-fin"><em>' + esc(i.falta) + '</em><span class="kind ' + KIND_C[i.k] + '">' + KIND[i.k] + "</span></span></button>";
     }).join("");
-
-    var vacio = '<div class="vacio-hoy"><b>Nada pendiente en este ámbito.</b>' +
-      '<span>Cambia el filtro de empresa o espera a mañana.</span></div>';
-
-    var heat = EMPRESAS.map(function (e) {
-      var fila = (INCID[e.id] || []).map(function (v, idx) {
-        var dia = 14 - idx;
-        return '<i class="c' + v + '" title="' + esc(e.nom) + " · hace " + dia + " d · " + v +
-          (v === 1 ? " incidencia" : " incidencias") + '"></i>';
-      }).join("");
-      return '<div class="hm-fila"><span class="hm-nom">' + esc(e.nom) + "</span><span class=\"hm-celdas\">" + fila + "</span></div>";
-    }).join("");
-
+    var vacio = '<div class="vacio-hoy"><b>Nada pendiente.</b><span>Las tareas abiertas aparecerán aquí.</span></div>';
     var detalle = "";
     if (sel) {
-      var accion = sel.k === "decision" ? "Aprobar" : (sel.k === "bloqueo" ? "Asignar siguiente paso" :
-        (sel.k === "cita" ? "Ver preparación" : (sel.k === "revision" ? "Revisar" : "Reconectar")));
       detalle = '<div class="detalle"><div class="det-cab"><span class="kind ' + KIND_C[sel.k] + '">' + KIND[sel.k] +
-        "</span><span class=\"det-emp\">" + esc(emp(sel.e).nom) + "</span></div>" +
+        '</span><span class="det-emp">' + esc(sel.empNom) + "</span></div>" +
         '<h2 title="' + esc(sel.tip) + '">' + esc(sel.t) + "</h2>" +
         '<div class="det-datos">' +
         '<div><span>Vence</span><b>' + esc(sel.vence) + "</b></div>" +
         '<div><span>Responsable</span><b>' + esc(sel.resp) + "</b></div>" +
-        '<div><span>Importe</span><b class="num">' + esc(sel.imp) + "</b></div></div>" +
-        '<div class="det-hist"><div class="t">Historial</div>' + (sel.hist || []).map(function (h) {
+        '<div><span>Origen</span><b>' + esc(sel.origen) + "</b></div></div>" +
+        '<div class="det-hist"><div class="t">Detalle</div>' + (sel.hist || []).map(function (h) {
           return '<div class="h-fila"><span class="num">' + esc(h[0]) + "</span><span>" + esc(h[1]) + "</span></div>";
         }).join("") + "</div>" +
-
-        '<div class="det-acc"><button class="btn btn-p" data-act="resolver" data-i="' + sel.id + '">' + esc(accion) + "</button>" +
-        '<button class="btn" data-act="ir" data-s="datainfo" data-e="' + sel.e + '">Abrir ficha</button></div></div>';
+        '<div class="det-acc"><button class="btn btn-p" data-act="ir" data-s="tareas">Abrir tareas</button></div></div>';
     }
-
     var agCard = "";
     if (["holding", "owner"].indexOf(S.rol) >= 0) {
       if (window.__AGRES === undefined) {
@@ -6110,10 +6111,10 @@ window.addEventListener("error", function (ev) {
           '<button class="btn" data-act="ir-agentes">Open</button></div>';
       }
     }
-
+    var ahora = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
     return '<div class="toolbar"><div class="tb-l"><h1>Hoy</h1>' +
       '<span class="tb-fecha">' + esc(HOY.largo) + "</span></div>" +
-      '<div class="tb-r"><span class="live"><i></i>actualizado 09:45</span>' +
+      '<div class="tb-r"><span class="live"><i></i>en vivo · ' + esc(ahora) + '</span>' +
       '<div class="seg-control">' + [["Hoy", "hoy"], ["7 días", "semana"]].map(function (v) {
         return '<button data-act="ventana" data-v="' + v[1] + '"' +
           ((S.ventana === "hoy") === (v[1] === "hoy") ? ' aria-pressed="true"' : "") + ">" + v[0] + "</button>";
@@ -6121,19 +6122,17 @@ window.addEventListener("error", function (ev) {
       '<button class="btn btn-p" data-act="nueva">' + ico("plus", 15) + " Nueva orden</button>" +
       "</div></div>" +
       agCard + '<div class="tiles">' +
-      tile("spark", "Decisiones", dec, "próxima el 11 dic", "", "Decisiones que esperan tu firma") +
-      tile("check", "Bloqueos", blo, "3 días parado", blo ? "warn" : "", "Trabajos detenidos por falta de siguiente paso") +
-      tile("wallet", "Caja", eur(caja), "estimada · " + caidos + " conectores", "money", "Suma de las seis empresas; dos conectores caídos hacen la cifra estimada") +
-      tile("users", "Personas", PERSONAS.length, "6 empresas", "", "Personas con vínculo activo en el grupo") +
+      tile("spark", "Decisiones", pend, "propuestas pendientes", "", "Propuestas de actas sin decidir") +
+      tile("check", "Vencidas", venc, "tareas fuera de fecha", venc ? "warn" : "", "Tareas abiertas con fecha pasada") +
+      tile("wallet", "Tareas abiertas", ab.length, "en todo el grupo", "", "Tareas abiertas registradas") +
+      tile("users", "Actas", actas.length, "reuniones guardadas", "", "Actas transcritas y guardadas") +
       "</div>" +
-      '<div class="banda"><div class="banda-cab"><h2>Últimos 14 días</h2>' +
-      '<span class="leyenda-hm"><i class="c0"></i>0<i class="c1"></i>1<i class="c2"></i>2<i class="c3"></i>3+</span></div>' +
-      '<div class="hm">' + heat + "</div></div>" +
       '<div class="dos-panes"><div class="pane-lista"><div class="pane-cab"><h2>Pendiente</h2>' +
-      '<span class="cuenta num">' + items.length + "</span></div>" + (items.length ? filas : vacio) + "</div>" +
+      '<span class="cuenta num">' + vis.length + "</span></div>" + (vis.length ? filas : vacio) + "</div>" +
       (detalle || '<div class="pane-detalle vacio-hoy"><b>Sin selección.</b><span>Elige un asunto de la lista.</span></div>') +
       "</div>";
   }
+
 
   function vModelo() {
     var roles = Object.keys(ROLES);
@@ -7394,6 +7393,7 @@ window.addEventListener("error", function (ev) {
     var el = e.target.closest("[data-act]");
     if (!el) return;
     var act = el.getAttribute("data-act");
+    if (act === "item") { e.preventDefault(); S.item = el.dataset.i; render(); return; }
     if (act === "grabar") { e.preventDefault(); return grabarReunion(); }
     if (act === "rec-abrir") { e.preventDefault(); window.__rec = true; window.__recRec = false; render(); return; }
     if (act === "rec-cerrar") {
@@ -7961,7 +7961,7 @@ window.addEventListener("error", function (ev) {
         .then(function (r) {
           window.__MT = { datos: null, c: false };
           window.__ntOpen = false;
-          window.__appTab = "tareas"; S.sec = "main";
+          if (modoApp()) { window.__appTab = "tareas"; S.sec = "main"; } else { S.sec = "tareas"; window.__TAREAS = null; cargarTareas(); }
           if (window.aviso) window.aviso(r && r.ok ? (S.lang === "en" ? "Task created." : "Tarea creada.") : (S.lang === "en" ? "Could not create the task." : "No se pudo crear la tarea."));
           render();
         });
@@ -8104,6 +8104,14 @@ window.addEventListener("error", function (ev) {
       return fetch((window.__API || '') + '/api/informe/telegram', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tkG }, body: '{}' })
         .then(function (r) { return r.json(); })
         .then(function (d) { if (window.aviso) window.aviso(d.ok ? 'Informe enviado por Telegram.' : (d.message || 'No se pudo enviar.')); });
+    }
+    if (act === "audit-csv") {
+      e.preventDefault();
+      var tkC = null; try { tkC = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (errC) {}
+      return fetch((window.__API || '') + '/api/admin/auditoria.csv', { headers: { 'Authorization': 'Bearer ' + tkC } })
+        .then(function (r) { if (!r.ok) throw new Error('csv'); return r.blob(); })
+        .then(function (b) { var aC = document.createElement('a'); aC.href = URL.createObjectURL(b); aC.download = 'auditoria.csv'; aC.click(); URL.revokeObjectURL(aC.href); })
+        .catch(function () { if (window.aviso) window.aviso('No se pudo descargar el CSV.'); });
     }
     if (act === "purgar-docs") {
       e.preventDefault();
