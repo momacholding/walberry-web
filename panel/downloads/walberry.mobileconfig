@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>PayloadType</key><string>com.apple.webClip.managed</string>
+      <key>PayloadIdentifier</key><string>com.walberryholdings.aios.webclip</string>
+      <key>PayloadUUID</key><string>7946746a-98fb-4783-9538-0b7a15a33e36</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>Label</key><string>Walberry AI-OS</string>
+      <key>URL</key><string>https://panel.walberryholdings.com/?app=1</string>
+      <key>FullScreen</key><true/>
+      <key>IsRemovable</key><true/>
+    </dict>
+  </array>
+  <key>PayloadType</key><string>Configuration</string>
+  <key>PayloadIdentifier</key><string>com.walberryholdings.aios.profile</string>
+  <key>PayloadUUID</key><string>e71be2e5-6698-43ee-baea-44a3760217a0</string>
+  <key>PayloadDisplayName</key><string>Walberry AI-OS</string>
+  <key>PayloadDescription</key><string>Adds Walberry AI-OS to the iPhone Home Screen.</string>
+  <key>PayloadOrganization</key><string>Walberry Holding</string>
+  <key>PayloadVersion</key><integer>1</integer>
+</dict>
+</plist>

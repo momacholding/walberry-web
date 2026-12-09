@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.walberryholdings.panel.twa",
+    "sha256_cert_fingerprints": ["6D:5C:EF:07:08:79:71:1E:F5:D8:91:FE:69:53:01:3D:F1:A0:FA:74:13:6B:32:91:4B:0C:30:E2:20:BF:30:A4"]
+  }
+}]
