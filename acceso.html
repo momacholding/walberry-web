@@ -120,8 +120,22 @@ textarea{min-height:96px;resize:vertical}
           </div>
         </div>
         <button class="btn" type="submit" id="btn-login">Sign in</button>
+        <p class="alt"><button type="button" id="olvido">Forgot your password?</button></p>
         <p class="alt">No account yet? <button type="button" data-ir="alta">Request access</button></p>
         <p class="nota" id="nota-modo">Entorno de demostración: la autenticación se conectará al servicio del grupo.</p>
+      </form>
+
+      <!-- NUEVA CONTRASEÑA -->
+      <form id="panel-reset" role="tabpanel" novalidate hidden>
+        <div class="campo">
+          <label for="nueva">New password</label>
+          <input id="nueva" name="nueva" type="password" autocomplete="new-password" required minlength="10" placeholder="At least 10 characters">
+        </div>
+        <div class="campo">
+          <label for="nueva2">Repeat password</label>
+          <input id="nueva2" name="nueva2" type="password" autocomplete="new-password" required minlength="10">
+        </div>
+        <button class="btn" type="submit" id="btn-reset">Set password</button>
       </form>
 
       <!-- SOLICITUD -->
@@ -207,6 +221,50 @@ function vista(v){
 }
 tabs.forEach(b=>b.addEventListener("click",()=>vista(b.dataset.vista)));
 document.querySelectorAll("[data-ir]").forEach(b=>b.addEventListener("click",()=>vista(b.dataset.ir)));
+
+/* recuperación: enlace con token */
+const TOKEN_RESET = new URLSearchParams(location.search).get("recuperar");
+if (TOKEN_RESET) {
+  document.querySelector(".tabs").hidden = true;
+  $("#panel-login").hidden = true;
+  $("#panel-alta").hidden = true;
+  $("#panel-reset").hidden = false;
+  $("#titulo").textContent = "Set a new password";
+  $("#subtitulo").textContent = "Choose a password for your account. Then sign in with it.";
+  setTimeout(()=>$("#nueva").focus({preventScroll:true}), 50);
+}
+$("#panel-reset").addEventListener("submit", async (e)=>{
+  e.preventDefault(); limpia();
+  const a=$("#nueva").value, b=$("#nueva2").value;
+  if(a.length<10) return aviso("The password needs at least 10 characters.", true);
+  if(a!==b) return aviso("The two passwords do not match.", true);
+  const btn=$("#btn-reset"); btn.disabled=true; btn.textContent="Saving…";
+  try{
+    const r=await fetch(API+"/api/auth/clave-token",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({token:TOKEN_RESET,nueva:a})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.message||"The link is not valid or has expired.");
+    aviso("Password updated. Sign in with your new password.", false);
+    document.querySelector(".tabs").hidden = false;
+    $("#panel-reset").hidden = true;
+    $("#panel-login").hidden = false;
+    $("#titulo").textContent = "Sign in to Walberry AI-OS";
+    $("#subtitulo").textContent = "Use your corporate email and password.";
+    try{ history.replaceState(null,"",location.pathname); }catch(_){}
+    $("#email").focus({preventScroll:true});
+  }catch(err){ aviso(err.message||"Could not set the password.", true); }
+  finally{ btn.disabled=false; btn.textContent="Set password"; }
+});
+
+/* olvido: pedir enlace por correo */
+$("#olvido").addEventListener("click", async ()=>{
+  const email=$("#email").value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return aviso("Write your email first, then tap again.", true);
+  try{
+    await fetch(API+"/api/auth/recuperar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})});
+    aviso("If the account exists, a link is on its way to that inbox.", false);
+  }catch(_){ aviso("Could not send it. Try again.", true); }
+});
 
 /* ingreso */
 $("#panel-login").addEventListener("submit", async (e)=>{
