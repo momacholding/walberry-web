@@ -2119,6 +2119,20 @@ html,body{max-width:100%;overflow-x:hidden}
 .per-hoja .cab span{font-size:11.5px;color:#6B7280}
 .per-hoja .cerrar{position:absolute;right:16px;top:14px;border:0;background:#fff;border-radius:50%;width:30px;height:30px;cursor:pointer;color:#6B7280}
 
+
+/* ====== pantalla 12: avisos ====== */
+.av-fila{display:flex;align-items:flex-start;gap:12px;padding:14px 18px;border-bottom:1px solid #EAE5DC;background:#fff;width:100%;text-align:left;border-left:0;border-right:0;border-top:0;font:inherit;cursor:pointer}
+.av-fila:last-child{border-bottom:0}
+.av-fila .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;border:1px solid transparent}
+.av-fila .ic.ok{background:#E9F5EC;color:#1F7A45;border-color:#CFE7D7}
+.av-fila .ic.warn{background:#FBF1DC;color:#9A6A12;border-color:#F0DBAB}
+.av-fila .ic.info{background:#EBF1FA;color:#2563EB;border-color:#D7E3F5}
+.av-fila .ic svg{width:17px;height:17px}
+.av-fila .t{flex:1;min-width:0}
+.av-fila b{display:block;font-size:13.5px;font-weight:700;color:#14284B;line-height:1.35}
+.av-fila span{display:block;font-size:11.5px;color:#8A8578;margin-top:3px}
+.av-fila .chev{color:#C9C3B6;font-size:17px;align-self:center}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#112A46">
@@ -4496,6 +4510,9 @@ window.addEventListener("error", function (ev) {
     window.__lang = S.lang;
     var D = datosApp();
     var secApp = seccionesApp().filter(function (x) { return x.id === S.sec && !(x.id === "chat" && window.__appChat); })[0];
+    if (window.__avisos) {
+      return '<div class="appx" style="padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))">' + vAvisosApp() + "</div>" + appTabs("");
+    }
     if (window.__chatTeam) {
       return '<div class="appx" style="padding:0 0 76px">' + vChatEquipo() + "</div>" + appTabs("");
     }
@@ -4928,6 +4945,53 @@ window.addEventListener("error", function (ev) {
     window.__chatTeam = chat.id;
     render();
   };
+  function vAvisosApp() {
+    var en = S.lang === "en";
+    var A = window.__AV || (window.__AV = { actas: null, tareas: null, c: false });
+    if ((A.actas === null || A.tareas === null) && !A.c) {
+      A.c = true;
+      Promise.all([pedir("/api/actas"), pedir("/api/tareas")]).then(function (r) {
+        A.actas = r[0] || []; A.tareas = r[1] || { abiertas: [], recordatorios: [] }; A.c = false; render();
+      });
+    }
+    if (A.actas === null) return '<div class="appx"><header class="hdr"><div><p class="k">' + (en ? "What needs you" : "Lo que te necesita") + '</p><h1 class="t">' + (en ? "Alerts" : "Avisos") + "</h1></div></header><div class=\"card\" style=\"text-align:center;padding:30px\"><span class=\"girando\"></span></div></div>";
+
+    var hoy = new Date().toISOString().slice(0, 10);
+    var props = (A.actas || []).filter(function (a) { return a.propuestas && a.aceptadas < a.propuestas; });
+    var tareas = (A.tareas && A.tareas.abiertas) || [];
+    var record = (A.tareas && A.tareas.recordatorios) || [];
+    var urgentes = tareas.filter(function (t) { return t.vence && t.vence <= hoy; });
+    var filtro = window.__avF || "all";
+
+    var items = [];
+    props.forEach(function (a) {
+      items.push({ tipo: "aprob", ic: "ok", t: (en ? "Approve " : "Aprueba ") + a.numero, s: a.aceptadas + "/" + a.propuestas + (en ? " approved · " : " aprobadas · ") + String(a.creado).slice(0, 10), act: "av-acta", id: a.id });
+    });
+    urgentes.forEach(function (t) {
+      items.push({ tipo: "tarea", ic: "warn", t: t.titulo, s: (en ? "Due " : "Vence ") + t.vence + (t.vence < hoy ? (en ? " · overdue" : " · vencida") : ""), act: "av-tareas" });
+    });
+    record.filter(function (r) { return r.estado !== "hecho"; }).forEach(function (r) {
+      items.push({ tipo: "record", ic: "info", t: r.texto, s: (r.vence ? (en ? "Reminder · " : "Recordatorio · ") + r.vence : (en ? "Reminder" : "Recordatorio")), act: "av-tareas" });
+    });
+
+    var chips = [["all", en ? "All" : "Todos", items.length], ["aprob", en ? "Approvals" : "Aprobaciones", props.length],
+      ["tarea", en ? "Tasks" : "Tareas", urgentes.length], ["record", en ? "Reminders" : "Recordatorios", record.length]];
+    var vis = items.filter(function (x) { return filtro === "all" || x.tipo === filtro; });
+
+    var filas = vis.map(function (x) {
+      return '<button class="av-fila" data-act="' + x.act + '"' + (x.id ? ' data-id="' + x.id + '"' : "") + '>' +
+        '<span class="ic ' + x.ic + '">' + (x.ic === "ok" ? fic("check") : x.ic === "warn" ? fic("calendario") : fic("campana")) + "</span>" +
+        '<span class="t"><b>' + esc(x.t) + "</b><span>" + esc(x.s) + '</span></span><span class="chev">›</span></button>';
+    }).join("");
+
+    return '<div class="appx"><header class="hdr"><div><p class="k">' + (en ? "What needs you · " : "Lo que te necesita · ") + items.length + '</p><h1 class="t">' + (en ? "Alerts" : "Avisos") + '</h1></div>' +
+      '<div class="hdr-acc"><button class="ico-btn" data-act="av-recargar" aria-label="' + (en ? "Refresh" : "Actualizar") + '">' + fic("sync") + "</button></div></header>" +
+      '<div class="chips">' + chips.map(function (c) {
+        return '<button class="chip' + (filtro === c[0] ? " on" : "") + '" data-act="av-filtro" data-f="' + c[0] + '">' + c[1] + " " + c[2] + "</button>";
+      }).join("") + "</div>" +
+      (filas ? '<div class="lista" style="margin-top:12px">' + filas + "</div>" : '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px;padding:28px">' + (en ? "Nothing needs you right now." : "No hay nada pendiente.") + "</div>") +
+      '<p style="font-size:11px;color:#8A8578;text-align:center;margin:16px 24px;line-height:1.5">' + (en ? "Alerts combine proposals to approve, tasks due today and reminders." : "Los avisos juntan propuestas por aprobar, tareas que vencen hoy y recordatorios.") + "</p></div>";
+  }
   function appInicio(D) {
     var en = S.lang === "en";
     var t = D.tareas || {}, abiertas = t.abiertas || [], hechas = t.hechas || [];
@@ -4978,7 +5042,7 @@ window.addEventListener("error", function (ev) {
 
     return '<header class="hdr"><div><p class="k">' + (en ? "Good morning," : "Buenos días,") + "</p>" +
       '<h1 class="t">' + (en ? "Ready to work?" : "¿Listo para trabajar?") + "</h1></div>" +
-      '<div class="hdr-acc"><button class="ico-btn rel" data-act="app-menu" aria-label="' + (en ? "Notifications" : "Avisos") + '">' + fic("campana") + '<span class="punto"></span></button>' +
+      '<div class="hdr-acc"><button class="ico-btn rel" data-act="av-abrir" aria-label="' + (en ? "Notifications" : "Avisos") + '">' + fic("campana") + '<span class="punto"></span></button>' +
       '<button class="avatar" data-act="app-menu" aria-label="' + (en ? "Account" : "Cuenta") + '">' + esc(ini2) + '<span class="estado"></span></button></div></header>' +
 
       '<div class="card"><div class="card-h"><b>' + (en ? "This week" : "Esta semana") + '</b>' +
@@ -6606,6 +6670,12 @@ window.addEventListener("error", function (ev) {
     if (act === "app-informe") { e.preventDefault(); window.__appTab = "informe"; render(); return; }
     if (act === "app-tareas") { e.preventDefault(); S.sec = "tareas"; window.__appTab = "inicio"; render(); return; }
     if (act === "app-chat") { e.preventDefault(); window.__asis = true; render(); return; }
+    if (act === "av-abrir") { e.preventDefault(); window.__avisos = true; render(); return; }
+    if (act === "av-cerrar") { e.preventDefault(); window.__avisos = false; render(); return; }
+    if (act === "av-recargar") { e.preventDefault(); window.__AV = { actas: null, tareas: null, c: false }; render(); return; }
+    if (act === "av-filtro") { e.preventDefault(); window.__avF = el.dataset.f || "all"; render(); return; }
+    if (act === "av-acta") { e.preventDefault(); window.__avisos = false; window.__actaId = Number(el.dataset.id); window.__actaCache = null; render(); return; }
+    if (act === "av-tareas") { e.preventDefault(); window.__avisos = false; window.__appTab = "tareas"; S.sec = "main"; render(); return; }
     if (act === "per-abrir") { e.preventDefault(); window.__perSel = el.dataset.id; render(); return; }
     if (act === "per-cerrar") { e.preventDefault(); window.__perSel = null; render(); return; }
     if (act === "per-nada") { e.preventDefault(); return; }
