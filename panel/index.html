@@ -4620,6 +4620,7 @@ window.addEventListener("error", function (ev) {
   function vApp() {
     window.__lang = S.lang;
     var D = datosApp();
+    if (D.me && D.me.email) window.__yoEmail = D.me.email;
     var secApp = seccionesApp().filter(function (x) { return x.id === S.sec && !(x.id === "chat" && window.__appChat); })[0];
     if (window.__fotos) {
       return '<div class="appx" style="padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))">' + vFotosApp() + "</div>" + appTabs("");
@@ -4709,7 +4710,7 @@ window.addEventListener("error", function (ev) {
       '<div class="s">' + (rec ? (en ? "Recording" : "Grabando") : (en ? "Ready" : "Lista")) + "</div></div></div>" +
       '<div class="rec-ondas' + (rec ? " live" : "") + '" id="wbNivel">' + ondas + '</div>' +
       '<span id="wbNivelBar" style="display:none"></span><div class="rec-estado" id="wbEstado">' + (rec ? (en ? "Listening…" : "Escuchando…") : (en ? "Tap to start. Nothing is saved until you stop." : "Toca para empezar. No se guarda nada hasta que pares.")) + "</div></div>" +
-      '<div class="rec-card"><h3>' + (en ? "Transcription" : "Transcripción") + '</h3>' +
+      '<div class="rec-card"><h3>' + (en ? "Transcription" : "Transcripción") + '</h3><div id="recMarcas" style="font-size:11px;color:#8A8578;margin:-4px 0 8px"></div>' +
       (rec ? '<div class="rec-linea"><b>0:02</b><span>' + (en ? "Live transcription starts as soon as the audio arrives." : "La transcripción aparece en cuanto llega el audio.") + "</span></div>"
            : '<div class="rec-linea"><b>—</b><span>' + (en ? "Summary, agreements and tasks will be created automatically when you finish." : "El resumen, los acuerdos y las tareas se crearán solos al terminar.") + "</span></div>") + "</div>" +
       '<div class="rec-card"><h3>' + (en ? "Quality" : "Calidad") + '</h3><div class="seg3">' +
@@ -4801,7 +4802,8 @@ window.addEventListener("error", function (ev) {
       (propuestas ? '<div class="card-h" style="margin:18px 20px 10px"><b style="font-size:15px;color:#14284B">' + (en ? "Proposals" : "Propuestas") + "</b></div>" + propuestas : "") +
       (pasos ? '<div class="card"><div class="card-h"><b>' + (en ? "Next steps" : "Próximos pasos") + "</b></div>" + pasos + "</div>" : "") +
       '<div class="acta-pdf"><button class="p" data-act="acta-pdf">' + fic("acta") + (en ? " PDF" : " PDF") + "</button>" +
-      '<button data-act="acta-share">' + fic("mail") + (en ? " Share" : " Compartir") + "</button></div></div>";
+      '<button data-act="acta-email">' + fic("mail") + (en ? " Email" : " Correo") + "</button>" +
+      '<button data-act="acta-share">' + fic("send") + (en ? " Share" : " Compartir") + "</button></div></div>";
   }
 
   window.__decidirProp = function (id, aceptar) {
@@ -4961,36 +4963,50 @@ window.addEventListener("error", function (ev) {
       pedir("/api/gastos").then(function (d) { F.gastos = d || { gastos: [], totales: [], movimientos: 0 }; F.c = false; render(); });
     }
     asegurarImagenes();
-    if (!F.gastos) return '<div class="appx"><header class="hdr"><div><p class="k">' + (en ? "This month" : "Este mes") + '</p><h1 class="t">' + (en ? "Expenses" : "Gastos") + "</h1></div></header><div class=\"card\" style=\"text-align:center;padding:30px\"><span class=\"girando\"></span></div></div>";
+    var cab = '<header class="hdr"><div><p class="k">' + (en ? "This month" : "Este mes") + '</p><h1 class="t">' + (en ? "Expenses" : "Gastos") + "</h1></div>" +
+      '<div class="hdr-acc"><button class="ico-btn" data-act="gas-refresh" aria-label="' + (en ? "Refresh" : "Actualizar") + '">' + fic("sync") + "</button>" +
+      '<button class="ico-btn solido" data-act="gas-foto" aria-label="' + (en ? "Scan receipt" : "Escanear ticket") + '">' + fic("camara") + "</button></div></header>";
+    if (!F.gastos) return '<div class="appx">' + cab + '<div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div></div>';
+
     var d = F.gastos, tot = d.totales || [];
     var principal = tot[0] || { moneda: "EUR", total: 0 };
-    var cat = window.__gasCat || "all";
-    var filas = (d.gastos || []).filter(function (g) { return cat === "all" || (g.categoria || "otro") === cat; });
-    var cats = [];
-    (d.gastos || []).forEach(function (g) { var c = g.categoria || "otro"; if (cats.indexOf(c) < 0) cats.push(c); });
+    var filtro = window.__gasEstado || "all";
+    var todos = d.gastos || [];
+    var norm = function (g) { return (g.estado === "registrado" || !g.estado) ? "pendiente" : g.estado; };
+    var cuenta = function (e) { return todos.filter(function (g) { return norm(g) === e; }).length; };
+    var filas = todos.filter(function (g) { return filtro === "all" || norm(g) === filtro; });
+    var aprueba = ["holding", "owner", "finanzas", "admin"].indexOf(appRol()) >= 0;
     var img = asegurarImagenes().lista || [];
     var lista = filas.map(function (g) {
+      var est = (g.estado === "registrado" || !g.estado) ? "pendiente" : g.estado;
+      var badge = est === "aprobado" ? '<span class="badge ok">' + (en ? "Approved" : "Aprobado") + "</span>"
+        : est === "rechazado" ? '<span class="badge neutral">' + (en ? "Rejected" : "Rechazado") + "</span>"
+        : '<span class="badge warn">' + (en ? "Pending" : "Pendiente") + "</span>";
       return '<div class="gas-fila"><span class="ic">' + fic("acta") + '</span>' +
         '<div class="t"><b>' + esc(g.proveedor || g.motivo || "—") + '<span class="cat">' + esc(g.categoria || "otro") + "</span></b>" +
-        '<span>' + esc(fechaCorta(g.fecha)) + (g.motivo && g.proveedor ? " · " + esc(String(g.motivo).slice(0, 34)) : "") + "</span></div>" +
-        '<span class="imp">' + esc(eurApp(g.importe, g.moneda)) + "</span></div>";
+        '<span>' + esc(fechaCorta(g.fecha)) + " · " + badge + "</span></div>" +
+        '<span class="imp">' + esc(eurApp(g.importe, g.moneda)) + "</span>" +
+        (aprueba && est === "pendiente" ? '<span style="display:flex;gap:6px;margin-left:8px">' +
+          '<button class="chip" data-act="gas-estado" data-id="' + g.id + '" data-v="aprobado" aria-label="Approve">✓</button>' +
+          '<button class="chip" data-act="gas-estado" data-id="' + g.id + '" data-v="rechazado" aria-label="Reject">✕</button></span>' : "") + "</div>";
     }).join("");
-    return '<div class="appx gas"><header class="hdr"><div><p class="k">' + (en ? "This month · " : "Este mes · ") + (d.movimientos || 0) + (en ? " movements" : " movimientos") +
-      '</p><h1 class="t">' + (en ? "Expenses" : "Gastos") + '</h1></div>' +
-      '<div class="hdr-acc"><button class="ico-btn" data-act="gas-refresh" aria-label="' + (en ? "Refresh" : "Actualizar") + '">' + fic("sync") + "</button>" +
-      '<button class="ico-btn solido" data-act="gas-foto" aria-label="' + (en ? "Scan receipt" : "Escanear ticket") + '">' + fic("camara") + "</button></div></header>" +
+
+    return '<div class="appx gas">' + cab.replace((en ? "This month" : "Este mes"), (en ? "This month · " : "Este mes · ") + (d.movimientos || 0) + (en ? " movements" : " movimientos")) +
       '<div class="card"><div style="text-align:center;padding:4px 0 14px"><div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8A8578;font-weight:700">' + (en ? "Spent this month" : "Gastado este mes") + "</div>" +
       '<div style="font-size:34px;font-weight:800;color:#14284B;letter-spacing:-.03em;margin-top:6px">' + esc(eurApp(principal.total, principal.moneda)) + "</div>" +
       (tot.length > 1 ? '<div style="font-size:12px;color:#6B7280;margin-top:2px">' + tot.slice(1).map(function (t) { return esc(eurApp(t.total, t.moneda)); }).join(" · ") + "</div>" : "") + "</div>" +
       '<div class="resumen"><div><b>' + (d.movimientos || 0) + '</b><span>' + (en ? "Movements" : "Movimientos") + "</span></div>" +
-      "<div><b>" + (d.gastos || []).length + '</b><span>' + (en ? "Receipts" : "Recibos") + "</span></div>" +
-      "<div><b>" + img.length + '</b><span>' + (en ? "Photos" : "Fotos") + "</span></div></div></div>" +
-      '<div class="chips"><button class="chip' + (cat === "all" ? " on" : "") + '" data-act="gas-cat" data-f="all">' + (en ? "All" : "Todos") + "</button>" +
-      cats.map(function (c) { return '<button class="chip' + (cat === c ? " on" : "") + '" data-act="gas-cat" data-f="' + esc(c) + '">' + esc(c) + "</button>"; }).join("") + "</div>" +
+      "<div><b>" + cuenta("pendiente") + '</b><span>' + (en ? "Pending" : "Pendientes") + "</span></div>" +
+      "<div><b>" + cuenta("aprobado") + '</b><span>' + (en ? "Approved" : "Aprobados") + "</span></div></div></div>" +
+      '<div class="chips">' + [["all", en ? "All" : "Todos", todos.length], ["pendiente", en ? "Pending" : "Pendientes", cuenta("pendiente")],
+        ["aprobado", en ? "Approved" : "Aprobados", cuenta("aprobado")], ["rechazado", en ? "Rejected" : "Rechazados", cuenta("rechazado")]].map(function (c) {
+        return '<button class="chip' + (filtro === c[0] ? " on" : "") + '" data-act="gas-filtro" data-f="' + c[0] + '">' + c[1] + " " + c[2] + "</button>";
+      }).join("") + "</div>" +
       (lista ? '<div class="lista" style="margin-top:12px">' + lista + "</div>" : '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px">' + (en ? "No expenses here." : "Sin gastos.") + "</div>") +
       '<div class="seccion-t"><b>' + (en ? "Receipt photos" : "Fotos de recibos") + '</b><span style="font-size:11px;color:#6B7280">' + img.length + "</span></div>" +
       '<div style="margin-top:10px">' + bloqueFacturas(true) + "</div></div>";
   }
+
   function vPersonasApp() {
     var en = S.lang === "en";
     var G = window.__MG || (window.__MG = { datos: null, c: false });
@@ -5096,7 +5112,10 @@ window.addEventListener("error", function (ev) {
         return '<button class="chip' + (filtro === c[0] ? " on" : "") + '" data-act="av-filtro" data-f="' + c[0] + '">' + c[1] + " " + c[2] + "</button>";
       }).join("") + "</div>" +
       (filas ? '<div class="lista" style="margin-top:12px">' + filas + "</div>" : '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px;padding:28px">' + (en ? "Nothing needs you right now." : "No hay nada pendiente.") + "</div>") +
-      '<p style="font-size:11px;color:#8A8578;text-align:center;margin:16px 24px;line-height:1.5">' + (en ? "Alerts combine proposals to approve, tasks due today and reminders." : "Los avisos juntan propuestas por aprobar, tareas que vencen hoy y recordatorios.") + "</p></div>";
+      '<div style="padding:8px 20px 0"><button class="chip" data-act="av-notif" style="width:100%;height:44px;font-size:12.5px">' +
+      (("Notification" in window && Notification.permission === "granted") ? (en ? "Notifications are on" : "Notificaciones activadas") : (en ? "Turn on notifications" : "Activar notificaciones")) +
+      "</button></div>" +
+      '<p style="font-size:11px;color:#8A8578;text-align:center;margin:14px 24px;line-height:1.5">' + (en ? "Alerts combine proposals to approve, tasks due today and reminders." : "Los avisos juntan propuestas por aprobar, tareas que vencen hoy y recordatorios.") + "</p></div>";
   }
   function vFotosApp() {
     var en = S.lang === "en";
@@ -5154,14 +5173,32 @@ window.addEventListener("error", function (ev) {
 
     // barras
     var etiquetas = en ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
-    var porDia = [0, 0, 0, 0, 0, 0, 0];
-    semana.forEach(function (a) { porDia[(new Date(a.creado).getDay() + 6) % 7]++; });
-    var maxD = Math.max.apply(null, porDia.concat([1]));
-    var barras = porDia.map(function (v, i) {
-      var h = Math.max(4, Math.round(v / maxD * 100));
-      return '<div class="dia' + (i === dow ? " hoy" : "") + '"><span class="val">' + (v ? v : "") + '</span><div class="pista"><i style="height:' + h + '%"></i></div>' +
-        "<span>" + etiquetas[i] + "</span>" + (i === dow ? '<span class="punto"></span>' : "") + "</div>";
-    }).join("");
+    var esMes = window.__rangoMes === true;
+    var porDia = [0, 0, 0, 0, 0, 0, 0], barras = "";
+    if (esMes) {
+      var mesY = hoyD.getFullYear(), mesM = hoyD.getMonth();
+      var bloques = [0, 0, 0, 0];
+      actas.forEach(function (a) {
+        var f = new Date(a.creado);
+        if (f.getFullYear() !== mesY || f.getMonth() !== mesM) return;
+        var q = Math.min(3, Math.floor((f.getDate() - 1) / 7));
+        bloques[q]++;
+      });
+      var maxM = Math.max.apply(null, bloques.concat([1]));
+      barras = bloques.map(function (v, i) {
+        var h = Math.max(4, Math.round(v / maxM * 100));
+        return '<div class="dia' + (i === Math.min(3, Math.floor((hoyD.getDate() - 1) / 7)) ? " hoy" : "") + '"><span class="val">' + (v || "") + '</span>' +
+          '<div class="pista"><i style="height:' + h + '%"></i></div><span>' + (en ? "W" + (i + 1) : "S" + (i + 1)) + "</span></div>";
+      }).join("");
+    } else {
+      semana.forEach(function (a) { porDia[(new Date(a.creado).getDay() + 6) % 7]++; });
+      var maxD = Math.max.apply(null, porDia.concat([1]));
+      barras = porDia.map(function (v, i) {
+        var h = Math.max(4, Math.round(v / maxD * 100));
+        return '<div class="dia' + (i === dow ? " hoy" : "") + '"><span class="val">' + (v ? v : "") + '</span><div class="pista"><i style="height:' + h + '%"></i></div>' +
+          "<span>" + etiquetas[i] + "</span>" + (i === dow ? '<span class="punto"></span>' : "") + "</div>";
+      }).join("");
+    }
 
     var ini2 = String(nombre).split(" ").filter(Boolean).map(function (x) { return x[0]; }).join("").slice(0, 2).toUpperCase();
 
@@ -5219,7 +5256,7 @@ window.addEventListener("error", function (ev) {
       })() +
       '<div class="card"><div class="card-h"><div><b>' + (en ? "Weekly activity" : "Actividad semanal") + "</b>" +
       '<p style="font-size:11.5px;color:#6B7280;margin:2px 0 0">' + (en ? "Meetings per day" : "Reuniones por día") + "</p></div>" +
-      '<div class="seg2"><button class="on">' + (en ? "Week" : "Semana") + '</button><button data-act="wa-mes">' + (en ? "Month" : "Mes") + "</button></div></div>" +
+      '<div class="seg2"><button class="' + (esMes ? "" : "on") + '" data-act="wa-rango" data-r="sem">' + (en ? "Week" : "Semana") + '</button><button class="' + (esMes ? "on" : "") + '" data-act="wa-rango" data-r="mes">' + (en ? "Month" : "Mes") + "</button></div></div>" +
       '<div class="barras2">' + barras + "</div>" +
       (appGraba() ? '<div class="cta-fila"><button class="cta" data-act="rec-abrir">' + fic("micro") + (en ? " Record meeting" : " Grabar reunión") + "</button></div>" : "") + "</div>";
   }
@@ -5279,7 +5316,16 @@ window.addEventListener("error", function (ev) {
 
   function appInforme(D) {
     var en = S.lang === "en";
-    var inf = D.informe || {}, actas = inf.actas || [];
+    var mes = window.__infRango === "mes";
+    var infMes = window.__infMes;
+    if (mes && !infMes) {
+      var hoyI = new Date();
+      var desde = hoyI.getFullYear() + "-" + String(hoyI.getMonth() + 1).padStart(2, "0") + "-01";
+      var hasta = hoyI.toISOString().slice(0, 10);
+      pedir("/api/informe?desde=" + desde + "&hasta=" + hasta).then(function (r) { window.__infMes = r; render(); });
+    }
+    var inf = mes ? (infMes || {}) : (D.informe || {});
+    var actas = inf.actas || [];
     var dias = {};
     actas.forEach(function (a) { var k = String(a.creado).slice(0, 10); dias[k] = (dias[k] || 0) + 1; });
     var claves = Object.keys(dias).sort().slice(-7);
@@ -5295,7 +5341,9 @@ window.addEventListener("error", function (ev) {
     }).join("");
     return secHead((en ? "This week" : "Esta semana"), (en ? "Report" : "Informe"),
         '<button class="ico-btn" data-act="app-pdf" aria-label="PDF" style="font-size:10px;font-weight:800">PDF</button>') +
-      '<div class="card"><div class="metricas">' +
+      '<div class="chips" style="padding-top:6px"><button class="chip' + (mes ? "" : " on") + '" data-act="inf-rango" data-r="sem">' + (en ? "This week" : "Esta semana") + "</button>" +
+      '<button class="chip' + (mes ? " on" : "") + '" data-act="inf-rango" data-r="mes">' + (en ? "This month" : "Este mes") + "</button></div>" +
+      '<div class="card" style="margin-top:12px"><div class="metricas">' +
       "<div>" + fic("calendario") + "<b>" + actas.length + "</b><span>" + (en ? "Meetings" : "Reuniones") + "</span></div>" +
       "<div>" + fic("tareas") + "<b>" + (inf.tareasNuevas || 0) + "</b><span>" + (en ? "New tasks" : "Tareas nuevas") + "</span></div>" +
       "<div>" + fic("check") + "<b>" + (inf.tareasHechas || 0) + "</b><span>" + (en ? "Done" : "Hechas") + "</span></div></div>" +
@@ -6787,8 +6835,32 @@ window.addEventListener("error", function (ev) {
       setTimeout(function () { window.__recRec = false; window.__rec = false; window.__recOn = false; window.__recLogo = false; render(); }, 1500);
       return;
     }
-    if (act === "rec-marca") { e.preventDefault(); if (window.aviso) window.aviso(S.lang === "en" ? "Marked." : "Marcado."); return; }
-    if (act === "rec-pausa") { e.preventDefault(); if (window.aviso) window.aviso(S.lang === "en" ? "Pause is not available in this build." : "La pausa no está en esta versión."); return; }
+    if (act === "rec-marca") {
+      e.preventDefault();
+      if (!window.__sesionAudio) return;
+      var ms = window.__sesionAudio.marcar() || [];
+      var seg = ms[ms.length - 1] || 0;
+      var lbl = String(Math.floor(seg / 60)).padStart(2, "0") + ":" + String(seg % 60).padStart(2, "0");
+      var cap = document.getElementById("recMarcas");
+      if (cap) cap.textContent = (S.lang === "en" ? ms.length + " mark" + (ms.length === 1 ? "" : "s") + " · last " : ms.length + " marcas · última ") + lbl;
+      if (window.aviso) window.aviso((S.lang === "en" ? "Marked at " : "Marcado en ") + lbl);
+      return;
+    }
+    if (act === "rec-pausa") {
+      e.preventDefault();
+      if (!window.__sesionAudio) return;
+      var pausada = window.__sesionAudio.pausada();
+      if (pausada) window.__sesionAudio.seguir(); else window.__sesionAudio.pausar();
+      window.__recPausa = !pausada;
+      var bP = document.querySelector("[data-act='rec-pausa']");
+      if (bP) {
+        bP.innerHTML = window.__recPausa ? fic("micro") : fic("pausa");
+        bP.style.background = window.__recPausa ? "#EDF3EF" : "";
+      }
+      var est = document.getElementById("wbEstado");
+      if (est) est.textContent = window.__recPausa ? (S.lang === "en" ? "Paused" : "Pausada") : (S.lang === "en" ? "Recording" : "Grabando");
+      return;
+    }
     if (act === "app-tab") {
       e.preventDefault();
       if (window.__recRec) { if (window.aviso) window.aviso(S.lang === "en" ? "Stop the recording first." : "Detén la grabación primero."); return; }
@@ -6825,6 +6897,20 @@ window.addEventListener("error", function (ev) {
       return;
     }
     if (act === "av-abrir") { e.preventDefault(); window.__avisos = true; render(); return; }
+    if (act === "av-notif") {
+      e.preventDefault();
+      if (!("Notification" in window)) { if (window.aviso) window.aviso(S.lang === "en" ? "This browser does not support notifications." : "Este navegador no admite notificaciones."); return; }
+      Notification.requestPermission().then(function (perm) {
+        if (perm === "granted") {
+          window.__notifOn = true;
+          try { localStorage.setItem("wb-notif", "1"); } catch (err) {}
+          if (window.aviso) window.aviso(S.lang === "en" ? "Notifications on." : "Notificaciones activadas.");
+          try { new Notification("Walberry AI-OS", { body: S.lang === "en" ? "You will get alerts for approvals, tasks and reminders." : "Recibirás avisos de aprobaciones, tareas y recordatorios.", icon: "assets/app-192.png" }); } catch (err) {}
+        }
+        render();
+      });
+      return;
+    }
     if (act === "av-cerrar") { e.preventDefault(); window.__avisos = false; render(); return; }
     if (act === "av-recargar") { e.preventDefault(); window.__AV = { actas: null, tareas: null, c: false }; render(); return; }
     if (act === "av-filtro") { e.preventDefault(); window.__avF = el.dataset.f || "all"; render(); return; }
@@ -6836,7 +6922,14 @@ window.addEventListener("error", function (ev) {
     if (act === "per-emp") { e.preventDefault(); window.__perEmp = el.dataset.f || "all"; render(); return; }
     if (act === "per-recargar") { e.preventDefault(); window.__MG = { datos: null, c: false }; render(); return; }
     if (act === "per-mensaje") { e.preventDefault(); window.__abrirPersonaChat(); return; }
-    if (act === "gas-cat") { e.preventDefault(); window.__gasCat = el.dataset.f || "all"; render(); return; }
+    if (act === "gas-filtro") { e.preventDefault(); window.__gasEstado = el.dataset.f || "all"; render(); return; }
+    if (act === "gas-estado") {
+      e.preventDefault();
+      var gid = el.dataset.id, gv = el.dataset.v;
+      pedir("/api/gastos/" + gid + "/estado", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify({ estado: gv }) })
+        .then(function (r) { window.__MF = { gastos: null, c: false }; if (window.aviso) window.aviso(r && r.ok ? (S.lang === "en" ? "Expense " + gv + "." : "Gasto " + gv + ".") : (S.lang === "en" ? "Could not update." : "No se pudo actualizar.")); render(); });
+      return;
+    }
     if (act === "gas-refresh") { e.preventDefault(); window.__MF = { gastos: null, c: false }; window.__IMG = null; render(); return; }
     if (act === "gas-foto") {
       e.preventDefault();
@@ -6941,7 +7034,8 @@ window.addEventListener("error", function (ev) {
     if (act === "app-menu") { e.preventDefault(); window.__appMas = true; render(); return; }
     if (act === "app-ir-herr") { e.preventDefault(); S.sec = "herramientas"; render(); return; }
     if (act === "app-ir-red") { e.preventDefault(); S.sec = "conexiones"; render(); return; }
-    if (act === "wa-mes") { e.preventDefault(); if (window.aviso) window.aviso(S.lang === "en" ? "Monthly view coming next." : "La vista mensual llega en la siguiente iteración."); return; }
+    if (act === "inf-rango") { e.preventDefault(); window.__infRango = el.dataset.r === "mes" ? "mes" : "sem"; render(); return; }
+    if (act === "wa-rango") { e.preventDefault(); window.__rangoMes = (el.dataset.r === "mes"); render(); return; }
     if (act === "min-filtro") {
       e.preventDefault();
       window.__minFiltro = el.getAttribute("data-f") || "all";
@@ -7006,6 +7100,16 @@ window.addEventListener("error", function (ev) {
       fetch((window.__API || "") + "/api/actas/" + window.__actaId + "/pdf?texto=1", { headers: { Authorization: "Bearer " + tkc } })
         .then(function (r) { return r.blob(); })
         .then(function (bl) { var a2 = document.createElement("a"); a2.href = URL.createObjectURL(bl); a2.download = ((window.__actaCache && window.__actaCache.numero) || "acta") + ".pdf"; a2.click(); });
+      return;
+    }
+    if (act === "acta-email") {
+      e.preventDefault();
+      var aA = window.__actaCache || {};
+      var para = window.prompt(S.lang === "en" ? "Send to (email):" : "Enviar a (correo):", (window.__yoEmail || ""));
+      if (!para) return;
+      pedir("/api/actas/" + aA.id + "/enviar", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() },
+        body: JSON.stringify({ para: para, mensaje: (S.lang === "en" ? "Sharing the minutes." : "Te paso el acta.") }) })
+        .then(function (r) { if (window.aviso) window.aviso(r && r.ok ? (S.lang === "en" ? "Sent to " + (r.para || para) : "Enviado a " + (r.para || para)) : (S.lang === "en" ? "Could not send." : "No se pudo enviar.")); });
       return;
     }
     if (act === "acta-share") {
@@ -7476,9 +7580,10 @@ window.addEventListener("error", function (ev) {
         + '<button id="wbParar" style="background:#7B2D3A;border:0;color:#fff;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px">' + L('Detener', 'Stop') + '</button>';
       document.body.appendChild(barra);
     }
-    var inicio = Date.now(), parado = false, enCierre = false;
+    var inicio = Date.now(), parado = false, enCierre = false, enPausa = false, pausaDesde = 0, pausaTotal = 0, marcas = [];
     var reloj = setInterval(function () {
-      var s = Math.floor((Date.now() - inicio) / 1000);
+      var s = Math.floor((Date.now() - inicio - pausaTotal - (enPausa ? Date.now() - pausaDesde : 0)) / 1000);
+      if (s < 0) s = 0;
       var t = document.getElementById('wbTiempo');
       if (t) t.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
     }, 1000);
@@ -7609,6 +7714,7 @@ window.addEventListener("error", function (ev) {
       var trozos = [], muestras = 0;
       var cuentaNivel = 0;
       proc.onaudioprocess = function (e) {
+        if (enPausa) return;
         var d = e.inputBuffer.getChannelData(0);
         trozos.push(new Float32Array(d));
         muestras += d.length;
@@ -7660,7 +7766,7 @@ window.addEventListener("error", function (ev) {
         procesarCola();
       }
 
-      var relojTramos = setInterval(function () { if (!parado) cortar(); }, SEG * 1000);
+      var relojTramos = setInterval(function () { if (!parado && !enPausa) cortar(); }, SEG * 1000);
 
       function finalizar() {
         clearInterval(relojTramos);
@@ -7674,7 +7780,27 @@ window.addEventListener("error", function (ev) {
           .catch(function (e) { cerrarTodo(); mostrarAviso(L('No se pudo cerrar la grabación: ', 'Could not finish the recording: ') + e.message); });
       }
 
-      window.__sesionAudio = { parar: function () {
+      window.__sesionAudio = {
+        pausar: function () {
+          if (parado || enPausa) return;
+          enPausa = true; pausaDesde = Date.now();
+          estado(L('pausada', 'Paused'));
+        },
+        seguir: function () {
+          if (parado || !enPausa) return;
+          pausaTotal += Date.now() - pausaDesde;
+          enPausa = false;
+          estado(L('grabando', 'Recording'));
+        },
+        marcar: function () {
+          if (parado) return marcas.length;
+          var seg = Math.floor((Date.now() - inicio - pausaTotal - (enPausa ? Date.now() - pausaDesde : 0)) / 1000);
+          marcas.push(seg);
+          return marcas;
+        },
+        marcas: function () { return marcas.slice(); },
+        pausada: function () { return enPausa; },
+        parar: function () {
         if (parado) return;
         parado = true; enCierre = true;
         setTimeout(function () {
@@ -8110,6 +8236,42 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     });
     document.addEventListener("DOMContentLoaded", function () { mo.observe(document.body, { childList: true, subtree: true }); });
     if (document.readyState !== "loading") mo.observe(document.body, { childList: true, subtree: true });
+  })();
+
+
+  /* avisos locales: comprobar cada minuto mientras la app esté abierta */
+  (function () {
+    var ultimo = null;
+    try { ultimo = Number(localStorage.getItem("wb-notif-count") || 0); } catch (e) {}
+    setInterval(function () {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      if (document.visibilityState === "hidden") return;
+      var tk = null;
+      try { tk = sessionStorage.getItem("wb-token") || sessionStorage.getItem("walberry-token") || localStorage.getItem("wb-token"); } catch (e) {}
+      if (!tk) return;
+      var api = window.__API || "https://api.walberryholdings.com";
+      Promise.all([
+        fetch(api + "/api/actas", { headers: { Authorization: "Bearer " + tk } }).then(function (r) { return r.json(); }).catch(function () { return []; }),
+        fetch(api + "/api/tareas", { headers: { Authorization: "Bearer " + tk } }).then(function (r) { return r.json(); }).catch(function () { return {}; })
+      ]).then(function (r) {
+        var actas = r[0] || [];
+        var props = actas.filter(function (a) { return a.propuestas && a.aceptadas < a.propuestas; }).length;
+        var t = r[1] || {};
+        var hoy = new Date().toISOString().slice(0, 10);
+        var vencen = (t.abiertas || []).filter(function (x) { return x.vence && x.vence <= hoy; }).length;
+        var total = props + vencen;
+        if (ultimo !== null && total > ultimo) {
+          try {
+            new Notification("Walberry AI-OS", {
+              body: props + " to approve · " + vencen + " due today",
+              icon: "assets/app-192.png"
+            });
+          } catch (e) {}
+        }
+        ultimo = total;
+        try { localStorage.setItem("wb-notif-count", String(total)); } catch (e) {}
+      });
+    }, 60000);
   })();
 
 </script>
