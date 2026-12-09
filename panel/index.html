@@ -3672,11 +3672,24 @@ window.addEventListener("error", function (ev) {
 
   function vAgentes() {
     var en = S.lang === "en";
-    if (!window.__AGP) {
-      pedir("/api/puestos").then(function (d) { window.__AGP = d || { puestos: [], puede: false }; render(); });
-      return '<div class="appx"><header class="hdr"><div><p class="k">' + (en ? "Seats" : "Puestos") + '</p><h1 class="t">Agents</h1></div></header><div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div></div>';
+    var quiere = window.__agEmpresa || "";
+    if (!window.__AGP || (quiere && window.__AGP.actual !== quiere) || (!quiere && !window.__AGP.actual)) {
+      if (!window.__AGC) window.__AGC = {};
+      var clave = quiere || "auto";
+      if (!window.__AGC[clave]) {
+        pedir("/api/puestos" + (quiere ? "?sociedad=" + encodeURIComponent(quiere) : "")).then(function (d) {
+          if (!d || !d.actual) { window.__AGP = d || { puestos: [], empresas: [], puede: false }; render(); return; }
+          window.__AGC[quiere || "auto"] = d;
+          window.__AGC[d.actual] = d;
+          window.__AGP = d; window.__agEmpresa = d.actual;
+          render();
+        });
+        return '<div class="appx"><header class="hdr"><div><p class="k">' + (en ? "Seats" : "Puestos") + '</p><h1 class="t">Agents</h1></div></header><div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div></div>';
+      }
+      window.__AGP = window.__AGC[clave];
+      if (window.__AGP && window.__AGP.actual) window.__agEmpresa = window.__AGP.actual;
     }
-    var P = window.__AGP, puede = !!P.puede;
+    var P = window.__AGP, puede = !!P.puede, empresas = P.empresas || [];
     var filas = (P.puestos || []).map(function (p) {
       var est = p.estado, pill, sub = '';
       if (est === "persona") { pill = '<span class="badge ok">' + esc(p.persona || '') + "</span>"; }
@@ -3736,7 +3749,11 @@ window.addEventListener("error", function (ev) {
 
     return '<div class="appx"><header class="hdr"><div><p class="k">' + (en ? "Seats" : "Puestos") + '</p><h1 class="t">' + (en ? "Agents" : "Agentes") + '</h1></div>' +
       '<div class="hdr-acc"><button class="ico-btn" data-act="ag-refresh">' + fic("sync") + "</button></div></header>" +
-      '<div class="card" style="margin-bottom:14px"><b style="font-size:13px;color:#14284B">' + (en ? "One seat, one occupant" : "Un puesto, un ocupante") + "</b>" +
+      '<div style="font-size:11px;color:#8A8578;margin:-6px 0 10px;letter-spacing:.04em">' + esc((empresas.filter(function (e) { return e.id === P.actual; })[0] || {}).nombre || "") + "</div>" +
+      (empresas.length > 1 ? '<div class="chips" style="padding-top:0">' + empresas.map(function (e) {
+        return '<button class="chip' + (P.actual === e.id ? " on" : "") + '" data-act="ag-empresa" data-e="' + e.id + '">' + esc(e.nombre) + "</button>";
+      }).join("") + "</div>" : "") +
+      '<div class="card" style="margin:14px 0"><b style="font-size:13px;color:#14284B">' + (en ? "One seat, one occupant" : "Un puesto, un ocupante") + "</b>" +
       '<p style="font-size:12px;color:#6B7280;margin:6px 0 0;line-height:1.45">' + (en ? "A seat is held by a person or by an agent. When someone takes the seat, the agent pauses. Agents here are read-only: they brief, they do not touch data." : "Cada puesto lo ocupa una persona o un agente. Cuando entra una persona, el agente se pausa. Aquí los agentes son de solo lectura: informan, no tocan datos.") + "</p></div>" +
       filas + hoja + det + "</div>";
   }
@@ -6975,7 +6992,8 @@ window.addEventListener("error", function (ev) {
     if (act === "dash-new") { e.preventDefault(); window.__dash = false; window.__fotos = false; window.__asis = false; window.__rec = false; window.__ntOpen = true; window.__nt = { empresa: "", vence: "", prioridad: "media" }; render(); return; }
     if (act === "dash-asis") { e.preventDefault(); window.__dash = false; window.__asis = true; window.__fotos = false; window.__rec = false; render(); return; }
     if (act === "dash-team") { e.preventDefault(); window.__dash = false; window.__fotos = false; window.__asis = false; window.__rec = false; S.sec = "chat"; render(); return; }
-    if (act === "ag-refresh") { e.preventDefault(); window.__AGP = null; render(); return; }
+    if (act === "ag-refresh") { e.preventDefault(); window.__AGC = {}; window.__AGP = null; render(); return; }
+    if (act === "ag-empresa") { e.preventDefault(); window.__agEmpresa = el.dataset.e; window.__AGP = null; render(); return; }
     if (act === "ag-assign") { e.preventDefault(); window.__agSel = Number(el.dataset.id); window.__agTipo = "agente"; render(); cargarEquipoAg(); return; }
     if (act === "ag-cerrar") { e.preventDefault(); window.__agSel = null; render(); return; }
     if (act === "ag-tipo") { e.preventDefault(); window.__agTipo = el.dataset.t; render(); cargarEquipoAg(); return; }
@@ -6992,13 +7010,13 @@ window.addEventListener("error", function (ev) {
         if (!cuerpoAg.nombre) { if (window.aviso) window.aviso(S.lang === "en" ? "Give the agent a name." : "Ponle nombre al agente."); return; }
       }
       pedir("/api/puestos/" + pid + "/asignar", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify(cuerpoAg) })
-        .then(function (r) { if (!r || !r.ok) { if (window.aviso) window.aviso((r && r.message) || "Error"); return; } window.__agSel = null; window.__AGP = null; render(); });
+        .then(function (r) { if (!r || !r.ok) { if (window.aviso) window.aviso((r && r.message) || "Error"); return; } window.__agSel = null; window.__AGP = null; window.__AGC = {}; render(); });
       return;
     }
     if (act === "ag-vacante") {
       e.preventDefault();
       pedir("/api/puestos/" + Number(el.dataset.id) + "/asignar", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify({ tipo: "vacante" }) })
-        .then(function () { window.__AGP = null; render(); });
+        .then(function () { window.__AGP = null; window.__AGC = {}; render(); });
       return;
     }
     if (act === "ag-open") {
