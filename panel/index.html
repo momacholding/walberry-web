@@ -2300,6 +2300,10 @@ html,body{max-width:100%;overflow-x:hidden}
   .neg-prob{display:block;font-size:10.5px;color:#8A8578;font-weight:600;text-align:right}
   .neg-stale{font-size:10px;font-weight:700;color:#7B2D3A;background:#F6E7E9;border-radius:99px;padding:2px 8px}
   .neg-weighted{font-size:12px;color:#6B7280;margin-top:4px}
+  .biz-tabs{display:flex;gap:4px;border-bottom:1px solid #E5DED1;margin:2px 0 16px;position:sticky;top:0;background:#F6F3EC;z-index:4;padding-top:6px}
+  .biz-tab{border:0;background:transparent;padding:9px 12px;font:inherit;font-size:12.5px;font-weight:600;color:#6B7280;border-bottom:2px solid transparent;cursor:pointer;margin-bottom:-1px}
+  .biz-tab:hover{color:#14284B}
+  .biz-tab.on{color:#14284B;border-bottom-color:#1F4A3F}
   .neg-file{display:flex;align-items:center;gap:8px;font-size:12px;color:#4B5563;background:#F7F4EF;border:1px solid #EFE9DE;border-radius:9px;padding:6px 9px;margin-bottom:6px}
   .ag-ghost.on{background:#14284B;color:#fff;border-color:#14284B}
   .neg-board{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
@@ -2741,6 +2745,7 @@ window.addEventListener("error", function (ev) {
       mods: ["main", "trabajos", "datainfo", "finanzas", "conexiones", "tareas", "informe"] }
   };
 
+  var SUB_BUSINESS = { contratos: "negocios", productos: "negocios", sistemas: "negocios" };
   var MODULOS = [["main", "Hoy"], ["chat", "Chat"], ["usuarios", "Usuarios"], ["asistente", "Asistente"],
     ["grabaciones", "Actas"], ["datainfo", "Data info"], ["trabajos", "Trabajos"],
     ["finanzas", "Finanzas"], ["conexiones", "Conexiones"], ["herramientas", "Herramientas"],
@@ -3102,13 +3107,14 @@ window.addEventListener("error", function (ev) {
     var permitidos = ROLES[S.rol].mods;
     var orden = MODULOS.map(function (m) { return m[0]; });
     var porOrden = function (a, b) { return orden.indexOf(a) - orden.indexOf(b); };
-    var items = permitidos.filter(function (k) { return ["conexiones", "herramientas", "modelo", "vistas"].indexOf(k) < 0; })
+    var items = permitidos.filter(function (k) { return ["conexiones", "herramientas", "modelo", "vistas"].indexOf(k) < 0 && !SUB_BUSINESS[k]; })
       .sort(porOrden).map(function (k) { return todos[k]; });
     var sistema = permitidos.filter(function (k) { return ["conexiones", "herramientas", "modelo"].indexOf(k) >= 0; })
       .sort(porOrden).map(function (k) { return todos[k]; });
     var enlace = function (i) {
+      var act = (S.sec === i[0]) || (i[0] === "negocios" && SUB_BUSINESS[S.sec]);
       return '<li><a href="#" data-act="sec" data-s="' + i[0] + '"' +
-        (S.sec === i[0] ? ' aria-current="page"' : "") + ">" + ico(i[2]) + "<span>" + i[1] + "</span>" +
+        (act ? ' aria-current="page"' : "") + ">" + ico(i[2]) + "<span>" + i[1] + "</span>" +
         (i[3] ? '<span class="badge-n">' + i[3] + "</span>" : "") + "</a></li>";
     };
     return '<aside class="rail">' +
@@ -6802,6 +6808,13 @@ window.addEventListener("error", function (ev) {
   }
 
   /* ------------------------------------------------------------------ vista */
+  function bizTabs(active) {
+    var tabs = [["negocios", "Pipeline"], ["contratos", "Contracts"], ["productos", "Products"], ["sistemas", "Systems"]];
+    return '<div class="biz-tabs">' + tabs.map(function (t) {
+      return '<button class="biz-tab' + (active === t[0] ? " on" : "") + '" data-act="sec" data-s="' + t[0] + '">' + t[1] + '</button>';
+    }).join("") + '</div>';
+  }
+
   function vista() {
     try {
       if (S.sec === "main") return vHoy();
@@ -6818,10 +6831,10 @@ window.addEventListener("error", function (ev) {
       if (S.sec === "tareas") return vTareas();
       if (S.sec === "auditoria") return vAuditoria();
       if (S.sec === "agentes") return vAgentes();
-      if (S.sec === "negocios") return vNegocios();
-      if (S.sec === "contratos") return vContratos();
-      if (S.sec === "productos") return vProductos();
-      if (S.sec === "sistemas") return vSistemas();
+      if (S.sec === "negocios") return vNegocios().replace("</header>", "</header>" + bizTabs("negocios"));
+      if (S.sec === "contratos") return vContratos().replace("</header>", "</header>" + bizTabs("contratos"));
+      if (S.sec === "productos") return vProductos().replace("</header>", "</header>" + bizTabs("productos"));
+      if (S.sec === "sistemas") return vSistemas().replace("</header>", "</header>" + bizTabs("sistemas"));
       if (S.sec === "informe") return vInforme();
       return vChat();
     } catch (err) {
