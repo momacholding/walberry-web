@@ -2225,6 +2225,54 @@ html,body{max-width:100%;overflow-x:hidden}
   .ag-page .card { width: 100%; }
   .contenido:has(.ag-page) { padding-bottom: 0; }
   .ag-page .hdr { position: sticky; top: 0; background: #F6F3EC; z-index: 3; padding-top: 4px; }
+
+  .ag-velo{position:fixed;inset:0;background:rgba(8,19,31,.42);z-index:130}
+  .ag-modal{position:fixed;top:84px;right:26px;bottom:26px;width:min(680px,calc(100vw - 300px));background:#fff;border:1px solid #EAE5DC;border-radius:20px;box-shadow:0 30px 80px rgba(8,19,31,.26);z-index:131;display:flex;flex-direction:column;overflow:hidden}
+  .ag-modal-h{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:22px 24px 16px;border-bottom:1px solid #F0EBE1}
+  .ag-kicker{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#8A8578;font-weight:700}
+  .ag-modal-h h2{margin:5px 0 0;font-size:22px;line-height:1.15;color:#14284B;letter-spacing:-.02em}
+  .ag-meta{font-size:12.5px;color:#6B7280;margin-top:4px}
+  .ag-hright{display:flex;align-items:center;gap:10px}
+  .ag-pill{font-size:11px;font-weight:700;padding:5px 10px;border-radius:99px}
+  .ag-pill.on{background:#E5F0E9;color:#1F4A3F}
+  .ag-pill.off{background:#F1F0EC;color:#6B7280}
+  .ag-x{width:34px;height:34px;border-radius:50%;border:1px solid #E5DFD4;background:#fff;color:#6B7280;font-size:15px;cursor:pointer}
+  .ag-x:hover{background:#F7F4EF}
+  .ag-modal-b{padding:18px 24px 26px;overflow-y:auto;flex:1}
+  .ag-modal-b::-webkit-scrollbar{width:8px}
+  .ag-modal-b::-webkit-scrollbar-thumb{background:#D9D2C4;border-radius:8px}
+  .ag-usage-row{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#6B7280}
+  .ag-model{color:#8A8578}
+  .ag-usage{height:6px;background:#F0EBE1;border-radius:99px;margin:8px 0 16px;overflow:hidden}
+  .ag-usage i{display:block;height:100%;background:#1F4A3F;border-radius:99px}
+  .ag-instr{font-size:12px;color:#4B5563;background:#F7F4EF;border:1px solid #EFE9DE;border-radius:12px;padding:10px 12px;margin-bottom:14px;white-space:pre-wrap;line-height:1.5}
+  .ag-settings{border-top:1px solid #F0EBE1;border-bottom:1px solid #F0EBE1;padding:12px 0;margin:6px 0 4px}
+  .ag-settings summary{font-size:12px;font-weight:600;color:#14284B;cursor:pointer;list-style:none}
+  .ag-settings summary::-webkit-details-marker{display:none}
+  .ag-settings summary:before{content:"›";display:inline-block;margin-right:8px;transition:transform .15s}
+  .ag-settings[open] summary:before{transform:rotate(90deg)}
+  .ag-label{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8A8578;font-weight:700;margin:12px 0 6px}
+  .ag-input{width:100%;height:42px;border:1px solid #E5DFD4;border-radius:10px;padding:0 12px;background:#fff;font-size:13px;color:#14284B}
+  .ag-area{width:100%;border:1px solid #E5DFD4;border-radius:12px;padding:10px 12px;background:#fff;font-size:13px;color:#14284B;resize:vertical;line-height:1.5}
+  .ag-input:focus,.ag-area:focus{outline:2px solid #C9D4C3;outline-offset:1px}
+  .ag-tabs{display:flex;gap:8px;margin-bottom:6px}
+  .ag-tab{height:38px;padding:0 16px;border-radius:99px;border:1px solid #E5DFD4;background:#fff;color:#6B7280;font-size:12.5px;font-weight:600;cursor:pointer}
+  .ag-tab.on{background:#14284B;border-color:#14284B;color:#fff}
+  .ag-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .ag-primary{height:44px;padding:0 22px;border-radius:12px;background:#14284B;border:0;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+  .ag-primary:hover{background:#0E1F38}
+  .ag-ghost{height:44px;padding:0 18px;border-radius:12px;background:#fff;border:1px solid #E5DFD4;color:#14284B;font-size:13px;font-weight:600;cursor:pointer}
+  .ag-ghost:hover{background:#F7F4EF}
+  .ag-note{font-size:11px;color:#8A8578;line-height:1.5;margin:10px 0 0}
+  .ag-activity{margin-top:18px}
+  .ag-run-item{border-top:1px solid #F0EBE1;padding:12px 0}
+  .ag-run-meta{font-size:11px;color:#8A8578}
+  .ag-run-out{white-space:pre-wrap;font-size:12.5px;line-height:1.55;color:#1B2A3A;margin-top:6px;max-height:320px;overflow:auto;padding-right:4px}
+  .ag-grid2{display:grid;grid-template-columns:1fr 150px;gap:12px}
+  .ag-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .ag-grid .card{margin-bottom:0}
+  @media (max-width:900px){.ag-grid{grid-template-columns:1fr}}
+  @media (max-width:1100px){.ag-modal{width:min(680px,calc(100vw - 48px));right:20px;top:76px;bottom:20px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#112A46">
@@ -3737,44 +3785,58 @@ window.addEventListener("error", function (ev) {
     if (window.__agSel) {
       var sel = (P.puestos || []).filter(function (x) { return x.id === window.__agSel; })[0] || {};
       var tipo = window.__agTipo || "agente";
-      hoja = '<div class="velo" data-act="ag-cerrar"></div><div class="hoja"><div class="hoja-h"><b>' + esc(sel.titulo || "") + '</b>' +
-        '<button class="ico-btn" data-act="ag-cerrar">' + fic("x") + "</button></div>" +
-        '<div style="display:flex;gap:8px;margin-bottom:14px">' +
-        '<button class="chip' + (tipo === "persona" ? " on" : "") + '" data-act="ag-tipo" data-t="persona">' + (en ? "A person" : "Una persona") + "</button>" +
-        '<button class="chip' + (tipo === "agente" ? " on" : "") + '" data-act="ag-tipo" data-t="agente">' + (en ? "An agent" : "Un agente") + "</button></div>" +
+      hoja = '<div class="ag-velo" data-act="ag-cerrar"></div>' +
+        '<div class="ag-modal" role="dialog" aria-modal="true" aria-label="Assign seat">' +
+        '<div class="ag-modal-h"><div><div class="ag-kicker">' + esc(sel.corto || "Seat") + '</div><h2>' + esc(sel.titulo || "Seat") + '</h2></div>' +
+        '<button class="ag-x" data-act="ag-cerrar" aria-label="Close">✕</button></div>' +
+        '<div class="ag-modal-b">' +
+        '<div class="ag-tabs">' +
+        '<button class="ag-tab' + (tipo === "persona" ? " on" : "") + '" data-act="ag-tipo" data-t="persona">' + (en ? "A person" : "Una persona") + '</button>' +
+        '<button class="ag-tab' + (tipo === "agente" ? " on" : "") + '" data-act="ag-tipo" data-t="agente">' + (en ? "An agent" : "Un agente") + '</button></div>' +
         (tipo === "persona"
-          ? '<label style="font-size:12px;color:#6B7280">' + (en ? "Team member" : "Persona del equipo") + '</label><select id="agPersona" style="width:100%;height:46px;border:1px solid #E5DFD4;border-radius:12px;padding:0 12px;background:#fff;margin:6px 0 16px">' +
+          ? '<label class="ag-label">' + (en ? "Team member" : "Persona del equipo") + '</label><select id="agPersona" class="ag-input">' +
             (window.__agEquipo || []).map(function (x) { return '<option value="' + x.id + '">' + esc(x.nombre) + " · " + esc(x.rol) + "</option>"; }).join("") + '</select>'
-          : '<label style="font-size:12px;color:#6B7280">' + (en ? "Agent name" : "Nombre del agente") + '</label><input id="agNombre" value="' + esc(sel.agente || "") + '" placeholder="Aria" style="width:100%;height:46px;border:1px solid #E5DFD4;border-radius:12px;padding:0 12px;background:#fff;margin:6px 0 12px">' +
-            '<label style="font-size:12px;color:#6B7280">' + (en ? "Standing instructions (optional)" : "Instrucciones permanentes (opcional)") + '</label><textarea id="agInstr" rows="3" style="width:100%;border:1px solid #E5DFD4;border-radius:12px;padding:10px 12px;background:#fff;margin:6px 0 16px;font-size:13px"></textarea>') +
-        '<button class="cta" data-act="ag-save" data-id="' + sel.id + '" style="width:100%">' + (en ? "Save" : "Guardar") + "</button>" +
-        '<p style="font-size:11px;color:#8A8578;margin-top:10px">' + (en ? "An agent in this seat has read-only access. It briefs and proposes; it cannot change data." : "Un agente en este puesto tiene acceso de solo lectura: informa y propone, no cambia datos.") + "</p></div>";
+          : '<label class="ag-label">' + (en ? "Agent name" : "Nombre del agente") + '</label><input id="agNombre" class="ag-input" value="' + esc(sel.agente || "") + '" placeholder="Aria">' +
+            '<label class="ag-label">' + (en ? "Standing instructions (optional)" : "Instrucciones permanentes (opcional)") + '</label><textarea id="agInstr" class="ag-area" rows="3" placeholder="' + (en ? "How this seat should work" : "Cómo debe trabajar este puesto") + '"></textarea>') +
+        '<div class="ag-actions"><button class="ag-primary" data-act="ag-save" data-id="' + sel.id + '">' + (en ? "Save assignment" : "Guardar asignación") + '</button>' +
+        '<button class="ag-ghost" data-act="ag-cerrar">' + (en ? "Cancel" : "Cancelar") + '</button></div>' +
+        '<p class="ag-note">' + (en ? "An agent in this seat is read-only: it briefs and proposes, it cannot change data." : "Un agente en este puesto es de solo lectura: informa y propone, no cambia datos.") + '</p></div></div>';
     }
 
     var det = "";
     if (window.__agAbierto && window.__agDet) {
       var A = window.__agDet, ag = A.agente || {}, pu = A.puesto || {};
+      var usado = Number((A.uso && A.uso.tokens) || 0), limite = Number((A.uso && A.uso.limite) || 0);
+      var pct = limite > 0 ? Math.min(100, Math.round(usado / limite * 100)) : 0;
       var runs = (A.ejecuciones || []).map(function (r) {
-        return '<div style="border-top:1px solid #EFE9DE;padding:12px 0"><div style="font-size:11px;color:#8A8578">' + esc(String(r.creado).slice(0, 16).replace("T", " ")) + " · " + r.tokens + " tokens · " + r.ms + " ms</div>" +
-          '<div style="white-space:pre-wrap;font-size:12.5px;color:#1B2A3A;margin-top:4px">' + esc((r.salida || "").slice(0, 1400)) + "</div></div>";
+        return '<div class="ag-run-item"><div class="ag-run-meta">' + esc(String(r.creado).slice(0, 16).replace("T", " ")) + " · " + r.tokens + ' tokens · ' + r.ms + ' ms</div>' +
+          '<div class="ag-run-out">' + esc(r.salida || "") + '</div></div>';
       }).join("");
-      det = '<div class="velo" data-act="ag-cerrar-det"></div><div class="hoja"><div class="hoja-h"><b>' + esc(ag.nombre || "") + " · " + esc(pu.corto || "") + '</b>' +
-        '<button class="ico-btn" data-act="ag-cerrar-det">' + fic("x") + "</button></div>" +
-        '<div style="font-size:12px;color:#6B7280;margin-bottom:6px">' + esc(pu.titulo || "") + " · " + esc(ag.estado === "pausado" ? "paused" : "active") + " · " + ((A.uso && A.uso.tokens) || 0) + " / " + ((A.uso && A.uso.limite) || 0) + " tokens " + (en ? "this month" : "este mes") + "</div>" +
-        (ag.modelo ? '<div style="font-size:11.5px;color:#8A8578;margin-bottom:6px">Model: ' + esc(ag.modelo) + '</div>' : '') +
-        (ag.instrucciones ? '<div style="font-size:11.5px;color:#6B7280;background:#F7F4EF;border-radius:10px;padding:8px 10px;margin-bottom:8px;white-space:pre-wrap">' + esc(String(ag.instrucciones).slice(0, 400)) + '</div>' : '') +
-        '<details style="margin:6px 0 10px"><summary style="font-size:12px;color:#6B7280;cursor:pointer">' + (en ? "Settings" : "Ajustes") + '</summary>' +
-        '<input id="agEditNombre" value="' + esc(ag.nombre || "") + '" placeholder="Name" style="width:100%;height:40px;border:1px solid #E5DFD4;border-radius:10px;padding:0 10px;margin-top:8px">' +
-        '<textarea id="agEditInstr" rows="3" placeholder="Standing instructions" style="width:100%;border:1px solid #E5DFD4;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px">' + esc(ag.instrucciones || "") + '</textarea>' +
-        '<div style="display:flex;gap:8px;margin-top:8px"><input id="agEditModelo" value="' + esc(ag.modelo || "") + '" placeholder="Model (default)" style="flex:1;height:40px;border:1px solid #E5DFD4;border-radius:10px;padding:0 10px">' +
-        '<input id="agEditTope" type="number" min="0" step="1" value="' + Number(ag.tope_mes || 0) + '" title="Monthly cap in thousands of tokens" style="width:110px;height:40px;border:1px solid #E5DFD4;border-radius:10px;padding:0 10px">' +
-        '<button class="chip" data-act="ag-edit" data-id="' + ag.id + '">' + (en ? "Save" : "Guardar") + '</button></div>' +
-        '<p style="font-size:10.5px;color:#8A8578;margin:6px 0 0">' + (en ? "Cap is in thousands of tokens per month. 0 means no cap." : "El tope va en miles de tokens al mes. 0 significa sin tope.") + '</p></details>' +
-        '<textarea id="agRunInstr" rows="2" placeholder="' + (en ? "Optional instruction for this run" : "Instrucción opcional para esta ejecución") + '" style="width:100%;border:1px solid #E5DFD4;border-radius:12px;padding:10px;margin:8px 0;font-size:13px"></textarea>' +
-        '<div style="display:flex;gap:8px"><button class="cta" data-act="ag-run" data-id="' + ag.id + '" style="flex:1">' + (en ? "Run now" : "Ejecutar ahora") + "</button>" +
-        '<button class="chip" data-act="ag-pausa" data-id="' + ag.id + '" data-e="' + (ag.estado === "pausado" ? "activo" : "pausado") + '">' + (ag.estado === "pausado" ? (en ? "Activate" : "Activar") : (en ? "Pause" : "Pausar")) + "</button></div>" +
-        (window.__agRun ? '<div style="text-align:center;padding:16px"><span class="girando"></span></div>' : "") +
-        (runs ? '<div style="margin-top:12px"><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8A8578;font-weight:700">' + (en ? "Activity" : "Actividad") + "</div>" + runs + "</div>" : "") + "</div>";
+      det = '<div class="ag-velo" data-act="ag-cerrar-det"></div>' +
+        '<div class="ag-modal" role="dialog" aria-modal="true" aria-label="Agent">' +
+        '<div class="ag-modal-h"><div><div class="ag-kicker">' + esc((pu.corto || "") + " · " + (pu.sociedad || "")) + '</div><h2>' + esc(ag.nombre || "") + '</h2>' +
+        '<div class="ag-meta">' + esc(pu.titulo || "") + '</div></div>' +
+        '<div class="ag-hright"><span class="ag-pill ' + (ag.estado === "pausado" ? "off" : "on") + '">' + (ag.estado === "pausado" ? "Paused" : "Active") + '</span>' +
+        '<button class="ag-x" data-act="ag-cerrar-det" aria-label="Close">✕</button></div></div>' +
+        '<div class="ag-modal-b">' +
+        '<div class="ag-usage-row"><span>' + usado.toLocaleString("en-GB") + ' / ' + limite.toLocaleString("en-GB") + ' tokens ' + (en ? "this month" : "este mes") + '</span>' +
+        (ag.modelo ? '<span class="ag-model">' + esc(ag.modelo) + '</span>' : "") + '</div>' +
+        '<div class="ag-usage"><i style="width:' + pct + '%"></i></div>' +
+        (ag.instrucciones ? '<div class="ag-instr">' + esc(String(ag.instrucciones).slice(0, 500)) + '</div>' : "") +
+        '<details class="ag-settings"><summary>' + (en ? "Settings" : "Ajustes") + '</summary>' +
+        '<label class="ag-label">' + (en ? "Name" : "Nombre") + '</label><input id="agEditNombre" class="ag-input" value="' + esc(ag.nombre || "") + '">' +
+        '<label class="ag-label">' + (en ? "Standing instructions" : "Instrucciones permanentes") + '</label><textarea id="agEditInstr" class="ag-area" rows="3">' + esc(ag.instrucciones || "") + '</textarea>' +
+        '<div class="ag-grid2"><div><label class="ag-label">' + (en ? "Model" : "Modelo") + '</label><input id="agEditModelo" class="ag-input" value="' + esc(ag.modelo || "") + '" placeholder="' + (en ? "Default" : "Por defecto") + '"></div>' +
+        '<div><label class="ag-label">' + (en ? "Monthly cap (thousands)" : "Tope mensual (miles)") + '</label><input id="agEditTope" class="ag-input" type="number" min="0" step="1" value="' + Number(ag.tope_mes || 0) + '"></div></div>' +
+        '<div style="margin-top:10px"><button class="ag-ghost" data-act="ag-edit" data-id="' + ag.id + '">' + (en ? "Save changes" : "Guardar cambios") + '</button></div>' +
+        '<p class="ag-note">' + (en ? "Cap is in thousands of tokens per month. 0 means no cap." : "El tope va en miles de tokens al mes. 0 significa sin tope.") + '</p></details>' +
+        '<label class="ag-label" style="margin-top:16px">' + (en ? "Instruction for this run (optional)" : "Instrucción para esta ejecución (opcional)") + '</label>' +
+        '<textarea id="agRunInstr" class="ag-area" rows="2" placeholder="' + (en ? "What do you need from this seat?" : "¿Qué necesitas de este puesto?") + '"></textarea>' +
+        '<div class="ag-actions"><button class="ag-primary" data-act="ag-run" data-id="' + ag.id + '">' + (en ? "Run now" : "Ejecutar ahora") + '</button>' +
+        '<button class="ag-ghost" data-act="ag-pausa" data-id="' + ag.id + '" data-e="' + (ag.estado === "pausado" ? "activo" : "pausado") + '">' + (ag.estado === "pausado" ? (en ? "Activate" : "Activar") : (en ? "Pause" : "Pausar")) + '</button></div>' +
+        (window.__agRun ? '<div style="padding:14px 0"><span class="girando"></span></div>' : "") +
+        '<div class="ag-activity"><div class="ag-kicker">' + (en ? "Activity" : "Actividad") + '</div>' + (runs || '<p class="ag-note">' + (en ? "No runs yet." : "Sin ejecuciones todavía.") + '</p>') + '</div>' +
+        '</div></div>';
     }
 
     return '<div class="ag-page"><header class="hdr"><div><p class="k">' + (en ? "Seats" : "Puestos") + '</p><h1 class="t">' + (en ? "Agents" : "Agentes") + '</h1></div>' +
@@ -3785,7 +3847,7 @@ window.addEventListener("error", function (ev) {
       }).join("") + "</div>" : "") +
       '<div class="card" style="margin:14px 0"><b style="font-size:13px;color:#14284B">' + (en ? "One seat, one occupant" : "Un puesto, un ocupante") + "</b>" +
       '<p style="font-size:12px;color:#6B7280;margin:6px 0 0;line-height:1.45">' + (en ? "A seat is held by a person or by an agent. When someone takes the seat, the agent pauses. Agents here are read-only: they brief, they do not touch data." : "Cada puesto lo ocupa una persona o un agente. Cuando entra una persona, el agente se pausa. Aquí los agentes son de solo lectura: informan, no tocan datos.") + "</p></div>" +
-      filas + hoja + det + "</div>";
+      '<div class="ag-grid">' + filas + '</div>' + hoja + det + "</div>";
   }
 
   function vAuditoria() {
