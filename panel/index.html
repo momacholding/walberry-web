@@ -2725,13 +2725,13 @@ window.addEventListener("error", function (ev) {
   /* roles aprobados: 5 + la vista del holding */
   var ROLES = {
     holding: { nom: "CEO del grupo", corto: "Holding",
-      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas", "tareas", "auditoria", "informe", "agentes", "negocios"] },
+      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas", "tareas", "auditoria", "informe", "agentes", "negocios", "contratos"] },
     owner: { nom: "CEO de empresa", corto: "CEO empresa",
-      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "herramientas", "modelo", "tareas", "informe", "agentes", "negocios"] },
+      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "herramientas", "modelo", "tareas", "informe", "agentes", "negocios", "contratos"] },
     finanzas: { nom: "Finanzas", corto: "Finanzas",
       mods: ["main", "chat", "asistente", "datainfo", "trabajos", "finanzas", "tareas", "informe"] },
     direccion: { nom: "Dirección", corto: "Dirección",
-      mods: ["main", "chat", "asistente", "grabaciones", "datainfo", "trabajos", "tareas", "informe", "agentes", "negocios"] },
+      mods: ["main", "chat", "asistente", "grabaciones", "datainfo", "trabajos", "tareas", "informe", "agentes", "negocios", "contratos"] },
     colaborador: { nom: "Colaborador", corto: "Colaborador",
       mods: ["main", "chat", "asistente", "trabajos", "tareas", "grabaciones"] },
     auditor: { nom: "Auditor", corto: "Auditor",
@@ -2741,7 +2741,7 @@ window.addEventListener("error", function (ev) {
   var MODULOS = [["main", "Hoy"], ["chat", "Chat"], ["usuarios", "Usuarios"], ["asistente", "Asistente"],
     ["grabaciones", "Actas"], ["datainfo", "Data info"], ["trabajos", "Trabajos"],
     ["finanzas", "Finanzas"], ["conexiones", "Conexiones"], ["herramientas", "Herramientas"],
-    ["modelo", "Modelo"], ["vistas", "Vistas por rol"], ["tareas", "Tareas"], ["auditoria", "Auditoría"], ["informe", "Informe"], ["agentes", "Agents"], ["negocios", "Business"]];
+    ["modelo", "Modelo"], ["vistas", "Vistas por rol"], ["tareas", "Tareas"], ["auditoria", "Auditoría"], ["informe", "Informe"], ["agentes", "Agents"], ["negocios", "Business"], ["contratos", "Contracts"]];
 
 
   var COMPILADO = "6 dic 2026 · 07:45";
@@ -3095,7 +3095,7 @@ window.addEventListener("error", function (ev) {
       datainfo: ["datainfo", "Data info", "data", 0], trabajos: ["trabajos", "Trabajos", "check", 0],
       finanzas: ["finanzas", "Finanzas", "wallet", 0], conexiones: ["conexiones", "Conexiones", "net", 0],
       herramientas: ["herramientas", "Herramientas", "tools", 0], modelo: ["modelo", "Modelo", "layers", 0],
-      vistas: ["vistas", "Vistas por rol", "users", 0], tareas: ["tareas", "Tareas", "check", 0], auditoria: ["auditoria", "Auditoría", "layers", 0], informe: ["informe", "Informe", "data", 0], agentes: ["agentes", "Agents", "users", 0], negocios: ["negocios", "Business", "wallet", 0] };
+      vistas: ["vistas", "Vistas por rol", "users", 0], tareas: ["tareas", "Tareas", "check", 0], auditoria: ["auditoria", "Auditoría", "layers", 0], informe: ["informe", "Informe", "data", 0], agentes: ["agentes", "Agents", "users", 0], negocios: ["negocios", "Business", "wallet", 0], contratos: ["contratos", "Contracts", "doc", 0] };
     var permitidos = ROLES[S.rol].mods;
     var orden = MODULOS.map(function (m) { return m[0]; });
     var porOrden = function (a, b) { return orden.indexOf(a) - orden.indexOf(b); };
@@ -3800,6 +3800,58 @@ window.addEventListener("error", function (ev) {
         return '<option value="' + x.id + '">' + esc(x.nombre) + " · " + esc(x.rol) + "</option>";
       }).join("");
     });
+  }
+
+  function vContratos() {
+    var en = S.lang === "en";
+    var quiere = window.__conEmpresa || "";
+    if (!window.__CON || (quiere && window.__CON.actual !== quiere)) {
+      pedir("/api/contratos" + (quiere ? "?sociedad=" + encodeURIComponent(quiere) : "")).then(function (d) {
+        if (!d) return;
+        window.__CON = d; if (d.actual) window.__conEmpresa = d.actual; render();
+      });
+      return '<div class="ag-page"><header class="hdr"><div><p class="k">Legal</p><h1 class="t">Contracts</h1></div></header><div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div></div>';
+    }
+    var C = window.__CON, empresas = C.empresas || [], puede = !!C.puede;
+    var hoy = new Date().toISOString().slice(0, 10);
+    var en30 = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+    var activos = (C.contratos || []).filter(function (x) { return x.estado === "vigente"; });
+    var valor = {};
+    activos.forEach(function (x) { valor[x.moneda] = (valor[x.moneda] || 0) + Number(x.valor || 0); });
+    var valorTxt = Object.keys(valor).map(function (m) { return Number(valor[m]).toLocaleString("en-GB", { maximumFractionDigits: 0 }) + " " + m; }).join(" · ") || "—";
+    var filas = (C.contratos || []).map(function (x) {
+      var porVencer = x.estado === "vigente" && x.fin && x.fin >= hoy && x.fin <= en30;
+      var vencido = x.estado === "vigente" && x.fin && x.fin < hoy;
+      var b = x.estado !== "vigente" ? "neutral" : vencido ? "warn" : porVencer ? "warn" : "ok";
+      var lbl = x.estado !== "vigente" ? x.estado : vencido ? (en ? "expired" : "vencido") : porVencer ? (en ? "expiring" : "por vencer") : (en ? "active" : "vigente");
+      return '<div class="neg-row"' + (puede ? ' data-act="con-edit" data-id="' + x.id + '" style="cursor:pointer"' : "") + '>' +
+        '<div class="neg-main"><b>' + esc(x.contraparte) + '</b><div class="neg-sub">' + esc(x.tipo || "") + (x.notas ? " · " + esc(String(x.notas).slice(0, 80)) : "") + '</div></div>' +
+        '<div class="neg-mid"><span class="badge ' + b + '">' + esc(lbl) + '</span>' + (x.fin ? '<span class="neg-date">' + esc(x.fin) + '</span>' : "") + '</div>' +
+        '<div class="neg-val">' + Number(x.valor || 0).toLocaleString("en-GB", { maximumFractionDigits: 0 }) + ' ' + esc(x.moneda) + '</div>' +
+        (puede ? '<div class="neg-acc"><button class="chip" data-act="con-del" data-id="' + x.id + '">✕</button></div>' : "") + '</div>';
+    }).join("");
+    var hoja = "";
+    if (window.__conOpen !== null && window.__conOpen !== undefined) {
+      var ed = window.__conOpen ? (C.contratos || []).filter(function (x) { return x.id === window.__conOpen; })[0] || {} : {};
+      hoja = '<div class="ag-velo" data-act="con-cerrar"></div><div class="ag-modal"><div class="ag-modal-h"><div><div class="ag-kicker">' + (window.__conOpen ? "Edit contract" : "New contract") + '</div><h2>' + esc(ed.contraparte || "Contract") + '</h2></div><button class="ag-x" data-act="con-cerrar">✕</button></div>' +
+        '<div class="ag-modal-b">' +
+        '<label class="ag-label">Counterparty</label><input id="conParte" class="ag-input" value="' + esc(ed.contraparte || "") + '">' +
+        '<div class="ag-grid2"><div><label class="ag-label">Type</label><select id="conTipo" class="ag-input">' + ["cliente","proveedor","socio","laboral","otro"].map(function (t) { return '<option' + (ed.tipo === t ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select></div>' +
+        '<div><label class="ag-label">Status</label><select id="conEstado" class="ag-input">' + ["vigente","vencido","cancelado"].map(function (t) { return '<option' + (ed.estado === t ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select></div></div>' +
+        '<div class="ag-grid2"><div><label class="ag-label">Start</label><input id="conInicio" class="ag-input" type="date" value="' + esc(ed.inicio || "") + '"></div><div><label class="ag-label">End</label><input id="conFin" class="ag-input" type="date" value="' + esc(ed.fin || "") + '"></div></div>' +
+        '<div class="ag-grid2"><div><label class="ag-label">Value</label><input id="conValor" class="ag-input" type="number" min="0" step="100" value="' + Number(ed.valor || 0) + '"></div><div><label class="ag-label">Currency</label><input id="conMoneda" class="ag-input" value="' + esc(ed.moneda || "AED") + '"></div></div>' +
+        '<label class="ag-label">Renewal</label><select id="conRenov" class="ag-input">' + ["manual","auto","no"].map(function (t) { return '<option' + (ed.renovacion === t ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select>' +
+        '<label class="ag-label">Notes</label><textarea id="conNotas" class="ag-area" rows="3">' + esc(ed.notas || "") + '</textarea>' +
+        '<div class="ag-actions"><button class="ag-primary" data-act="con-save" data-id="' + (ed.id || 0) + '">Save contract</button><button class="ag-ghost" data-act="con-cerrar">Cancel</button></div>' +
+        '</div></div>';
+    }
+    return '<div class="ag-page"><header class="hdr"><div><p class="k">Legal</p><h1 class="t">Contracts</h1></div>' +
+      '<div class="hdr-acc">' + (puede ? '<button class="ico-btn solido" data-act="con-add">' + fic("mas") + "</button>" : "") + '</div></header>' +
+      (empresas.length > 1 ? '<div class="chips" style="padding-top:0">' + empresas.map(function (e) { return '<button class="chip' + (C.actual === e.id ? " on" : "") + '" data-act="con-empresa" data-e="' + e.id + '">' + esc(e.nombre) + '</button>'; }).join("") + '</div>' : "") +
+      '<div class="card" style="margin:14px 0"><div class="ag-usage-row"><span>' + activos.length + ' active · ' + (C.porVencer || 0) + ' expiring in 30d</span><span>' + (C.vencidos || 0) + ' expired</span></div>' +
+      '<div style="font-size:26px;font-weight:800;color:#14284B;letter-spacing:-.02em;margin-top:6px">' + valorTxt + '</div></div>' +
+      '<div class="neg-list">' + (filas || '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px;padding:24px">No contracts yet.</div>') + '</div>' +
+      hoja + '</div>';
   }
 
   function vNegocios() {
@@ -6634,6 +6686,7 @@ window.addEventListener("error", function (ev) {
       if (S.sec === "auditoria") return vAuditoria();
       if (S.sec === "agentes") return vAgentes();
       if (S.sec === "negocios") return vNegocios();
+      if (S.sec === "contratos") return vContratos();
       if (S.sec === "informe") return vInforme();
       return vChat();
     } catch (err) {
@@ -7282,6 +7335,37 @@ window.addEventListener("error", function (ev) {
     if (act === "dash-new") { e.preventDefault(); window.__dash = false; window.__fotos = false; window.__asis = false; window.__rec = false; window.__ntOpen = true; window.__nt = { empresa: "", vence: "", prioridad: "media" }; render(); return; }
     if (act === "dash-asis") { e.preventDefault(); window.__dash = false; window.__asis = true; window.__fotos = false; window.__rec = false; render(); return; }
     if (act === "dash-team") { e.preventDefault(); window.__dash = false; window.__fotos = false; window.__asis = false; window.__rec = false; S.sec = "chat"; render(); return; }
+    if (act === "con-empresa") { e.preventDefault(); window.__conEmpresa = el.dataset.e; window.__CON = null; render(); return; }
+    if (act === "con-add") { e.preventDefault(); window.__conOpen = 0; render(); return; }
+    if (act === "con-edit") { e.preventDefault(); window.__conOpen = Number(el.dataset.id); render(); return; }
+    if (act === "con-cerrar") { e.preventDefault(); window.__conOpen = null; render(); return; }
+    if (act === "con-save") {
+      e.preventDefault();
+      var idc = Number(el.dataset.id);
+      var bodyC = {
+        sociedad: (window.__CON || {}).actual,
+        contraparte: (document.getElementById("conParte") || {}).value || "",
+        tipo: (document.getElementById("conTipo") || {}).value || "cliente",
+        estado: (document.getElementById("conEstado") || {}).value || "vigente",
+        inicio: (document.getElementById("conInicio") || {}).value || "",
+        fin: (document.getElementById("conFin") || {}).value || "",
+        valor: Number((document.getElementById("conValor") || {}).value || 0),
+        moneda: (document.getElementById("conMoneda") || {}).value || "AED",
+        renovacion: (document.getElementById("conRenov") || {}).value || "manual",
+        notas: (document.getElementById("conNotas") || {}).value || ""
+      };
+      if (!bodyC.contraparte.trim()) { if (window.aviso) window.aviso("Counterparty is required."); return; }
+      pedir("/api/contratos" + (idc ? "/" + idc : ""), { method: idc ? "PATCH" : "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify(bodyC) })
+        .then(function (r) { if (!r || !r.ok) { if (window.aviso) window.aviso((r && r.message) || "Error"); return; } window.__conOpen = null; window.__CON = null; render(); });
+      return;
+    }
+    if (act === "con-del") {
+      e.preventDefault();
+      if (!window.confirm(S.lang === "en" ? "Delete this contract?" : "¿Borrar este contrato?")) return;
+      pedir("/api/contratos/" + Number(el.dataset.id), { method: "DELETE", headers: { "Authorization": "Bearer " + tokenPanel() } })
+        .then(function () { window.__CON = null; render(); });
+      return;
+    }
     if (act === "neg-empresa") { e.preventDefault(); window.__negEmpresa = el.dataset.e; window.__NEG = null; render(); return; }
     if (act === "neg-add") { e.preventDefault(); window.__negOpen = 0; window.__negHist = null; render(); return; }
     if (act === "neg-vista") { e.preventDefault(); window.__negVista = el.dataset.v; render(); return; }
