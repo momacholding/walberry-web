@@ -9,21 +9,21 @@
 <link rel="icon" href="./assets/favicon-32.png" sizes="32x32" type="image/png">
 <style>
 :root{
-  --ink:#08131F; --navy:#112A46; --ivory:#F6F3EC; --paper:#FBF8F1;
+  --ink:#08131F; --navy:#112A46; --ivory:#F6F3EC; --paper:#FFFFFF;
   --blue:#2D5F8B; --green:#1F4A3F; --gold:#A8894F; --wine:#7B2D3A;
   --sand:#D9C3A5; --graphite:#171717; --muted:#6B7480; --soft:#8A8578;
   --line:rgba(17,42,70,.13); --line-strong:rgba(17,42,70,.23);
-  --card:#FFFDF9; --wash:#F1EDE3; --white:#fff;
-  --ok:#1F4A3F; --ok-bg:#EEF5F0; --warn:#7A5A24; --warn-bg:#FBF4E3;
+  --card:#FFFFFF; --wash:#F3F5F6; --white:#fff;
+  --ok:#1F4A3F; --ok-bg:#EEF5F0; --warn:#7A5A24; --warn-bg:#FBF7EC;
   --bad:#7B2D3A; --bad-bg:#FAF0F2; --idle:#68727E; --idle-bg:#F0F1EE;
-  --sans:"Inter","Helvetica Neue",Arial,system-ui,sans-serif;
-  --serif:Georgia,"Times New Roman",serif;
-  --shadow:0 1px 2px rgba(8,19,31,.04), 0 10px 28px rgba(8,19,31,.055);
+  --sans:"Interstate","Inter","Helvetica Neue",Arial,"Noto Sans",system-ui,sans-serif;
+  --serif:var(--sans);
+  --shadow:0 1px 2px rgba(8,19,31,.035), 0 8px 22px rgba(8,19,31,.045);
   --radius:16px;
 }
 *{box-sizing:border-box;min-width:0}
-html{background:var(--paper)}
-body{margin:0;background:var(--paper);color:var(--navy);font-family:var(--sans);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+html{background:#FFFFFF}
+body{margin:0;background:#FFFFFF;color:var(--navy);font-family:var(--sans);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
@@ -48,7 +48,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .shell{max-width:1240px;margin:0 auto;padding:clamp(28px,4vw,50px) clamp(18px,4vw,40px) 70px}
 .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;flex-wrap:wrap;margin-bottom:30px}
 .eyebrow{margin:0 0 10px;color:var(--gold);font-size:9.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase}
-.hero h1{margin:0;font-family:var(--serif);font-size:clamp(34px,4vw,50px);line-height:1.02;letter-spacing:-.025em;font-weight:400;color:var(--navy)}
+.hero h1{margin:0;font-family:var(--sans);font-size:clamp(32px,3.8vw,42px);line-height:1.08;letter-spacing:-.03em;font-weight:400;color:var(--navy)}
 .hero .lead{margin:14px 0 0;max-width:620px;color:#53606C;font-size:14.5px;line-height:1.65}
 .hero .lead b{color:var(--navy);font-weight:600}
 .head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:4px}
@@ -108,7 +108,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .filter .n{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9px;opacity:.65}
 .company-filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 17px}
 .company-filters button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:100px;height:26px;padding:0 10px;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase}
-.company-filters button.on{border-color:var(--sand);background:#F4EEE1;color:var(--navy)}
+.company-filters button.on{border-color:var(--sand);background:#F7F8F8;color:var(--navy)}
 .company-filters button:hover{color:var(--navy);border-color:var(--sand)}
 
 /* connector cards */
@@ -141,7 +141,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .icon-btn.danger:hover{background:var(--bad-bg);border-color:rgba(123,45,58,.3);color:var(--wine)}
 
 /* empty */
-.empty{border:1px dashed rgba(168,137,79,.55);border-radius:var(--radius);background:linear-gradient(180deg,#FFFDF8,#FAF6ED);padding:36px 24px;text-align:center;color:var(--muted)}
+.empty{border:1px dashed rgba(168,137,79,.55);border-radius:var(--radius);background:#FFFFFF;padding:36px 24px;text-align:center;color:var(--muted)}
 .empty .e-ico{width:48px;height:48px;border-radius:13px;margin:0 auto 12px;display:grid;place-items:center;background:rgba(168,137,79,.13);color:var(--gold)}
 .empty h3{margin:0;color:var(--navy);font-size:15px;font-weight:600}
 .empty p{max-width:410px;margin:5px auto 15px;font-size:11.5px;line-height:1.6}
@@ -158,11 +158,11 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .service-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px;padding-top:11px;border-top:1px solid var(--line)}
 .auth{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--soft);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase}
 .service .btn{height:29px;padding:0 9px;font-size:8.5px;letter-spacing:.1em}
-.service.blocked{background:#FAF8F2}
+.service.blocked{background:#FAFAFA}
 .service.blocked .tile{opacity:.6}
 .service.blocked h3{color:#707883}
 .service-note{margin:10px 0 0;font-size:9.5px;color:var(--soft)}
-.calendar-strip{display:flex;align-items:center;gap:13px;flex-wrap:wrap;padding:13px 15px;margin:0 0 16px;border:1px solid var(--line);border-radius:12px;background:#FCFAF4}
+.calendar-strip{display:flex;align-items:center;gap:13px;flex-wrap:wrap;padding:13px 15px;margin:0 0 16px;border:1px solid var(--line);border-radius:12px;background:#F8F9F9}
 .calendar-strip .cal-ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:#EEF0F4;color:var(--navy);flex:0 0 auto}
 .calendar-strip .cal-copy{flex:1 1 320px;min-width:0}
 .calendar-strip b{display:block;color:var(--navy);font-size:11.5px}
@@ -179,7 +179,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .policy-body{padding:0 16px 15px;border-top:1px solid var(--line)}
 .policy-body>p{margin:12px 0 13px;color:var(--muted);font-size:10.5px}
 .policy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:7px}
-.pol-row{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:8px;padding:8px 9px;background:#FFFCF7;font-size:10.5px;color:var(--navy)}
+.pol-row{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:8px;padding:8px 9px;background:#FFFFFF;font-size:10.5px;color:var(--navy)}
 .pol-row .p-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pol-row .p-auth{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--soft);font-size:8px;text-transform:uppercase}
 .switch{position:relative;width:28px;height:16px;flex:0 0 auto}
@@ -195,7 +195,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .modal{width:min(620px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--card);border-radius:17px;box-shadow:0 30px 80px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.25);animation:pop .22s cubic-bezier(.16,1,.3,1) both}
 .modal-head{display:flex;align-items:flex-start;gap:14px;padding:20px 21px 15px;border-bottom:1px solid var(--line)}
 .modal-head .m-ico{width:39px;height:39px;border-radius:10px;background:rgba(168,137,79,.14);color:var(--gold);display:grid;place-items:center;flex:0 0 auto}
-.modal-head h2{margin:0;font-family:var(--serif);font-weight:400;font-size:25px;color:var(--navy);line-height:1.1}
+.modal-head h2{margin:0;font-family:var(--sans);font-weight:400;font-size:24px;color:var(--navy);line-height:1.15}
 .modal-head p{margin:4px 0 0;color:var(--muted);font-size:11px}
 .modal-head .x{margin-left:auto;border:0;background:transparent;color:var(--muted);width:30px;height:30px;border-radius:7px;display:grid;place-items:center}
 .modal-head .x:hover{background:var(--wash);color:var(--navy)}
@@ -245,7 +245,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
   .crumbs{display:none}
   .top nav{gap:13px;font-size:8.5px}
   .shell{padding:24px 16px 50px}
-  .hero h1{font-size:34px}
+  .hero h1{font-size:31px}
   .hero .lead{font-size:13px}
   .head-actions{width:100%}
   .search{flex:1 1 100%}
