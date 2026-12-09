@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Acceso · Walberry AI-OS</title>
-<meta name="description" content="Acceso al sistema interno de Walberry: cartera, documentos y decisiones.">
+<title>Access · Walberry AI-OS</title>
+<meta name="description" content="Access to the Walberry internal system: portfolio, documents and decisions.">
 <meta name="theme-color" content="#08131F">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png">
@@ -87,9 +87,9 @@ textarea{min-height:96px;resize:vertical}
   <aside>
     <div>
       <img src="assets/img/logo-blanco.png" alt="Walberry — Holding Group" width="1573" height="333">
-      <p class="claim">El sistema interno del grupo: <span>cartera, documentos y decisiones</span> en un solo lugar.</p>
+      <p class="claim">The group internal system: <span>portfolio, documents and decisions</span> in one place.</p>
     </div>
-    <p class="pie">Walberry AI-OS · Acceso restringido</p>
+    <p class="pie">Walberry AI-OS · Restricted access</p>
   </aside>
 
   <main>
@@ -98,7 +98,7 @@ textarea{min-height:96px;resize:vertical}
       <h1 id="titulo">Sign in to Walberry AI-OS</h1>
       <p class="sub" id="subtitulo">Use your corporate email and password.</p>
 
-      <div class="tabs" role="tablist" aria-label="Acceso o solicitud">
+      <div class="tabs" role="tablist" aria-label="Sign in or request access">
         <button role="tab" id="tab-login" aria-selected="true" aria-controls="panel-login" data-vista="login">Sign in</button>
         <button role="tab" id="tab-alta" aria-selected="false" aria-controls="panel-alta" data-vista="alta">Request access</button>
       </div>
@@ -107,7 +107,7 @@ textarea{min-height:96px;resize:vertical}
       <form id="panel-login" role="tabpanel" aria-labelledby="tab-login" novalidate>
         <div class="campo">
           <label for="email">Corporate email</label>
-          <input id="email" name="email" type="email" autocomplete="username" required placeholder="nombre@walberryholdings.com">
+          <input id="email" name="email" type="email" autocomplete="username" required placeholder="name@walberryholdings.com">
         </div>
         <div class="campo">
           <label for="pass">Password</label>
@@ -142,29 +142,29 @@ textarea{min-height:96px;resize:vertical}
       <form id="panel-alta" role="tabpanel" aria-labelledby="tab-alta" novalidate hidden>
         <div class="fila">
           <div class="campo">
-            <label for="nombre">Nombre y apellidos</label>
+            <label for="nombre">Full name</label>
             <input id="nombre" name="nombre" type="text" autocomplete="name" required>
           </div>
           <div class="campo">
-            <label for="empresa">Sociedad</label>
+            <label for="empresa">Company</label>
             <input id="empresa" name="empresa" type="text" autocomplete="organization" required placeholder="Walberry, TREG…">
           </div>
         </div>
         <div class="fila">
           <div class="campo">
             <label for="email2">Corporate email</label>
-            <input id="email2" name="email" type="email" autocomplete="email" required placeholder="nombre@walberryholdings.com">
+            <input id="email2" name="email" type="email" autocomplete="email" required placeholder="name@walberryholdings.com">
           </div>
           <div class="campo">
-            <label for="cargo">Cargo</label>
+            <label for="cargo">Role</label>
             <input id="cargo" name="cargo" type="text" autocomplete="organization-title" required>
           </div>
         </div>
         <div class="campo">
           <label for="motivo">What do you need</label>
-          <textarea id="motivo" name="motivo" required maxlength="500" placeholder="Cartera, documentos de una sociedad, informes…"></textarea>
+          <textarea id="motivo" name="motivo" required maxlength="500" placeholder="Portfolio, company documents, reports…"></textarea>
         </div>
-        <button class="btn" type="submit" id="btn-alta">Enviar solicitud</button>
+        <button class="btn" type="submit" id="btn-alta">Send request</button>
         <p class="legal">Requests are reviewed and answered by email. Never share passwords here.</p>
       </form>
 
