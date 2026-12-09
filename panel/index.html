@@ -5671,7 +5671,7 @@ window.addEventListener("error", function (ev) {
         var vacA = 0, agsA = 0;
         AR.empresas.forEach(function (e) { vacA += Number(e.vacantes || 0); agsA += Number(e.agentes || 0); });
         agCard = '<div class="aviso info" style="display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:14px">' +
-          '<div><b>Agents</b><div style="font-size:12px;color:#5b6672">' + vacA + ' vacant seats · ' + agsA + ' agents · ' + AR.empresas.length + ' companies</div></div>' +
+          '<div><b>Agents</b><div style="font-size:12px;color:#5b6672">' + vacA + ' vacant seats · ' + agsA + (agsA === 1 ? ' agent' : ' agents') + ' · ' + AR.empresas.length + ' companies</div></div>' +
           '<button class="btn" data-act="ir-agentes">Open</button></div>';
       }
     }
