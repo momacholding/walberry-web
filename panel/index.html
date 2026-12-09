@@ -3864,7 +3864,12 @@ window.addEventListener("error", function (ev) {
     if (!window.__NEG || (quiere && window.__NEG.actual !== quiere)) {
       pedir("/api/negocios" + (quiere ? "?sociedad=" + encodeURIComponent(quiere) : "")).then(function (d) {
         if (!d) return;
-        window.__NEG = d; if (d.actual) window.__negEmpresa = d.actual; render();
+        window.__NEG = d; if (d.actual) window.__negEmpresa = d.actual;
+        if (!window.__negEquipo || window.__negEqEmp !== d.actual) {
+          window.__negEqEmp = d.actual;
+          pedir("/api/negocios/equipo?sociedad=" + encodeURIComponent(d.actual)).then(function (eq) { window.__negEquipo = eq; render(); });
+        }
+        render();
       });
       return '<div class="ag-page"><header class="hdr"><div><p class="k">Pipeline</p><h1 class="t">Business</h1></div></header><div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div></div>';
     }
@@ -3920,7 +3925,14 @@ window.addEventListener("error", function (ev) {
         '<div class="ag-modal-b">' +
         '<label class="ag-label">Name</label><input id="negNombre" class="ag-input" value="' + esc(ed.nombre || "") + '">' +
         '<div class="ag-grid2"><div><label class="ag-label">Contact</label><input id="negContacto" class="ag-input" value="' + esc(ed.contacto || "") + '"></div><div><label class="ag-label">Email</label><input id="negEmail" class="ag-input" value="' + esc(ed.email || "") + '"></div></div>' +
-        '<div class="ag-grid2"><div><label class="ag-label">Owner</label><input id="negResp" class="ag-input" value="' + esc(ed.responsable || "") + '" placeholder="' + (en ? "Who moves it" : "Quién lo mueve") + '"></div><div><label class="ag-label">Origin</label><input id="negOrigen" class="ag-input" value="' + esc(ed.origen || "") + '" placeholder="' + (en ? "Referral, campaign…" : "Referido, campaña…") + '"></div></div>' +
+        '<div class="ag-grid2"><div><label class="ag-label">Owner</label><select id="negResp" class="ag-input">' + (function () {
+          var eq = window.__negEquipo || { personas: [], agentes: [] };
+          var opts = '<option value="">' + (en ? "Unassigned" : "Sin asignar") + '</option>';
+          if (eq.personas && eq.personas.length) opts += '<optgroup label="People">' + eq.personas.map(function (x) { return '<option data-tipo="persona" data-id="' + x.id + '"' + (ed.responsable === x.nombre && ed.responsable_tipo === "persona" ? " selected" : "") + '>' + esc(x.nombre) + '</option>'; }).join("") + '</optgroup>';
+          if (eq.agentes && eq.agentes.length) opts += '<optgroup label="Agents">' + eq.agentes.map(function (x) { return '<option data-tipo="agente" data-id="' + x.id + '"' + (ed.responsable === x.nombre && ed.responsable_tipo === "agente" ? " selected" : "") + '>' + esc(x.nombre) + ' · ' + esc(x.detalle || "") + '</option>'; }).join("") + '</optgroup>';
+          if (ed.responsable && !((eq.personas || []).some(function (x) { return x.nombre === ed.responsable; }) || (eq.agentes || []).some(function (x) { return x.nombre === ed.responsable; }))) opts += '<option selected data-tipo="' + esc(ed.responsable_tipo || "") + '" data-id="' + (ed.responsable_id || "") + '">' + esc(ed.responsable) + '</option>';
+          return opts;
+        })() + '</select></div><div><label class="ag-label">Origin</label><input id="negOrigen" class="ag-input" value="' + esc(ed.origen || "") + '" placeholder="' + (en ? "Referral, campaign…" : "Referido, campaña…") + '"></div></div>' +
         '<div class="ag-grid2"><div><label class="ag-label">Stage</label><select id="negEtapa" class="ag-input">' + ["lead","contacto","propuesta","negociacion","cerrado","perdido"].map(function (e) { return '<option value="' + e + '"' + (ed.etapa === e ? " selected" : "") + '>' + e + '</option>'; }).join("") + '</select></div>' +
         '<div><label class="ag-label">Status</label><select id="negEstado" class="ag-input">' + ["abierto","cerrado","perdido"].map(function (e) { return '<option value="' + e + '"' + (ed.estado === e ? " selected" : "") + '>' + e + '</option>'; }).join("") + '</select></div></div>' +
         '<div class="ag-grid2"><div><label class="ag-label">Value</label><input id="negValor" class="ag-input" type="number" min="0" step="100" value="' + Number(ed.valor || 0) + '"></div>' +
@@ -7390,7 +7402,7 @@ window.addEventListener("error", function (ev) {
         .then(function () { window.__CON = null; render(); });
       return;
     }
-    if (act === "neg-empresa") { e.preventDefault(); window.__negEmpresa = el.dataset.e; window.__NEG = null; render(); return; }
+    if (act === "neg-empresa") { e.preventDefault(); window.__negEmpresa = el.dataset.e; window.__NEG = null; window.__negEquipo = null; render(); return; }
     if (act === "neg-add") { e.preventDefault(); window.__negOpen = 0; window.__negHist = null; render(); return; }
     if (act === "neg-vista") { e.preventDefault(); window.__negVista = el.dataset.v; render(); return; }
     if (act === "neg-edit") { e.preventDefault(); window.__negOpen = Number(el.dataset.id); window.__negHist = null; render(); pedir("/api/negocios/" + window.__negOpen).then(function (d) { window.__negHist = (d && d.historial) || []; render(); }); return; }
@@ -7409,7 +7421,9 @@ window.addEventListener("error", function (ev) {
         moneda: (document.getElementById("negMoneda") || {}).value || "AED",
         cierre: (document.getElementById("negCierre") || {}).value || "",
         notas: (document.getElementById("negNotas") || {}).value || "",
-        responsable: (document.getElementById("negResp") || {}).value || "",
+        responsable: (function () { var s = document.getElementById("negResp"); return s && s.options[s.selectedIndex] ? s.options[s.selectedIndex].text.split(" · ")[0] : ""; })(),
+        responsable_tipo: (function () { var s = document.getElementById("negResp"); return s && s.options[s.selectedIndex] ? (s.options[s.selectedIndex].getAttribute("data-tipo") || "") : ""; })(),
+        responsable_id: (function () { var s = document.getElementById("negResp"); return s && s.options[s.selectedIndex] ? Number(s.options[s.selectedIndex].getAttribute("data-id") || 0) : 0; })(),
         origen: (document.getElementById("negOrigen") || {}).value || "",
         probabilidad: Number((document.getElementById("negProb") || {}).value || 0),
         proxima_accion: (document.getElementById("negAccion") || {}).value || "",
