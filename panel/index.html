@@ -745,6 +745,27 @@ body{color:var(--tinta); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe U
 .leyenda-hm i.c1{background:rgba(11,92,77,.12)}
 .leyenda-hm i.c2{background:rgba(11,92,77,.28)}
 .leyenda-hm i.c3{background:rgba(201,138,0,.42)}
+.mail-grid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:14px;padding:14px 20px 34px;align-items:start}
+.mail-list{border:1px solid #E9E4D9;border-radius:16px;background:#fff;overflow:hidden;min-width:0}
+.mail-list-head{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid #EEEAE1;font-size:12px;color:#14284B}
+.mail-list-head span{font-size:10px;color:#8A8578;background:#F1EEE5;border-radius:99px;padding:2px 7px}
+.mail-item{display:flex;gap:9px;width:100%;text-align:left;border:0;border-top:1px solid #F1EDE3;background:#fff;padding:11px 12px;cursor:pointer;font:inherit}
+.mail-item:first-of-type{border-top:0}.mail-item:hover{background:#FBFAF6}.mail-item.on{background:#F1F6F1;box-shadow:inset 3px 0 0 #1F4A3F}
+.mail-av{flex:none;width:30px;height:30px;border-radius:9px;background:#E8EFE9;color:#1F4A3F;display:grid;place-items:center;font-size:10px;font-weight:800}
+.mail-it{min-width:0;display:flex;flex-direction:column;gap:2px}.mail-it b{font-size:11px;color:#14284B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mail-it strong{font-size:11.5px;color:#5D6772;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mail-it small{font-size:9.5px;color:#9A9488}
+.mail-detail{min-width:0;border:1px solid #E9E4D9;border-radius:16px;background:#fff;padding:16px;overflow:hidden}
+.mail-md{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid #EEEAE1;padding-bottom:12px}
+.mail-md b{font-size:17px;color:#14284B;line-height:1.3;overflow-wrap:anywhere}.mail-md p{font-size:10.5px;color:#7A756A;margin:5px 0 0;overflow-wrap:anywhere}
+.mail-sug{font-size:9.5px;color:#7B5E35;background:#FBF3E3;border:1px solid #EEDFC5;border-radius:99px;padding:4px 8px;white-space:nowrap}
+.mail-copy{white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;overflow-y:auto;font-size:12px;line-height:1.6;color:#354451;padding:13px 0 4px}
+.mail-ai{margin-top:12px;border:1px solid #DCE9DF;border-radius:12px;background:#F5FAF5;padding:12px}
+.mail-ai-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.mail-ai-head b{font-size:12px;color:#1F4A3F}.mail-ai-head p{font-size:10.5px;line-height:1.45;color:#607362;margin:3px 0 0}
+.mail-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.mail-acts .btn{font-size:10.5px}
+.mail-aiout{margin-top:11px;border-top:1px solid #DCE9DF;padding-top:10px;font-size:11.5px;line-height:1.55;color:#354451;max-height:280px;overflow:auto}.mail-aiout b{display:block;font-size:10.5px;color:#1F4A3F;margin-bottom:4px}.mail-aiout div{white-space:pre-wrap;overflow-wrap:anywhere}
+.mail-draft{margin-top:12px;border-top:1px solid #DCE9DF;padding-top:11px}.mail-draft b{display:block;font-size:10.5px;color:#1F4A3F;margin-bottom:6px}.mail-draft textarea{width:100%;min-height:130px;border:1px solid #CDE0D1;border-radius:9px;background:#fff;color:#26374F;font:inherit;font-size:11.5px;line-height:1.55;padding:9px;resize:vertical}
+.mail-draft-actions{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}.mail-draft-actions span{font-size:9.5px;color:#7A857A}
+.mail-empty{text-align:center;padding:38px 24px}.mail-empty-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#EEF5EF;color:#1F4A3F;margin:0 auto 10px}.mail-empty-ic svg{width:21px;height:21px}.mail-empty b{font-size:15px;color:#14284B}.mail-empty p{font-size:12px;color:#6B7280;line-height:1.55;max-width:420px;margin:7px auto 14px}
+@media(max-width:920px){.mail-grid{grid-template-columns:1fr;padding:12px 14px 28px}.mail-list{max-height:270px;overflow:auto}.mail-detail{padding:13px}.mail-md b{font-size:15px}}
 .cal-card{margin-top:14px;padding:18px 18px 16px;overflow:hidden}
 .cal-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .cal-kicker{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#8A8578;font-weight:750}
@@ -2944,21 +2965,21 @@ window.addEventListener("error", function (ev) {
   /* roles aprobados: 5 + la vista del holding */
   var ROLES = {
     holding: { nom: "CEO del grupo", corto: "Holding",
-      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas", "tareas", "auditoria", "informe", "agentes", "negocios", "contratos", "productos", "sistemas"] },
+      mods: ["main", "chat", "usuarios", "asistente", "correo", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas", "tareas", "auditoria", "informe", "agentes", "negocios", "contratos", "productos", "sistemas"] },
     owner: { nom: "CEO de empresa", corto: "CEO empresa",
-      mods: ["main", "chat", "usuarios", "asistente", "grabaciones", "datainfo", "trabajos", "finanzas", "herramientas", "modelo", "tareas", "informe", "agentes", "negocios", "contratos", "productos", "sistemas"] },
+      mods: ["main", "chat", "usuarios", "asistente", "correo", "grabaciones", "datainfo", "trabajos", "finanzas", "herramientas", "modelo", "tareas", "informe", "agentes", "negocios", "contratos", "productos", "sistemas"] },
     finanzas: { nom: "Finanzas", corto: "Finanzas",
-      mods: ["main", "chat", "asistente", "datainfo", "trabajos", "finanzas", "tareas", "informe"] },
+      mods: ["main", "chat", "asistente", "correo", "datainfo", "trabajos", "finanzas", "tareas", "informe"] },
     direccion: { nom: "Dirección", corto: "Dirección",
-      mods: ["main", "chat", "asistente", "grabaciones", "datainfo", "trabajos", "tareas", "informe", "agentes", "negocios", "contratos", "productos", "sistemas"] },
+      mods: ["main", "chat", "asistente", "correo", "grabaciones", "datainfo", "trabajos", "tareas", "informe", "agentes", "negocios", "contratos", "productos", "sistemas"] },
     colaborador: { nom: "Colaborador", corto: "Colaborador",
-      mods: ["main", "chat", "asistente", "trabajos", "tareas", "grabaciones"] },
+      mods: ["main", "chat", "asistente", "correo", "trabajos", "tareas", "grabaciones"] },
     auditor: { nom: "Auditor", corto: "Auditor",
       mods: ["main", "trabajos", "datainfo", "finanzas", "conexiones", "tareas", "informe"] }
   };
 
   var SUB_BUSINESS = { contratos: "negocios", productos: "negocios", sistemas: "negocios" };
-  var MODULOS = [["main", "Hoy"], ["chat", "Chat"], ["usuarios", "Usuarios"], ["asistente", "Asistente"],
+  var MODULOS = [["main", "Hoy"], ["chat", "Chat"], ["usuarios", "Usuarios"], ["asistente", "Asistente"], ["correo", "Inbox"],
     ["grabaciones", "Actas"], ["datainfo", "Data info"], ["trabajos", "Trabajos"],
     ["finanzas", "Finanzas"], ["conexiones", "Conexiones"], ["herramientas", "Herramientas"],
     ["modelo", "Modelo"], ["vistas", "Vistas por rol"], ["tareas", "Tareas"], ["auditoria", "Auditoría"], ["informe", "Informe"], ["agentes", "Agents"], ["negocios", "Business"], ["contratos", "Contracts"], ["productos", "Products"], ["sistemas", "Systems"]];
@@ -3588,6 +3609,7 @@ window.addEventListener("error", function (ev) {
     arriba: '<path d="M6 15l6-6 6 6"/>',
     camara: '<path d="M4 8h3l1.6-2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/>',
     upload: '<path d="M12 16V4m0 0L7 9m5-5l5 5M5 20h14"/>',
+    mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
     cloud: '<path d="M7 18a4 4 0 0 1 .7-7.94A5.5 5.5 0 0 1 18 11a3.5 3.5 0 0 1-.5 6.95H7z"/>'
   };
   function fic(k) {
@@ -3627,7 +3649,7 @@ window.addEventListener("error", function (ev) {
     var noLeidos = 0;
     CHATS.forEach(function (c) { noLeidos += c.noLeidos; });
     var todos = { main: ["main", "Hoy", "home", 0], chat: ["chat", "Chat", "chat", noLeidos], usuarios: ["usuarios", "Usuarios", "users", 0],
-      asistente: ["asistente", "Asistente", "spark", 3], grabaciones: ["grabaciones", "Actas", "rec", 2],
+      asistente: ["asistente", "Asistente", "spark", 3], correo: ["correo", "Inbox", "mail", 0], grabaciones: ["grabaciones", "Actas", "rec", 2],
       datainfo: ["datainfo", "Data info", "data", 0], trabajos: ["trabajos", "Trabajos", "check", 0],
       finanzas: ["finanzas", "Finanzas", "wallet", 0], conexiones: ["conexiones", "Conexiones", "net", 0],
       herramientas: ["herramientas", "Herramientas", "tools", 0], modelo: ["modelo", "Modelo", "layers", 0],
@@ -3678,6 +3700,7 @@ window.addEventListener("error", function (ev) {
     chat: ["Chat", "Telegram del grupo · conversaciones simuladas"],
     usuarios: ["Usuarios", "Quién es quién y con qué permisos"],
     asistente: ["Asistente", "Lo de hoy, la semana y el mes"],
+    correo: ["Inbox", "Read, decide and turn email into work"],
     grabaciones: ["Actas", "Tus reuniones numeradas, con acuerdos y propuestas"],
     vistas: ["Vistas por rol", "Qué ve cada persona al entrar"],
     tareas: ["Tareas", "Lo que aprobaste en las actas, y lo que queda hecho"],
@@ -5566,6 +5589,7 @@ window.addEventListener("error", function (ev) {
     { id: "grabaciones", t: "Actas", e: "Minutes", i: "≡" },
     { id: "informe", t: "Informe", e: "Report", i: "↗" },
     { id: "chat", t: "Chat del equipo", e: "Team chat", i: "✉" },
+    { id: "correo", t: "Correo", e: "Inbox", i: "✉" },
     { id: "datainfo", t: "Data info", e: "Company data", i: "▤" },
     { id: "trabajos", t: "Trabajos", e: "Work", i: "◈" },
     { id: "finanzas", t: "Finanzas", e: "Finance", i: "€" },
@@ -5855,6 +5879,7 @@ window.addEventListener("error", function (ev) {
       case "herramientas": return vHerramientas();
       case "modelo": return appModeloApp();
       case "chat": return appChatLista();
+      case "correo": return vCorreo();
       default: return "";
     }
   }
@@ -7562,11 +7587,109 @@ window.addEventListener("error", function (ev) {
     }).join("") + '</div>';
   }
 
+  function mailTexto(m) {
+    return String((m && (m.cuerpo || m.extracto)) || "").trim();
+  }
+  function mailActual() {
+    var M = window.__MAIL || (window.__MAIL = {});
+    var d = M.datos || {}, lista = d.mensajes || [];
+    for (var i = 0; i < lista.length; i++) if (String(lista[i].id) === String(M.sel)) return lista[i];
+    return lista[0] || null;
+  }
+  function mailPrompt(m, modo) {
+    var en = S.lang === "en";
+    var cuerpo = mailTexto(m).slice(0, 6000);
+    if (modo === "draft") {
+      return (en ? "Write a short, professional reply draft to this email. Do not send it. Return only the body of the draft. " : "Escribe un borrador breve y profesional de respuesta a este correo. No lo envíes. Devuelve solo el cuerpo del borrador. ") +
+        "From: " + (m.nombre || m.de || "") + " <" + (m.de || "") + ">\nSubject: " + (m.asunto || "") + "\n\n" + cuerpo;
+    }
+    if (modo === "meeting") {
+      return (en ? "Read this email and tell me whether it requires a meeting. Propose a short agenda, the right attendees, a sensible duration and a suggested date window. Do not create or send anything yet. " : "Lee este correo y dime si requiere una reunión. Propón una agenda breve, asistentes, duración y una ventana de fecha razonable. No crees ni envíes nada todavía. ") +
+        "From: " + (m.nombre || m.de || "") + " <" + (m.de || "") + ">\nSubject: " + (m.asunto || "") + "\n\n" + cuerpo;
+    }
+    return (en ? "Read this email as the business assistant. Return: 1) a one-line summary; 2) the concrete tasks it creates, with owner and date if present; 3) whether a meeting is needed; 4) the decisions I must make. Do not send or change anything. " : "Lee este correo como asistente de negocio. Devuelve: 1) resumen en una línea; 2) las tareas concretas que genera, con responsable y fecha si aparecen; 3) si hace falta una reunión; 4) las decisiones que debo tomar. No envíes ni cambies nada. ") +
+      "From: " + (m.nombre || m.de || "") + " <" + (m.de || "") + ">\nSubject: " + (m.asunto || "") + "\n\n" + cuerpo;
+  }
+  function mailLlamar(modo) {
+    var M = window.__MAIL || (window.__MAIL = {});
+    var m = mailActual(); if (!m) return;
+    M.busy = modo; M.analysis = null; M.draft = null;
+    if (modo === "draft") M.draft = "";
+    render();
+    var tk = tokenPanel();
+    fetch((window.__API || "") + "/api/chat", { method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk },
+      body: JSON.stringify({ mensaje: mailPrompt(m, modo), historial: "", idioma: S.lang || "en" }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || ("Error " + r.status)); return j; }); })
+      .then(function (j) {
+        M.busy = "";
+        if (modo === "draft") M.draft = String(j.respuesta || "").trim();
+        else M.analysis = { id: m.id, texto: String(j.respuesta || "").trim(), modo: modo };
+        render();
+      })
+      .catch(function (e) { M.busy = ""; render(); if (window.aviso) window.aviso((S.lang === "en" ? "Walberry could not read it: " : "Walberry no pudo leerlo: ") + e.message); });
+  }
+  function mailTask(modo) {
+    var m = mailActual(); if (!m) return;
+    var en = S.lang === "en";
+    var titulo = (modo === "meeting" ? (en ? "Plan meeting: " : "Planificar reunión: ") : (en ? "Follow up: " : "Dar seguimiento: ")) + String(m.asunto || m.de || (en ? "email" : "correo")).slice(0, 100);
+    if (!confirm((en ? "Create this task from the email?\n\n" : "¿Crear esta tarea desde el correo?\n\n") + titulo)) return;
+    var detalle = (en ? "From email from " : "Desde correo de ") + (m.nombre || m.de || "") + " <" + (m.de || "") + ">\n" + mailTexto(m).slice(0, 1800);
+    fetch((window.__API || "") + "/api/tareas", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() },
+      body: JSON.stringify({ titulo: titulo, detalle: detalle, vence: null, sociedad: null, prioridad: "media" }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || ("Error " + r.status)); return j; }); })
+      .then(function () { window.__MT = null; if (window.aviso) window.aviso(en ? "Task created. Nothing was sent to the sender." : "Tarea creada. No se envió nada al remitente."); })
+      .catch(function (e) { if (window.aviso) window.aviso((en ? "Could not create the task: " : "No se pudo crear la tarea: ") + e.message); });
+  }
+  function vCorreo() {
+    var M = window.__MAIL || (window.__MAIL = { datos: null, c: false, sel: null, busy: "", analysis: null, draft: null });
+    var en = S.lang === "en";
+    if (!M.datos && !M.c) {
+      M.c = true;
+      pedir("/api/correo").then(function (d) {
+        M.datos = d || { cuenta: null, mensajes: [] }; M.c = false;
+        if (!M.sel && M.datos.mensajes && M.datos.mensajes[0]) M.sel = M.datos.mensajes[0].id;
+        render();
+      }).catch(function () { M.datos = { cuenta: null, mensajes: [] }; M.c = false; render(); });
+    }
+    var datos = M.datos || {}, cuenta = datos.cuenta || null, mensajes = datos.mensajes || [];
+    var sel = null; for (var i = 0; i < mensajes.length; i++) if (String(mensajes[i].id) === String(M.sel)) sel = mensajes[i];
+    if (!sel) sel = mensajes[0] || null;
+    if (sel && String(M.sel) !== String(sel.id)) M.sel = sel.id;
+    var cab = '<div class="toolbar"><div class="tb-l"><h1>' + (en ? "Inbox" : "Correo") + '</h1><span class="tb-fecha">' + (en ? "Walberry reads the inbox · it never replies without you" : "Walberry lee el correo · nunca responde sin ti") + '</span></div><div class="tb-r">' +
+      '<button class="btn btn-sm" data-act="mail-refresh">' + (en ? "Refresh" : "Actualizar") + '</button>' +
+      (cuenta ? '<button class="btn btn-sm" data-act="mail-sync">' + (en ? "Sync inbox" : "Sincronizar") + '</button>' : "") +
+      '<a class="btn btn-sm" href="correo.html">' + (en ? "Account" : "Cuenta") + '</a></div></div>';
+    if (!M.datos) return cab + '<div class="card" style="text-align:center;padding:38px"><span class="girando"></span></div>';
+    if (!cuenta) return cab + '<div class="mail-empty card"><div class="mail-empty-ic">' + fic("mail") + '</div><b>' + (en ? "Connect your business mailbox" : "Conecta tu correo de empresa") + '</b><p>' + (en ? "Walberry needs to read incoming mail to detect tasks, meetings and decisions. It will not send, delete or move anything." : "Walberry necesita leer el correo entrante para detectar tareas, reuniones y decisiones. No enviará, borrará ni moverá nada.") + '</p><a class="btn btn-p" href="correo.html">' + (en ? "Connect email" : "Conectar correo") + '</a></div>';
+    var filas = mensajes.map(function (m) {
+      var activo = sel && String(m.id) === String(sel.id);
+      return '<button class="mail-item' + (activo ? " on" : "") + '" data-act="mail-sel" data-id="' + m.id + '"><span class="mail-av">' + esc((m.nombre || m.de || "?").slice(0, 2).toUpperCase()) + '</span><span class="mail-it"><b>' + esc(m.nombre || m.de || (en ? "Unknown sender" : "Remitente desconocido")) + '</b><strong>' + esc(m.asunto || "(sin asunto)") + '</strong><small>' + esc(String(m.fecha || "").slice(0, 16).replace("T", " ")) + '</small></span></button>';
+    }).join("");
+    var cuerpo = "";
+    if (sel) {
+      var texto = mailTexto(sel);
+      var ai = M.analysis && String(M.analysis.id) === String(sel.id) ? M.analysis : null;
+      var sugerencia = /reuni|meeting|call|llamada|agenda/i.test(sel.asunto + " " + texto) ? (en ? "Likely needs a meeting" : "Probablemente pide una reunión") : /pago|factura|invoice|contrato|budget|presupuesto/i.test(sel.asunto + " " + texto) ? (en ? "Review payment or contract" : "Revisar pago o contrato") : (en ? "Review and assign" : "Revisar y asignar");
+      cuerpo = '<div class="mail-detail"><div class="mail-md"><div><b>' + esc(sel.asunto || (en ? "(no subject)" : "(sin asunto)")) + '</b><p>' + esc(sel.nombre || sel.de || "") + (sel.de ? ' &lt;' + esc(sel.de) + '&gt;' : "") + " · " + esc(String(sel.fecha || "").slice(0, 16).replace("T", " ")) + '</p></div><span class="mail-sug">' + esc(sugerencia) + '</span></div>' +
+        '<div class="mail-copy">' + esc(texto || (en ? "No readable text in this email." : "Este correo no tiene texto legible.")) + '</div>' +
+        '<div class="mail-ai"><div class="mail-ai-head"><div><b>' + (en ? "Walberry · inbox assistant" : "Walberry · asistente de correo") + '</b><p>' + (en ? "I read this message with your business context. I suggest; I never send." : "Leo este mensaje con el contexto de tu negocio. Sugiero; nunca envío.") + '</p></div>' + (M.busy ? '<span class="girando"></span>' : "") + '</div>' +
+        '<div class="mail-acts"><button class="btn btn-sm btn-p" data-act="mail-analyze">' + (en ? "Analyze" : "Analizar") + '</button><button class="btn btn-sm" data-act="mail-task">' + (en ? "Create task" : "Crear tarea") + '</button><button class="btn btn-sm" data-act="mail-draft">' + (en ? "Draft reply" : "Redactar respuesta") + '</button><button class="btn btn-sm" data-act="mail-meeting">' + (en ? "Plan meeting" : "Planear reunión") + '</button></div>' +
+        (ai ? '<div class="mail-aiout"><b>' + (ai.modo === "meeting" ? (en ? "Meeting plan" : "Plan de reunión") : (en ? "What I found" : "Lo que encontré")) + '</b><div>' + esc(ai.texto) + '</div></div>' : "") +
+        (M.draft !== null ? '<div class="mail-draft"><b>' + (en ? "Draft reply · not sent" : "Borrador · no enviado") + '</b><textarea id="mailDraft" rows="7">' + esc(M.draft) + '</textarea><div class="mail-draft-actions"><button class="btn btn-sm" data-act="mail-copy">' + (en ? "Copy draft" : "Copiar borrador") + '</button><span>' + (en ? "Only you can send it from your mail app." : "Solo tú puedes enviarlo desde tu correo.") + '</span></div></div>' : "") +
+        '</div></div>';
+    } else {
+      cuerpo = '<div class="card" style="text-align:center;padding:38px;color:#6B7280">' + (en ? "No messages yet. Sync the inbox to read new mail." : "Aún no hay mensajes. Sincroniza el correo para leer los nuevos.") + '</div>';
+    }
+    return cab + '<div class="mail-grid"><div class="mail-list"><div class="mail-list-head"><b>' + (en ? "Latest mail" : "Últimos correos") + '</b><span>' + mensajes.length + '</span></div>' + (filas || '<div class="m" style="padding:20px;text-align:center;color:#8A8578">' + (en ? "No messages." : "Sin mensajes.") + '</div>') + '</div>' + cuerpo + '</div>';
+  }
+
   function vista() {
     try {
       if (S.sec === "main") return vHoy();
       if (S.sec === "usuarios") return vUsuarios();
       if (S.sec === "asistente") return vAsistente();
+      if (S.sec === "correo") return vCorreo();
       if (S.sec === "grabaciones") return vGrabaciones();
       if (S.sec === "datainfo") return vData();
       if (S.sec === "trabajos") return vTrabajos();
@@ -7918,6 +8041,23 @@ window.addEventListener("error", function (ev) {
     },
     "fac-abrir": function (d) { abrirFactura(d.id); },
     "doc-filtro": function (d) { S.docFiltro = d.s || "all"; render(); },
+    "mail-sel": function (d) { var M = window.__MAIL || (window.__MAIL = {}); M.sel = Number(d.id); M.analysis = null; M.draft = null; render(); },
+    "mail-refresh": function () { var M = window.__MAIL || (window.__MAIL = {}); M.datos = null; M.c = false; M.sel = null; M.analysis = null; M.draft = null; render(); },
+    "mail-sync": function () {
+      var M = window.__MAIL || (window.__MAIL = {});
+      fetch((window.__API || "") + "/api/correo/sync", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: "{}" })
+        .then(function (r) { return r.json(); }).then(function (j) { M.datos = null; M.c = false; render(); if (window.aviso) window.aviso(j.ok ? ((S.lang === "en" ? "Inbox synced: " : "Correo sincronizado: ") + (j.total || 0) + (S.lang === "en" ? " messages." : " mensajes.")) : (j.message || (S.lang === "en" ? "Could not sync." : "No se pudo sincronizar."))); })
+        .catch(function () { if (window.aviso) window.aviso(S.lang === "en" ? "Could not sync." : "No se pudo sincronizar."); });
+    },
+    "mail-analyze": function () { mailLlamar("analyze"); },
+    "mail-draft": function () { mailLlamar("draft"); },
+    "mail-meeting": function () { mailLlamar("meeting"); },
+    "mail-task": function () { mailTask("task"); },
+    "mail-copy": function () {
+      var t = document.getElementById("mailDraft"); if (!t) return;
+      try { navigator.clipboard.writeText(t.value); } catch (e) {}
+      if (window.aviso) window.aviso(S.lang === "en" ? "Draft copied. Nothing was sent." : "Borrador copiado. No se envió nada.");
+    },
     "doc-preguntar": function (d) {
       S.sec = "chat"; S.chat = "asistente";
       S.borrador = 'Resume el documento «' + (d.nombre || '') + '» de la ficha de ' + (d.emp || '') + '. Dime partes, fechas, importes y obligaciones, y qué falta.';
