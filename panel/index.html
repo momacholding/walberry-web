@@ -865,6 +865,13 @@ body{color:var(--tinta); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe U
 .plan-head-row{display:flex;align-items:center;gap:8px}
 .plan-count,.side-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:21px;padding:0 7px;border-radius:99px;background:#F2EFE7;color:#6B655A;font-size:10.5px;font-weight:700}
 .plan-sub{font-size:11.5px;line-height:1.45;color:var(--mute);margin:5px 0 0}
+.plan-sub{font-size:11.5px;line-height:1.45;color:var(--mute);margin:5px 0 0}
+.plan-period{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.plan-period-k{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue)}
+.plan-seg{background:#F3F0E8;padding:3px}
+.plan-seg button{font-size:10.5px;padding:5px 9px}
+.sub-note{font-size:11px;font-weight:650;letter-spacing:.02em;color:var(--tenue)}
+@media(max-width:520px){.plan-head{flex-wrap:wrap}.plan-period{width:100%;flex-direction:row;align-items:center;justify-content:space-between;margin-top:4px}.plan-seg{flex:1;justify-content:space-between}.plan-seg button{flex:1;text-align:center}}
 .plan-progress{display:flex;align-items:center;gap:9px;padding:12px 19px 13px;border-bottom:1px solid var(--linea2);background:#fff}
 .plan-progress .track{height:5px;flex:1;border-radius:99px;background:#EEEAE0;overflow:hidden}
 .plan-progress .track i{display:block;height:100%;border-radius:99px;background:var(--acento);transition:width .3s ease}
@@ -4391,13 +4398,14 @@ window.addEventListener("error", function (ev) {
     var plan = '<section class="plan-panel"><div class="plan-head"><div>' +
       '<div class="plan-eyebrow">' + (en ? "Execution" : "Ejecución") + '</div><div class="plan-head-row"><h2>Plan</h2>' +
       '<span class="plan-count">' + tareas.length + '</span></div><p class="plan-sub">' +
-      (en ? "What needs your attention this period." : "Lo que requiere tu atención en este periodo.") + "</p></div></div>" +
+      (en ? "What needs your attention this period." : "Lo que requiere tu atención en este periodo.") + "</p></div>" +
+      '<div class="plan-period"><span class="plan-period-k">' + (en ? "Period" : "Periodo") + '</span><div class="seg-control plan-seg">' + seg + "</div></div></div>" +
       '<div class="plan-progress"><span>' + hechas + " " + (en ? "done" : "hechas") + '</span><div class="track"><i style="width:' + pct + '%"></i></div><span>' + pct + "%</span></div>" +
       (lista || '<div class="empty">' + (en ? "No tasks in this period." : "No hay tareas en este periodo.") + "</div>") +
       '<div class="plan-foot"><span><b>' + (tareas.length - hechas) + "</b> " + (en ? "open" : "abiertas") + "</span><span>" + desdeChat + " " + (en ? "from chat" : "desde el chat") + "</span></div></section>";
     var paneAprob = '<section class="side-card"><div class="side-head"><div><div class="side-eyebrow">' + (en ? "Decisions" : "Decisiones") + '</div><h2>' + (en ? "Needs your approval" : "Necesita tu visto bueno") + '</h2><p class="side-sub">' + (en ? "Two items are waiting for you." : "Dos asuntos esperan por ti.") + '</p></div><span class="side-count">2</span></div>' + aprobaciones + '<div class="side-foot">' + (en ? "Approving creates a task or closes the loop." : "Aprobar crea una tarea o cierra el circuito.") + "</div></section>";
     var paneEntregado = '<section class="side-card"><div class="side-head"><div><div class="side-eyebrow">' + (en ? "Output" : "Resultados") + '</div><h2>' + (en ? "Delivered" : "Entregado") + '</h2><p class="side-sub">' + (en ? "The latest work ready to review." : "Lo último listo para revisar.") + '</p></div><span class="side-count">' + LISTO.length + '</span></div>' + entregado + '<div class="side-foot">' + (en ? "Files, contracts and presentations." : "Archivos, contratos y presentaciones.") + "</div></section>";
-    var cuerpoTareas = '<div class="sub-barra"><div class="seg-control">' + seg + "</div>" +
+    var cuerpoTareas = '<div class="sub-barra"><span class="sub-note">' + (en ? "Tasks and calendar" : "Tareas y agenda") + '</span>' +
       '<button class="btn btn-p" data-act="nueva">' + ico("plus", 15) + " " + (en ? "New task" : "Nueva orden") + "</button></div>" +
       '<div class="tiles">' +
       '<div class="tile"><div class="tile-cab"><span class="ico-cuad">' + ico("check", 15) + "</span>" + (en ? "Open" : "Pendientes") + "</div>" +
