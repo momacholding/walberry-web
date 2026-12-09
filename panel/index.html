@@ -2133,6 +2133,24 @@ html,body{max-width:100%;overflow-x:hidden}
 .av-fila span{display:block;font-size:11.5px;color:#8A8578;margin-top:3px}
 .av-fila .chev{color:#C9C3B6;font-size:17px;align-self:center}
 
+
+/* ====== cajón de dashboards ====== */
+.dash-grip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom,0px));width:84px;height:24px;border-radius:999px;background:#fff;border:1px solid #EAE5DC;box-shadow:0 4px 14px rgba(20,40,75,.10);display:flex;align-items:center;justify-content:center;gap:4px;z-index:61;cursor:pointer;color:#8A8578}
+.dash-grip svg{width:14px;height:14px}
+.dash-grip span{font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.dash-capa{position:fixed;inset:0;background:rgba(8,19,31,.38);z-index:70;opacity:0;pointer-events:none;transition:opacity .25s}
+.dash-capa.on{opacity:1;pointer-events:auto}
+.dash-panel{position:fixed;left:0;right:0;bottom:0;height:66vh;background:#F7F4EF;border-radius:26px 26px 0 0;z-index:71;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.85,.2,1);padding:10px 18px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto;touch-action:none}
+.dash-panel.on{transform:translateY(0)}
+.dash-asa{width:46px;height:4px;border-radius:2px;background:#D8D2C6;margin:0 auto 14px}
+.dash-t{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 14px}
+.dash-t b{font-size:16px;color:#14284B;letter-spacing:-.01em}
+.dash-t span{font-size:11px;color:#8A8578}
+.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;padding-bottom:8px}
+.dash-tile{background:#fff;border:1px solid #EAE5DC;border-radius:18px;padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;font:inherit;font-size:11px;font-weight:700;color:#14284B;box-shadow:0 2px 8px rgba(20,40,75,.04);cursor:pointer;line-height:1.2;text-align:center}
+.dash-tile svg{width:22px;height:22px;color:#1F4A3F}
+.dash-tile:active{background:#F1EDE3}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#112A46">
@@ -2867,6 +2885,7 @@ window.addEventListener("error", function (ev) {
     stop: '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/>',
     marca: '<path d="M6 4h12v16l-6-4-6 4z"/>',
     send: '<path d="M4 12l16-8-6 16-3.4-6.2z"/><path d="M10.6 13.8L20 4"/>',
+    arriba: '<path d="M6 15l6-6 6 6"/>',
     camara: '<path d="M4 8h3l1.6-2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/>'
   };
   function fic(k) {
@@ -4506,6 +4525,30 @@ window.addEventListener("error", function (ev) {
   });
 
   window.__irSeccion = function (sec) { try { window.__appMas = false; S.sec = sec; render(); } catch (e) {} };
+  function dashSheet() {
+    var en = S.lang === "en";
+    var items = [
+      ["home", "casa", en ? "Today" : "Hoy", "app-tab", "inicio"],
+      ["rec", "micro", en ? "Record" : "Grabar", "rec-abrir", ""],
+      ["min", "acta", en ? "Minutes" : "Actas", "dash-min", ""],
+      ["acta", "acta", en ? "Minute" : "Acta", "dash-acta", ""],
+      ["tasks", "tareas", en ? "Tasks" : "Tareas", "app-tab", "tareas"],
+      ["new", "mas", en ? "New task" : "Nueva tarea", "dash-new", ""],
+      ["asis", "send", en ? "Assistant" : "Asistente", "dash-asis", ""],
+      ["team", "equipo", en ? "Team chat" : "Chat equipo", "dash-team", ""],
+      ["gas", "acta", en ? "Expenses" : "Gastos", "dash-gas", ""],
+      ["people", "perfil", en ? "People" : "Personas", "dash-people", ""],
+      ["alerts", "campana", en ? "Alerts" : "Avisos", "dash-alerts", ""],
+      ["profile", "perfil", en ? "Profile" : "Perfil", "app-tab", "perfil"]
+    ];
+    return '<div class="dash-capa' + (window.__dash ? " on" : "") + '" data-act="dash-cerrar"></div>' +
+      '<div class="dash-panel' + (window.__dash ? " on" : "") + '" id="dashPanel">' +
+      '<div class="dash-asa" data-act="dash-cerrar"></div>' +
+      '<div class="dash-t"><b>' + (en ? "All dashboards" : "Todos los paneles") + "</b><span>" + (en ? "Tap to open" : "Toca para abrir") + "</span></div>" +
+      '<div class="dash-grid">' + items.map(function (it) {
+        return '<button class="dash-tile" data-act="' + it[3] + '"' + (it[4] ? ' data-t="' + it[4] + '"' : "") + ">" + fic(it[1]) + "<span>" + it[2] + "</span></button>";
+      }).join("") + "</div></div>";
+  }
   function vApp() {
     window.__lang = S.lang;
     var D = datosApp();
@@ -5232,7 +5275,9 @@ window.addEventListener("error", function (ev) {
     return '<nav class="wa-nav" aria-label="' + (en ? "Main" : "Principal") + '">' + b("inicio", "casa", en ? "Home" : "Inicio") +
       ((appPuede("grabaciones") || ["auditor", "finanzas"].indexOf(appRol()) >= 0) ? b("actas", "acta", en ? "Minutes" : "Actas") : "") +
       b("tareas", "tareas", en ? "Tasks" : "Tareas") +
-      b("perfil", "perfil", en ? "Profile" : "Perfil") + "</nav>";
+      b("perfil", "perfil", en ? "Profile" : "Perfil") + "</nav>" +
+      '<div class="dash-grip" data-act="dash-abrir" role="button" aria-label="' + (en ? "All dashboards" : "Todos los paneles") + '">' +
+      fic("arriba") + "<span>" + (en ? "All" : "Todo") + "</span></div>" + dashSheet();
   }
 
   function hojaSecciones() {
@@ -6670,6 +6715,24 @@ window.addEventListener("error", function (ev) {
     if (act === "app-informe") { e.preventDefault(); window.__appTab = "informe"; render(); return; }
     if (act === "app-tareas") { e.preventDefault(); S.sec = "tareas"; window.__appTab = "inicio"; render(); return; }
     if (act === "app-chat") { e.preventDefault(); window.__asis = true; render(); return; }
+    if (act === "dash-abrir") { e.preventDefault(); window.__dash = true; render(); return; }
+    if (act === "dash-cerrar") { e.preventDefault(); window.__dash = false; render(); return; }
+    if (act === "dash-min") { e.preventDefault(); window.__dash = false; window.__appTab = "actas"; S.sec = "main"; render(); return; }
+    if (act === "dash-new") { e.preventDefault(); window.__dash = false; window.__ntOpen = true; window.__nt = { empresa: "", vence: "", prioridad: "media" }; render(); return; }
+    if (act === "dash-asis") { e.preventDefault(); window.__dash = false; window.__asis = true; render(); return; }
+    if (act === "dash-team") { e.preventDefault(); window.__dash = false; S.sec = "chat"; render(); return; }
+    if (act === "dash-gas") { e.preventDefault(); window.__dash = false; S.sec = "finanzas"; render(); return; }
+    if (act === "dash-people") { e.preventDefault(); window.__dash = false; S.sec = "usuarios"; render(); return; }
+    if (act === "dash-alerts") { e.preventDefault(); window.__dash = false; window.__avisos = true; render(); return; }
+    if (act === "dash-acta") {
+      e.preventDefault();
+      window.__dash = false;
+      var D0 = datosApp();
+      var a0 = (D0.actas || [])[0];
+      if (a0) { window.__actaId = a0.id; window.__actaCache = null; }
+      render();
+      return;
+    }
     if (act === "av-abrir") { e.preventDefault(); window.__avisos = true; render(); return; }
     if (act === "av-cerrar") { e.preventDefault(); window.__avisos = false; render(); return; }
     if (act === "av-recargar") { e.preventDefault(); window.__AV = { actas: null, tareas: null, c: false }; render(); return; }
@@ -7894,6 +7957,35 @@ Promise.all([
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(function () {});
 }
+
+  /* cajón deslizable */
+  (function () {
+    var y0 = null, modo = null;
+    document.addEventListener("touchstart", function (e) {
+      var g = e.target.closest && e.target.closest(".dash-grip");
+      var p = e.target.closest && e.target.closest(".dash-panel");
+      if (g) { modo = "grip"; y0 = e.touches[0].clientY; }
+      else if (p) { modo = "panel"; y0 = e.touches[0].clientY; }
+      else { modo = null; y0 = null; }
+    }, { passive: true });
+    document.addEventListener("touchmove", function (e) {
+      if (y0 == null) return;
+      var dy = e.touches[0].clientY - y0;
+      var p = document.getElementById("dashPanel");
+      if (!p) return;
+      if (modo === "panel" && dy > 0) p.style.transition = "none", p.style.transform = "translateY(" + dy + "px)";
+    }, { passive: true });
+    document.addEventListener("touchend", function (e) {
+      if (y0 == null) return;
+      var dy = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : y0) - y0;
+      var p = document.getElementById("dashPanel");
+      if (p) { p.style.transition = ""; p.style.transform = ""; }
+      if (modo === "grip" && dy < -22) { window.__dash = true; render(); }
+      else if (modo === "panel" && dy > 90) { window.__dash = false; render(); }
+      modo = null; y0 = null;
+    });
+  })();
+
 </script>
 </body>
 </html>
