@@ -1571,7 +1571,7 @@ td.r,th.r{text-align:right}
 
 
 /* ===================== WALBERRY AI-OS · sistema 4 pantallas ===================== */
-.appx{background:#F7F4EF;color:#14284B;min-height:100vh;padding:0 0 calc(78px + env(safe-area-inset-bottom,0px))}
+.appx{background:#F7F4EF;color:#14284B;min-height:100vh;padding:0 0 calc(100px + env(safe-area-inset-bottom,0px))}
 .appx *{box-sizing:border-box}
 .hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 4px}
 .hdr .k{font-size:13px;color:#6B7280;margin:0 0 2px}
@@ -2150,6 +2150,24 @@ html,body{max-width:100%;overflow-x:hidden}
 .dash-tile{background:#fff;border:1px solid #EAE5DC;border-radius:16px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;font:inherit;font-size:10.5px;font-weight:700;color:#14284B;box-shadow:0 2px 8px rgba(20,40,75,.04);cursor:pointer;line-height:1.15;text-align:center}
 .dash-tile svg{width:20px;height:20px;color:#1F4A3F}
 .dash-tile:active{background:#F1EDE3}
+
+
+/* ====== barra inferior: cuatro accesos encuadrados ====== */
+.wa-nav{height:calc(84px + env(safe-area-inset-bottom,0px));padding:6px 10px env(safe-area-inset-bottom,0px);align-items:center;justify-content:space-around;background:rgba(255,255,255,.98)}
+.wa-nav button{flex:1;background:none!important;border:0!important;display:flex;flex-direction:column;align-items:center;gap:5px;padding:2px 0;height:auto;border-radius:0;font:inherit}
+.wa-nav .caja{width:46px;height:42px;border-radius:13px;border:1.4px solid #E4DFD4;background:#fff;display:grid;place-items:center;color:#8A8578;box-shadow:0 1px 3px rgba(20,40,75,.05);transition:background .15s,border-color .15s,color .15s}
+.wa-nav .caja svg{width:21px;height:21px}
+.wa-nav .lb{font-size:10.5px;font-weight:700;color:#8A8578;letter-spacing:.01em}
+.wa-nav button.on .caja{background:#1F4A3F;border-color:#1F4A3F;color:#F6F3EC;box-shadow:0 6px 14px rgba(31,74,63,.22)}
+.wa-nav button.on .lb{color:#14284B}
+.wa-nav button.on:before{display:none}
+.dash-grip{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+/* teclas del cajón con marco y color */
+.dash-tile{border:1.4px solid #E4DFD4;background:#fff;padding:12px 4px 10px;gap:8px}
+.dash-tile .cuadro{width:40px;height:40px;border-radius:12px;background:#EDF3EF;border:1px solid #D7E4DC;display:grid;place-items:center;color:#1F4A3F}
+.dash-tile .cuadro svg{width:20px;height:20px}
+.dash-tile:active{background:#F6F3EC}
+.dash-tile span.n{font-size:10.5px;font-weight:700;color:#14284B}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -4547,7 +4565,8 @@ window.addEventListener("error", function (ev) {
       '<div class="dash-asa" data-act="dash-cerrar"></div>' +
       '<div class="dash-t"><b>' + (en ? "All dashboards" : "Todos los paneles") + "</b><span>" + (en ? "Tap to open" : "Toca para abrir") + "</span></div>" +
       '<div class="dash-grid">' + items.map(function (it) {
-        return '<button class="dash-tile" data-act="' + it[3] + '"' + (it[4] ? ' data-t="' + it[4] + '"' : "") + ">" + fic(it[1]) + "<span>" + it[2] + "</span></button>";
+        return '<button class="dash-tile" data-act="' + it[3] + '"' + (it[4] ? ' data-t="' + it[4] + '"' : "") + ">" +
+          '<span class="cuadro">' + fic(it[1]) + '</span><span class="n">' + it[2] + "</span></button>";
       }).join("") + "</div></div>";
   }
   function vApp() {
@@ -4555,22 +4574,22 @@ window.addEventListener("error", function (ev) {
     var D = datosApp();
     var secApp = seccionesApp().filter(function (x) { return x.id === S.sec && !(x.id === "chat" && window.__appChat); })[0];
     if (window.__fotos) {
-      return '<div class="appx" style="padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))">' + vFotosApp() + "</div>" + appTabs("");
+      return '<div class="appx" style="padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))">' + vFotosApp() + "</div>" + appTabs("");
     }
     if (window.__avisos) {
-      return '<div class="appx" style="padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))">' + vAvisosApp() + "</div>" + appTabs("");
+      return '<div class="appx" style="padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))">' + vAvisosApp() + "</div>" + appTabs("");
     }
     if (window.__chatTeam) {
-      return '<div class="appx" style="padding:0 0 76px">' + vChatEquipo() + "</div>" + appTabs("");
+      return '<div class="appx" style="padding:0 0 100px">' + vChatEquipo() + "</div>" + appTabs("");
     }
     if (window.__asis) {
-      return '<div class="appx" style="padding:0 0 78px">' + vAsistenteApp() + "</div>" + appTabs("");
+      return '<div class="appx" style="padding:0 0 100px">' + vAsistenteApp() + "</div>" + appTabs("");
     }
     if (window.__ntOpen) {
-      return '<div class="appx" style="padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))">' + vNuevaTarea() + "</div>" + appTabs("tareas");
+      return '<div class="appx" style="padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))">' + vNuevaTarea() + "</div>" + appTabs("tareas");
     }
     if (window.__actaId) {
-      return '<div class="appx" style="padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))">' + vActa() + "</div>" + appTabs("actas");
+      return '<div class="appx" style="padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))">' + vActa() + "</div>" + appTabs("actas");
     }
     if (window.__rec) {
       if (window.__recLogo && window.__recRec) {
@@ -4579,7 +4598,7 @@ window.addEventListener("error", function (ev) {
           '<div class="vivo"><i></i><span>' + (S.lang === "en" ? "Recording" : "Grabando") + '</span></div>' +
           '<div class="pista">' + (S.lang === "en" ? "Tap the logo to return" : "Toca el logo para volver") + "</div></div>";
       }
-      return '<div class="appx" style="padding:0 0 calc(80px + env(safe-area-inset-bottom,0px))">' + vRecord() + "</div>" + appTabs("");
+      return '<div class="appx" style="padding:0 0 calc(100px + env(safe-area-inset-bottom,0px))">' + vRecord() + "</div>" + appTabs("");
     }
     if (secApp) {
       var en2 = S.lang === "en";
@@ -5292,13 +5311,18 @@ window.addEventListener("error", function (ev) {
 
   function appTabs(tab) {
     var en = S.lang === "en";
-    var b = function (id, k, txt) {
-      return '<button class="' + (tab === id ? "on" : "") + '" data-act="app-tab" data-t="' + id + '">' + fic(k) + "<span>" + txt + "</span></button>";
+    var act = window.__fotos ? "fotos" : window.__rec ? "rec" : window.__asis ? "asis"
+      : (tab === "inicio" && !window.__actaId && !window.__chatTeam && !window.__ntOpen && !window.__avisos ? "inicio" : "");
+    var b = function (id, k, txt, accion) {
+      return '<button class="' + (act === id ? "on" : "") + '" data-act="' + accion + '">' +
+        '<span class="caja">' + fic(k) + '</span><span class="lb">' + txt + "</span></button>";
     };
-    return '<nav class="wa-nav" aria-label="' + (en ? "Main" : "Principal") + '">' + b("inicio", "casa", en ? "Home" : "Inicio") +
-      ((appPuede("grabaciones") || ["auditor", "finanzas"].indexOf(appRol()) >= 0) ? b("actas", "acta", en ? "Minutes" : "Actas") : "") +
-      b("tareas", "tareas", en ? "Tasks" : "Tareas") +
-      b("perfil", "perfil", en ? "Profile" : "Perfil") + "</nav>" +
+    return '<nav class="wa-nav" aria-label="' + (en ? "Main" : "Principal") + '">' +
+      b("inicio", "casa", en ? "Home" : "Inicio", "app-tab") +
+      b("fotos", "camara", en ? "Photos" : "Fotos", "tab-fotos") +
+      b("rec", "micro", en ? "Record" : "Grabar", "tab-rec") +
+      b("asis", "send", en ? "Assistant" : "Asistente", "tab-asis") +
+      "</nav>" +
       '<div class="dash-grip" data-act="dash-abrir" role="button" aria-label="' + (en ? "All dashboards" : "Todos los paneles") + '">' +
       fic("arriba") + "<span>" + (en ? "All" : "Todo") + "</span></div>" + dashSheet();
   }
@@ -6728,7 +6752,7 @@ window.addEventListener("error", function (ev) {
     if (act === "app-tab") {
       e.preventDefault();
       if (window.__recRec) { if (window.aviso) window.aviso(S.lang === "en" ? "Stop the recording first." : "Detén la grabación primero."); return; }
-      var t = el.dataset.t;
+      var t = el.dataset.t || "inicio";
       if (t === "asistente") { S.sec = "chat"; window.__appChat = true; window.__appTab = "asistente"; render(); return; }
       S.sec = "main"; window.__appChat = false;
       window.__appTab = (t === "mas") ? "mas" : t;
@@ -6738,6 +6762,9 @@ window.addEventListener("error", function (ev) {
     if (act === "app-informe") { e.preventDefault(); window.__appTab = "informe"; render(); return; }
     if (act === "app-tareas") { e.preventDefault(); S.sec = "tareas"; window.__appTab = "inicio"; render(); return; }
     if (act === "app-chat") { e.preventDefault(); window.__asis = true; render(); return; }
+    if (act === "tab-fotos") { e.preventDefault(); window.__fotos = true; window.__asis = false; window.__rec = false; render(); return; }
+    if (act === "tab-rec") { e.preventDefault(); window.__rec = true; window.__recRec = false; window.__recLogo = false; window.__fotos = false; window.__asis = false; render(); return; }
+    if (act === "tab-asis") { e.preventDefault(); window.__asis = true; window.__rec = false; window.__fotos = false; render(); return; }
     if (act === "dash-abrir") { e.preventDefault(); window.__dash = true; render(); return; }
     if (act === "dash-cerrar") { e.preventDefault(); window.__dash = false; render(); return; }
     if (act === "dash-min") { e.preventDefault(); window.__dash = false; window.__appTab = "actas"; S.sec = "main"; render(); return; }
