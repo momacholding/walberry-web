@@ -2300,6 +2300,8 @@ html,body{max-width:100%;overflow-x:hidden}
   .neg-prob{display:block;font-size:10.5px;color:#8A8578;font-weight:600;text-align:right}
   .neg-stale{font-size:10px;font-weight:700;color:#7B2D3A;background:#F6E7E9;border-radius:99px;padding:2px 8px}
   .neg-weighted{font-size:12px;color:#6B7280;margin-top:4px}
+  .neg-links{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+  .neg-links span{font-size:10px;background:#EEF3EF;color:#1F4A3F;border-radius:99px;padding:2px 7px;font-weight:600}
   .biz-tabs{display:flex;gap:4px;border-bottom:1px solid #E5DED1;margin:2px 0 16px;position:sticky;top:0;background:#F6F3EC;z-index:4;padding-top:6px}
   .biz-tab{border:0;background:transparent;padding:9px 12px;font:inherit;font-size:12.5px;font-weight:600;color:#6B7280;border-bottom:2px solid transparent;cursor:pointer;margin-bottom:-1px}
   .biz-tab:hover{color:#14284B}
@@ -4010,6 +4012,14 @@ window.addEventListener("error", function (ev) {
           window.__negEqEmp = d.actual;
           pedir("/api/negocios/equipo?sociedad=" + encodeURIComponent(d.actual)).then(function (eq) { window.__negEquipo = eq; render(); });
         }
+        if (!window.__negCat || window.__negCatEmp !== d.actual) {
+          window.__negCatEmp = d.actual;
+          var q = "?sociedad=" + encodeURIComponent(d.actual);
+          Promise.all([pedir("/api/contratos" + q), pedir("/api/productos" + q), pedir("/api/sistemas" + q)]).then(function (rs) {
+            window.__negCat = { contratos: (rs[0] || {}).contratos || [], productos: (rs[1] || {}).productos || [], sistemas: (rs[2] || {}).sistemas || [] };
+            render();
+          });
+        }
         render();
       });
       return '<div class="ag-page"><header class="hdr"><div><p class="k">Pipeline</p><h1 class="t">Business</h1></div></header><div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div></div>';
@@ -4039,7 +4049,11 @@ window.addEventListener("error", function (ev) {
       return '<div class="neg-row"' + (puede ? ' data-act="neg-edit" data-id="' + x.id + '" style="cursor:pointer"' : "") + '>' +
         '<div class="neg-main"><b>' + esc(x.nombre) + '</b>' +
         '<div class="neg-sub">' + esc([x.contacto, x.email].filter(Boolean).join(" · ") || "—") + (x.responsable ? ' · <b style="color:#4B5563">' + esc(x.responsable) + "</b>" : "") + '</div>' +
-        (x.proxima_accion ? '<div class="neg-next">→ ' + esc(x.proxima_accion) + (x.proxima_fecha ? " · " + esc(x.proxima_fecha) : "") + '</div>' : "") + '</div>' +
+        (x.proxima_accion ? '<div class="neg-next">→ ' + esc(x.proxima_accion) + (x.proxima_fecha ? " · " + esc(x.proxima_fecha) : "") + '</div>' : "") +
+        ((x.contratos || []).length || (x.productos || []).length || (x.sistemas || []).length ? '<div class="neg-links">' +
+          (x.contratos || []).map(function (v) { return '<span>Contract · ' + esc(v.nombre) + '</span>'; }).join("") +
+          (x.productos || []).map(function (v) { return '<span>Product · ' + esc(v.nombre) + '</span>'; }).join("") +
+          (x.sistemas || []).map(function (v) { return '<span>System · ' + esc(v.nombre) + '</span>'; }).join("") + '</div>' : "") + '</div>' +
         '<div class="neg-mid"><span class="badge ' + b + '">' + esc(etapaLbl(x.etapa)) + '</span>' +
         (estancado(x) ? '<span class="neg-stale">' + (en ? "stale" : "parado") + '</span>' : (x.cierre ? '<span class="neg-date">' + esc(x.cierre) + '</span>' : "")) + '</div>' +
         '<div class="neg-val">' + Number(x.valor || 0).toLocaleString("en-GB", { maximumFractionDigits: 0 }) + ' ' + esc(x.moneda) + '<span class="neg-prob">' + Number(x.probabilidad || 0) + '%</span></div>' +
@@ -4057,6 +4071,15 @@ window.addEventListener("error", function (ev) {
         }).join("") + '</div>';
     }).join("");
 
+    var multi = function (id, items, campo, label, etiqueta) {
+      var cat = (window.__negCat || {})[campo] || [];
+      var sel = (ed && ed[campo]) || [];
+      var ids = sel.map(function (x) { return Number(x.id); });
+      return '<div><label class="ag-label">' + label + '</label><select id="' + id + '" class="ag-input" multiple size="3" style="height:auto">' +
+        (cat.length ? cat.map(function (x) {
+          return '<option value="' + x.id + '"' + (ids.indexOf(Number(x.id)) >= 0 ? " selected" : "") + '>' + esc(x.nombre || x.contraparte || "") + (x.fin ? ' · ' + esc(x.fin) : "") + '</option>';
+        }).join("") : '<option disabled>' + etiqueta + '</option>') + '</select></div>';
+    };
     var hoja = "";
     if (window.__negOpen !== null && window.__negOpen !== undefined) {
       var ed = window.__negOpen ? lista.filter(function (x) { return x.id === window.__negOpen; })[0] || {} : {};
@@ -4083,6 +4106,8 @@ window.addEventListener("error", function (ev) {
         '<div class="ag-grid2"><div><label class="ag-label">Next action</label><input id="negAccion" class="ag-input" value="' + esc(ed.proxima_accion || "") + '" placeholder="' + (en ? "Send proposal" : "Enviar propuesta") + '"></div>' +
         '<div><label class="ag-label">Next date</label><input id="negFecha" class="ag-input" type="date" value="' + esc(ed.proxima_fecha || "") + '"></div></div>' +
         '<label class="ag-label">Notes</label><textarea id="negNotas" class="ag-area" rows="3">' + esc(ed.notas || "") + '</textarea>' +
+        '<div class="ag-grid2" style="margin-top:12px">' + multi("negContratos", null, "contratos", "Contract", "No contracts yet") + multi("negProductos", null, "productos", "Products", "No products yet") + '</div>' +
+        '<div style="margin-top:8px">' + multi("negSistemas", null, "sistemas", "Systems", "No systems yet") + '</div>' +
         (hist ? '<div class="ag-label" style="margin-top:14px">Stage history</div><div class="neg-hist-list">' + hist + '</div>' : "") +
         '<div class="ag-actions"><button class="ag-primary" data-act="neg-save" data-id="' + (ed.id || 0) + '">Save deal</button><button class="ag-ghost" data-act="neg-cerrar">Cancel</button></div>' +
         '</div></div>';
@@ -7627,7 +7652,10 @@ window.addEventListener("error", function (ev) {
         origen: (document.getElementById("negOrigen") || {}).value || "",
         probabilidad: Number((document.getElementById("negProb") || {}).value || 0),
         proxima_accion: (document.getElementById("negAccion") || {}).value || "",
-        proxima_fecha: (document.getElementById("negFecha") || {}).value || ""
+        proxima_fecha: (document.getElementById("negFecha") || {}).value || "",
+        contratos: (function () { var s = document.getElementById("negContratos"); return s ? [...s.selectedOptions].map(function (o) { return Number(o.value); }) : []; })(),
+        productos: (function () { var s = document.getElementById("negProductos"); return s ? [...s.selectedOptions].map(function (o) { return Number(o.value); }) : []; })(),
+        sistemas: (function () { var s = document.getElementById("negSistemas"); return s ? [...s.selectedOptions].map(function (o) { return Number(o.value); }) : []; })()
       };
       if (!cuerpoN.nombre.trim()) { if (window.aviso) window.aviso(S.lang === "en" ? "Name is required." : "Falta el nombre."); return; }
       pedir("/api/negocios" + (idn ? "/" + idn : ""), { method: idn ? "PATCH" : "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify(cuerpoN) })
@@ -9231,3 +9259,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   </script>
 </body>
 </html>
+<style id="dashboard-scroll-fix">
+@media (min-width: 900px) {
+  .app { height: 100vh; overflow: hidden; }
+  .main { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
+  .main > .barra { flex: 0 0 auto; }
+  .main > .contenido { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+}
+</style>
