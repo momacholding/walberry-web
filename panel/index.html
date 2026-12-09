@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://api.walberryholdings.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; media-src 'self' blob:; connect-src 'self' https://api.walberryholdings.com; worker-src 'self' blob:; manifest-src 'self'; form-action 'self'">
   <script>try{if(window.top!==window.self){window.top.location.replace(window.self.location.href);}}catch(e){}
@@ -37,7 +37,8 @@
     x.send('{}');
     if(x.status===200){ ticket=(JSON.parse(x.responseText)||{}).ticket||''; }
   }catch(e){}
-  var q = ticket ? ('?ticket='+encodeURIComponent(ticket)) : ('?token='+encodeURIComponent(t));
+  if (!ticket) return;
+  var q = '?ticket=' + encodeURIComponent(ticket);
   document.write('<scr'+'ipt src="'+api+'/api/panel/estado.js'+q+'"><\/scr'+'ipt>');
 })();
 </script>
@@ -2438,7 +2439,7 @@ window.addEventListener("error", function (ev) {
   ];
 
   var CHATS = [
-    { id: "asistente", nom: "Asistente Walberry", sub: "Agente del grupo · simulado", tipo: "bot",
+    { id: "asistente", nom: "Walberry Assistant", sub: "Group agent · simulated", tipo: "bot",
       noLeidos: 0, msgs: [
         { de: "yo", t: "Tengo una reunión el lunes 23 de diciembre a las 14:00. Tema: cierre del acuerdo con Gulf Bridge. Asistentes: Miriam, Marcos y yo. Es virtual, el enlace es meet.demo/gulf-cierre.", h: "09:41" },
         { de: "bot", t: "Anotado. Te dejo la reunión preparada. Un aviso: el 23 de diciembre de 2026 cae en miércoles, no lunes; la he programado el día 23.", h: "09:41" },
@@ -2804,7 +2805,7 @@ window.addEventListener("error", function (ev) {
   /* ------------------------------------------------------------------ idiomas
      Traducción por diccionario sobre la interfaz ya pintada: no toca las plantillas.
      El contenido (nombres, documentos, mensajes) es dato y se queda como está. */
-  var IDIOMAS = [["es", "Español", "ES"], ["en", "English", "EN"],
+  var IDIOMAS = [["en", "English", "EN"], ["es", "Español", "ES"],
                  ["ar", "العربية", "AR"], ["zh", "中文", "中"]];
 
   var TX = {
@@ -2978,6 +2979,317 @@ window.addEventListener("error", function (ev) {
 
 
 
+  var UI_EN = {
+ "tareas fuera de fecha": "tasks overdue",
+ "Vence": "Due",
+ "Origen": "Source",
+ "Sin selección.": "No selection.",
+ "Elige un asunto de la lista.": "Choose an item from the list.",
+ "Nada pendiente.": "Nothing pending.",
+ "Las tareas abiertas aparecerán aquí.": "Open tasks will appear here.",
+ "Editar ficha": "Edit company profile",
+ "Cargando empresas…": "Loading companies…",
+ "No tienes sociedades asignadas.": "No companies assigned.",
+ "Cargando tareas…": "Loading tasks…",
+ "Nueva tarea": "New task",
+ "Salen de las actas que apruebas. Marca la casilla y desaparecen de la lista.": "They come from the minutes you approve. Tick the box and they leave the list.",
+ "Nada pendiente. Buena señal.": "Nothing pending. Good sign.",
+ "Marcar hecha": "Mark as done",
+ "Añadir a tu calendario": "Add to your calendar",
+ "＋ agenda": "+ calendar",
+ "sin fecha": "no date",
+ "hecha": "done",
+ "Reabrir": "Reopen",
+ "avisado": "notified",
+ "Calendario": "Calendar",
+ "Obtener enlace": "Get link",
+ "Recordatorios": "Reminders",
+ "Sin recordatorios pendientes.": "No pending reminders.",
+ "Si vinculas Telegram, te aviso el día que toca.": "If you link Telegram, I will remind you on the day.",
+ "Hecho": "Done",
+ "Preparando el informe…": "Preparing the report…",
+ "Leyendo actas, tareas y gastos de la semana.": "Reading this week's minutes, tasks and expenses.",
+ "Accesos, altas, revocaciones, cambios de clave, de ámbito, gastos y tareas. Últimos 300.": "Sign-ins, additions, revocations, password and scope changes, expenses and tasks. Latest 300.",
+ "Retención de documentos": "Document retention",
+ "Purgar los caducados": "Purge expired",
+ "Ventas hoy": "Sales today",
+ "Ventas del mes": "Sales this month",
+ "Ventas del año": "Sales this year",
+ "Punto de equilibrio": "Break-even",
+ "cubierto": "covered",
+ "sin cubrir": "not covered",
+ "mensual": "monthly",
+ "Nómina": "Payroll",
+ "Caja disponible": "Cash available",
+ "cuentas": "accounts",
+ "Margen bruto": "Gross margin",
+ "últimos 12 meses": "last 12 months",
+ "Equipo": "Team",
+ "Ventas por mes": "Sales by month",
+ "Gastos del mes": "Monthly expenses",
+ "Cifras ficticias. El último mes está en curso.": "Sample figures. The current month is in progress.",
+ "De dónde sale cada cifra": "Where each figure comes from",
+ "Métrica": "Metric",
+ "Fuente": "Source",
+ "Frecuencia": "Frequency",
+ "Última": "Last",
+ "Estado": "Status",
+ "Facturas y cobros": "Invoices and payments",
+ "Gastos": "Expenses",
+ "Ventas = facturado, no cobrado. El margen del mes en curso es provisional hasta el cierre. Ninguna cifra se escribe a mano en el panel.": "Sales = invoiced, not collected. The current month's margin is provisional until close. No figure is entered by hand in the panel.",
+ "Solo lectura por defecto. La credencial vive en el gestor de secretos, nunca en el panel ni en la base.": "Read-only by default. The credential lives in the secrets manager, never in the panel or the database.",
+ "Conectores de Top Expo · cada empresa conecta los suyos": "Top Expo connectors · each company connects its own",
+ "Facturación / ERP": "Billing / ERP",
+ "OAuth · cada 15 min · hoy 03:04": "OAuth · every 15 min · today 03:04",
+ "Open banking · diaria, 06:00 · hoy 06:02": "Open banking · daily, 06:00 · today 06:02",
+ "OAuth · cada hora · ayer": "OAuth · hourly · yesterday",
+ "Carpeta · al subir · ayer": "Folder · on upload · yesterday",
+ "Tareas y agenda": "Tasks and calendar",
+ "El holding suma tres capacidades que no tiene ningún otro rol: fijar la política de conectores, revocar en cualquier empresa y actuar como una empresa de forma auditada.": "The holding adds three capabilities no other role has: setting connector policy, revoking in any company and acting as a company under audit.",
+ "Walberry AI-OS · model approved on 5 Dec. Un armazón y módulos por permiso: no hay un producto por rol, hay una composición distinta del mismo panel.": "Walberry AI-OS · model approved on 5 Dec. One framework and modules by permission: there is no product per role, only a different composition of the same panel."
+};
+  Object.keys(UI_EN).forEach(function(k){ TX.en[k]=UI_EN[k]; });
+
+  var UI_EN2 = {
+ "Nombre": "Name",
+ "Sector": "Sector",
+ "Sede": "Location",
+ "Personas": "People",
+ "Web": "Website",
+ "Tipo": "Type",
+ "Descripción": "Description",
+ "Guardar": "Save",
+ "Cancelar": "Cancel",
+ "Sin descripción.": "No description.",
+ "Equipo": "Team",
+ "Actividad": "Activity",
+ "Subir documento": "Upload document",
+ "Ver equipo": "View team",
+ "Conectar un data room": "Connect a data room",
+ "Servicio": "Service",
+ "Dirección": "Address",
+ "Conectar": "Connect",
+ "Abrir": "Open",
+ "Quitar": "Remove",
+ "Sin documentos. Sube el primero con el botón de arriba.": "No documents. Upload the first one with the button above.",
+ "Todavía no hay enlaces. Conecta el primero arriba.": "No links yet. Connect the first one above.",
+ "documentos": "documents",
+ "enlaces": "links",
+ "personas": "people",
+ "caracteres leídos": "characters read",
+ "Sin descripción": "No description",
+ "Facturas y cobros": "Invoices and payments",
+ "Gastos": "Expenses",
+ "Ventas hoy": "Sales today",
+ "Ventas del mes": "Sales this month",
+ "Ventas del año": "Sales this year",
+ "Punto de equilibrio": "Break-even",
+ "cubierto": "covered",
+ "sin cubrir": "not covered",
+ "mensual": "monthly",
+ "Nómina": "Payroll",
+ "Caja disponible": "Cash available",
+ "cuentas": "accounts",
+ "Margen bruto": "Gross margin",
+ "últimos 12 meses": "last 12 months",
+ "Ventas por mes": "Sales by month",
+ "Gastos del mes": "Monthly expenses",
+ "Cifras ficticias. El último mes está en curso.": "Sample figures. The current month is in progress.",
+ "De dónde sale cada cifra": "Where each figure comes from",
+ "Métrica": "Metric",
+ "Fuente": "Source",
+ "Frecuencia": "Frequency",
+ "Última": "Last",
+ "Estado": "Status",
+ "Por debajo del punto de equilibrio.": "Below break-even.",
+ "Caja justa.": "Tight cash position.",
+ "Ventas = facturado, no cobrado. El margen del mes en curso es provisional hasta el cierre. Ninguna cifra se escribe a mano en el panel.": "Sales = invoiced, not collected. The current month's margin is provisional until close. No figure is entered by hand in the panel.",
+ "Solo lectura por defecto. La credencial vive en el gestor de secretos, nunca en el panel ni en la base.": "Read-only by default. The credential lives in the secrets manager, never in the panel or the database.",
+ "Conectores de Top Expo · cada empresa conecta los suyos": "Top Expo connectors · each company connects its own",
+ "Facturación / ERP": "Billing / ERP",
+ "Open banking · diaria, 06:00 · hoy 06:02": "Open banking · daily, 06:00 · today 06:02",
+ "OAuth · cada hora · ayer": "OAuth · hourly · yesterday",
+ "Carpeta · al subir · ayer": "Folder · on upload · yesterday",
+ "NÓMINA": "PAYROLL",
+ "Accesos, altas, revocaciones, cambios de clave, de ámbito, gastos y tareas. Últimos 300.": "Sign-ins, additions, revocations, password and scope changes, expenses and tasks. Latest 300.",
+ "Retención de documentos": "Document retention",
+ "Purgar los caducados": "Purge expired",
+ "documentos guardados": "stored documents",
+ "se borran a los": "are deleted after",
+ "días": "days",
+ "caducados ahora": "expired now",
+ "Descargar CSV": "Download CSV",
+ "Preparando el informe…": "Preparing the report…",
+ "Leyendo actas, tareas y gastos de la semana.": "Reading this week's minutes, tasks and expenses.",
+ "Tareas y agenda": "Tasks and calendar",
+ "El holding suma tres capacidades que no tiene ningún otro rol: fijar la política de conectores, revocar en cualquier empresa y actuar como una empresa de forma auditada.": "The holding adds three capabilities no other role has: setting connector policy, revoking in any company and acting as a company under audit.",
+ "Walberry AI-OS · model approved on 5 Dec. Un armazón y módulos por permiso: no hay un producto por rol, hay una composición distinta del mismo panel.": "Walberry AI-OS · model approved on 5 Dec. One framework and modules by permission: there is no product per role, only a different composition of the same panel."
+};
+  Object.keys(UI_EN2).forEach(function(k){ TX.en[k]=UI_EN2[k]; });
+
+  var UI_EN3 = {
+ "Empresas": "Companies",
+ "Nueva empresa": "New company",
+ "Añadir empresa": "Add company",
+ "Datos": "Data",
+ "Ficha": "Profile",
+ "Documentos": "Documents",
+ "Enlaces": "Links",
+ "Sin documentos": "No documents",
+ "Sin enlaces": "No links",
+ "Subir": "Upload",
+ "Descargar": "Download",
+ "Editar": "Edit",
+ "Cerrar": "Close",
+ "Buscar": "Search",
+ "Filtrar": "Filter",
+ "Todos": "All",
+ "Todas": "All",
+ "Ninguno": "None",
+ "Ninguna": "None",
+ "Sin datos.": "No data.",
+ "Cargando…": "Loading…",
+ "Ver todo": "View all",
+ "Más": "More",
+ "Menos": "Less",
+ "Anterior": "Previous",
+ "Siguiente": "Next",
+ "Sociedad": "Company",
+ "Correo": "Email",
+ "Teléfono": "Phone",
+ "Rol": "Role",
+ "Ámbito": "Scope",
+ "Personas": "People",
+ "Equipo": "Team",
+ "Actividad": "Activity",
+ "Servicio": "Service",
+ "Dirección": "Address",
+ "Web": "Website",
+ "Tipo": "Type",
+ "Descripción": "Description",
+ "Nombre": "Name",
+ "Sector": "Sector",
+ "Sede": "Location",
+ "Estado": "Status",
+ "Fecha": "Date",
+ "Hora": "Time",
+ "Importe": "Amount",
+ "Moneda": "Currency",
+ "Cantidad": "Quantity",
+ "Total": "Total",
+ "Resumen": "Summary",
+ "Detalle": "Detail",
+ "Acción": "Action",
+ "Fuente": "Source",
+ "Origen": "Source",
+ "Motivo": "Reason",
+ "Respuesta": "Reply",
+ "Mensaje": "Message",
+ "Asunto": "Subject",
+ "Enviar": "Send",
+ "Recibir": "Receive",
+ "Leer": "Read",
+ "Firma": "Signature",
+ "Contraseña": "Password",
+ "Cuenta": "Account",
+ "Salir": "Sign out",
+ "Entrar": "Sign in",
+ "Seguridad": "Security",
+ "Idioma": "Language",
+ "Calendario": "Calendar",
+ "Recordatorios": "Reminders",
+ "Vencidas": "Overdue",
+ "Vencida": "Overdue",
+ "Pendiente": "Pending",
+ "Hecha": "Done",
+ "Hecho": "Done",
+ "Abierta": "Open",
+ "Abierto": "Open",
+ "Cerrada": "Closed",
+ "Cerrado": "Closed",
+ "Activa": "Active",
+ "Activo": "Active",
+ "Vacante": "Vacant",
+ "Pausado": "Paused",
+ "Pausada": "Paused"
+};
+  Object.keys(UI_EN3).forEach(function(k){ TX.en[k]=UI_EN3[k]; });
+
+  var UI_EN4 = {
+ "Asistente Walberry": "Walberry Assistant",
+ "Agente del grupo · simulado": "Group agent · simulated",
+ "en revisión": "In review",
+ "En revisión": "In review",
+ "bloqueado": "Blocked",
+ "Bloqueado": "Blocked",
+ "programada": "Scheduled",
+ "Programada": "Scheduled",
+ "invitado": "Invited",
+ "Invitado": "Invited",
+ "asignado": "Assigned",
+ "Asignado": "Assigned",
+ "libre": "Available",
+ "Libre": "Available",
+ "diciembre": "December",
+ "enero": "January",
+ "febrero": "February",
+ "marzo": "March",
+ "abril": "April",
+ "mayo": "May",
+ "junio": "June",
+ "julio": "July",
+ "agosto": "August",
+ "septiembre": "September",
+ "octubre": "October",
+ "noviembre": "November",
+ "Factura": "Invoice",
+ "factura": "invoice",
+ "Presupuesto": "Estimate",
+ "presupuesto": "estimate",
+ "Contrato": "Contract",
+ "contrato": "contract",
+ "Marketing y eventos para marcas del sur de Europa.": "Marketing and events for brands across southern Europe.",
+ "Empresa": "Company",
+ "Holding": "Holding",
+ "Socio inmobiliario para Expo X": "Real estate partner for Expo X",
+ "Gastos": "Expenses",
+ "Facturas y cobros": "Invoices and payments",
+ "Nómina": "Payroll",
+ "NÓMINA": "PAYROLL"
+};
+  Object.keys(UI_EN4).forEach(function(k){ TX.en[k]=UI_EN4[k]; });
+
+  function patronTraduccion(k) {
+    if (!S || S.lang !== 'en') return null;
+    var m;
+    if ((m = /^(\d+) personas$/.exec(k))) return m[1] + ' people';
+    if ((m = /^(\d+) documentos$/.exec(k))) return m[1] + ' documents';
+    if ((m = /^(\d+) enlaces$/.exec(k))) return m[1] + ' links';
+    if ((m = /^(\d+) cuentas$/.exec(k))) return m[1] + ' accounts';
+    if ((m = /^(\d+) caracteres leídos$/.exec(k))) return m[1] + ' characters read';
+    if ((m = /^(\d+) documentos · hasta 8 MB$/.exec(k))) return m[1] + ' documents · up to 8 MB';
+    if ((m = /^(\d+) documentos guardados · se borran a los (\d+) días · caducados ahora: (\d+)\.$/.exec(k))) return m[1] + ' stored documents · deleted after ' + m[2] + ' days · expired now: ' + m[3] + '.';
+    if ((m = /^(\d+) personas con acceso a esta sociedad\. Se gestionan en «Usuarios»\.$/.exec(k))) return m[1] + ' people with access to this company. Manage them in People.';
+    if ((m = /^(\d+) actas$/.exec(k))) return m[1] + ' minutes';
+    if ((m = /^(\d+) eventos$/.exec(k))) return m[1] + ' events';
+    if ((m = /^Empresa · (.+)$/.exec(k))) return 'Company · ' + m[1];
+    if ((m = /^Holding · (.+)$/.exec(k))) return 'Holding · ' + m[1];
+    if ((m = /^hace (\d+) min$/.exec(k))) return m[1] + ' min ago';
+    if ((m = /^hace (\d+) h$/.exec(k))) return m[1] + ' h ago';
+    if ((m = /^hace (\d+) días?$/.exec(k))) return m[1] + ' days ago';
+    if (k === 'ayer') return 'yesterday';
+    if ((m = /^hoy (.+)$/.exec(k))) return 'today ' + m[1];
+    if ((m = /^cada noche, (.+)$/.exec(k))) return 'nightly, ' + m[1];
+    if ((m = /^diaria, (.+)$/.exec(k))) return 'daily, ' + m[1];
+    if ((m = /^webhook \+ cada (\d+) min$/.exec(k))) return 'webhook + every ' + m[1] + ' min';
+    if ((m = /^factura · (.+)$/.exec(k))) return 'invoice · ' + m[1];
+    if ((m = /^antes del (lunes|martes|miércoles|jueves|viernes|sábado|domingo)$/.exec(k))) return 'before ' + ({lunes:'Monday',martes:'Tuesday','miércoles':'Wednesday',jueves:'Thursday',viernes:'Friday','sábado':'Saturday',domingo:'Sunday'}[m[1]]);
+    if ((m = /^mañana a las (.+)$/.exec(k))) return 'tomorrow at ' + m[1];
+    if (k === 'mañana por la mañana') return 'tomorrow morning';
+    if (k === 'sin fecha') return 'no date';
+    return null;
+  }
+
   function aplicarIdioma() {
     var html = document.documentElement;
     html.setAttribute("lang", S.lang === "zh" ? "zh-CN" : S.lang);
@@ -2989,7 +3301,7 @@ window.addEventListener("error", function (ev) {
     while ((n = w.nextNode())) nodos.push(n);
     nodos.forEach(function (nodo) {
       var k = nodo.nodeValue.trim();
-      var tr = d[k] || en[k];
+      var tr = d[k] || en[k] || patronTraduccion(k);
       if (!k || !tr) return;
       nodo.nodeValue = nodo.nodeValue.replace(k, tr);
     });
@@ -3007,6 +3319,9 @@ window.addEventListener("error", function (ev) {
       });
     });
   }
+
+  /* Reaplica el idioma a contenido que llega de forma asíncrona (tareas, finanzas, auditoría, informe). */
+  setInterval(function () { try { aplicarIdioma(); } catch (e) {} }, 900);
 
   /* ------------------------------------------------------------------ utilidades */
   function esc(s) {
@@ -3124,7 +3439,7 @@ window.addEventListener("error", function (ev) {
       '<nav aria-label="Secciones"><div class="grupo-nav">General</div><ul>' + items.map(enlace).join("") + "</ul>" +
       (sistema.length ? '<div class="grupo-nav">Sistema</div><ul>' + sistema.map(enlace).join("") + "</ul>" : "") +
       "</nav>" +
-      '<div class="rol-sel"><label>Ver como (solo vista)</label>' + menuRol() + "</div>" +
+      '<div class="rol-sel"><label>View as (display only)</label>' + menuRol() + "</div>" +
       '<a class="pie" href="#" data-act="perfil" data-u="lucia">' +
       (S.fotos.lucia ? '<img class="av" src="' + S.fotos.lucia + '" alt="">' : '<span class="av">LM</span>') +
       '<span><b>Lucía Marín</b><small>CEO · holding</small></span></a>' +
@@ -3258,7 +3573,7 @@ window.addEventListener("error", function (ev) {
   }
   function menuRol() {
     var nombres = { holding: "CEO del grupo", owner: "CEO de empresa", finanzas: "Finanzas", direccion: "Dirección", colaborador: "Colaborador", auditor: "Auditor" };
-    return menuSel({ id: "rol", titulo: "Ver como", valor: S.rol, arriba: true, opciones: Object.keys(ROLES).map(function (k) {
+    return menuSel({ id: "rol", titulo: S.lang === "en" ? "View as" : "Ver como", valor: S.rol, arriba: true, opciones: Object.keys(ROLES).map(function (k) {
       return { v: k, t: nombres[k] || k, sub: (ROLES[k].mods || []).length + " módulos" };
     }) });
   }
@@ -3685,13 +4000,13 @@ window.addEventListener("error", function (ev) {
     }).join('');
 
     return '<div class="card"><div class="cuerpo">' +
-      '<h3 style="margin:0 0 4px">Quién ve qué</h3>' +
-      '<p class="m" style="margin:0 0 12px">Cada rol abre solo su parte del panel. El holding lo ve todo; un colaborador se queda en Hoy, Chat, Asistente y Trabajos. La comprobación se hace también en el servidor, no solo en el menú.</p>' +
+      '<h3 style="margin:0 0 4px">' + (S.lang === 'en' ? 'Who sees what' : 'Quién ve qué') + '</h3>' +
+      '<p class="m" style="margin:0 0 12px">' + (S.lang === 'en' ? 'Each role opens only its part of the panel. The holding sees everything; a team member stays in Today, Chat, Assistant and Work. The check is also enforced on the server, not only in the menu.' : 'Cada rol abre solo su parte del panel. El holding lo ve todo; un colaborador se queda en Hoy, Chat, Asistente y Trabajos. La comprobación se hace también en el servidor, no solo en el menú.') + '</p>' +
       '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse">' + cab + filas + '</table></div>' +
       '</div></div>' +
       '<div class="card" style="margin-top:16px"><div class="cuerpo">' +
-      '<h3 style="margin:0 0 4px">Cuentas y su menú</h3>' +
-      '<p class="m" style="margin:0 0 6px">Lo que vería cada persona al entrar hoy.</p>' + usuarios +
+      '<h3 style="margin:0 0 4px">' + (S.lang === 'en' ? 'Accounts and their menu' : 'Cuentas y su menú') + '</h3>' +
+      '<p class="m" style="margin:0 0 6px">' + (S.lang === 'en' ? 'What each person would see when signing in today.' : 'Lo que vería cada persona al entrar hoy.') + '</p>' + usuarios +
       '</div></div>';
   }
 
@@ -3710,15 +4025,17 @@ window.addEventListener("error", function (ev) {
     var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
     var d = new Date(iso + 'T00:00:00');
     var dias = Math.round((d - hoy) / 86400000);
-    var etiqueta = dias < 0 ? 'vencida hace ' + Math.abs(dias) + ' d'
-      : dias === 0 ? 'vence hoy'
-      : dias === 1 ? 'vence mañana'
-      : 'vence en ' + dias + ' d';
+    var en = S.lang === 'en';
+    var etiqueta = dias < 0 ? (en ? 'overdue by ' + Math.abs(dias) + ' d' : 'vencida hace ' + Math.abs(dias) + ' d')
+      : dias === 0 ? (en ? 'due today' : 'vence hoy')
+      : dias === 1 ? (en ? 'due tomorrow' : 'vence mañana')
+      : (en ? 'due in ' + dias + ' d' : 'vence en ' + dias + ' d');
     var color = dias < 0 ? '#7B2D3A' : (dias <= 1 ? '#A8894F' : '#5C6B78');
     return '<span style="color:' + color + '">' + etiqueta + '</span>' + (texto ? ' · ' + esc(texto) : '');
   }
 
   function vTareas() {
+    var en = S.lang === 'en';
     var T = window.__TAREAS || (window.__TAREAS = { datos: null, cargando: false, filtro: 'abiertas' });
     if (!T.datos && !T.cargando) cargarTareas();
     if (!T.datos) return '<div class="card"><div class="cuerpo"><b>Cargando tareas…</b></div></div>';
@@ -3728,7 +4045,7 @@ window.addEventListener("error", function (ev) {
         '<input type="checkbox" data-act="tarea-hecha" data-id="' + t.id + '" aria-label="Marcar hecha" style="margin-top:4px;width:16px;height:16px">' +
         '<div class="crece"><b>' + esc(t.titulo) + '</b>' +
         (t.detalle ? '<div class="m">' + esc(t.detalle) + '</div>' : '') +
-        '<div class="m">' + (t.vence ? vence(t.vence, t.fecha) : (t.fecha ? esc(t.fecha) : 'sin fecha')) + (t.sociedad ? ' · ' + esc(t.sociedad) : '') +
+        '<div class="m">' + (t.vence ? vence(t.vence, t.fecha) : (t.fecha ? esc(t.fecha) : (en ? 'no date' : 'sin fecha'))) + (t.sociedad ? ' · ' + esc(t.sociedad) : '') +
         ' · <span class="mono" style="font-size:10.5px">' + esc(t.origen || 'manual') + '</span></div></div>' +
         '<button class="btn btn-sm" data-act="tarea-ics" data-id="' + t.id + '" title="Añadir a tu calendario">＋ agenda</button></div>';
     };
@@ -3739,7 +4056,7 @@ window.addEventListener("error", function (ev) {
         '<button class="btn btn-sm" data-act="tarea-abrir" data-id="' + t.id + '">Reabrir</button></div>';
     };
     var recs = rec.map(function (r) {
-      return '<div class="accion"><div class="crece"><b>⏰ ' + esc(r.texto) + '</b><div class="m">' + (r.cuando ? esc(r.cuando) : 'sin fecha') +
+      return '<div class="accion"><div class="crece"><b>⏰ ' + esc(r.texto) + '</b><div class="m">' + (r.cuando ? esc(r.cuando) : (en ? 'no date' : 'sin fecha')) +
         (r.estado === 'avisado' ? ' · avisado' : '') + '</div></div>' +
         '<button class="btn btn-sm" data-act="rec-hecho" data-id="' + r.id + '">Hecho</button></div>';
     }).join('');
@@ -3763,7 +4080,7 @@ window.addEventListener("error", function (ev) {
     return '<div class="dos-col" style="display:grid;grid-template-columns:1fr 380px;gap:16px;align-items:start">' +
       '<div class="card"><div class="cuerpo">' +
       '<div style="display:flex;align-items:baseline;gap:10px"><h3 style="margin:0">Tareas abiertas</h3><span class="chip">' + ab.length + '</span>' +
-      '<button class="btn btn-p btn-sm" data-act="tarea-nueva" style="margin-left:auto">+ Nueva tarea</button></div>' +
+      '<button class="btn btn-p btn-sm" data-act="tarea-nueva" style="margin-left:auto">' + (S.lang === 'en' ? '+ New task' : '+ Nueva tarea') + '</button></div>' +
       '<p class="m" style="margin:6px 0 10px">Salen de las actas que apruebas. Marca la casilla y desaparecen de la lista.</p>' +
       (ab.length ? ab.map(item).join('') : '<div class="empty">Nada pendiente. Buena señal.</div>') +
       (he.length ? '<div class="bloque" style="margin-top:16px"><h3 style="font-size:13px">Hechas recientemente</h3>' + he.slice(0, 8).map(hecho).join('') + '</div>' : '') +
@@ -3849,11 +4166,13 @@ window.addEventListener("error", function (ev) {
     var activos = lista.filter(function (x) { return x.estado !== "retirado"; });
     var criticos = activos.filter(function (x) { return x.criticidad === "alta"; });
     var tipos = { software: "Software", infraestructura: "Infrastructure", proveedor: "Vendor", seguridad: "Security" };
+    var critLbl = function (c) { var m = { alta: "High", media: "Medium", baja: "Low" }; return m[c] || c; };
+    var estLbl = function (e) { var m = { activo: "Active", evaluacion: "Evaluation", retirado: "Retired" }; return m[e] || e; };
     var filas = lista.map(function (x) {
       var b = x.criticidad === "alta" ? "warn" : x.criticidad === "media" ? "ok" : "neutral";
       return '<div class="neg-row"' + (puede ? ' data-act="sis-edit" data-id="' + x.id + '" style="cursor:pointer"' : "") + '>' +
         '<div class="neg-main"><b>' + esc(x.nombre) + '</b><div class="neg-sub">' + esc(tipos[x.tipo] || x.tipo) + (x.proveedor ? " · " + esc(x.proveedor) : "") + (x.propietario ? " · " + esc(x.propietario) : "") + '</div></div>' +
-        '<div class="neg-mid"><span class="badge ' + b + '">' + esc(x.criticidad) + '</span>' + (x.renovacion ? '<span class="neg-date">' + esc(x.renovacion) + '</span>' : "") + '</div>' +
+        '<div class="neg-mid"><span class="badge ' + b + '">' + esc(critLbl(x.criticidad)) + '</span>' + (x.renovacion ? '<span class="neg-date">' + esc(x.renovacion) + '</span>' : "") + '</div>' +
         '<div class="neg-val">' + Number(x.coste || 0).toLocaleString("en-GB", { maximumFractionDigits: 0 }) + ' ' + esc(x.moneda) + '</div>' +
         (puede ? '<div class="neg-acc"><button class="chip" data-act="sis-del" data-id="' + x.id + '">✕</button></div>' : "") + '</div>';
     }).join("");
@@ -3869,8 +4188,8 @@ window.addEventListener("error", function (ev) {
         '<div class="ag-modal-b">' +
         '<label class="ag-label">Name</label><input id="sisNombre" class="ag-input" value="' + esc(ed.nombre || "") + '">' +
         '<div class="ag-grid2"><div><label class="ag-label">Type</label><select id="sisTipo" class="ag-input">' + Object.keys(tipos).map(function (k) { return '<option value="' + k + '"' + (ed.tipo === k ? " selected" : "") + '>' + tipos[k] + '</option>'; }).join("") + '</select></div>' +
-        '<div><label class="ag-label">Criticality</label><select id="sisCrit" class="ag-input">' + ["alta","media","baja"].map(function (k) { return '<option value="' + k + '"' + (ed.criticidad === k ? " selected" : "") + '>' + k + '</option>'; }).join("") + '</select></div></div>' +
-        '<div class="ag-grid2"><div><label class="ag-label">Status</label><select id="sisEstado" class="ag-input">' + ["activo","evaluacion","retirado"].map(function (k) { return '<option' + (ed.estado === k ? " selected" : "") + '>' + k + '</option>'; }).join("") + '</select></div>' +
+        '<div><label class="ag-label">Criticality</label><select id="sisCrit" class="ag-input">' + ["alta","media","baja"].map(function (k) { return '<option value="' + k + '"' + (ed.criticidad === k ? " selected" : "") + '>' + critLbl(k) + '</option>'; }).join("") + '</select></div></div>' +
+        '<div class="ag-grid2"><div><label class="ag-label">Status</label><select id="sisEstado" class="ag-input">' + ["activo","evaluacion","retirado"].map(function (k) { return '<option value="' + k + '"' + (ed.estado === k ? " selected" : "") + '>' + estLbl(k) + '</option>'; }).join("") + '</select></div>' +
         '<div><label class="ag-label">Renewal</label><input id="sisRenov" class="ag-input" type="date" value="' + esc(ed.renovacion || "") + '"></div></div>' +
         '<label class="ag-label">Owner</label><select id="sisResp" class="ag-input">' + ops + '</select>' +
         '<label class="ag-label">Vendor</label><input id="sisProveedor" class="ag-input" value="' + esc(ed.proveedor || "") + '">' +
@@ -3909,11 +4228,12 @@ window.addEventListener("error", function (ev) {
     var lineas = { marketing: "Marketing", business: "Business Advisory", technology: "Technology", holding: "Holding" };
     var conteo = {};
     activos.forEach(function (x) { conteo[x.linea] = (conteo[x.linea] || 0) + 1; });
+    var estLbl = function (e) { var m = { idea: "Idea", desarrollo: "Development", activo: "Active", retirado: "Retired" }; return m[e] || e; };
     var filas = lista.map(function (x) {
       var b = x.estado === "activo" ? "ok" : x.estado === "desarrollo" ? "warn" : "neutral";
       return '<div class="neg-row"' + (puede ? ' data-act="prd-edit" data-id="' + x.id + '" style="cursor:pointer"' : "") + '>' +
         '<div class="neg-main"><b>' + esc(x.nombre) + '</b><div class="neg-sub">' + esc(lineas[x.linea] || x.linea) + (x.responsable ? " · " + esc(x.responsable) : "") + (x.descripcion ? " · " + esc(String(x.descripcion).slice(0, 70)) : "") + '</div></div>' +
-        '<div class="neg-mid"><span class="badge ' + b + '">' + esc(x.estado) + '</span></div>' +
+        '<div class="neg-mid"><span class="badge ' + b + '">' + esc(estLbl(x.estado)) + '</span></div>' +
         '<div class="neg-val">' + Number(x.precio || 0).toLocaleString("en-GB", { maximumFractionDigits: 0 }) + ' ' + esc(x.moneda) + '</div>' +
         (puede ? '<div class="neg-acc"><button class="chip" data-act="prd-del" data-id="' + x.id + '">✕</button></div>' : "") + '</div>';
     }).join("");
@@ -3929,7 +4249,7 @@ window.addEventListener("error", function (ev) {
         '<div class="ag-modal-b">' +
         '<label class="ag-label">Name</label><input id="prdNombre" class="ag-input" value="' + esc(ed.nombre || "") + '">' +
         '<div class="ag-grid2"><div><label class="ag-label">Line</label><select id="prdLinea" class="ag-input">' + Object.keys(lineas).map(function (k) { return '<option value="' + k + '"' + (ed.linea === k ? " selected" : "") + '>' + lineas[k] + '</option>'; }).join("") + '</select></div>' +
-        '<div><label class="ag-label">Status</label><select id="prdEstado" class="ag-input">' + ["idea","desarrollo","activo","retirado"].map(function (k) { return '<option value="' + k + '"' + (ed.estado === k ? " selected" : "") + '>' + k + '</option>'; }).join("") + '</select></div></div>' +
+        '<div><label class="ag-label">Status</label><select id="prdEstado" class="ag-input">' + ["idea","desarrollo","activo","retirado"].map(function (k) { return '<option value="' + k + '"' + (ed.estado === k ? " selected" : "") + '>' + estLbl(k) + '</option>'; }).join("") + '</select></div></div>' +
         '<label class="ag-label">Owner</label><select id="prdResp" class="ag-input">' + ops + '</select>' +
         '<div class="ag-grid2"><div><label class="ag-label">Price</label><input id="prdPrecio" class="ag-input" type="number" min="0" step="100" value="' + Number(ed.precio || 0) + '"></div><div><label class="ag-label">Currency</label><input id="prdMoneda" class="ag-input" value="' + esc(ed.moneda || "AED") + '"></div></div>' +
         '<label class="ag-label">Description</label><textarea id="prdDesc" class="ag-area" rows="3">' + esc(ed.descripcion || "") + '</textarea>' +
@@ -3962,13 +4282,16 @@ window.addEventListener("error", function (ev) {
     var valor = {};
     activos.forEach(function (x) { valor[x.moneda] = (valor[x.moneda] || 0) + Number(x.valor || 0); });
     var valorTxt = Object.keys(valor).map(function (m) { return Number(valor[m]).toLocaleString("en-GB", { maximumFractionDigits: 0 }) + " " + m; }).join(" · ") || "—";
+    var tipoLbl = function (t) { var m = { cliente: "Client", proveedor: "Supplier", socio: "Partner", laboral: "Employment", otro: "Other" }; return m[t] || t; };
+    var estLbl = function (t) { var m = { vigente: "Active", vencido: "Expired", cancelado: "Cancelled" }; return m[t] || t; };
+    var renovLbl = function (t) { var m = { manual: "Manual", auto: "Automatic", no: "No" }; return m[t] || t; };
     var filas = (C.contratos || []).map(function (x) {
       var porVencer = x.estado === "vigente" && x.fin && x.fin >= hoy && x.fin <= en30;
       var vencido = x.estado === "vigente" && x.fin && x.fin < hoy;
       var b = x.estado !== "vigente" ? "neutral" : vencido ? "warn" : porVencer ? "warn" : "ok";
-      var lbl = x.estado !== "vigente" ? x.estado : vencido ? (en ? "expired" : "vencido") : porVencer ? (en ? "expiring" : "por vencer") : (en ? "active" : "vigente");
+      var lbl = x.estado !== "vigente" ? (en ? estLbl(x.estado) : x.estado) : vencido ? (en ? "Expired" : "vencido") : porVencer ? (en ? "Expiring" : "por vencer") : (en ? "Active" : "vigente");
       return '<div class="neg-row"' + (puede ? ' data-act="con-edit" data-id="' + x.id + '" style="cursor:pointer"' : "") + '>' +
-        '<div class="neg-main"><b>' + esc(x.contraparte) + '</b><div class="neg-sub">' + esc(x.tipo || "") + (x.notas ? " · " + esc(String(x.notas).slice(0, 80)) : "") + ((x.negocios || []).length ? " · Deal: " + esc((x.negocios || []).map(function (n) { return n.nombre; }).join(", ")) : "") + '</div></div>' +
+        '<div class="neg-main"><b>' + esc(x.contraparte) + '</b><div class="neg-sub">' + esc(tipoLbl(x.tipo) || "") + (x.notas ? " · " + esc(String(x.notas).slice(0, 80)) : "") + ((x.negocios || []).length ? " · Deal: " + esc((x.negocios || []).map(function (n) { return n.nombre; }).join(", ")) : "") + '</div></div>' +
         '<div class="neg-mid"><span class="badge ' + b + '">' + esc(lbl) + '</span>' + (x.fin ? '<span class="neg-date">' + esc(x.fin) + '</span>' : "") + '</div>' +
         '<div class="neg-val">' + Number(x.valor || 0).toLocaleString("en-GB", { maximumFractionDigits: 0 }) + ' ' + esc(x.moneda) + '</div>' +
         (puede ? '<div class="neg-acc"><button class="chip" data-act="con-del" data-id="' + x.id + '">✕</button></div>' : "") + '</div>';
@@ -3979,11 +4302,11 @@ window.addEventListener("error", function (ev) {
       hoja = '<div class="ag-velo" data-act="con-cerrar"></div><div class="ag-modal"><div class="ag-modal-h"><div><div class="ag-kicker">' + (window.__conOpen ? "Edit contract" : "New contract") + '</div><h2>' + esc(ed.contraparte || "Contract") + '</h2></div><button class="ag-x" data-act="con-cerrar">✕</button></div>' +
         '<div class="ag-modal-b">' +
         '<label class="ag-label">Counterparty</label><input id="conParte" class="ag-input" value="' + esc(ed.contraparte || "") + '">' +
-        '<div class="ag-grid2"><div><label class="ag-label">Type</label><select id="conTipo" class="ag-input">' + ["cliente","proveedor","socio","laboral","otro"].map(function (t) { return '<option value="' + t + '"' + (ed.tipo === t ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select></div>' +
-        '<div><label class="ag-label">Status</label><select id="conEstado" class="ag-input">' + ["vigente","vencido","cancelado"].map(function (t) { return '<option value="' + t + '"' + (ed.estado === t ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select></div></div>' +
+        '<div class="ag-grid2"><div><label class="ag-label">Type</label><select id="conTipo" class="ag-input">' + ["cliente","proveedor","socio","laboral","otro"].map(function (t) { return '<option value="' + t + '"' + (ed.tipo === t ? " selected" : "") + '>' + tipoLbl(t) + '</option>'; }).join("") + '</select></div>' +
+        '<div><label class="ag-label">Status</label><select id="conEstado" class="ag-input">' + ["vigente","vencido","cancelado"].map(function (t) { return '<option value="' + t + '"' + (ed.estado === t ? " selected" : "") + '>' + estLbl(t) + '</option>'; }).join("") + '</select></div></div>' +
         '<div class="ag-grid2"><div><label class="ag-label">Start</label><input id="conInicio" class="ag-input" type="date" value="' + esc(ed.inicio || "") + '"></div><div><label class="ag-label">End</label><input id="conFin" class="ag-input" type="date" value="' + esc(ed.fin || "") + '"></div></div>' +
         '<div class="ag-grid2"><div><label class="ag-label">Value</label><input id="conValor" class="ag-input" type="number" min="0" step="100" value="' + Number(ed.valor || 0) + '"></div><div><label class="ag-label">Currency</label><input id="conMoneda" class="ag-input" value="' + esc(ed.moneda || "AED") + '"></div></div>' +
-        '<label class="ag-label">Renewal</label><select id="conRenov" class="ag-input">' + ["manual","auto","no"].map(function (t) { return '<option value="' + t + '"' + (ed.renovacion === t ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select>' +
+        '<label class="ag-label">Renewal</label><select id="conRenov" class="ag-input">' + ["manual","auto","no"].map(function (t) { return '<option value="' + t + '"' + (ed.renovacion === t ? " selected" : "") + '>' + renovLbl(t) + '</option>'; }).join("") + '</select>' +
         '<label class="ag-label">Notes</label><textarea id="conNotas" class="ag-area" rows="3">' + esc(ed.notas || "") + '</textarea>' +
         '<label class="ag-label" style="margin-top:12px">Document</label>' +
         (ed.archivo_nombre ? '<div class="neg-file">' + esc(ed.archivo_nombre) + ' <button class="chip" data-act="con-doc" data-id="' + ed.id + '">Open</button></div>' : '') +
@@ -4036,7 +4359,8 @@ window.addEventListener("error", function (ev) {
       if ((x.proxima_fecha && x.proxima_fecha < hoy) || dias > 21) estancados++;
     });
     var fmt = function (o) { return Object.keys(o).map(function (m) { return Number(o[m]).toLocaleString("en-GB", { maximumFractionDigits: 0 }) + " " + m; }).join(" · ") || "—"; };
-    var etapaLbl = function (e) { return en ? e : ({ lead: "inicial", contacto: "contacto", propuesta: "propuesta", negociacion: "negociación", cerrado: "cerrado", perdido: "perdido" }[e] || e); };
+    var etapaLbl = function (e) { var m = { lead: "Lead", contacto: "Contact", propuesta: "Proposal", negociacion: "Negotiation", cerrado: "Closed", perdido: "Lost" }; return m[e] || e; };
+    var estLbl = function (e) { var m = { abierto: "Open", cerrado: "Closed", perdido: "Lost" }; return m[e] || e; };
     var estancado = function (x) {
       if (x.estado !== "abierto") return false;
       var dias = x.movido ? (Date.now() - Date.parse(x.movido)) / 86400000 : 99;
@@ -4096,8 +4420,8 @@ window.addEventListener("error", function (ev) {
           if (ed.responsable && !((eq.personas || []).some(function (x) { return x.nombre === ed.responsable; }) || (eq.agentes || []).some(function (x) { return x.nombre === ed.responsable; }))) opts += '<option selected data-tipo="' + esc(ed.responsable_tipo || "") + '" data-id="' + (ed.responsable_id || "") + '">' + esc(ed.responsable) + '</option>';
           return opts;
         })() + '</select></div><div><label class="ag-label">Origin</label><input id="negOrigen" class="ag-input" value="' + esc(ed.origen || "") + '" placeholder="' + (en ? "Referral, campaign…" : "Referido, campaña…") + '"></div></div>' +
-        '<div class="ag-grid2"><div><label class="ag-label">Stage</label><select id="negEtapa" class="ag-input">' + ["lead","contacto","propuesta","negociacion","cerrado","perdido"].map(function (e) { return '<option value="' + e + '"' + (ed.etapa === e ? " selected" : "") + '>' + e + '</option>'; }).join("") + '</select></div>' +
-        '<div><label class="ag-label">Status</label><select id="negEstado" class="ag-input">' + ["abierto","cerrado","perdido"].map(function (e) { return '<option value="' + e + '"' + (ed.estado === e ? " selected" : "") + '>' + e + '</option>'; }).join("") + '</select></div></div>' +
+        '<div class="ag-grid2"><div><label class="ag-label">Stage</label><select id="negEtapa" class="ag-input">' + ["lead","contacto","propuesta","negociacion","cerrado","perdido"].map(function (e) { return '<option value="' + e + '"' + (ed.etapa === e ? " selected" : "") + '>' + etapaLbl(e) + '</option>'; }).join("") + '</select></div>' +
+        '<div><label class="ag-label">Status</label><select id="negEstado" class="ag-input">' + ["abierto","cerrado","perdido"].map(function (e) { return '<option value="' + e + '"' + (ed.estado === e ? " selected" : "") + '>' + estLbl(e) + '</option>'; }).join("") + '</select></div></div>' +
         '<div class="ag-grid2"><div><label class="ag-label">Value</label><input id="negValor" class="ag-input" type="number" min="0" step="100" value="' + Number(ed.valor || 0) + '"></div>' +
         '<div><label class="ag-label">Currency</label><input id="negMoneda" class="ag-input" value="' + esc(ed.moneda || "AED") + '"></div></div>' +
         '<div class="ag-grid2"><div><label class="ag-label">Probability %</label><input id="negProb" class="ag-input" type="number" min="0" max="100" step="5" value="' + Number(ed.probabilidad || 0) + '"></div>' +
@@ -4556,6 +4880,7 @@ window.addEventListener("error", function (ev) {
   /* ------------------------------------------------------------------ trabajos */
   function vTrabajos() {
     var en = S.lang === "en";
+    var estadoLbl = function (x) { return ({ "en curso": en ? "In progress" : "en curso", "bloqueado": en ? "Blocked" : "bloqueado", "en revisión": en ? "In review" : "en revisión", "abierto": en ? "Open" : "abierto" }[x] || x); };
     var base = S.ambito === "grupo" ? TRABAJOS : TRABAJOS.filter(function (x) { return x.e === S.ambito; });
     if (!base.length) return secHead(en ? "Delivery" : "Entrega", en ? "Work" : "Trabajos") +
       '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px">' + (en ? "No work in this scope." : "Sin trabajos en este ámbito.") + "</div>";
@@ -4573,7 +4898,7 @@ window.addEventListener("error", function (ev) {
     var filas = vis.map(function (x) {
       var sel = x.id === t.id;
       return '<button class="fila" data-act="trabajo" data-w="' + x.id + '" style="' + (sel ? "background:#F7F4EF" : "") + '">' +
-        '<div class="cuerpo"><div class="meta"><span class="codigo">' + esc(emp(x.e).nom) + "</span><span>• " + esc(x.est) + "</span></div>" +
+        '<div class="cuerpo"><div class="meta"><span class="codigo">' + esc(emp(x.e).nom) + "</span><span>• " + esc(estadoLbl(x.est)) + "</span></div>" +
         "<b>" + esc(x.t) + '</b><div class="sub"><em>' + esc(x.resp) + " · " + esc(x.f) + '</em><span class="badge ' +
         (x.est === "bloqueado" ? "warn" : "ok") + '">' + x.av + "%</span></div>" +
         '<div class="barra" style="margin-top:8px"><i style="width:' + x.av + '%"></i></div></div><span class="chev">›</span></button>';
@@ -6089,7 +6414,7 @@ window.addEventListener("error", function (ev) {
     var items = ab.map(function (t) {
       var soc = t.sociedad || "";
       return { id: "t" + t.id, taskId: t.id, t: t.titulo, e: soc || "grupo", empNom: soc ? emp(soc).nom : "Group",
-        resp: "Mauro", falta: t.vence ? (t.vence < iso ? "vencida · " + t.vence : "vence " + t.vence) : "sin fecha",
+        resp: "Mauro", falta: t.vence ? (S.lang === 'en' ? (t.vence < iso ? "overdue · " + t.vence : "due " + t.vence) : (t.vence < iso ? "vencida · " + t.vence : "vence " + t.vence)) : (S.lang === 'en' ? "no date" : "sin fecha"),
         prio: t.prioridad || "media", k: "revision", vence: t.vence || "—", imp: "—",
         tip: t.detalle || "", hist: [[String(t.creado || "").slice(0, 10), t.detalle || "Sin detalle"]], origen: t.origen || "manual" };
     });
@@ -6126,7 +6451,7 @@ window.addEventListener("error", function (ev) {
         '<div class="det-hist"><div class="t">Detalle</div>' + (sel.hist || []).map(function (h) {
           return '<div class="h-fila"><span class="num">' + esc(h[0]) + "</span><span>" + esc(h[1]) + "</span></div>";
         }).join("") + "</div>" +
-        '<div class="det-acc"><button class="btn btn-p" data-act="ir" data-s="tareas">Abrir tareas</button></div></div>';
+        '<div class="det-acc"><button class="btn btn-p" data-act="ir" data-s="tareas">' + (S.lang === 'en' ? 'Open tasks' : 'Abrir tareas') + '</button></div></div>';
     }
     var agCard = "";
     if (["holding", "owner"].indexOf(S.rol) >= 0) {
@@ -6144,24 +6469,24 @@ window.addEventListener("error", function (ev) {
       }
     }
     var ahora = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
-    return '<div class="toolbar"><div class="tb-l"><h1>Hoy</h1>' +
+    return '<div class="toolbar"><div class="tb-l"><h1>' + (S.lang === 'en' ? 'Today' : 'Hoy') + '</h1>' +
       '<span class="tb-fecha">' + esc(HOY.largo) + "</span></div>" +
-      '<div class="tb-r"><span class="live"><i></i>en vivo · ' + esc(ahora) + '</span>' +
-      '<div class="seg-control">' + [["Hoy", "hoy"], ["7 días", "semana"]].map(function (v) {
+      '<div class="tb-r"><span class="live"><i></i>' + (S.lang === 'en' ? 'live' : 'en vivo') + ' · ' + esc(ahora) + '</span>' +
+      '<div class="seg-control">' + [[(S.lang === 'en' ? 'Today' : 'Hoy'), "hoy"], [(S.lang === 'en' ? '7 days' : '7 días'), "semana"]].map(function (v) {
         return '<button data-act="ventana" data-v="' + v[1] + '"' +
           ((S.ventana === "hoy") === (v[1] === "hoy") ? ' aria-pressed="true"' : "") + ">" + v[0] + "</button>";
       }).join("") + "</div>" +
-      '<button class="btn btn-p" data-act="nueva">' + ico("plus", 15) + " Nueva orden</button>" +
+      '<button class="btn btn-p" data-act="nueva">' + ico("plus", 15) + ' ' + (S.lang === 'en' ? 'New order' : 'Nueva orden') + '</button>' +
       "</div></div>" +
       agCard + '<div class="tiles">' +
-      tile("spark", "Decisiones", pend, "propuestas pendientes", "", "Propuestas de actas sin decidir") +
-      tile("check", "Vencidas", venc, "tareas fuera de fecha", venc ? "warn" : "", "Tareas abiertas con fecha pasada") +
-      tile("wallet", "Tareas abiertas", ab.length, "en todo el grupo", "", "Tareas abiertas registradas") +
-      tile("users", "Actas", actas.length, "reuniones guardadas", "", "Actas transcritas y guardadas") +
+      tile("spark", (S.lang === 'en' ? 'Decisions' : 'Decisiones'), pend, (S.lang === 'en' ? 'pending proposals' : 'propuestas pendientes'), "", (S.lang === 'en' ? 'Proposals from minutes awaiting a decision' : 'Propuestas de actas sin decidir')) +
+      tile("check", (S.lang === "en" ? "Overdue" : "Vencidas"), venc, (S.lang === "en" ? "tasks overdue" : "tareas fuera de fecha"), venc ? "warn" : "", (S.lang === "en" ? "Open tasks with a past due date" : "Tareas abiertas con fecha pasada")) +
+      tile("wallet", (S.lang === "en" ? "Open tasks" : "Tareas abiertas"), ab.length, (S.lang === "en" ? "across the group" : "en todo el grupo"), "", (S.lang === "en" ? "Open tasks on record" : "Tareas abiertas registradas")) +
+      tile("users", (S.lang === "en" ? "Minutes" : "Actas"), actas.length, (S.lang === "en" ? "meetings stored" : "reuniones guardadas"), "", (S.lang === "en" ? "Transcribed meetings on record" : "Actas transcritas y guardadas")) +
       "</div>" +
-      '<div class="dos-panes"><div class="pane-lista"><div class="pane-cab"><h2>Pendiente</h2>' +
+      '<div class="dos-panes"><div class="pane-lista"><div class="pane-cab"><h2>' + (S.lang === 'en' ? 'Pending' : 'Pendiente') + '</h2>' +
       '<span class="cuenta num">' + vis.length + "</span></div>" + (vis.length ? filas : vacio) + "</div>" +
-      (detalle || '<div class="pane-detalle vacio-hoy"><b>Sin selección.</b><span>Elige un asunto de la lista.</span></div>') +
+      (detalle || '<div class="pane-detalle vacio-hoy"><b>' + (S.lang === 'en' ? 'No selection.' : 'Sin selección.') + '</b><span>' + (S.lang === 'en' ? 'Choose an item from the list.' : 'Elige un asunto de la lista.') + '</span></div>') +
       "</div>";
   }
 
@@ -6178,12 +6503,11 @@ window.addEventListener("error", function (ev) {
       return "<th>" + esc(ROLES[r].corto) + "</th>";
     }).join("") + "</tr>";
 
-    return '<div class="aviso info" style="margin-bottom:14px"><b>Walberry AI-OS · modelo aprobado el 5 dic.</b> ' +
-      "Un armazón y módulos por permiso: no hay un producto por rol, hay una composición distinta del mismo panel.</div>" +
-      '<div class="card"><h2>Quién ve qué</h2>' +
+    return '<div class="aviso info" style="margin-bottom:14px"><b>' + (S.lang === 'en' ? 'Walberry AI-OS · model approved on 5 Dec.' : 'Walberry AI-OS · modelo aprobado el 5 dic.') + '</b> ' +
+      (S.lang === 'en' ? 'One framework and modules by permission: there is no product per role, only a different composition of the same panel.' : 'Un armazón y módulos por permiso: no hay un producto por rol, hay una composición distinta del mismo panel.') + '</div>' +
+      '<div class="card"><h2>' + (S.lang === 'en' ? 'Who sees what' : 'Quién ve qué') + '</h2>' +
       '<div class="tabla-scroll"><table class="mx"><thead>' + cab + "</thead><tbody>" + filas + "</tbody></table></div>" +
-      '<p class="nota" style="padding:0 14px 14px">El holding suma tres capacidades que no tiene ningún otro rol: ' +
-      "fijar la política de conectores, revocar en cualquier empresa y actuar como una empresa de forma auditada.</p></div>" +
+      '<p class="nota" style="padding:0 14px 14px">' + (S.lang === 'en' ? 'The holding adds three capabilities no other role has: setting connector policy, revoking in any company and acting as a company under audit.' : 'El holding suma tres capacidades que no tiene ningún otro rol: fijar la política de conectores, revocar en cualquier empresa y actuar como una empresa de forma auditada.') + '</p></div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">' +
       '<div class="card"><h2>Conectores: cuatro reglas</h2><ul class="limites" style="padding:12px 14px">' +
       "<li>El conector pertenece a una empresa, nunca al grupo.</li>" +
@@ -9026,7 +9350,7 @@ window.addEventListener("error", function (ev) {
           var caja = document.querySelector('.rol-sel');
           if (caja) {
             if (rol !== 'holding') { caja.style.display = 'none'; }
-            else { caja.style.display = ''; var l = caja.querySelector('label'); if (l) l.textContent = 'Ver como (solo vista)'; }
+            else { caja.style.display = ''; var l = caja.querySelector('label'); if (l) l.textContent = S.lang === 'en' ? 'View as (display only)' : 'Ver como (solo vista)'; }
           }
         };
 

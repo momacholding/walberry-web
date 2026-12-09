@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A Walberry group company: focus, sector and official website.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Walberry group company">
+<meta property="og:description" content="A Walberry group company: focus, sector and official website.">
+<meta property="og:image" content="https://walberryholdings.com/assets/img/logo-blanco.png">
 <title>Company | Walberry</title>
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <meta name="theme-color" content="#08131F">
@@ -53,8 +58,13 @@ var EMPRESAS = {
   topexpo: { nombre:"Top Expo Group", sector:"Trade fairs and exhibitions", sede:"Málaga, Spain", desc:"Marketing and events for brands across southern Europe.", web:null, logo:"assets/socios/topexpo.svg", alt:"Top Expo Group" }
 };
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-var id=(new URLSearchParams(location.search).get('e')||'treg').toLowerCase();
-var e=EMPRESAS[id]||EMPRESAS.treg;
+var requested=(new URLSearchParams(location.search).get('e')||'').toLowerCase();
+var id=requested || 'treg';
+var e=EMPRESAS[id];
+if (requested && !e) {
+  document.title='Company not found | Walberry';
+  document.getElementById('empresa').innerHTML='<div class="logo-card"><div class="wordmark">Walberry</div></div><p class="kicker">Group company</p><h1>Company not found</h1><p class="lead">This company page does not exist. Return to the portfolio to choose a company.</p><div class="acciones"><a class="btn" href="index.html#cartera">Back to the portfolio</a></div>';
+} else {
 document.title=e.nombre+' | Walberry';
 var logo=e.texto
   ? '<div class="wordmark">'+esc(e.nombre)+'</div>'
@@ -69,6 +79,7 @@ document.getElementById('empresa').innerHTML =
   '<p class="meta">'+esc(e.sector)+' · '+esc(e.sede)+'</p>'+
   '<p class="lead">'+esc(e.desc)+'</p>'+
   '<div class="acciones">'+botones+'</div>';
+}
 </script>
 </body>
 </html>
