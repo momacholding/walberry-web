@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Empresa | Walberry</title>
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<meta name="theme-color" content="#08131F">
+<meta name="robots" content="noindex, follow">
+<style>
+:root{--verde:#1F4A3F;--azul:#112A46;--oro:#A8894F;--marfil:#F6F3EC;--gris:#5C6674;--linea:rgba(17,42,70,.14);--sans:"Interstate","Inter","Helvetica Neue",Arial,"Noto Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--marfil);color:var(--azul);font-family:var(--sans);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.wrap{width:min(1120px,100% - 64px);margin-inline:auto}
+header{background:#08131F;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.10)}
+header .bar{display:flex;align-items:center;justify-content:space-between;gap:30px}
+header img{height:40px;width:auto}
+.volver{color:#E9EFF6;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.82}
+.volver:hover{opacity:1}
+main{padding:clamp(56px,9vw,104px) 0 clamp(64px,8vw,100px)}
+.kicker{font-size:11px;letter-spacing:.30em;text-transform:uppercase;color:var(--oro);margin:0 0 18px}
+h1{font-size:clamp(38px,6vw,68px);line-height:1.02;letter-spacing:-.02em;font-weight:400;margin:0 0 14px;max-width:14ch}
+.meta{font-size:13px;letter-spacing:.06em;color:var(--gris);margin:0 0 30px}
+.lead{max-width:52ch;font-size:clamp(16px,1.4vw,19px);line-height:1.7;color:#354451;margin:0 0 34px}
+.logo-card{min-height:190px;background:#fff;border:1px solid var(--linea);display:flex;align-items:center;justify-content:center;padding:32px;margin-bottom:36px}
+.logo-card img{max-height:64px;max-width:70%;width:auto;height:auto}
+.logo-card .wordmark{font-size:clamp(20px,3vw,32px);letter-spacing:.18em;text-transform:uppercase;color:var(--azul);font-weight:600;text-align:center}
+.acciones{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--azul);padding:12px 18px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--azul);transition:background .15s,color .15s}
+.btn:hover{background:var(--azul);color:var(--marfil)}
+.btn.oro{border-color:var(--oro);color:#6E5A33}
+.btn.oro:hover{background:var(--oro);color:#fff}
+footer{border-top:1px solid var(--linea);padding:26px 0;color:var(--gris);font-size:12px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media(max-width:600px){.wrap{width:100% - 40px}header img{height:32px}.volver{font-size:10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a href="index.html" aria-label="Walberry, inicio"><img src="assets/img/logo-blanco.png" alt="Walberry — Holding Group" width="939" height="198"></a>
+  <a class="volver" href="index.html#cartera">← Volver a la cartera</a>
+</div></header>
+<main><div class="wrap" id="empresa"></div></main>
+<footer><div class="wrap"><span>Walberry Holding Group</span><a href="index.html#contacto">Contacto</a></div></footer>
+<script>
+var EMPRESAS = {
+  treg: { nombre:"TREG", largo:"Top Real Estate Group", sector:"Real estate internacional", sede:"Dubái", desc:"Sociedad inmobiliaria internacional del grupo, dedicada a conectar promotores y compradores en el Golfo.", web:"https://tregholdings.com/", logo:"assets/socios/treg.svg", alt:"TREG, Top Real Estate Group" },
+  gulfbridge: { nombre:"Gulf Bridge FEC", sector:"Asesoría estratégica", sede:"Dubái", desc:"Asesoría estratégica y oportunidad global para empresas y family offices.", web:"https://gulfbridge.com.kw/", logo:"assets/socios/gulfbridge.svg", alt:"Gulf Bridge FEC" },
+  blackfield: { nombre:"Blackfield Management", sector:"Soporte técnico", sede:"Málaga (España)", desc:"Soporte y operaciones de TI para el grupo y para terceros, con turnos 24/7 en dos idiomas.", web:null, texto:true },
+  blockestate: { nombre:"BlockEstate", sector:"Real estate digital", sede:"Dubái", desc:"Compra, alquiler y gestión de activos residenciales con una capa digital.", web:"https://blockestate.ae/", logo:"assets/socios/blockestate.svg", alt:"BlockEstate" },
+  topexpo: { nombre:"Top Expo Group", sector:"Ferias y exposiciones", sede:"Málaga", desc:"Marketing y eventos para marcas del sur de Europa.", web:null, logo:"assets/socios/topexpo.svg", alt:"Top Expo Group" }
+};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var id=(new URLSearchParams(location.search).get('e')||'treg').toLowerCase();
+var e=EMPRESAS[id]||EMPRESAS.treg;
+document.title=e.nombre+' | Walberry';
+var logo=e.texto
+  ? '<div class="wordmark">'+esc(e.nombre)+'</div>'
+  : '<img src="'+esc(e.logo)+'" alt="'+esc(e.alt||e.nombre)+'">';
+var botones = e.web
+  ? '<a class="btn oro" href="'+esc(e.web)+'" target="_blank" rel="noopener">Visitar sitio oficial ↗</a><a class="btn" href="index.html#contacto">Hablar con el grupo</a>'
+  : '<a class="btn" href="index.html#contacto">Hablar con el grupo</a>';
+document.getElementById('empresa').innerHTML =
+  '<div class="logo-card">'+logo+'</div>'+
+  '<p class="kicker">Sociedad del grupo</p>'+
+  '<h1>'+esc(e.nombre)+'</h1>'+
+  '<p class="meta">'+esc(e.sector)+' · '+esc(e.sede)+'</p>'+
+  '<p class="lead">'+esc(e.desc)+'</p>'+
+  '<div class="acciones">'+botones+'</div>';
+</script>
+</body>
+</html>
