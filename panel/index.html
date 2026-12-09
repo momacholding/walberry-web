@@ -4289,11 +4289,68 @@ window.addEventListener("error", function (ev) {
   }
 
   function vAsistente() {
-    // Solo queda el asistente: sin pestaña de tareas ni calendario en el menú principal.
-    S.asistTab = "chat";
-    S.chat = "asistente";
-    return '<div class="asist-page"><div class="asist-cuerpo">' + vChat(true) + "</div></div>";
+    var sub = S.asistTab || "chat";
+    var pestanas = '<div class="asist-tabs" role="tablist">' +
+      [["chat", "Chat"], ["tareas", "Tareas y agenda"]].map(function (t) {
+        return '<button role="tab" aria-selected="' + (sub === t[0]) + '" data-act="asisttab" data-t="' + t[0] + '">' + t[1] + "</button>";
+      }).join("") + "</div>";
+    if (sub === "chat") { S.chat = "asistente"; return '<div class="asist-page">' + pestanas + '<div class="asist-cuerpo">' + vChat(true) + "</div></div>"; }
+    var per = { dia: "Hoy", semana: "Semana", mes: "Mes" };
+    var tareas = TAREAS[S.periodo] || TAREAS.dia;
+    var clave = function (idx) { return S.periodo + "-" + idx; };
+    var estaHecha = function (t, idx) { return (S.hechas[clave(idx)] || t.e) === "hecho"; };
+    var pend = tareas.filter(function (t, idx) { return !estaHecha(t, idx); }).length;
+    var hechas = tareas.filter(function (t, idx) { return estaHecha(t, idx); }).length;
+
+    var seg = ["dia", "semana", "mes"].map(function (p2) {
+      return '<button data-act="periodo" data-p="' + p2 + '"' + (S.periodo === p2 ? ' aria-pressed="true"' : "") +
+        ">" + per[p2] + "</button>";
+    }).join("");
+
+    var lista = tareas.map(function (t, idx) {
+      var hecho = estaHecha(t, idx);
+      return '<div class="tarea-fila' + (hecho ? " hecha" : "") + '"><button class="chk' + (hecho ? " on" : "") +
+        '" data-act="marcar" data-k="' + clave(idx) + '" aria-label="Marcar ' + esc(t.t) + '">' + (hecho ? "✓" : "") + "</button>" +
+        '<span class="tf-txt"><b>' + esc(t.t) + "</b><small>" + esc(emp(t.emp).nom) + " · " + esc(t.h) +
+        " · " + esc(t.org === "chat" ? "pedida en el chat" : "a mano") + "</small></span>" +
+        (t.p === "alta" ? '<span class="chip al">alta</span>' : "") + "</div>";
+    }).join("");
+
+    var aprobaciones = [
+      ["Contrato de referidos v3", "Gulf Bridge", "listo para firma"],
+      ["Propuesta de paquete Expo X", "BlockEstate", "espera visto bueno"]
+    ].map(function (a) {
+      return '<div class="aprueba"><div class="crece"><b>' + esc(a[0]) + '</b><small>' + esc(a[1] + " · " + a[2]) +
+        "</small></div>" + '<button class="btn btn-sm btn-p" data-act="nada">Aprobar</button>' +
+        '<button class="btn btn-sm" data-act="nada">Revisar</button></div>';
+    }).join("");
+
+    var entregado = LISTO.slice(0, 4).map(function (d) {
+      return '<div class="it entrega" data-act="nada"><span class="it-txt"><b>' + esc(d.t) + "</b><small>" +
+        esc(d.e + " · " + d.h) + '</small></span><span class="kind k-rev">' + esc(d.k) + "</span></div>";
+    }).join("");
+
+    var cuerpoTareas = '<div class="sub-barra"><div class="seg-control">' + seg + "</div>" +
+      '<button class="btn btn-p" data-act="nueva">' + ico("plus", 15) + " Nueva orden</button></div>" +
+      '<div class="tiles">' +
+      '<div class="tile"><div class="tile-cab"><span class="ico-cuad">' + ico("check", 15) + "</span>Pendientes</div>" +
+      '<div class="tile-v num">' + pend + '</div><div class="tile-b">' + per[S.periodo].toLowerCase() + "</div></div>" +
+      '<div class="tile"><div class="tile-cab"><span class="ico-cuad">' + ico("spark", 15) + "</span>Hechas</div>" +
+      '<div class="tile-v num">' + hechas + '</div><div class="tile-b">de ' + tareas.length + "</div></div>" +
+      '<div class="tile"><div class="tile-cab"><span class="ico-cuad">' + ico("clip", 15) + "</span>Entregado</div>" +
+      '<div class="tile-v num">' + LISTO.length + '</div><div class="tile-b">documentos y piezas</div></div>' +
+      '<div class="tile"><div class="tile-cab"><span class="ico-cuad">' + ico("chat", 15) + "</span>Desde el chat</div>" +
+      '<div class="tile-v num">' + tareas.filter(function (t) { return t.org === "chat"; }).length +
+      '</div><div class="tile-b">pedidas hablando</div></div></div>' +
+      calendarioHTML() +
+      '<div class="dos-panes"><div class="pane-lista"><div class="pane-cab"><h2>Plan</h2>' +
+      '<span class="cuenta num">' + tareas.length + "</span></div>" + lista + "</div>" +
+      '<div class="pila"><div class="card"><div class="pane-cab"><h2>Necesita tu visto bueno</h2>' +
+      '<span class="cuenta num">2</span></div>' + aprobaciones + "</div>" +
+      '<div class="card" style="margin-top:14px"><div class="pane-cab"><h2>Entregado</h2></div>' + entregado + "</div></div></div>";
+    return '<div class="asist-page">' + pestanas + '<div class="asist-scroll">' + cuerpoTareas + "</div></div>";
   }
+
 
   /* ------------------------------------------------------------------ grabaciones */
   function marca(t) {
