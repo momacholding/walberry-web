@@ -19,6 +19,10 @@ HTML y CSS propios, sin dependencias ni build. Se abre directamente o se sirve c
 └── README.md
 ```
 
+## Instalación móvil
+
+La app interna Walberry AI-OS se instala como PWA, sin APK y sin ajustes de seguridad. Guía completa: [MOBILE_INSTALL.md](MOBILE_INSTALL.md).
+
 ## Ver en local
 
 Abre `index.html` en el navegador, o levanta un servidor estático:

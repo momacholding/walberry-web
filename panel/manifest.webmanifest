@@ -55,5 +55,15 @@
       "short_name": "Tasks",
       "url": "/?app=1&sec=tareas"
     }
+  ],
+  "id": "/?app=1",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "prefer_related_applications": false,
+  "categories": [
+    "business",
+    "productivity"
   ]
 }

@@ -5,42 +5,108 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Install Walberry AI-OS</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#112A46">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Walberry">
+<link rel="apple-touch-icon" href="assets/app-180.png">
 <style>
 :root{--ink:#112A46;--cream:#F6F3EC;--gold:#A8894F;--muted:#66727F;--line:rgba(17,42,70,.16)}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-main{max-width:720px;margin:0 auto;padding:calc(48px + env(safe-area-inset-top)) 22px calc(44px + env(safe-area-inset-bottom))}
+main{max-width:720px;margin:0 auto;padding:calc(44px + env(safe-area-inset-top)) 22px calc(40px + env(safe-area-inset-bottom))}
 .kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:700}
-h1{font-size:30px;line-height:1.12;font-weight:500;margin:10px 0 8px}p{color:var(--muted);margin:0 0 22px}
+h1{font-size:30px;line-height:1.12;font-weight:500;margin:10px 0 8px}p{color:var(--muted);margin:0 0 18px}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
-h2{font-size:16px;margin:0 0 6px}.btn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:10px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;margin-top:12px}
+h2{font-size:16px;margin:0 0 6px}.btn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:10px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;margin-top:12px;border:0;font:inherit}
 .btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}small{color:var(--muted);display:block;margin-top:9px}
-.inapp{background:#fff5e8;border-color:#e3c79c}.inapp b{color:var(--ink)}[hidden]{display:none!important}
+.inapp{background:#fff5e8;border-color:#e3c79c}.inapp b{color:var(--ink)}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body><main>
 <p class="kicker">Walberry AI-OS</p>
 <h1>Install the app</h1>
-<p>The internal system in your pocket. Choose your phone.</p>
-<section class="card inapp" id="inapp" hidden><b>You are in Telegram or another in-app browser.</b><p>APK downloads are often blocked there. Open this page in Chrome to download and install.</p><a class="btn sec" id="chromeBtn" href="#">Open in Chrome</a></section>
-<section class="card"><h2>Android</h2><p>Download the signed APK and open it. Works on Android 5 and later. Android will ask you to allow installs from this browser.</p>
-<a class="btn" id="apkLink" href="https://api.walberryholdings.com/download/walberry-s23.apk" download="walberry-s23.apk" type="application/vnd.android.package-archive">Download Android APK</a><small>File: <b>117 KB</b> · Walberry AI-OS 1.0.4. If Android warns, choose Settings → Allow from this source, then Install.</small><p style="margin-top:14px"><b>No file needed:</b> open the web app in Chrome and choose <b>Install app</b> from the menu.</p></section>
-<section class="card"><h2>iPhone</h2><p>Use Safari. Add Walberry to your Home Screen; it opens full screen like an app.</p>
-<a class="btn sec" href="https://panel.walberryholdings.com/acceso.html">Open in Safari</a><a class="btn sec" href="https://api.walberryholdings.com/download/walberry.mobileconfig">Add to Home Screen profile</a><small>Or download the profile, then open Settings → Profile Downloaded → Install. This is a Home Screen web clip, not a native App Store app. A TestFlight build will follow once Apple approval is complete.</small></section>
-<section class="card"><h2>Any browser</h2><p>Chrome or Edge on Android can install the PWA from the browser menu.</p><a class="btn sec" href="https://panel.walberryholdings.com/">Open the web app</a></section>
+<p>Use Walberry as an app. No APK, no store, no security settings.</p>
+
+<section class="card inapp" id="inapp" hidden><b>Open this page in your normal browser.</b><p>In-app browsers (Telegram, WhatsApp, Instagram) block app installation. Open it in Chrome or Safari.</p><a class="btn sec" id="chromeBtn" href="#">Open in Chrome</a></section>
+
+<section class="card" id="android">
+<h2>Android</h2>
+<p>Open <b>panel.walberryholdings.com</b> in Chrome, sign in, then install it from the browser.</p>
+<button class="btn" id="installBtn" type="button" hidden>Install Walberry</button>
+<a class="btn sec" id="openPanel" href="https://panel.walberryholdings.com/">Open the web app</a>
+<small id="androidHint">In Chrome: menu ⋮ → <b>Install app</b> or <b>Add to Home screen</b>. No APK and no Auto Blocker.</small>
+</section>
+
+<section class="card" id="iphone">
+<h2>iPhone / iPad</h2>
+<p>Use <b>Safari</b>. Add Walberry to your Home Screen and it opens full screen.</p>
+<a class="btn sec" href="https://panel.walberryholdings.com/">Open in Safari</a>
+<small>Tap <b>Share</b> → <b>Add to Home Screen</b>. No profile or APK needed.</small>
+<details><summary>Optional web clip profile (if Share is not available)</summary><p>Download the profile, then open Settings → Profile Downloaded → Install. This is a Home Screen shortcut, not a native App Store app.</p><a class="btn sec" href="https://api.walberryholdings.com/download/walberry.mobileconfig">Download iPhone profile</a></details>
+</section>
+
+<section class="card" id="desktop">
+<h2>Computer</h2>
+<p>Chrome or Edge can install the same app from the address bar.</p>
+<a class="btn sec" href="https://panel.walberryholdings.com/">Open the web app</a>
+</section>
+
+<details>
+<summary>Advanced: APK only if your browser cannot install the PWA</summary>
+<p>Do not use this unless the install button is unavailable. It requires allowing installs from Chrome and may be blocked by Samsung Auto Blocker.</p>
+<a class="btn sec" href="https://api.walberryholdings.com/download/walberry-s23.apk" download="walberry-s23.apk" type="application/vnd.android.package-archive">Download Android APK</a>
+<small>File: 119.431 bytes · version 1.0.4. Settings → Security and privacy → Auto Blocker → off temporarily; Settings → Apps → Special access → Install unknown apps → Chrome → allow.</small>
+</details>
+
 <p><a href="https://walberryholdings.com/">← Walberry Holdings</a></p>
 </main>
 <script>
 (function(){
   var ua=navigator.userAgent||'';
   var android=/Android/i.test(ua);
-  var inApp=/Telegram|FBAN|FBAV|Instagram|Line|WhatsApp|Snapchat/i.test(ua);
-  if (inApp && android) {
-    document.getElementById('inapp').hidden=false;
-    var target='https://api.walberryholdings.com/download/walberry-s23.apk';
-    var fallback='https://panel.walberryholdings.com/download.html';
-    document.getElementById('chromeBtn').href='intent://api.walberryholdings.com/download/walberry-s23.apk#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(fallback)+';end';
+  var ios=/iPad|iPhone|iPod/i.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  var inApp=/Telegram|FBAN|FBAV|Instagram|Line|WhatsApp|Snapchat|; wv|GSA\//i.test(ua);
+  var installEvent=null;
+  var installBtn=document.getElementById('installBtn');
+  var inapp=document.getElementById('inapp');
+  document.getElementById('android').hidden=!android;
+  document.getElementById('iphone').hidden=!ios;
+  document.getElementById('desktop').hidden=android||ios;
+
+  if(inApp){
+    inapp.hidden=false;
+    document.getElementById('chromeBtn').href='intent://panel.walberryholdings.com/download.html#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent('https://panel.walberryholdings.com/download.html')+';end';
   }
-  if (!android) document.getElementById('inapp').hidden=true;
+
+  if('serviceWorker' in navigator && location.protocol==='https:'){
+    navigator.serviceWorker.register('/sw.js').catch(function(){});
+  }
+
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    installEvent=e;
+    if(installBtn){ installBtn.hidden=false; }
+  });
+
+  if(installBtn){
+    installBtn.addEventListener('click', function(){
+      if(!installEvent){ return; }
+      installEvent.prompt();
+      installEvent.userChoice.then(function(choice){
+        if(choice && choice.outcome==='accepted'){ installBtn.hidden=true; }
+        installEvent=null;
+      }).catch(function(){ installEvent=null; });
+    });
+  }
+
+  window.addEventListener('appinstalled', function(){
+    if(installBtn) installBtn.hidden=true;
+    var hint=document.getElementById('androidHint');
+    if(hint) hint.textContent='Installed. Open Walberry from your Home Screen.';
+  });
 })();
 </script>
 </body></html>
