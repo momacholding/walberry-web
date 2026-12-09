@@ -3877,6 +3877,7 @@ window.addEventListener("error", function (ev) {
 
   /* ------------------------------------------------------------------ chat */
   function vChat(solo) {
+    var en = S.lang === "en";
     var c = null, i;
     for (i = 0; i < CHATS.length; i++) if (CHATS[i].id === S.chat) c = CHATS[i];
     if (!c) c = CHATS[0];
@@ -3888,7 +3889,7 @@ window.addEventListener("error", function (ev) {
     var lista = CHATS.filter(function (x) { return x.id !== 'asistente'; }).map(function (x) {
       var msgs = S.mensajes[x.id] || x.msgs;
       var ult = msgs[msgs.length - 1] || { t: "", h: "" };
-      var previa = ult.t || (ult.adj && ult.adj.length ? "Archivo adjunto" : "");
+      var previa = ult.t || (ult.adj && ult.adj.length ? (en ? "Attachment" : "Archivo adjunto") : "");
       return '<button class="chat-item" data-act="chat" data-c="' + x.id + '"' +
         (x.id === S.chat ? ' aria-current="true"' : "") + ">" +
         '<div class="av' + (x.tipo === "bot" ? " g" : "") + '">' + esc(iniChat(x)) + "</div>" +
@@ -3925,7 +3926,7 @@ window.addEventListener("error", function (ev) {
       }
       var clase = m.de === "yo" ? " yo" : (m.de === "bot" ? " bot" : "");
       return '<div class="burbuja' + clase + '">' +
-        (m.autor ? '<div class="au">' + esc(m.autor) + "</div>" : (m.de === "bot" ? '<div class="au">Asistente</div>' : "")) +
+        (m.autor ? '<div class="au">' + esc(m.autor) + "</div>" : (m.de === "bot" ? '<div class="au">' + (en ? "Assistant" : "Asistente") + "</div>" : "")) +
         adj + (m.t ? esc(m.t) : "") + '<div class="h">' + esc(m.h) + "</div></div>";
     }).join("");
 
@@ -3935,34 +3936,33 @@ window.addEventListener("error", function (ev) {
       esc(c.sub) + "</div></div>" +
       '<div style="margin-left:auto;display:flex;gap:7px">' +
       (c.id === "asistente"
-        ? '<button class="btn btn-sm" data-act="chat-nueva">Nueva conversación</button>'
-        : '<button class="btn btn-sm" data-act="usuarios-de" data-u="' + c.id + '">Ver ficha</button>') +
+        ? '<button class="btn btn-sm" data-act="chat-nueva">' + (en ? "New conversation" : "Nueva conversación") + '</button>'
+        : '<button class="btn btn-sm" data-act="usuarios-de" data-u="' + c.id + '">' + (en ? "Open profile" : "Ver ficha") + '</button>') +
       "</div></div>" +
       '<div class="chat-hilo" id="hilo"><div class="dia">' + esc(HOY.corto) + "</div>" +
-      (bloqueado ? '<div class="aviso al"><b>Acceso revocado.</b> Este bot ya no responde a esta persona. ' +
-        "La revocación se aplica en la siguiente petición, sin reiniciar el servicio.</div>" : hilo) + "</div>" +
+      (bloqueado ? '<div class="aviso al"><b>' + (en ? "Access revoked." : "Acceso revocado.") + '</b> ' + (en ? "This bot no longer answers this person. The revocation applies on the next request, without restarting the service." : "Este bot ya no responde a esta persona. La revocación se aplica en la siguiente petición, sin reiniciar el servicio.") + "</div>" : hilo) + "</div>" +
       (bloqueado ? '<div class="composer" style="justify-content:center"><span class="m" style="font-size:12px;color:var(--tenue)">' +
-        "Sin acceso: no se puede escribir a este bot.</span></div>"
+        (en ? "No access: you cannot write to this bot." : "Sin acceso: no se puede escribir a este bot.") + "</span></div>"
         : '<div class="composer">' +
-        '<button class="clip clip-rec" id="wbMicro" data-act="grabar" aria-label="Grabar reunión y transcribirla" title="Grabar reunión">●</button>' +
-        '<button class="clip" data-act="clip" aria-label="Adjuntar archivo" title="Adjuntar imagen, vídeo o archivo">' + ico("clip", 17) + "</button>" +
-        '<button class="clip" data-act="camara" aria-label="Hacer una foto" title="Hacer una foto con el móvil">' + ico("cam", 17) + "</button>" +
+        '<button class="clip clip-rec" id="wbMicro" data-act="grabar" aria-label="' + (en ? "Record meeting and transcribe" : "Grabar reunión y transcribirla") + '" title="' + (en ? "Record meeting" : "Grabar reunión") + '">●</button>' +
+        '<button class="clip" data-act="clip" aria-label="' + (en ? "Attach file" : "Adjuntar archivo") + '" title="' + (en ? "Attach image, video or file" : "Adjuntar imagen, vídeo o archivo") + '">' + ico("clip", 17) + "</button>" +
+        '<button class="clip" data-act="camara" aria-label="' + (en ? "Take a photo" : "Hacer una foto") + '" title="' + (en ? "Take a photo with your phone" : "Hacer una foto con el móvil") + '">' + ico("cam", 17) + "</button>" +
         '<input id="archivo" type="file" multiple hidden accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt">' +
         '<input id="camara" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">' +
         '<div class="comp-campo">' +
         (S.pend.length ? '<div class="pend">' + S.pend.map(function (a, k) {
-          return '<span class="p">' + (a.tipo === "imagen" ? "Imagen" : (a.tipo === "video" ? "Vídeo" : "Archivo")) +
+          return '<span class="p">' + (a.tipo === "imagen" ? (en ? "Image" : "Imagen") : (a.tipo === "video" ? (en ? "Video" : "Vídeo") : (en ? "File" : "Archivo"))) +
             " · " + esc(a.nombre) + ' <button data-act="quitar" data-k="' + k + '" aria-label="Quitar adjunto">✕</button></span>';
         }).join("") + "</div>" : "") +
         (S.errAdj ? '<div class="err-adj">' + esc(S.errAdj) + "</div>" : "") +
-        '<label class="sr" for="comp">Escribe un mensaje</label>' +
-        '<textarea id="comp" rows="1" placeholder="Escribe al asistente o a ' + esc(c.nom) + '…">' + esc(S.borrador) + "</textarea>" +
+        '<label class="sr" for="comp">' + (en ? "Write a message" : "Escribe un mensaje") + "</label>" +
+        '<textarea id="comp" rows="1" placeholder="' + (en ? "Write to the assistant or " : "Escribe al asistente o a ") + esc(c.nom) + '…">' + esc(S.borrador) + "</textarea>" +
         "</div>" +
-        '<button class="btn btn-p" data-act="enviar" aria-label="Enviar mensaje">' + ico("send", 15) + " Enviar</button>" +
+        '<button class="btn btn-p" data-act="enviar" aria-label="' + (en ? "Send message" : "Enviar mensaje") + '">' + ico("send", 15) + " " + (en ? "Send" : "Enviar") + "</button>" +
         "</div>") + "</div></div>";
 
     if (soloAsistente) return '<div class="chat" style="grid-template-columns:1fr">' + paneles + "</div>";
-    var listaHtml = '<div class="chat-lista"><header><b>Conversaciones</b><span class="chip">' +
+    var listaHtml = '<div class="chat-lista"><header><b>' + (en ? "Conversations" : "Conversaciones") + '</b><span class="chip">' +
       (CHATS.length - 1) + "</span></header>" + lista + "</div>";
     return '<div class="chat">' + listaHtml + paneles + "</div>";
   }
@@ -7670,7 +7670,12 @@ window.addEventListener("error", function (ev) {
   if (["es", "en", "ar", "zh"].indexOf(S.lang) < 0) S.lang = "en";
   S.pend = []; S.errAdj = "";
   S.perfil = null; S.onb = null; S.conn = null; S.menu = false; window.__menu = null;
-  CHATS.forEach(function (c) { if (!S.mensajes[c.id] || !S.mensajes[c.id].length) S.mensajes[c.id] = c.msgs.slice(); });
+  CHATS.forEach(function (c) {
+    if (S.mensajes[c.id] && S.mensajes[c.id].length) return;
+    if (c.id === "asistente" && S.lang === "en") {
+      S.mensajes[c.id] = [{ de: "bot", t: "New conversation. How can I help?", h: "now" }];
+    } else S.mensajes[c.id] = c.msgs.slice();
+  });
 
   function tam(n) {
     if (n >= 1048576) return (n / 1048576).toFixed(1).replace(".", ",") + " MB";
@@ -7927,7 +7932,7 @@ window.addEventListener("error", function (ev) {
       if (!ta) return;
       var txt = ta.value.trim();
       if (!txt && !S.pend.length) return;
-      var msg = { de: "yo", t: txt, h: "ahora" };
+      var msg = { de: "yo", t: txt, h: (S.lang === "en" ? "now" : "ahora") };
       if (S.pend.length) msg.adj = S.pend.slice();
       S.mensajes[S.chat].push(msg);
       var nAdj = S.pend.length;
@@ -7940,8 +7945,8 @@ window.addEventListener("error", function (ev) {
         }).join("\n");
         var hueco = S.mensajes.asistente.length;
         S.mensajes.asistente.push({ de: "bot", t: nAdj
-          ? "He recibido " + nAdj + (nAdj === 1 ? " adjunto" : " adjuntos") + ". Un momento."
-          : "…", h: "ahora" });
+          ? (S.lang === "en" ? "I received " + nAdj + (nAdj === 1 ? " attachment" : " attachments") + ". One moment." : "He recibido " + nAdj + (nAdj === 1 ? " adjunto" : " adjuntos") + ". Un momento.")
+          : "…", h: (S.lang === "en" ? "now" : "ahora") });
         (function () {
           var api = window.__API || "";
           var pinta = function (txt) {
@@ -7949,7 +7954,7 @@ window.addEventListener("error", function (ev) {
             try { render(); } catch (e) {}
             var h = document.getElementById("hilo"); if (h) h.scrollTop = h.scrollHeight;
           };
-          if (!tk || !api) { pinta("Sin conexión con el agente."); return; }
+          if (!tk || !api) { pinta(S.lang === "en" ? "No connection to the agent." : "Sin conexión con el agente."); return; }
           fetch(api + "/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk },
@@ -7976,7 +7981,7 @@ window.addEventListener("error", function (ev) {
             calInvalidar();
             pinta(t);
           }).catch(function (e) {
-            pinta("No he podido responder: " + e.message);
+            pinta((S.lang === "en" ? "I could not answer: " : "No he podido responder: ") + e.message);
           });
         })();
       } else if (S.chat === "bottopexpo") {
@@ -8008,7 +8013,7 @@ window.addEventListener("error", function (ev) {
       cargarInforme(d.d, d.h);
     },
     "chat-nueva": function () {
-      S.mensajes.asistente = [{ de: "bot", t: "Nueva conversación. ¿En qué te ayudo?", h: "ahora" }];
+      S.mensajes.asistente = [{ de: "bot", t: (S.lang === "en" ? "New conversation. How can I help?" : "Nueva conversación. ¿En qué te ayudo?"), h: (S.lang === "en" ? "now" : "ahora") }];
       S.borrador = ""; S.pend = []; render();
     },
     "ir-red": function () { window.__menu = null; S.sec = "conexiones"; render(); },
