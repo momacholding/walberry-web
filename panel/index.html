@@ -3858,9 +3858,9 @@ window.addEventListener("error", function (ev) {
         '<div class="ag-hright"><span class="ag-pill ' + (ag.estado === "pausado" ? "off" : "on") + '">' + (ag.estado === "pausado" ? "Paused" : "Active") + '</span>' +
         '<button class="ag-x" data-act="ag-cerrar-det" aria-label="Close">✕</button></div></div>' +
         '<div class="ag-modal-b">' +
-        '<div class="ag-usage-row"><span>' + usado.toLocaleString("en-GB") + ' / ' + limite.toLocaleString("en-GB") + ' tokens ' + (en ? "this month" : "este mes") + '</span>' +
+        '<div class="ag-usage-row"><span>' + (limite > 0 ? usado.toLocaleString("en-GB") + ' / ' + limite.toLocaleString("en-GB") + ' tokens ' + (en ? "this month" : "este mes") : usado.toLocaleString("en-GB") + ' tokens ' + (en ? "this month · no cap during testing" : "este mes · sin tope en pruebas")) + '</span>' +
         (ag.modelo ? '<span class="ag-model">' + esc(ag.modelo) + '</span>' : "") + '</div>' +
-        '<div class="ag-usage"><i style="width:' + pct + '%"></i></div>' +
+        (limite > 0 ? '<div class="ag-usage"><i style="width:' + pct + '%"></i></div>' : '') +
         (ag.instrucciones ? '<div class="ag-instr">' + esc(String(ag.instrucciones).slice(0, 500)) + '</div>' : "") +
         '<details class="ag-settings"><summary>' + (en ? "Settings" : "Ajustes") + '</summary>' +
         '<label class="ag-label">' + (en ? "Name" : "Nombre") + '</label><input id="agEditNombre" class="ag-input" value="' + esc(ag.nombre || "") + '">' +
