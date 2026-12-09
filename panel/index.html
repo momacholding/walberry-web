@@ -872,6 +872,100 @@ body{color:var(--tinta); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe U
 .plan-seg button{font-size:10.5px;padding:5px 9px}
 .sub-note{font-size:11px;font-weight:650;letter-spacing:.02em;color:var(--tenue)}
 @media(max-width:520px){.plan-head{flex-wrap:wrap}.plan-period{width:100%;flex-direction:row;align-items:center;justify-content:space-between;margin-top:4px}.plan-seg{flex:1;justify-content:space-between}.plan-seg button{flex:1;text-align:center}}
+
+/* ===== Today · command view ===== */
+.today-page{display:flex;flex-direction:column;gap:15px;padding-bottom:8px}
+.today-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.today-top .today-title{font-size:25px;line-height:1.1;letter-spacing:-.03em;color:var(--tinta);margin:0}
+.today-date{font-size:12.5px;color:var(--mute);margin:4px 0 0}
+.today-live{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--mute);background:#fff;border:1px solid var(--borde);border-radius:99px;padding:6px 10px}
+.today-live i{width:6px;height:6px;border-radius:50%;background:#1F4A3F;box-shadow:0 0 0 3px rgba(31,74,63,.1)}
+.today-top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.today-hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(225px,.55fr);gap:22px;background:linear-gradient(135deg,#112A46 0%,#08131F 100%);border-radius:16px;padding:23px 24px;color:#F6F3EC;box-shadow:0 12px 28px rgba(8,19,31,.16);position:relative;overflow:hidden}
+.today-hero:after{content:"";position:absolute;width:280px;height:280px;right:-100px;top:-160px;border:1px solid rgba(217,195,165,.22);border-radius:50%;pointer-events:none}
+.today-eyebrow{font-size:9.5px;font-weight:750;letter-spacing:.17em;text-transform:uppercase;color:#D9C3A5;margin-bottom:8px}
+.today-hero h2{font-size:24px;line-height:1.15;letter-spacing:-.03em;margin:0;color:#F6F3EC}
+.today-brief{font-size:12.5px;line-height:1.6;color:rgba(246,243,236,.76);max-width:700px;margin:8px 0 0}
+.today-brief b{color:#F6F3EC;font-weight:650}
+.today-brief .gold{color:#D9C3A5}
+.today-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.today-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:1px solid rgba(246,243,236,.24);border-radius:8px;background:rgba(246,243,236,.08);color:#F6F3EC;font:inherit;font-size:11.5px;font-weight:650;cursor:pointer;white-space:nowrap}
+.today-btn:hover{background:rgba(246,243,236,.16)}
+.today-btn.primary{background:#F6F3EC;color:#112A46;border-color:#F6F3EC}
+.today-btn.primary:hover{background:#fff}
+.today-hero-side{border-left:1px solid rgba(246,243,236,.16);padding-left:20px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.today-next-label{font-size:9.5px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:#D9C3A5;margin-bottom:7px}
+.today-next-title{font-size:14px;font-weight:650;line-height:1.3;color:#F6F3EC;margin:0;overflow-wrap:anywhere}
+.today-next-meta{font-size:11px;color:rgba(246,243,236,.65);line-height:1.5;margin-top:5px}
+.today-next-empty{font-size:12px;color:rgba(246,243,236,.65);line-height:1.5}
+.today-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.today-kpi{border:1px solid var(--borde);border-radius:12px;background:#fff;padding:12px 13px;box-shadow:var(--sombra);min-width:0}
+.today-kpi .k{display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.today-kpi .k svg{width:14px;height:14px;color:#8A8578;flex:none}
+.today-kpi .v{font-size:20px;line-height:1.15;letter-spacing:-.035em;color:var(--tinta);font-weight:700;margin-top:5px;font-variant-numeric:tabular-nums}
+.today-kpi .n{font-size:10px;color:var(--tenue);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.today-kpi.warn .v{color:#8B323B}
+.today-kpi.good .v{color:#1F4A3F}
+.today-grid{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(320px,.78fr);gap:16px;align-items:start}
+.today-main,.today-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.today-card{background:#fff;border:1px solid var(--borde);border-radius:var(--r);box-shadow:var(--sombra);overflow:hidden;min-width:0}
+.today-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:15px 17px 12px;border-bottom:1px solid var(--linea2)}
+.today-card-kicker{font-size:9.5px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:#A8894F;margin-bottom:4px}
+.today-card-head h3{font-size:15px;line-height:1.2;letter-spacing:-.015em;color:var(--tinta);margin:0}
+.today-card-sub{font-size:10.5px;color:var(--tenue);line-height:1.4;margin-top:3px}
+.today-card-head .today-card-count{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:20px;padding:0 7px;border-radius:99px;background:#F2EFE7;color:#6B655A;font-size:10px;font-weight:700}
+.today-card-link{border:0;background:none;padding:0;color:var(--medio);font:inherit;font-size:10.5px;font-weight:650;cursor:pointer;white-space:nowrap}
+.today-card-link:hover{text-decoration:underline}
+.today-card-body{padding:4px 0}
+.today-agenda-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 17px;border-bottom:1px solid var(--linea2);background:#FCFBF8}
+.today-toggle{display:inline-flex;background:#F1EEE5;border-radius:7px;padding:2px}
+.today-toggle button{border:0;background:none;font:inherit;font-size:10px;color:#777166;padding:5px 8px;border-radius:5px;cursor:pointer}
+.today-toggle button.on{background:#fff;color:#112A46;font-weight:700;box-shadow:0 1px 2px rgba(16,24,32,.07)}
+.today-agenda-row{display:grid;grid-template-columns:52px 12px minmax(0,1fr);gap:8px;align-items:start;padding:11px 17px;border-bottom:1px solid var(--linea2)}
+.today-agenda-row:last-child{border-bottom:0}
+.today-agenda-time{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:#112A46;padding-top:1px;white-space:nowrap}
+.today-agenda-line{width:2px;height:28px;border-radius:2px;background:#D9C3A5;margin-top:1px}
+.today-agenda-body{min-width:0}
+.today-agenda-body b{display:block;font-size:12.5px;font-weight:650;line-height:1.35;color:var(--tinta);overflow-wrap:anywhere}
+.today-agenda-body small{display:block;font-size:10.5px;color:var(--tenue);line-height:1.4;margin-top:2px}
+.today-empty{padding:18px 17px;color:var(--tenue);font-size:11.5px;line-height:1.5}
+.today-empty b{display:block;color:var(--tinta2);font-size:12px;margin-bottom:2px}
+.today-task-row{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:9px;align-items:start;padding:11px 17px;border-bottom:1px solid var(--linea2);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;font:inherit;color:inherit}
+.today-task-row:last-child{border-bottom:0}
+.today-task-row:hover{background:#FCFBF8}
+.today-task-check{width:16px;height:16px;border:1.5px solid #CFC8B9;border-radius:5px;margin-top:1px;flex:none;background:#fff}
+.today-task-main{min-width:0}
+.today-task-title{font-size:12px;font-weight:600;line-height:1.35;color:var(--tinta);overflow-wrap:anywhere}
+.today-task-meta{font-size:10.5px;color:var(--tenue);line-height:1.4;margin-top:2px}
+.today-task-meta em{font-style:normal;color:#8B323B;font-weight:600}
+.today-task-prio{font-size:9.5px;font-weight:700;color:#8B323B;background:#FBEAEC;border-radius:99px;padding:3px 6px;white-space:nowrap}
+.today-task-prio.normal{color:#766F62;background:#F2EFE7}
+.today-inbox-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:9px;align-items:start;padding:11px 17px;border-bottom:1px solid var(--linea2);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.today-inbox-row:last-child{border-bottom:0}
+.today-inbox-row:hover{background:#FCFBF8}
+.today-inbox-ic{width:23px;height:23px;border-radius:7px;background:#F3F0E8;color:#7B2D3A;display:grid;place-items:center;margin-top:1px}
+.today-inbox-ic svg{width:13px;height:13px}
+.today-inbox-main{min-width:0}
+.today-inbox-subject{font-size:11.5px;font-weight:650;line-height:1.35;color:var(--tinta);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.today-inbox-from{font-size:10px;color:var(--tenue);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.today-inbox-time{font-size:9.5px;color:var(--tenue);white-space:nowrap;margin-top:2px}
+.today-contract-row{display:flex;align-items:center;gap:9px;padding:10px 17px;border-bottom:1px solid var(--linea2)}
+.today-contract-row:last-child{border-bottom:0}
+.today-contract-main{min-width:0;flex:1}
+.today-contract-main b{display:block;font-size:11.5px;font-weight:650;color:var(--tinta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.today-contract-main small{display:block;font-size:10px;color:var(--tenue);margin-top:2px}
+.today-contract-value{font-size:10.5px;font-weight:650;color:#1F4A3F;white-space:nowrap}
+.today-money-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--linea2)}
+.today-money-item{background:#fff;padding:12px 15px}
+.today-money-item .k{font-size:10px;color:var(--tenue)}
+.today-money-item .v{font-size:16px;font-weight:700;letter-spacing:-.025em;color:var(--tinta);margin-top:3px}
+.today-money-item .n{font-size:9.5px;color:var(--tenue);margin-top:1px}
+.today-money-foot{padding:9px 15px;border-top:1px solid var(--linea2);font-size:9.5px;color:var(--tenue)}
+.today-side .today-card:last-child{flex:1}
+@media(max-width:1300px){.today-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1080px){.today-grid{grid-template-columns:minmax(0,1fr)}.today-hero{grid-template-columns:minmax(0,1.3fr) minmax(190px,.7fr)}}
+@media(max-width:760px){.today-hero{grid-template-columns:minmax(0,1fr);gap:16px;padding:19px}.today-hero-side{border-left:0;border-top:1px solid rgba(246,243,236,.16);padding-left:0;padding-top:13px}.today-kpis{grid-template-columns:1fr 1fr}.today-grid{gap:13px}.today-card-head{padding:13px 14px 11px}.today-agenda-row,.today-task-row,.today-inbox-row,.today-contract-row{padding-left:14px;padding-right:14px}.today-top .today-title{font-size:22px}.today-top-right{width:100%;justify-content:space-between}.today-brief{font-size:12px}}
+
 .plan-progress{display:flex;align-items:center;gap:9px;padding:12px 19px 13px;border-bottom:1px solid var(--linea2);background:#fff}
 .plan-progress .track{height:5px;flex:1;border-radius:99px;background:#EEEAE0;overflow:hidden}
 .plan-progress .track i{display:block;height:100%;border-radius:99px;background:var(--acento);transition:width .3s ease}
@@ -3787,6 +3881,8 @@ window.addEventListener("error", function (ev) {
       rec: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3M9 21h6"/>',
       layers: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/>',
       clip: '<path d="M20.5 11.5l-8.2 8.2a4.6 4.6 0 0 1-6.5-6.5l8.5-8.5a3.1 3.1 0 0 1 4.4 4.4l-8.5 8.5a1.6 1.6 0 0 1-2.2-2.2l7.9-7.9"/>',
+      calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+      doc: '<path d="M6 3h7l5 5v13H6z"/><path d="M13 3v5h5"/>',
       cam: '<path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/>'
     }[n] || "";
     return "<svg " + t + ">" + d + "</svg>";
@@ -5779,15 +5875,26 @@ window.addEventListener("error", function (ev) {
 
   function cargarResumenApp() {
     var A = window.__APP || (window.__APP = {});
+    if (A.cargando) return;
+    A.cargando = true;
     var tk = null; try { tk = sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token'); } catch (e) {}
     var cab = { 'Authorization': 'Bearer ' + tk };
+    var pide = function (ruta, def) {
+      return fetch((window.__API || '') + ruta, { headers: cab })
+        .then(function (r) { return r.ok ? r.json() : def; }).catch(function () { return def; });
+    };
     Promise.all([
-      fetch((window.__API || '') + '/api/tareas', { headers: cab }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
-      fetch((window.__API || '') + '/api/actas', { headers: cab }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+      pide('/api/tareas', {}), pide('/api/actas', []), pide('/api/eventos', { eventos: [] }),
+      pide('/api/correo', { cuenta: null, ultimos: [], mensajes: [] }),
+      pide('/api/contratos', { contratos: [], porVencer: 0 }),
+      pide('/api/gastos', { gastos: [], totales: [], totalMes: 0 })
     ]).then(function (res) {
       A.tareas = res[0] || {}; A.actas = res[1] || [];
+      A.eventos = res[2] || { eventos: [] }; A.correo = res[3] || {};
+      A.contratos = res[4] || {}; A.gastos = res[5] || {};
+      A.cargando = false;
       if (S.sec === 'main') render();
-    });
+    }).catch(function () { A.cargando = false; });
   }
 
   /* ------------------------------------------------------------------ app (móvil) */
@@ -7071,92 +7178,137 @@ window.addEventListener("error", function (ev) {
   /* ------------------------------------------------------------------ HOY */
   function vHoy() {
     if (window.matchMedia && window.matchMedia("(max-width:640px)").matches) return vHoyApp();
+    var en = S.lang === "en";
     var A = window.__APP;
-    if (!A || !A.tareas) {
+    if (!A || !A.tareas || !A.eventos || !A.correo || !A.contratos) {
       if (!window.__hoyPedido) { window.__hoyPedido = true; cargarResumenApp(); }
     }
-    var ab = (A && A.tareas && A.tareas.abiertas) || [];
-    var actas = (A && A.actas) || [];
-    var iso = new Date().toISOString().slice(0, 10);
-    var items = ab.map(function (t) {
-      var soc = t.sociedad || "";
-      return { id: "t" + t.id, taskId: t.id, t: t.titulo, e: soc || "grupo", empNom: soc ? emp(soc).nom : "Group",
-        resp: "Mauro", falta: t.vence ? (S.lang === 'en' ? (t.vence < iso ? "overdue · " + t.vence : "due " + t.vence) : (t.vence < iso ? "vencida · " + t.vence : "vence " + t.vence)) : (S.lang === 'en' ? "no date" : "sin fecha"),
-        prio: t.prioridad || "media", k: "revision", vence: t.vence || "—", imp: "—",
-        tip: t.detalle || "", hist: [[String(t.creado || "").slice(0, 10), t.detalle || "Sin detalle"]], origen: t.origen || "manual" };
-    });
-    var vis = items.filter(function (i) { return S.ambito === "grupo" || i.e === S.ambito; });
-    var sel = null;
-    for (var q = 0; q < vis.length; q++) if (vis[q].id === S.item) sel = vis[q];
-    if (!sel) sel = vis[0] || null;
-    var tile = function (ic, et, v, base, tono, tip) {
-      return '<div class="tile" title="' + esc(tip) + '"><div class="tile-cab"><span class="ico-cuad">' +
-        ico(ic, 15) + "</span><span>" + esc(et) + "</span></div>" +
-        '<div class="tile-v num' + (tono ? " " + tono : "") + '">' + v + "</div>" +
-        '<div class="tile-b">' + base + "</div></div>";
+    var rawTasks = (A && A.tareas && A.tareas.abiertas) || [];
+    var minutes = (A && A.actas) || [];
+    var eventBox = (A && A.eventos) || {};
+    var events = Array.isArray(eventBox) ? eventBox : (eventBox.eventos || []);
+    var cr = (A && A.correo) || {};
+    var mails = [].concat(cr.mensajes || [], cr.ultimos || []);
+    var contBox = (A && A.contratos) || {};
+    var contracts = contBox.contratos || [];
+    var gastosBox = (A && A.gastos) || {};
+    var gastos = gastosBox.gastos || [];
+    var now = new Date();
+    var iso = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    var weekD = new Date(now); weekD.setDate(weekD.getDate() + 7);
+    var isoFin = new Date(weekD.getTime() - weekD.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    var fmtDate = function (f) {
+      try { return new Date(f + "T12:00:00").toLocaleDateString(en ? "en-GB" : "es-ES", { weekday: "short", day: "numeric", month: "short" }); }
+      catch (e) { return String(f || ""); }
     };
-    var pend = actas.reduce(function (a, x) { return a + Math.max(0, Number(x.propuestas || 0) - Number(x.aceptadas || 0)); }, 0);
-    var venc = ab.filter(function (t) { return t.vence && t.vence < iso; }).length;
-    var KIND = { decision: "Decisión", bloqueo: "Bloqueo", alerta: "Alerta", cita: "Cita", revision: "Tarea" };
-    var KIND_C = { decision: "k-dec", bloqueo: "k-blo", alerta: "k-ale", cita: "k-cit", revision: "k-rev" };
-    var filas = vis.map(function (i) {
-      return '<button class="it' + (sel && sel.id === i.id ? " on" : "") + '" data-act="item" data-i="' + i.id + '" aria-current="' + (sel && sel.id === i.id) + '">' +
-        '<span class="prio p' + i.prio + '"></span>' +
-        '<span class="it-txt"><b>' + esc(i.t) + "</b><small>" + esc(i.empNom) + " · " + esc(i.resp) + "</small></span>" +
-        '<span class="it-fin"><em>' + esc(i.falta) + '</em><span class="kind ' + KIND_C[i.k] + '">' + KIND[i.k] + "</span></span></button>";
+    var cur = function (id) { return emp(id).nom; };
+    var seenTask = {}, tasks = [];
+    rawTasks.filter(function (t) { return S.ambito === "grupo" || !t.sociedad || t.sociedad === S.ambito; }).forEach(function (t) {
+      var k = String(t.titulo || "") + "|" + String(t.sociedad || "");
+      if (!seenTask[k]) { seenTask[k] = 1; tasks.push(t); }
+    });
+    var pv = function (p) { return p === "alta" ? 0 : (p === "baja" ? 2 : 1); };
+    tasks.sort(function (a, b) {
+      var pa = pv(a.prioridad), pb = pv(b.prioridad);
+      if (pa !== pb) return pa - pb;
+      if (!a.vence && b.vence) return 1; if (a.vence && !b.vence) return -1;
+      return String(a.vence || "").localeCompare(String(b.vence || ""));
+    });
+    var overdue = tasks.filter(function (t) { return t.vence && t.vence < iso; });
+    var todayTasks = tasks.filter(function (t) { return t.vence === iso; });
+    var topTasks = tasks.slice(0, 5);
+    events = events.filter(function (e) { return S.ambito === "grupo" || !e.empresa || e.empresa === S.ambito; });
+    events.sort(function (a, b) { return String(a.fecha + a.hora).localeCompare(String(b.fecha + b.hora)); });
+    var nextEvents = events.filter(function (e) { return e.fecha >= iso && e.fecha <= isoFin; });
+    var todayEvents = events.filter(function (e) { return e.fecha === iso; });
+    var nextAll = events.filter(function (e) { return e.fecha >= iso; });
+    var seenMail = {}, inbox = [];
+    mails.forEach(function (m) { var k = String(m.id || m.uid || (m.de + m.asunto + m.fecha)); if (!seenMail[k]) { seenMail[k] = 1; inbox.push(m); } });
+    inbox.sort(function (a, b) { return String(b.fecha || "").localeCompare(String(a.fecha || "")); });
+    var unread = inbox.filter(function (m) { return m.leido === 0 || m.leido === false; }).length;
+    var activeContracts = contracts.filter(function (c) { return !c.estado || c.estado === "vigente"; });
+    var expiring = activeContracts.filter(function (c) { return c.fin && c.fin >= iso && c.fin <= isoFin; });
+    var FIN = (typeof FINANZAS !== "undefined" && FINANZAS) ? FINANZAS : {};
+    var finKeys = Object.keys(FIN).filter(function (k) { return S.ambito === "grupo" || k === S.ambito; });
+    var revMonth = 0, revYear = 0, cash = 0, margin = 0;
+    finKeys.forEach(function (k) { var f = FIN[k] || {}; revMonth += Number((f.ventas || {}).mes || 0); revYear += Number((f.ventas || {}).anio || 0); cash += Number(f.caja || 0); margin += Number(f.margen || 0); });
+    if (finKeys.length) margin = Math.round(margin / finKeys.length);
+    var spend = gastos.reduce(function (n, g) { return n + Number(g.importe || 0); }, 0);
+    var spendCur = (gastos[0] && gastos[0].moneda) || (gastosBox.totales && gastosBox.totales[0] && gastosBox.totales[0].moneda) || "AED";
+    var next = nextAll[0] || null;
+    var first = topTasks[0] || null;
+    var kpi = function (label, value, note, icon, tone) {
+      return '<div class="today-kpi' + (tone ? " " + tone : "") + '"><div class="k">' + ico(icon, 14) + esc(label) + '</div><div class="v">' + esc(String(value)) + '</div><div class="n">' + esc(note) + "</div></div>";
+    };
+    var taskDue = function (v) {
+      if (!v) return en ? "No date" : "Sin fecha";
+      if (v < iso) return (en ? "Overdue · " : "Vencida · ") + fmtDate(v);
+      if (v === iso) return en ? "Today" : "Hoy";
+      return (en ? "Due " : "Vence ") + fmtDate(v);
+    };
+    var taskRows = topTasks.map(function (t) {
+      var company = t.sociedad ? cur(t.sociedad) : (en ? "Group" : "Grupo");
+      var prio = t.prioridad === "alta" ? (en ? "High" : "Alta") : (t.prioridad === "baja" ? (en ? "Low" : "Baja") : "");
+      return '<button class="today-task-row" data-act="ir" data-s="tareas">' +
+        '<span class="today-task-check" aria-hidden="true"></span>' +
+        '<span class="today-task-main"><span class="today-task-title">' + esc(t.titulo || "") + '</span>' +
+        '<span class="today-task-meta">' + esc(company) + ' · <span class="' + (t.vence && t.vence < iso ? "over" : "") + '">' + esc(taskDue(t.vence)) + '</span></span></span>' +
+        (prio ? '<span class="today-task-prio' + (t.prioridad !== "alta" ? " normal" : "") + '">' + prio + "</span>" : "") + "</button>";
     }).join("");
-    var vacio = '<div class="vacio-hoy"><b>Nada pendiente.</b><span>Las tareas abiertas aparecerán aquí.</span></div>';
-    var detalle = "";
-    if (sel) {
-      detalle = '<div class="detalle"><div class="det-cab"><span class="kind ' + KIND_C[sel.k] + '">' + KIND[sel.k] +
-        '</span><span class="det-emp">' + esc(sel.empNom) + "</span></div>" +
-        '<h2 title="' + esc(sel.tip) + '">' + esc(sel.t) + "</h2>" +
-        '<div class="det-datos">' +
-        '<div><span>Vence</span><b>' + esc(sel.vence) + "</b></div>" +
-        '<div><span>Responsable</span><b>' + esc(sel.resp) + "</b></div>" +
-        '<div><span>Origen</span><b>' + esc(sel.origen) + "</b></div></div>" +
-        '<div class="det-hist"><div class="t">Detalle</div>' + (sel.hist || []).map(function (h) {
-          return '<div class="h-fila"><span class="num">' + esc(h[0]) + "</span><span>" + esc(h[1]) + "</span></div>";
-        }).join("") + "</div>" +
-        '<div class="det-acc"><button class="btn btn-p" data-act="ir" data-s="tareas">' + (S.lang === 'en' ? 'Open tasks' : 'Abrir tareas') + '</button></div></div>';
+    var mode = S.ventana === "semana" ? "semana" : "hoy";
+    var agendaEvents = mode === "semana" ? nextEvents : todayEvents;
+    var agendaRows = agendaEvents.map(function (ev) {
+      var meta = (mode === "semana" ? fmtDate(ev.fecha) + " · " : "") + (ev.lugar || (en ? "No location" : "Sin lugar"));
+      return '<div class="today-agenda-row"><span class="today-agenda-time">' + esc(ev.hora || "") + '</span><span class="today-agenda-line"></span>' +
+        '<span class="today-agenda-body"><b>' + esc(ev.titulo || "") + '</b><small>' + esc(meta) + "</small></span></div>";
+    }).join("");
+    var nextUp = "";
+    if (mode === "hoy" && !todayEvents.length && nextEvents.length) {
+      nextUp = '<div class="today-agenda-row" style="background:#FCFBF8"><span class="today-agenda-time">' + esc(nextEvents[0].hora || "") + '</span><span class="today-agenda-line" style="background:#CFC8B9"></span>' +
+        '<span class="today-agenda-body"><b>' + esc(nextEvents[0].titulo || "") + '</b><small>' + (en ? "Next · " : "Próxima · ") + esc(fmtDate(nextEvents[0].fecha)) + ' · ' + esc(nextEvents[0].lugar || "") + "</small></span></div>";
     }
-    var agCard = "";
-    if (["holding", "owner"].indexOf(S.rol) >= 0) {
-      if (window.__AGRES === undefined) {
-        window.__AGRES = null;
-        pedir("/api/agentes/resumen").then(function (d) { window.__AGRES = d || {}; render(); });
-      }
-      var AR = window.__AGRES;
-      if (AR && AR.empresas && AR.empresas.length) {
-        var vacA = 0, agsA = 0;
-        AR.empresas.forEach(function (e) { vacA += Number(e.vacantes || 0); agsA += Number(e.agentes || 0); });
-        agCard = '<div class="aviso info" style="display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:14px">' +
-          '<div><b>Agents</b><div style="font-size:12px;color:#5b6672">' + vacA + ' vacant seats · ' + agsA + (agsA === 1 ? ' agent' : ' agents') + ' · ' + AR.empresas.length + ' companies</div></div>' +
-          '<button class="btn" data-act="ir-agentes">Open</button></div>';
-      }
-    }
-    var ahora = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
-    return '<div class="toolbar"><div class="tb-l"><h1>' + (S.lang === 'en' ? 'Today' : 'Hoy') + '</h1>' +
-      '<span class="tb-fecha">' + esc(HOY.largo) + "</span></div>" +
-      '<div class="tb-r"><span class="live"><i></i>' + (S.lang === 'en' ? 'live' : 'en vivo') + ' · ' + esc(ahora) + '</span>' +
-      '<div class="seg-control">' + [[(S.lang === 'en' ? 'Today' : 'Hoy'), "hoy"], [(S.lang === 'en' ? '7 days' : '7 días'), "semana"]].map(function (v) {
-        return '<button data-act="ventana" data-v="' + v[1] + '"' +
-          ((S.ventana === "hoy") === (v[1] === "hoy") ? ' aria-pressed="true"' : "") + ">" + v[0] + "</button>";
-      }).join("") + "</div>" +
-      '<button class="btn btn-p" data-act="nueva">' + ico("plus", 15) + ' ' + (S.lang === 'en' ? 'New order' : 'Nueva orden') + '</button>' +
-      "</div></div>" +
-      agCard + '<div class="tiles">' +
-      tile("spark", (S.lang === 'en' ? 'Decisions' : 'Decisiones'), pend, (S.lang === 'en' ? 'pending proposals' : 'propuestas pendientes'), "", (S.lang === 'en' ? 'Proposals from minutes awaiting a decision' : 'Propuestas de actas sin decidir')) +
-      tile("check", (S.lang === "en" ? "Overdue" : "Vencidas"), venc, (S.lang === "en" ? "tasks overdue" : "tareas fuera de fecha"), venc ? "warn" : "", (S.lang === "en" ? "Open tasks with a past due date" : "Tareas abiertas con fecha pasada")) +
-      tile("wallet", (S.lang === "en" ? "Open tasks" : "Tareas abiertas"), ab.length, (S.lang === "en" ? "across the group" : "en todo el grupo"), "", (S.lang === "en" ? "Open tasks on record" : "Tareas abiertas registradas")) +
-      tile("users", (S.lang === "en" ? "Minutes" : "Actas"), actas.length, (S.lang === "en" ? "meetings stored" : "reuniones guardadas"), "", (S.lang === "en" ? "Transcribed meetings on record" : "Actas transcritas y guardadas")) +
+    var agenda = '<section class="today-card"><div class="today-card-head"><div><div class="today-card-kicker">' + (en ? "Schedule" : "Agenda") + '</div><h3>' + (en ? "Meetings" : "Reuniones") + '</h3><div class="today-card-sub">' + (en ? "Your day and the next seven days." : "Tu día y los próximos siete días.") + '</div></div><span class="today-card-count">' + nextEvents.length + "</span></div>" +
+      '<div class="today-agenda-tools"><div class="today-toggle"><button data-act="ventana" data-v="hoy" class="' + (mode === "hoy" ? "on" : "") + '">' + (en ? "Today" : "Hoy") + '</button><button data-act="ventana" data-v="semana" class="' + (mode === "semana" ? "on" : "") + '">' + (en ? "7 days" : "7 días") + "</button></div><button class=\"today-card-link\" data-act=\"asisttab\" data-t=\"tareas\">" + (en ? "Open calendar" : "Abrir calendario") + "</button></div>" +
+      '<div class="today-card-body">' + (agendaRows || nextUp || '<div class="today-empty"><b>' + (en ? "No meetings today." : "Sin reuniones hoy.") + '</b><span>' + (en ? "Nothing scheduled in the next seven days." : "Nada agendado en los próximos siete días.") + "</span></div>") + "</div></section>";
+    var inboxRows = inbox.slice(0, 3).map(function (m) {
+      var subject = m.asunto || m.titulo || (en ? "(no subject)" : "(sin asunto)");
+      var from = m.nombre || m.de || m.de_email || "";
+      var when = String(m.fecha || "").slice(0, 16).replace("T", " ");
+      return '<button class="today-inbox-row" data-act="sec" data-s="correo"><span class="today-inbox-ic">' + ico("mail", 13) + '</span><span class="today-inbox-main"><span class="today-inbox-subject">' + esc(subject) + '</span><span class="today-inbox-from">' + esc(from) + '</span></span><span class="today-inbox-time">' + esc(when) + "</span></button>";
+    }).join("");
+    var inboxEmpty = cr.cuenta
+      ? '<div class="today-empty"><b>' + (en ? "Inbox is clear." : "La bandeja está al día.") + '</b><span>' + (en ? "No recent messages." : "Sin mensajes recientes.") + "</span></div>"
+      : '<div class="today-empty"><b>' + (en ? "Inbox not connected." : "Bandeja no conectada.") + '</b><span>' + (en ? "Connect email to see priority messages here." : "Conecta el correo para ver aquí los mensajes prioritarios.") + '</span><button class="today-btn primary" style="margin-top:12px;color:#112A46;background:#F6F3EC;border-color:#D9C3A5" data-act="sec" data-s="correo">' + (en ? "Connect inbox" : "Conectar correo") + "</button></div>";
+    var inboxCard = '<section class="today-card"><div class="today-card-head"><div><div class="today-card-kicker">' + (en ? "Inbox" : "Correo") + '</div><h3>' + (en ? "Priority mail" : "Correo prioritario") + '</h3><div class="today-card-sub">' + (cr.cuenta ? esc(cr.cuenta.email || "") : (en ? "Not connected yet." : "Todavía sin conectar.")) + '</div></div><button class="today-card-link" data-act="sec" data-s="correo">' + (en ? "Open inbox" : "Abrir") + '</button></div><div class="today-card-body">' + (inboxRows || inboxEmpty) + "</div></section>";
+    var contractRows = activeContracts.slice(0, 3).map(function (c) {
+      return '<div class="today-contract-row"><span class="today-inbox-ic">' + ico("doc", 13) + '</span><span class="today-contract-main"><b>' + esc(c.contraparte || c.nombre || "") + '</b><small>' + esc(c.tipo || "") + (c.fin ? " · " + esc(fmtDate(c.fin)) : "") + '</small></span><span class="today-contract-value">' + (c.valor ? eur(c.valor) : "") + "</span></div>";
+    }).join("");
+    var contractEmpty = '<div class="today-empty"><b>' + (en ? "No contracts on record." : "Sin contratos registrados.") + '</b><span>' + (en ? "Add the first contract to watch renewals here." : "Añade el primer contrato para vigilar renovaciones aquí.") + '</span><button class="today-btn" style="margin-top:12px;color:#112A46;border-color:#DDD5C7;background:#fff" data-act="sec" data-s="contratos">' + (en ? "Open contracts" : "Abrir contratos") + "</button></div>";
+    var contractsCard = '<section class="today-card"><div class="today-card-head"><div><div class="today-card-kicker">' + (en ? "Legal" : "Legal") + '</div><h3>' + (en ? "Contracts" : "Contratos") + '</h3><div class="today-card-sub">' + (expiring.length ? expiring.length + (en ? " expiring this week" : " vencen esta semana") : (en ? "Renewals and commitments." : "Renovaciones y compromisos.")) + '</div></div><span class="today-card-count">' + activeContracts.length + '</span></div><div class="today-card-body">' + (contractRows || contractEmpty) + "</div></section>";
+    var money = '<section class="today-card"><div class="today-card-head"><div><div class="today-card-kicker">' + (en ? "Finance" : "Finanzas") + '</div><h3>' + (en ? "Money" : "Cifras") + '</h3><div class="today-card-sub">' + (en ? "Revenue, cash and spend." : "Ingresos, caja y gasto.") + '</div></div><button class="today-card-link" data-act="sec" data-s="finanzas">' + (en ? "Open" : "Abrir") + '</button></div><div class="today-money-grid">' +
+      '<div class="today-money-item"><div class="k">' + (en ? "Revenue · Dec" : "Ventas · dic") + '</div><div class="v">' + eur(revMonth) + '</div><div class="n">' + (en ? "group · month" : "grupo · mes") + '</div></div>' +
+      '<div class="today-money-item"><div class="k">' + (en ? "Cash" : "Caja") + '</div><div class="v">' + eur(cash) + '</div><div class="n">' + finKeys.length + (en ? " companies" : " empresas") + '</div></div>' +
+      '<div class="today-money-item"><div class="k">' + (en ? "Gross margin" : "Margen bruto") + '</div><div class="v">' + margin + '%</div><div class="n">' + (en ? "weighted" : "ponderado") + '</div></div>' +
+      '<div class="today-money-item"><div class="k">' + (en ? "Spend · Dec" : "Gasto · dic") + '</div><div class="v">' + (spend ? spend.toLocaleString(en ? "en-GB" : "es-ES") + " " + spendCur : "—") + '</div><div class="n">' + gastos.length + (en ? " expenses" : " gastos") + '</div></div></div>' +
+      '<div class="today-money-foot">' + (en ? "Finance is demo until ERP and bank are connected." : "Finanzas es demo hasta conectar ERP y banco.") + "</div></section>";
+    var heroNext = next
+      ? '<div class="today-next-label">' + (en ? "Next meeting" : "Próxima reunión") + '</div><div class="today-next-title">' + esc(next.titulo || "") + '</div><div class="today-next-meta">' + esc(fmtDate(next.fecha)) + " · " + esc(next.hora || "") + (next.lugar ? " · " + esc(next.lugar) : "") + "</div>"
+      : '<div class="today-next-empty">' + (en ? "No meetings in the next seven days." : "Sin reuniones en los próximos siete días.") + "</div>";
+    var greeting = now.getHours() < 12 ? (en ? "Good morning" : "Buenos días") : (now.getHours() < 18 ? (en ? "Good afternoon" : "Buenas tardes") : (en ? "Good evening" : "Buenas noches"));
+    var brief = '<b>' + tasks.length + '</b> ' + (en ? "open tasks" : "tareas abiertas") + ' · <b>' + nextEvents.length + '</b> ' + (en ? "meetings this week" : "reuniones esta semana") + ' · <b class="' + (overdue.length ? "gold" : "") + '">' + overdue.length + '</b> ' + (en ? "overdue" : "vencidas") + ". " + (first ? (en ? "First move: " : "Primer paso: ") + '<b>' + esc(first.titulo || "") + "</b>" : (en ? "Your list is clear." : "Tu lista está despejada.")) + ".";
+    return '<div class="today-page"><div class="today-top"><div><h1 class="today-title">' + (en ? "Today" : "Hoy") + '</h1><p class="today-date">' + esc(HOY.largo) + '</p></div><div class="today-top-right"><span class="today-live"><i></i>' + (en ? "live" : "en vivo") + " · " + esc(now.toLocaleTimeString(en ? "en-GB" : "es-ES", { hour: "2-digit", minute: "2-digit" })) + '</span><button class="today-btn" data-act="sec" data-s="asistente">' + ico("spark", 13) + " " + (en ? "Ask Walberry" : "Preguntar a Walberry") + '</button><button class="today-btn primary" data-act="nueva">' + ico("plus", 13) + " " + (en ? "New task" : "Nueva tarea") + "</button></div></div>" +
+      '<section class="today-hero"><div class="today-copy"><div class="today-eyebrow">' + (en ? "Daily brief" : "Resumen del día") + '</div><h2>' + greeting + (en ? ", Mauro." : ", Mauro.") + '</h2><p class="today-brief">' + brief + '</p><div class="today-actions"><button class="today-btn primary" data-act="sec" data-s="asistente">' + ico("spark", 13) + " " + (en ? "Open assistant" : "Abrir asistente") + '</button><button class="today-btn" data-act="sec" data-s="correo">' + ico("mail", 13) + " " + (en ? "Review inbox" : "Revisar correo") + "</button></div></div><div class=\"today-hero-side\">" + heroNext + "</div></section>" +
+      '<div class="today-kpis">' +
+      kpi(en ? "Revenue · Dec" : "Ventas · dic", eur(revMonth), finKeys.length + (en ? " companies" : " empresas"), "wallet", "good") +
+      kpi(en ? "Cash" : "Caja", eur(cash), en ? "available" : "disponible", "wallet") +
+      kpi(en ? "Open tasks" : "Tareas", tasks.length, (en ? "across the group" : "en el grupo"), "check", overdue.length ? "warn" : "") +
+      kpi(en ? "Meetings · 7d" : "Reuniones · 7d", nextEvents.length, todayEvents.length + (en ? " today" : " hoy"), "calendar") +
+      kpi(en ? "Inbox" : "Correo", cr.cuenta ? inbox.length : "—", cr.cuenta ? (unread + (en ? " unread" : " sin leer")) : (en ? "not connected" : "sin conectar"), "mail") +
+      kpi(en ? "Contracts" : "Contratos", activeContracts.length, expiring.length ? expiring.length + (en ? " expiring" : " vencen") : (en ? "active" : "activos"), "doc") +
       "</div>" +
-      '<div class="dos-panes"><div class="pane-lista"><div class="pane-cab"><h2>' + (S.lang === 'en' ? 'Pending' : 'Pendiente') + '</h2>' +
-      '<span class="cuenta num">' + vis.length + "</span></div>" + (vis.length ? filas : vacio) + "</div>" +
-      (detalle || '<div class="pane-detalle vacio-hoy"><b>' + (S.lang === 'en' ? 'No selection.' : 'Sin selección.') + '</b><span>' + (S.lang === 'en' ? 'Choose an item from the list.' : 'Elige un asunto de la lista.') + '</span></div>') +
-      "</div>";
+      '<div class="today-grid"><div class="today-main">' + agenda + '<section class="today-card"><div class="today-card-head"><div><div class="today-card-kicker">' + (en ? "Execution" : "Ejecución") + '</div><h3>' + (en ? "Priority tasks" : "Tareas prioritarias") + '</h3><div class="today-card-sub">' + overdue.length + (en ? " overdue" : " vencidas") + " · " + todayTasks.length + (en ? " due today" : " vencen hoy") + '</div></div><button class="today-card-link" data-act="sec" data-s="tareas">' + (en ? "All tasks" : "Ver todas") + "</button></div><div class=\"today-card-body\">" + (taskRows || '<div class="today-empty"><b>' + (en ? "No open tasks." : "Sin tareas abiertas.") + '</b><span>' + (en ? "You are clear for now." : "Estás al día.") + "</span></div>") + "</div></section></div>" +
+      '<aside class="today-side">' + inboxCard + contractsCard + money + "</aside></div></div>";
   }
-
 
   function vModelo() {
     var roles = Object.keys(ROLES);
@@ -8281,7 +8433,7 @@ window.addEventListener("error", function (ev) {
       try { navigator.clipboard.writeText(d.texto); if (window.aviso) window.aviso("Copiado."); } catch (e) {}
     },
     "red-refresh": function () { window.__RED.datos = null; cargarRed(); },
-    asisttab: function (d) { S.asistTab = d.t; if (d.t === 'chat') S.chat = 'asistente'; render(); },
+    asisttab: function (d) { S.asistTab = d.t; S.sec = 'asistente'; if (d.t === 'chat') S.chat = 'asistente'; render(); },
     emp: function (d) { S.empresaData = d.e; S.editEmpresa = false; render(); },
     "emp-editar": function () { S.editEmpresa = true; render(); },
     "emp-cancelar": function () { S.editEmpresa = false; render(); },
