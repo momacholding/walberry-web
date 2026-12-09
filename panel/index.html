@@ -3998,7 +3998,7 @@ window.addEventListener("error", function (ev) {
             '<div class="ag-minirow" style="margin:0"><button class="ag-ghost sm" data-act="ag-trig-toggle" data-id="' + t.id + '" data-a="' + (t.activo ? 0 : 1) + '">' + (t.activo ? (en ? "Pause" : "Pausar") : (en ? "Activate" : "Activar")) + '</button>' +
             '<button class="ag-ghost sm" data-act="ag-trig-del" data-id="' + t.id + '">✕</button></div></div>';
         }).join("") : '<p class="ag-note">' + (en ? "No triggers. The seat only runs when you press Run." : "Sin disparadores. Solo corre cuando pulsas Ejecutar.") + '</p>') +
-        '<div class="ag-trig-new"><select id="trigTipo" class="ag-input"><option value="diario">' + (en ? "Daily brief" : "Brief diario") + '</option><option value="evento" data-ev="acta_nueva">' + (en ? "When a new minute is recorded" : "Cuando se graba un acta") + '</option><option value="evento" data-ev="negocio_etapa">' + (en ? "When a deal changes stage" : "Cuando un negocio cambia de etapa") + '</option></select>' +
+        '<div class="ag-trig-new"><select id="trigTipo" class="ag-input"><option value="diario">' + (en ? "Daily brief" : "Brief diario") + '</option><option value="evento" data-ev="acta_nueva">' + (en ? "When a new minute is recorded" : "Cuando se graba un acta") + '</option><option value="evento" data-ev="negocio_etapa">' + (en ? "When a deal changes stage" : "Cuando un negocio cambia de etapa") + '</option><option value="evento" data-ev="negocio_parado">' + (en ? "When deals go stale" : "Cuando un negocio se queda parado") + '</option></select>' +
         '<div class="ag-grid2" style="margin-top:8px"><input id="trigHora" class="ag-input" type="time" value="08:00"><select id="trigDias" class="ag-input"><option value="1,2,3,4,5,6,7">' + (en ? "Every day" : "Cada día") + '</option><option value="1,2,3,4,5">' + (en ? "Weekdays" : "Lun–Vie") + '</option></select></div>' +
         '<input id="trigInstr" class="ag-input" style="margin-top:8px" placeholder="' + (en ? "Instruction for the run (optional)" : "Instrucción de la ejecución (opcional)") + '">' +
         '<div class="ag-minirow"><button class="ag-ghost sm" data-act="ag-trig-add" data-id="' + ag.id + '">' + (en ? "Add trigger" : "Añadir disparador") + '</button></div></div></div>' +
@@ -4008,8 +4008,9 @@ window.addEventListener("error", function (ev) {
           var est = d.estado === "aprobada" ? (en ? "approved" : "aprobada") : d.estado === "rechazada" ? (en ? "rejected" : "rechazada") : (en ? "pending" : "pendiente");
           return '<div class="ag-dec"><div class="ag-dec-top"><b>' + esc(d.decision) + '</b><span class="badge ' + b + '">' + est + '</span></div>' +
             (d.motivo ? '<div class="ag-dec-why">' + esc(d.motivo) + '</div>' : '') +
-            '<div class="ag-dec-meta">' + esc(d.confianza || "medium") + (d.necesita && d.necesita !== "none" ? " · needs: " + esc(d.necesita) : "") + (d.resultado ? " · " + esc(d.resultado) : "") + '</div>' +
+            '<div class="ag-dec-meta">' + esc(d.confianza || "medium") + (d.necesita && d.necesita !== "none" ? " · needs: " + esc(d.necesita) : "") + (d.resultado ? " · " + esc(d.resultado) : "") + (d.tarea_id ? " · task #" + d.tarea_id : "") + '</div>' +
             (d.estado === "pendiente" && A.puede ? '<div class="ag-minirow"><button class="ag-ghost sm" data-act="ag-dec" data-id="' + d.id + '" data-e="aprobada">' + (en ? "Approve" : "Aprobar") + '</button><button class="ag-ghost sm" data-act="ag-dec" data-id="' + d.id + '" data-e="rechazada">' + (en ? "Reject" : "Rechazar") + '</button></div>' : "") +
+            (d.estado === "aprobada" && !d.tarea_id && A.puede ? '<div class="ag-minirow"><button class="ag-ghost sm" data-act="ag-dec-task" data-id="' + d.id + '">' + (en ? "Create task" : "Crear tarea") + '</button></div>' : "") +
             '</div>';
         }).join("") : '<p class="ag-note">' + (en ? "No decisions yet. Run the seat." : "Sin decisiones todavía.") + '</p>') + '</div>' +
         '<div class="ag-teach"><div class="ag-kicker">' + (en ? "Teach this seat" : "Enseñar al puesto") + '</div>' +
@@ -7387,6 +7388,12 @@ window.addEventListener("error", function (ev) {
       var resul = el.dataset.e === "aprobada" ? (window.prompt(S.lang === "en" ? "Outcome (optional):" : "Resultado (opcional):", "") || "") : "";
       pedir("/api/decisiones/" + Number(el.dataset.id) + "/estado", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify({ estado: el.dataset.e, resultado: resul }) })
         .then(function (r) { if (!r || !r.ok) { if (window.aviso) window.aviso((r && r.message) || "Error"); return; } return pedir("/api/agentes/" + window.__agAbierto).then(function (d) { window.__agDet = d; render(); }); });
+      return;
+    }
+    if (act === "ag-dec-task") {
+      e.preventDefault();
+      pedir("/api/decisiones/" + Number(el.dataset.id) + "/tarea", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify({}) })
+        .then(function (r) { if (!r || !r.ok) { if (window.aviso) window.aviso((r && r.message) || "Error"); return; } if (window.aviso) window.aviso(S.lang === "en" ? "Task #" + r.tarea_id + " created." : "Tarea #" + r.tarea_id + " creada."); return pedir("/api/agentes/" + window.__agAbierto).then(function (d) { window.__agDet = d; render(); }); });
       return;
     }
     if (act === "ag-memoria") {
