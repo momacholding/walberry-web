@@ -2177,6 +2177,32 @@ html,body{max-width:100%;overflow-x:hidden}
 @keyframes neo{0%,100%{filter:drop-shadow(0 0 3px rgba(255,255,255,.85)) drop-shadow(0 0 7px rgba(190,255,225,.55)) drop-shadow(0 0 12px rgba(120,255,200,.35))}
   50%{filter:drop-shadow(0 0 4px rgba(255,255,255,1)) drop-shadow(0 0 11px rgba(190,255,225,.9)) drop-shadow(0 0 20px rgba(120,255,200,.6))}}
 
+
+/* ====== neón al pulsar: mismo lenguaje en toda la app ====== */
+.cta:active,.wa-btn:active,.ico-btn.solido:active,.nt-guardar:active,.rec-main:active,
+.asist-caja .r:active,.chatx .asist-caja .r:active,.salir:active,.dash-grip:active{
+  box-shadow:0 0 0 1.6px rgba(255,255,255,.95), 0 0 12px rgba(255,255,255,.55), 0 0 26px rgba(190,255,225,.45)!important;
+  transform:scale(.985)
+}
+.chip.on,.chip:active,.seg2 button.on,.seg2 button:active,.tabs button.on,
+.ico-btn:active,.wa-volver:active,.dash-tile:active,.fila:active,.per-fila:active,.av-fila:active,
+.prop .acc button:active,.acta-pdf button:active,.rec-btn:active,.voz:active,.cam:active{
+  box-shadow:0 0 0 1.5px rgba(31,74,63,.55), 0 0 10px rgba(31,74,63,.30), 0 0 22px rgba(31,74,63,.16)!important;
+  transform:scale(.985)
+}
+.chip.on{box-shadow:0 0 0 1.5px rgba(255,255,255,.55), 0 0 12px rgba(255,255,255,.35), 0 6px 16px rgba(20,40,75,.20)!important}
+.dash-tile:active .cuadro,.wa-nav button:active .caja{box-shadow:0 0 0 1.6px rgba(255,255,255,.9), 0 0 12px rgba(190,255,225,.55)!important}
+.fila:active,.per-fila:active,.av-fila:active{background:#F4F1E9}
+
+
+/* refuerzo: clase .press para navegadores que no aplican :active en táctil */
+.cta.press,.wa-btn.press,.ico-btn.solido.press,.nt-guardar.press,.rec-main.press,.asist-caja .r.press,.salir.press{
+  box-shadow:0 0 0 1.6px rgba(255,255,255,.95), 0 0 12px rgba(255,255,255,.55), 0 0 26px rgba(190,255,225,.45)!important;transform:scale(.985)}
+.chip.press,.seg2 button.press,.tabs button.press,.ico-btn.press,.wa-volver.press,.dash-tile.press,
+.fila.press,.per-fila.press,.av-fila.press,.prop .acc button.press,.acta-pdf button.press,.rec-btn.press,.voz.press,.cam.press{
+  box-shadow:0 0 0 1.5px rgba(31,74,63,.55), 0 0 10px rgba(31,74,63,.30), 0 0 22px rgba(31,74,63,.16)!important;transform:scale(.985)}
+.dash-tile.press .cuadro{box-shadow:0 0 0 1.6px rgba(255,255,255,.9), 0 0 12px rgba(190,255,225,.55)!important}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#112A46">
@@ -8042,6 +8068,24 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
       if (modo === "grip" && dy < -22) { window.__dash = true; render(); }
       else if (modo === "panel" && dy > 90) { window.__dash = false; render(); }
       modo = null; y0 = null;
+    });
+  })();
+
+
+  (function () {
+    var actual = null;
+    function marca(el) {
+      if (actual === el) return;
+      if (actual) actual.classList.remove("press");
+      actual = el;
+      if (el) el.classList.add("press");
+    }
+    document.addEventListener("pointerdown", function (e) {
+      var b = e.target.closest && e.target.closest("button,.dash-tile,.cta,.wa-btn");
+      marca(b || null);
+    }, { passive: true });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+      document.addEventListener(ev, function () { marca(null); }, { passive: true });
     });
   })();
 
