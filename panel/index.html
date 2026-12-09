@@ -2641,7 +2641,7 @@ window.addEventListener("error", function (ev) {
   var MODULOS = [["main", "Hoy"], ["chat", "Chat"], ["usuarios", "Usuarios"], ["asistente", "Asistente"],
     ["grabaciones", "Actas"], ["datainfo", "Data info"], ["trabajos", "Trabajos"],
     ["finanzas", "Finanzas"], ["conexiones", "Conexiones"], ["herramientas", "Herramientas"],
-    ["modelo", "Modelo"], ["vistas", "Vistas por rol"], ["tareas", "Tareas"], ["auditoria", "Auditoría"], ["informe", "Informe"], ["agentes", "Agentes"]];
+    ["modelo", "Modelo"], ["vistas", "Vistas por rol"], ["tareas", "Tareas"], ["auditoria", "Auditoría"], ["informe", "Informe"], ["agentes", "Agents"]];
 
 
   var COMPILADO = "6 dic 2026 · 07:45";
@@ -2995,7 +2995,7 @@ window.addEventListener("error", function (ev) {
       datainfo: ["datainfo", "Data info", "data", 0], trabajos: ["trabajos", "Trabajos", "check", 0],
       finanzas: ["finanzas", "Finanzas", "wallet", 0], conexiones: ["conexiones", "Conexiones", "net", 0],
       herramientas: ["herramientas", "Herramientas", "tools", 0], modelo: ["modelo", "Modelo", "layers", 0],
-      vistas: ["vistas", "Vistas por rol", "users", 0], tareas: ["tareas", "Tareas", "check", 0], auditoria: ["auditoria", "Auditoría", "layers", 0], informe: ["informe", "Informe", "data", 0], agentes: ["agentes", "Agentes", "users", 0] };
+      vistas: ["vistas", "Vistas por rol", "users", 0], tareas: ["tareas", "Tareas", "check", 0], auditoria: ["auditoria", "Auditoría", "layers", 0], informe: ["informe", "Informe", "data", 0], agentes: ["agentes", "Agents", "users", 0] };
     var permitidos = ROLES[S.rol].mods;
     var orden = MODULOS.map(function (m) { return m[0]; });
     var porOrden = function (a, b) { return orden.indexOf(a) - orden.indexOf(b); };
@@ -3670,7 +3670,8 @@ window.addEventListener("error", function (ev) {
   /* ------------------------------------------------------------------ auditoría */
   function cargarEquipoAg() {
     if ((window.__agTipo || "agente") !== "persona" || window.__agEquipo) return;
-    pedir("/api/agentes/personas").then(function (d) {
+    var emp = (window.__AGP && window.__AGP.actual) || "";
+    pedir("/api/agentes/personas" + (emp ? "?sociedad=" + encodeURIComponent(emp) : "")).then(function (d) {
       window.__agEquipo = (d && d.personas) || [];
       var sel = document.getElementById("agPersona");
       if (sel) sel.innerHTML = window.__agEquipo.map(function (x) {
@@ -3699,6 +3700,9 @@ window.addEventListener("error", function (ev) {
       if (window.__AGP && window.__AGP.actual) window.__agEmpresa = window.__AGP.actual;
     }
     var P = window.__AGP, puede = !!P.puede, empresas = P.empresas || [];
+    if (!empresas.length) return '<div class="appx"><header class="hdr"><div><p class="k">Seats</p><h1 class="t">Agents</h1></div></header>' +
+      '<div class="card" style="text-align:center;padding:28px"><b style="color:#14284B">' + (en ? "No company assigned" : "Sin empresa asignada") + '</b>' +
+      '<p style="font-size:12px;color:#6B7280;margin:8px 0 0">' + (en ? "Your profile has no company matching a seat board." : "Tu perfil no tiene una empresa que coincida.") + '</p></div></div>';
     var filas = (P.puestos || []).map(function (p) {
       var est = p.estado, pill, sub = '';
       if (est === "persona") { pill = '<span class="badge ok">' + esc(p.persona || '') + "</span>"; }
@@ -3733,7 +3737,7 @@ window.addEventListener("error", function (ev) {
         (tipo === "persona"
           ? '<label style="font-size:12px;color:#6B7280">' + (en ? "Team member" : "Persona del equipo") + '</label><select id="agPersona" style="width:100%;height:46px;border:1px solid #E5DFD4;border-radius:12px;padding:0 12px;background:#fff;margin:6px 0 16px">' +
             (window.__agEquipo || []).map(function (x) { return '<option value="' + x.id + '">' + esc(x.nombre) + " · " + esc(x.rol) + "</option>"; }).join("") + '</select>'
-          : '<label style="font-size:12px;color:#6B7280">' + (en ? "Agent name" : "Nombre del agente") + '</label><input id="agNombre" placeholder="Aria" style="width:100%;height:46px;border:1px solid #E5DFD4;border-radius:12px;padding:0 12px;background:#fff;margin:6px 0 12px">' +
+          : '<label style="font-size:12px;color:#6B7280">' + (en ? "Agent name" : "Nombre del agente") + '</label><input id="agNombre" value="' + esc(sel.agente || "") + '" placeholder="Aria" style="width:100%;height:46px;border:1px solid #E5DFD4;border-radius:12px;padding:0 12px;background:#fff;margin:6px 0 12px">' +
             '<label style="font-size:12px;color:#6B7280">' + (en ? "Standing instructions (optional)" : "Instrucciones permanentes (opcional)") + '</label><textarea id="agInstr" rows="3" style="width:100%;border:1px solid #E5DFD4;border-radius:12px;padding:10px 12px;background:#fff;margin:6px 0 16px;font-size:13px"></textarea>') +
         '<button class="cta" data-act="ag-save" data-id="' + sel.id + '" style="width:100%">' + (en ? "Save" : "Guardar") + "</button>" +
         '<p style="font-size:11px;color:#8A8578;margin-top:10px">' + (en ? "An agent in this seat has read-only access. It briefs and proposes; it cannot change data." : "Un agente en este puesto tiene acceso de solo lectura: informa y propone, no cambia datos.") + "</p></div>";
@@ -3748,7 +3752,16 @@ window.addEventListener("error", function (ev) {
       }).join("");
       det = '<div class="velo" data-act="ag-cerrar-det"></div><div class="hoja"><div class="hoja-h"><b>' + esc(ag.nombre || "") + " · " + esc(pu.corto || "") + '</b>' +
         '<button class="ico-btn" data-act="ag-cerrar-det">' + fic("x") + "</button></div>" +
-        '<div style="font-size:12px;color:#6B7280;margin-bottom:6px">' + esc(pu.titulo || "") + " · " + esc(ag.estado === "pausado" ? "paused" : "active") + " · " + (ag.tokens_mes || 0) + " tokens " + (en ? "this month" : "este mes") + "</div>" +
+        '<div style="font-size:12px;color:#6B7280;margin-bottom:6px">' + esc(pu.titulo || "") + " · " + esc(ag.estado === "pausado" ? "paused" : "active") + " · " + ((A.uso && A.uso.tokens) || 0) + " / " + ((A.uso && A.uso.limite) || 0) + " tokens " + (en ? "this month" : "este mes") + "</div>" +
+        (ag.modelo ? '<div style="font-size:11.5px;color:#8A8578;margin-bottom:6px">Model: ' + esc(ag.modelo) + '</div>' : '') +
+        (ag.instrucciones ? '<div style="font-size:11.5px;color:#6B7280;background:#F7F4EF;border-radius:10px;padding:8px 10px;margin-bottom:8px;white-space:pre-wrap">' + esc(String(ag.instrucciones).slice(0, 400)) + '</div>' : '') +
+        '<details style="margin:6px 0 10px"><summary style="font-size:12px;color:#6B7280;cursor:pointer">' + (en ? "Settings" : "Ajustes") + '</summary>' +
+        '<input id="agEditNombre" value="' + esc(ag.nombre || "") + '" placeholder="Name" style="width:100%;height:40px;border:1px solid #E5DFD4;border-radius:10px;padding:0 10px;margin-top:8px">' +
+        '<textarea id="agEditInstr" rows="3" placeholder="Standing instructions" style="width:100%;border:1px solid #E5DFD4;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px">' + esc(ag.instrucciones || "") + '</textarea>' +
+        '<div style="display:flex;gap:8px;margin-top:8px"><input id="agEditModelo" value="' + esc(ag.modelo || "") + '" placeholder="Model (default)" style="flex:1;height:40px;border:1px solid #E5DFD4;border-radius:10px;padding:0 10px">' +
+        '<input id="agEditTope" type="number" min="0" step="1" value="' + Number(ag.tope_mes || 0) + '" title="Monthly cap in thousands of tokens" style="width:110px;height:40px;border:1px solid #E5DFD4;border-radius:10px;padding:0 10px">' +
+        '<button class="chip" data-act="ag-edit" data-id="' + ag.id + '">' + (en ? "Save" : "Guardar") + '</button></div>' +
+        '<p style="font-size:10.5px;color:#8A8578;margin:6px 0 0">' + (en ? "Cap is in thousands of tokens per month. 0 means no cap." : "El tope va en miles de tokens al mes. 0 significa sin tope.") + '</p></details>' +
         '<textarea id="agRunInstr" rows="2" placeholder="' + (en ? "Optional instruction for this run" : "Instrucción opcional para esta ejecución") + '" style="width:100%;border:1px solid #E5DFD4;border-radius:12px;padding:10px;margin:8px 0;font-size:13px"></textarea>' +
         '<div style="display:flex;gap:8px"><button class="cta" data-act="ag-run" data-id="' + ag.id + '" style="flex:1">' + (en ? "Run now" : "Ejecutar ahora") + "</button>" +
         '<button class="chip" data-act="ag-pausa" data-id="' + ag.id + '" data-e="' + (ag.estado === "pausado" ? "activo" : "pausado") + '">' + (ag.estado === "pausado" ? (en ? "Activate" : "Activar") : (en ? "Pause" : "Pausar")) + "</button></div>" +
@@ -5647,6 +5660,22 @@ window.addEventListener("error", function (ev) {
         '<button class="btn" data-act="ir" data-s="datainfo" data-e="' + sel.e + '">Abrir ficha</button></div></div>';
     }
 
+    var agCard = "";
+    if (["holding", "owner"].indexOf(S.rol) >= 0) {
+      if (window.__AGRES === undefined) {
+        window.__AGRES = null;
+        pedir("/api/agentes/resumen").then(function (d) { window.__AGRES = d || {}; render(); });
+      }
+      var AR = window.__AGRES;
+      if (AR && AR.empresas && AR.empresas.length) {
+        var vacA = 0, agsA = 0;
+        AR.empresas.forEach(function (e) { vacA += Number(e.vacantes || 0); agsA += Number(e.agentes || 0); });
+        agCard = '<div class="aviso info" style="display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:14px">' +
+          '<div><b>Agents</b><div style="font-size:12px;color:#5b6672">' + vacA + ' vacant seats · ' + agsA + ' agents · ' + AR.empresas.length + ' companies</div></div>' +
+          '<button class="btn" data-act="ir-agentes">Open</button></div>';
+      }
+    }
+
     return '<div class="toolbar"><div class="tb-l"><h1>Hoy</h1>' +
       '<span class="tb-fecha">' + esc(HOY.largo) + "</span></div>" +
       '<div class="tb-r"><span class="live"><i></i>actualizado 09:45</span>' +
@@ -5656,7 +5685,7 @@ window.addEventListener("error", function (ev) {
       }).join("") + "</div>" +
       '<button class="btn btn-p" data-act="nueva">' + ico("plus", 15) + " Nueva orden</button>" +
       "</div></div>" +
-      '<div class="tiles">' +
+      agCard + '<div class="tiles">' +
       tile("spark", "Decisiones", dec, "próxima el 11 dic", "", "Decisiones que esperan tu firma") +
       tile("check", "Bloqueos", blo, "3 días parado", blo ? "warn" : "", "Trabajos detenidos por falta de siguiente paso") +
       tile("wallet", "Caja", eur(caja), "estimada · " + caidos + " conectores", "money", "Suma de las seis empresas; dos conectores caídos hacen la cifra estimada") +
@@ -7001,8 +7030,9 @@ window.addEventListener("error", function (ev) {
     if (act === "dash-new") { e.preventDefault(); window.__dash = false; window.__fotos = false; window.__asis = false; window.__rec = false; window.__ntOpen = true; window.__nt = { empresa: "", vence: "", prioridad: "media" }; render(); return; }
     if (act === "dash-asis") { e.preventDefault(); window.__dash = false; window.__asis = true; window.__fotos = false; window.__rec = false; render(); return; }
     if (act === "dash-team") { e.preventDefault(); window.__dash = false; window.__fotos = false; window.__asis = false; window.__rec = false; S.sec = "chat"; render(); return; }
+    if (act === "ir-agentes") { e.preventDefault(); S.sec = "agentes"; render(); return; }
     if (act === "ag-refresh") { e.preventDefault(); window.__AGC = {}; window.__AGP = null; render(); return; }
-    if (act === "ag-empresa") { e.preventDefault(); window.__agEmpresa = el.dataset.e; window.__AGP = null; render(); return; }
+    if (act === "ag-empresa") { e.preventDefault(); window.__agEmpresa = el.dataset.e; window.__AGP = null; window.__agEquipo = null; render(); return; }
     if (act === "ag-assign") { e.preventDefault(); window.__agSel = Number(el.dataset.id); window.__agTipo = "agente"; render(); cargarEquipoAg(); return; }
     if (act === "ag-cerrar") { e.preventDefault(); window.__agSel = null; render(); return; }
     if (act === "ag-tipo") { e.preventDefault(); window.__agTipo = el.dataset.t; render(); cargarEquipoAg(); return; }
@@ -7024,6 +7054,7 @@ window.addEventListener("error", function (ev) {
     }
     if (act === "ag-vacante") {
       e.preventDefault();
+      if (!window.confirm(S.lang === "en" ? "Leave this seat vacant? The agent, if any, is paused." : "¿Dejar el puesto vacante? El agente, si lo hay, se pausa.")) return;
       pedir("/api/puestos/" + Number(el.dataset.id) + "/asignar", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify({ tipo: "vacante" }) })
         .then(function () { window.__AGP = null; window.__AGC = {}; render(); });
       return;
@@ -7039,6 +7070,20 @@ window.addEventListener("error", function (ev) {
       e.preventDefault();
       pedir("/api/agentes/" + Number(el.dataset.id) + "/estado", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify({ estado: el.dataset.e }) })
         .then(function () { window.__agDet = null; window.__AGP = null; render(); pedir("/api/agentes/" + window.__agAbierto).then(function (d) { window.__agDet = d; render(); }); });
+      return;
+    }
+    if (act === "ag-edit") {
+      e.preventDefault();
+      var nombreE = document.getElementById("agEditNombre"), instrE = document.getElementById("agEditInstr"),
+          modeloE = document.getElementById("agEditModelo"), topeE = document.getElementById("agEditTope");
+      var cuerpoE = {
+        nombre: nombreE ? nombreE.value : "",
+        instrucciones: instrE ? instrE.value : "",
+        modelo: modeloE ? modeloE.value : "",
+        tope_mes: topeE ? Number(topeE.value) : 0
+      };
+      pedir("/api/agentes/" + Number(el.dataset.id), { method: "PATCH", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify(cuerpoE) })
+        .then(function (r) { if (!r || !r.ok) { if (window.aviso) window.aviso((r && r.message) || "Error"); return; } if (window.aviso) window.aviso(S.lang === "en" ? "Saved." : "Guardado."); return pedir("/api/agentes/" + window.__agAbierto).then(function (d) { window.__agDet = d; render(); }); });
       return;
     }
     if (act === "ag-run") {
