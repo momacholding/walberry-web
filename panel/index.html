@@ -125,6 +125,17 @@ nav .sep{margin:14px 10px 6px;font-size:10.5px;letter-spacing:.04em;color:var(--
 .burbuja .h{font-size:10.5px;color:var(--tenue);margin-top:4px}
 .burbuja.yo{align-self:flex-end;background:var(--acento-sup);border-color:#d3e7e1}
 .burbuja.bot{border-color:#d9e4ef;background:#fbfdff}
+.burbuja.md,.msg.md{white-space:normal}
+.burbuja.md p,.msg.md p{margin:0 0 8px}.burbuja.md p:last-child,.msg.md p:last-child{margin-bottom:0}
+.burbuja.md h4,.msg.md h4{font-size:13.5px;color:var(--tinta);margin:2px 0 6px;line-height:1.35}
+.burbuja.md ul,.burbuja.md ol,.msg.md ul,.msg.md ol{margin:5px 0 9px;padding-left:19px}
+.burbuja.md li,.msg.md li{margin:2px 0}
+.burbuja.md strong,.msg.md strong{font-weight:700;color:var(--tinta)}
+.burbuja.md a,.msg.md a{color:var(--medio);text-decoration:underline;text-underline-offset:2px}
+.burbuja.md mark,.msg.md mark{background:#F4E7D3;color:inherit;border-radius:3px;padding:0 2px}
+.burbuja.md code,.msg.md code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:var(--suave2);padding:1px 4px;border-radius:4px}
+.burbuja.md pre,.msg.md pre{white-space:pre-wrap;background:var(--suave2);padding:8px;border-radius:7px;overflow:auto}
+.burbuja.md img,.msg.md img{max-width:100%;max-height:280px;object-fit:contain;border-radius:8px;margin:5px 0 9px;display:block}
 .grab{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;
   border-top:1px solid var(--linea2);padding:11px 13px;cursor:pointer}
 .grab:first-of-type{border-top:0}
@@ -3595,6 +3606,50 @@ window.addEventListener("error", function (ev) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  function mdHTML(t) {
+    var s = esc(String(t == null ? "" : t));
+    var guardados = [];
+    function guard(html) { guardados.push(html); return "\u0001" + (guardados.length - 1) + "\u0001"; }
+    s = s.replace(/```([\s\S]*?)```/g, function (_, c) { return guard("<pre><code>" + c.trim() + "</code></pre>"); });
+    s = s.replace(/`([^`\n]+)`/g, function (_, c) { return guard("<code>" + c + "</code>"); });
+    s = s.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g, function (_, a, u) {
+      return guard('<img src="' + u + '" alt="' + a + '" loading="lazy" referrerpolicy="no-referrer">');
+    });
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (_, a, u) {
+      return guard('<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + a + "</a>");
+    });
+    s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, function (_, pre, url) {
+      var cola = "";
+      var limpia = url.replace(/[.,;:!?]+$/, function (x) { cola = x; return ""; });
+      var etiqueta = limpia.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
+      if (etiqueta.length > 54) etiqueta = etiqueta.slice(0, 51) + "…";
+      return pre + guard('<a href="' + limpia + '" target="_blank" rel="noopener noreferrer">' + etiqueta + "</a>") + cola;
+    });
+    s = s.replace(/==([^=\n]+)==/g, "<mark>$1</mark>");
+    s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
+    s = s.replace(/^\s*#{1,4}\s+(.+)$/gm, "<h4>$1</h4>");
+    var lineas = s.split("\n"), salida = [], enLista = false;
+    lineas.forEach(function (linea) {
+      var m = /^\s*[-*•]\s+(.+)$/.exec(linea);
+      if (m) {
+        if (!enLista) { salida.push("<ul>"); enLista = true; }
+        salida.push("<li>" + m[1] + "</li>");
+      } else {
+        if (enLista) { salida.push("</ul>"); enLista = false; }
+        salida.push(linea);
+      }
+    });
+    if (enLista) salida.push("</ul>");
+    s = salida.join("\n");
+    var bloques = s.split(/\n{2,}/).map(function (b) {
+      b = b.trim();
+      if (!b) return "";
+      if (/^<(h4|ul|pre|img|p)/.test(b)) return b;
+      return "<p>" + b.replace(/\n/g, "<br>") + "</p>";
+    }).filter(Boolean).join("");
+    return bloques.replace(/\u0001(\d+)\u0001/g, function (_, i) { return guardados[+i] || ""; });
+  }
   function emp(id) {
     for (var i = 0; i < EMPRESAS.length; i++) if (EMPRESAS[i].id === id) return EMPRESAS[i];
     return { nom: "—", ini: "—", sector: "", sede: "", web: "", equipo: 0, tipo: "", desc: "" };
@@ -3924,10 +3979,11 @@ window.addEventListener("error", function (ev) {
             : '<button class="btn btn-sm" data-act="conf" data-x="tarea">Crear tarea de preparación</button>') +
           "</div></div>";
       }
-      var clase = m.de === "yo" ? " yo" : (m.de === "bot" ? " bot" : "");
+      var clase = m.de === "yo" ? " yo" : (m.de === "bot" ? " bot md" : "");
+      var cuerpo = m.t ? (m.de === "bot" ? mdHTML(m.t) : esc(m.t)) : "";
       return '<div class="burbuja' + clase + '">' +
         (m.autor ? '<div class="au">' + esc(m.autor) + "</div>" : (m.de === "bot" ? '<div class="au">' + (en ? "Assistant" : "Asistente") + "</div>" : "")) +
-        adj + (m.t ? esc(m.t) : "") + '<div class="h">' + esc(m.h) + "</div></div>";
+        adj + cuerpo + '<div class="h">' + esc(m.h) + "</div></div>";
     }).join("");
 
     var paneles = '<div class="chat-panel">' +
@@ -6337,7 +6393,8 @@ window.addEventListener("error", function (ev) {
     var hilo = msgs.map(function (m) {
       if (m.de === "bot" && m.t === "…") return '<div class="msg bot pensando"><i></i><i></i><i></i></div>';
       var imgs = (m.adj || []).map(function (a) { return '<img src="' + a.data + '" alt="">'; }).join("");
-      return '<div class="msg ' + (m.de === "yo" ? "yo" : "bot") + '">' + imgs + esc(String(m.t || "")) +
+      var cuerpo = m.de === "bot" ? mdHTML(String(m.t || "")) : esc(String(m.t || "")).replace(/\n/g, "<br>");
+      return '<div class="msg ' + (m.de === "yo" ? "yo" : "bot md") + '">' + imgs + cuerpo +
         (m.h ? '<div class="h">' + esc(m.h) + "</div>" : "") + "</div>";
     }).join("");
 
