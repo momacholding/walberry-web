@@ -2259,6 +2259,8 @@ html,body{max-width:100%;overflow-x:hidden}
   .ag-tab{height:38px;padding:0 16px;border-radius:99px;border:1px solid #E5DFD4;background:#fff;color:#6B7280;font-size:12.5px;font-weight:600;cursor:pointer}
   .ag-tab.on{background:#14284B;border-color:#14284B;color:#fff}
   .ag-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .ag-minirow{display:flex;align-items:center;gap:10px;margin:8px 0 0;flex-wrap:wrap}
+  .ag-ghost.sm{height:34px;padding:0 12px;font-size:12px;border-radius:9px}
   .ag-primary{height:44px;padding:0 22px;border-radius:12px;background:#14284B;border:0;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
   .ag-primary:hover{background:#0E1F38}
   .ag-ghost{height:44px;padding:0 18px;border-radius:12px;background:#fff;border:1px solid #E5DFD4;color:#14284B;font-size:13px;font-weight:600;cursor:pointer}
@@ -3729,6 +3731,28 @@ window.addEventListener("error", function (ev) {
   }
 
   /* ------------------------------------------------------------------ auditoría */
+  function copiarAg(txt) {
+    var t = String(txt || "");
+    if (!t) return;
+    var ok = function () { if (window.aviso) window.aviso(S.lang === "en" ? "Copied to clipboard." : "Copiado al portapapeles."); };
+    function respaldo() {
+      var ta = document.createElement("textarea");
+      ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); ok(); } catch (e) {}
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok).catch(respaldo);
+    else respaldo();
+  }
+  function cargarPromptAg(puestoId, nombre) {
+    var url = "/api/puestos/" + puestoId + "/prompt" + (nombre ? "?nombre=" + encodeURIComponent(nombre) : "");
+    pedir(url).then(function (d) {
+      if (!d || !d.prompt) return;
+      var ta = document.getElementById("agInstr");
+      if (ta && !ta.value.trim()) ta.value = d.prompt;
+    });
+  }
   function cargarEquipoAg() {
     if ((window.__agTipo || "agente") !== "persona" || window.__agEquipo) return;
     var emp = (window.__AGP && window.__AGP.actual) || "";
@@ -3803,6 +3827,7 @@ window.addEventListener("error", function (ev) {
             (window.__agEquipo || []).map(function (x) { return '<option value="' + x.id + '">' + esc(x.nombre) + " · " + esc(x.rol) + "</option>"; }).join("") + '</select>'
           : '<label class="ag-label">' + (en ? "Agent name" : "Nombre del agente") + '</label><input id="agNombre" class="ag-input" value="' + esc(sel.agente || "") + '" placeholder="Aria">' +
             '<label class="ag-label">' + (en ? "Standing instructions (optional)" : "Instrucciones permanentes (opcional)") + '</label><textarea id="agInstr" class="ag-area" rows="3" placeholder="' + (en ? "How this seat should work" : "Cómo debe trabajar este puesto") + '"></textarea>') +
+        '<div class="ag-minirow"><button class="ag-ghost sm" data-act="ag-copiar" data-target="agInstr">' + (en ? "Copy prompt" : "Copiar prompt") + '</button><span class="ag-note" style="margin:0">' + (en ? "Built from the seat and the company data. Edit freely." : "Generado con el puesto y los datos de la empresa. Editable.") + '</span></div>' +
         '<div class="ag-actions"><button class="ag-primary" data-act="ag-save" data-id="' + sel.id + '">' + (en ? "Save assignment" : "Guardar asignación") + '</button>' +
         '<button class="ag-ghost" data-act="ag-cerrar">' + (en ? "Cancel" : "Cancelar") + '</button></div>' +
         '<p class="ag-note">' + (en ? "An agent in this seat is read-only: it briefs and proposes, it cannot change data." : "Un agente en este puesto es de solo lectura: informa y propone, no cambia datos.") + '</p></div></div>';
@@ -3831,6 +3856,7 @@ window.addEventListener("error", function (ev) {
         '<details class="ag-settings"><summary>' + (en ? "Settings" : "Ajustes") + '</summary>' +
         '<label class="ag-label">' + (en ? "Name" : "Nombre") + '</label><input id="agEditNombre" class="ag-input" value="' + esc(ag.nombre || "") + '">' +
         '<label class="ag-label">' + (en ? "Standing instructions" : "Instrucciones permanentes") + '</label><textarea id="agEditInstr" class="ag-area" rows="3">' + esc(ag.instrucciones || "") + '</textarea>' +
+        '<div class="ag-minirow"><button class="ag-ghost sm" data-act="ag-sugerir">' + (en ? "Use suggested base" : "Usar base sugerida") + '</button><button class="ag-ghost sm" data-act="ag-copiar" data-target="agEditInstr">' + (en ? "Copy" : "Copiar") + '</button></div>' +
         '<div class="ag-grid2"><div><label class="ag-label">' + (en ? "Model" : "Modelo") + '</label><input id="agEditModelo" class="ag-input" value="' + esc(ag.modelo || "") + '" placeholder="' + (en ? "Default" : "Por defecto") + '"></div>' +
         '<div><label class="ag-label">' + (en ? "Monthly cap (thousands)" : "Tope mensual (miles)") + '</label><input id="agEditTope" class="ag-input" type="number" min="0" step="1" value="' + Number(ag.tope_mes || 0) + '"></div></div>' +
         '<div style="margin-top:10px"><button class="ag-ghost" data-act="ag-edit" data-id="' + ag.id + '">' + (en ? "Save changes" : "Guardar cambios") + '</button></div>' +
@@ -7108,7 +7134,7 @@ window.addEventListener("error", function (ev) {
     if (act === "ir-agentes") { e.preventDefault(); S.sec = "agentes"; render(); return; }
     if (act === "ag-refresh") { e.preventDefault(); window.__AGC = {}; window.__AGP = null; render(); return; }
     if (act === "ag-empresa") { e.preventDefault(); window.__agEmpresa = el.dataset.e; window.__AGP = null; window.__agEquipo = null; render(); return; }
-    if (act === "ag-assign") { e.preventDefault(); window.__agSel = Number(el.dataset.id); window.__agTipo = "agente"; render(); cargarEquipoAg(); return; }
+    if (act === "ag-assign") { e.preventDefault(); window.__agSel = Number(el.dataset.id); window.__agTipo = "agente"; render(); cargarEquipoAg(); var pA = (window.__AGP.puestos || []).filter(function (x) { return x.id === Number(el.dataset.id); })[0] || {}; setTimeout(function () { cargarPromptAg(pA.id, pA.agente); }, 80); return; }
     if (act === "ag-cerrar") { e.preventDefault(); window.__agSel = null; render(); return; }
     if (act === "ag-tipo") { e.preventDefault(); window.__agTipo = el.dataset.t; render(); cargarEquipoAg(); return; }
     if (act === "ag-save") {
@@ -7145,6 +7171,25 @@ window.addEventListener("error", function (ev) {
       e.preventDefault();
       pedir("/api/agentes/" + Number(el.dataset.id) + "/estado", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify({ estado: el.dataset.e }) })
         .then(function () { window.__agDet = null; window.__AGP = null; render(); pedir("/api/agentes/" + window.__agAbierto).then(function (d) { window.__agDet = d; render(); }); });
+      return;
+    }
+    if (act === "ag-copiar") {
+      e.preventDefault();
+      var tc = document.getElementById(el.dataset.target || "");
+      if (tc) copiarAg(tc.value);
+      return;
+    }
+    if (act === "ag-sugerir") {
+      e.preventDefault();
+      var P2 = (window.__agDet || {}).puesto || {}, A2 = (window.__agDet || {}).agente || {};
+      pedir("/api/puestos/" + P2.id + "/prompt" + (A2.nombre ? "?nombre=" + encodeURIComponent(A2.nombre) : "")).then(function (d) {
+        if (!d || !d.prompt) return;
+        var tc2 = document.getElementById("agEditInstr");
+        if (tc2) tc2.value = d.prompt;
+        var det2 = document.querySelector(".ag-settings");
+        if (det2) det2.open = true;
+        if (window.aviso) window.aviso(S.lang === "en" ? "Suggested base ready. Edit and save." : "Base sugerida lista. Edita y guarda.");
+      });
       return;
     }
     if (act === "ag-edit") {
