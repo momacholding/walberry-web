@@ -857,6 +857,56 @@ body{color:var(--tinta); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe U
 .cal-hol{grid-template-columns:54px minmax(0,1fr);font-size:10.5px}
 }
 .dos-panes{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+.work-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,.85fr);gap:16px;margin-top:16px;align-items:start}
+.plan-panel,.side-card{overflow:hidden;border:1px solid var(--borde);border-radius:var(--r);background:#fff;box-shadow:var(--sombra)}
+.plan-head{display:flex;justify-content:space-between;gap:16px;padding:19px 19px 15px;background:linear-gradient(180deg,#fff 0%,#fbfaf7 100%);border-bottom:1px solid var(--linea2)}
+.plan-eyebrow,.side-eyebrow{font-size:10px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:#A8894F;margin-bottom:5px}
+.plan-head h2,.side-head h2{font-size:19px;line-height:1.15;letter-spacing:-.025em;color:var(--tinta);margin:0}
+.plan-head-row{display:flex;align-items:center;gap:8px}
+.plan-count,.side-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:21px;padding:0 7px;border-radius:99px;background:#F2EFE7;color:#6B655A;font-size:10.5px;font-weight:700}
+.plan-sub{font-size:11.5px;line-height:1.45;color:var(--mute);margin:5px 0 0}
+.plan-progress{display:flex;align-items:center;gap:9px;padding:12px 19px 13px;border-bottom:1px solid var(--linea2);background:#fff}
+.plan-progress .track{height:5px;flex:1;border-radius:99px;background:#EEEAE0;overflow:hidden}
+.plan-progress .track i{display:block;height:100%;border-radius:99px;background:var(--acento);transition:width .3s ease}
+.plan-progress span{font-size:10.5px;color:var(--tenue);white-space:nowrap;font-variant-numeric:tabular-nums}
+.plan-row{display:flex;align-items:flex-start;gap:11px;padding:14px 19px;border-bottom:1px solid var(--linea2);transition:background .12s}
+.plan-row:last-child{border-bottom:0}
+.plan-row:hover{background:#FCFBF8}
+.plan-check{width:19px;height:19px;margin-top:1px;border:1.5px solid #CFC8B9;border-radius:6px;background:#fff;color:#fff;display:grid;place-items:center;flex:none;cursor:pointer;font-size:10px;transition:background .12s,border-color .12s}
+.plan-check:hover{border-color:var(--acento)}
+.plan-check.on{background:var(--acento);border-color:var(--acento)}
+.plan-main{flex:1;min-width:0}
+.plan-title{font-size:13.5px;font-weight:600;line-height:1.35;color:var(--tinta);overflow-wrap:anywhere}
+.plan-row.done .plan-title{color:var(--tenue);text-decoration:line-through;text-decoration-thickness:1px}
+.plan-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:4px;font-size:11px;color:var(--tenue);line-height:1.35}
+.plan-meta b{font-weight:650;color:var(--tinta2)}
+.plan-meta .dot{width:3px;height:3px;border-radius:50%;background:#CFC8B9;display:inline-block}
+.plan-origin{color:#8A8578}
+.prio-high{flex:none;margin-top:1px;padding:4px 8px;border-radius:99px;background:#FBEAEC;color:#8B323B;font-size:10px;font-weight:700;letter-spacing:.02em}
+.plan-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 19px;background:#FCFBF8;border-top:1px solid var(--linea2);font-size:10.5px;color:var(--tenue)}
+.plan-foot b{color:var(--tinta2);font-weight:650}
+.side-stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.side-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:17px 18px 13px;border-bottom:1px solid var(--linea2)}
+.side-head h2{font-size:14px;letter-spacing:-.015em}
+.side-sub{font-size:11px;line-height:1.4;color:var(--tenue);margin-top:4px}
+.approval-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--linea2)}
+.approval-row:last-child{border-bottom:0}
+.approval-mark{width:27px;height:27px;border-radius:8px;display:grid;place-items:center;background:#EEF4F1;color:#1F4A3F;flex:none}
+.approval-mark svg{width:14px;height:14px}
+.approval-title{font-size:12.5px;font-weight:650;line-height:1.35;color:var(--tinta);overflow-wrap:anywhere}
+.approval-meta{font-size:10.5px;color:var(--tenue);margin-top:3px;line-height:1.35}
+.approval-actions{display:flex;align-items:center;gap:6px}
+.approval-actions .btn-sm{height:27px;padding:0 9px;font-size:11px;border-radius:7px}
+.delivered-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--linea2)}
+.delivered-row:last-child{border-bottom:0}
+.delivered-ic{width:27px;height:27px;border-radius:8px;display:grid;place-items:center;background:#F5F1E8;color:#7B2D3A;flex:none}
+.delivered-ic svg{width:14px;height:14px}
+.delivered-title{font-size:12.5px;font-weight:600;line-height:1.35;color:var(--tinta);overflow-wrap:anywhere}
+.delivered-meta{font-size:10.5px;color:var(--tenue);margin-top:2px}
+.side-foot{padding:10px 18px;background:#FCFBF8;border-top:1px solid var(--linea2);font-size:10.5px;color:var(--tenue)}
+@media(max-width:1100px){.work-grid{grid-template-columns:minmax(0,1fr)}.side-stack{display:grid;grid-template-columns:1fr 1fr;align-items:start}}
+@media(max-width:760px){.side-stack{grid-template-columns:1fr}.plan-head{padding:16px 15px 13px}.plan-progress{padding:11px 15px}.plan-row{padding:13px 15px}.approval-row,.delivered-row{padding:12px 15px}.approval-actions .btn-sm{height:28px}}
+
 .pane-cab{display:flex;align-items:center;gap:8px;padding:13px 15px 9px;border-bottom:1px solid var(--borde)}
 .pane-cab h2{font-size:13px;font-weight:600}
 .cuenta{font-size:11px;color:var(--mute);background:var(--suave);border-radius:99px;padding:1px 7px}
@@ -4289,13 +4339,14 @@ window.addEventListener("error", function (ev) {
   }
 
   function vAsistente() {
+    var en = S.lang === "en";
     var sub = S.asistTab || "chat";
     var pestanas = '<div class="asist-tabs" role="tablist">' +
       [["chat", "Chat"], ["tareas", "Tareas y agenda"]].map(function (t) {
         return '<button role="tab" aria-selected="' + (sub === t[0]) + '" data-act="asisttab" data-t="' + t[0] + '">' + t[1] + "</button>";
       }).join("") + "</div>";
     if (sub === "chat") { S.chat = "asistente"; return '<div class="asist-page">' + pestanas + '<div class="asist-cuerpo">' + vChat(true) + "</div></div>"; }
-    var per = { dia: "Hoy", semana: "Semana", mes: "Mes" };
+    var per = en ? { dia: "Today", semana: "Week", mes: "Month" } : { dia: "Hoy", semana: "Semana", mes: "Mes" };
     var tareas = TAREAS[S.periodo] || TAREAS.dia;
     var clave = function (idx) { return S.periodo + "-" + idx; };
     var estaHecha = function (t, idx) { return (S.hechas[clave(idx)] || t.e) === "hecho"; };
@@ -4309,45 +4360,56 @@ window.addEventListener("error", function (ev) {
 
     var lista = tareas.map(function (t, idx) {
       var hecho = estaHecha(t, idx);
-      return '<div class="tarea-fila' + (hecho ? " hecha" : "") + '"><button class="chk' + (hecho ? " on" : "") +
-        '" data-act="marcar" data-k="' + clave(idx) + '" aria-label="Marcar ' + esc(t.t) + '">' + (hecho ? "✓" : "") + "</button>" +
-        '<span class="tf-txt"><b>' + esc(t.t) + "</b><small>" + esc(emp(t.emp).nom) + " · " + esc(t.h) +
-        " · " + esc(t.org === "chat" ? "pedida en el chat" : "a mano") + "</small></span>" +
-        (t.p === "alta" ? '<span class="chip al">alta</span>' : "") + "</div>";
+      var origen = t.org === "chat" ? (en ? "From chat" : "Desde el chat") : (en ? "Manual" : "A mano");
+      return '<div class="plan-row' + (hecho ? " done" : "") + '">' +
+        '<button class="plan-check' + (hecho ? " on" : "") + '" data-act="marcar" data-k="' + clave(idx) +
+        '" aria-label="' + (en ? "Mark " : "Marcar ") + esc(t.t) + '">' + (hecho ? "✓" : "") + "</button>" +
+        '<div class="plan-main"><div class="plan-title">' + esc(t.t) + "</div>" +
+        '<div class="plan-meta"><b>' + esc(emp(t.emp).nom) + '</b><span class="dot"></span><span>' + esc(t.h) +
+        '</span><span class="dot"></span><span class="plan-origin">' + esc(origen) + "</span></div></div>" +
+        (t.p === "alta" ? '<span class="prio-high">' + (en ? "High" : "Alta") + "</span>" : "") + "</div>";
     }).join("");
 
     var aprobaciones = [
-      ["Contrato de referidos v3", "Gulf Bridge", "listo para firma"],
-      ["Propuesta de paquete Expo X", "BlockEstate", "espera visto bueno"]
+      ["Contrato de referidos v3", "Gulf Bridge", en ? "ready to sign" : "listo para firma"],
+      ["Propuesta de paquete Expo X", "BlockEstate", en ? "awaiting sign-off" : "espera visto bueno"]
     ].map(function (a) {
-      return '<div class="aprueba"><div class="crece"><b>' + esc(a[0]) + '</b><small>' + esc(a[1] + " · " + a[2]) +
-        "</small></div>" + '<button class="btn btn-sm btn-p" data-act="nada">Aprobar</button>' +
-        '<button class="btn btn-sm" data-act="nada">Revisar</button></div>';
+      return '<div class="approval-row"><span class="approval-mark">' + ico("check", 14) + "</span>" +
+        '<div><div class="approval-title">' + esc(a[0]) + '</div><div class="approval-meta">' + esc(a[1] + " · " + a[2]) + "</div></div>" +
+        '<div class="approval-actions"><button class="btn btn-sm btn-p" data-act="nada">' + (en ? "Approve" : "Aprobar") + "</button>" +
+        '<button class="btn btn-sm" data-act="nada">' + (en ? "Review" : "Revisar") + "</button></div></div>";
     }).join("");
 
     var entregado = LISTO.slice(0, 4).map(function (d) {
-      return '<div class="it entrega" data-act="nada"><span class="it-txt"><b>' + esc(d.t) + "</b><small>" +
-        esc(d.e + " · " + d.h) + '</small></span><span class="kind k-rev">' + esc(d.k) + "</span></div>";
+      return '<div class="delivered-row"><span class="delivered-ic">' + ico("doc", 14) + "</span>" +
+        '<div><div class="delivered-title">' + esc(d.t) + '</div><div class="delivered-meta">' + esc(d.e + " · " + d.h) + "</div></div>" +
+        '<span class="kind k-rev">' + esc(d.k) + "</span></div>";
     }).join("");
 
+    var pct = tareas.length ? Math.round((hechas / tareas.length) * 100) : 0;
+    var desdeChat = tareas.filter(function (t) { return t.org === "chat"; }).length;
+    var plan = '<section class="plan-panel"><div class="plan-head"><div>' +
+      '<div class="plan-eyebrow">' + (en ? "Execution" : "Ejecución") + '</div><div class="plan-head-row"><h2>Plan</h2>' +
+      '<span class="plan-count">' + tareas.length + '</span></div><p class="plan-sub">' +
+      (en ? "What needs your attention this period." : "Lo que requiere tu atención en este periodo.") + "</p></div></div>" +
+      '<div class="plan-progress"><span>' + hechas + " " + (en ? "done" : "hechas") + '</span><div class="track"><i style="width:' + pct + '%"></i></div><span>' + pct + "%</span></div>" +
+      (lista || '<div class="empty">' + (en ? "No tasks in this period." : "No hay tareas en este periodo.") + "</div>") +
+      '<div class="plan-foot"><span><b>' + (tareas.length - hechas) + "</b> " + (en ? "open" : "abiertas") + "</span><span>" + desdeChat + " " + (en ? "from chat" : "desde el chat") + "</span></div></section>";
+    var paneAprob = '<section class="side-card"><div class="side-head"><div><div class="side-eyebrow">' + (en ? "Decisions" : "Decisiones") + '</div><h2>' + (en ? "Needs your approval" : "Necesita tu visto bueno") + '</h2><p class="side-sub">' + (en ? "Two items are waiting for you." : "Dos asuntos esperan por ti.") + '</p></div><span class="side-count">2</span></div>' + aprobaciones + '<div class="side-foot">' + (en ? "Approving creates a task or closes the loop." : "Aprobar crea una tarea o cierra el circuito.") + "</div></section>";
+    var paneEntregado = '<section class="side-card"><div class="side-head"><div><div class="side-eyebrow">' + (en ? "Output" : "Resultados") + '</div><h2>' + (en ? "Delivered" : "Entregado") + '</h2><p class="side-sub">' + (en ? "The latest work ready to review." : "Lo último listo para revisar.") + '</p></div><span class="side-count">' + LISTO.length + '</span></div>' + entregado + '<div class="side-foot">' + (en ? "Files, contracts and presentations." : "Archivos, contratos y presentaciones.") + "</div></section>";
     var cuerpoTareas = '<div class="sub-barra"><div class="seg-control">' + seg + "</div>" +
-      '<button class="btn btn-p" data-act="nueva">' + ico("plus", 15) + " Nueva orden</button></div>" +
+      '<button class="btn btn-p" data-act="nueva">' + ico("plus", 15) + " " + (en ? "New task" : "Nueva orden") + "</button></div>" +
       '<div class="tiles">' +
-      '<div class="tile"><div class="tile-cab"><span class="ico-cuad">' + ico("check", 15) + "</span>Pendientes</div>" +
+      '<div class="tile"><div class="tile-cab"><span class="ico-cuad">' + ico("check", 15) + "</span>" + (en ? "Open" : "Pendientes") + "</div>" +
       '<div class="tile-v num">' + pend + '</div><div class="tile-b">' + per[S.periodo].toLowerCase() + "</div></div>" +
-      '<div class="tile"><div class="tile-cab"><span class="ico-cuad">' + ico("spark", 15) + "</span>Hechas</div>" +
-      '<div class="tile-v num">' + hechas + '</div><div class="tile-b">de ' + tareas.length + "</div></div>" +
-      '<div class="tile"><div class="tile-cab"><span class="ico-cuad">' + ico("clip", 15) + "</span>Entregado</div>" +
-      '<div class="tile-v num">' + LISTO.length + '</div><div class="tile-b">documentos y piezas</div></div>' +
-      '<div class="tile"><div class="tile-cab"><span class="ico-cuad">' + ico("chat", 15) + "</span>Desde el chat</div>" +
-      '<div class="tile-v num">' + tareas.filter(function (t) { return t.org === "chat"; }).length +
-      '</div><div class="tile-b">pedidas hablando</div></div></div>' +
+      '<div class="tile"><div class="tile-cab"><span class="ico-cuad">' + ico("spark", 15) + "</span>" + (en ? "Done" : "Hechas") + "</div>" +
+      '<div class="tile-v num">' + hechas + '</div><div class="tile-b">' + (en ? "of " : "de ") + tareas.length + "</div></div>" +
+      '<div class="tile"><div class="tile-cab"><span class="ico-cuad">' + ico("clip", 15) + "</span>" + (en ? "Delivered" : "Entregado") + "</div>" +
+      '<div class="tile-v num">' + LISTO.length + '</div><div class="tile-b">' + (en ? "documents and files" : "documentos y piezas") + "</div></div>" +
+      '<div class="tile"><div class="tile-cab"><span class="ico-cuad">' + ico("chat", 15) + "</span>" + (en ? "From chat" : "Desde el chat") + "</div>" +
+      '<div class="tile-v num">' + desdeChat + '</div><div class="tile-b">' + (en ? "requested in chat" : "pedidas hablando") + "</div></div></div>" +
       calendarioHTML() +
-      '<div class="dos-panes"><div class="pane-lista"><div class="pane-cab"><h2>Plan</h2>' +
-      '<span class="cuenta num">' + tareas.length + "</span></div>" + lista + "</div>" +
-      '<div class="pila"><div class="card"><div class="pane-cab"><h2>Necesita tu visto bueno</h2>' +
-      '<span class="cuenta num">2</span></div>' + aprobaciones + "</div>" +
-      '<div class="card" style="margin-top:14px"><div class="pane-cab"><h2>Entregado</h2></div>' + entregado + "</div></div></div>";
+      '<div class="work-grid">' + plan + '<div class="side-stack">' + paneAprob + paneEntregado + "</div></div>";
     return '<div class="asist-page">' + pestanas + '<div class="asist-scroll">' + cuerpoTareas + "</div></div>";
   }
 
