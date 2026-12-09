@@ -8198,8 +8198,12 @@ window.addEventListener("error", function (ev) {
     if (act === "gas-foto") {
       e.preventDefault();
       window.__asis = true;
+      window.__fotos = false;
+      window.__rec = false;
+      window.__appChat = false;
       render();
-      setTimeout(function () { var i = document.getElementById("asisFoto"); if (i) i.click(); }, 250);
+      var i = document.getElementById("asisFoto");
+      if (i) i.click();
       return;
     }
     if (act === "chatteam-abrir") {

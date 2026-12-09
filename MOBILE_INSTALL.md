@@ -40,9 +40,9 @@ Si se usa el APK:
 
 El APK de respaldo:
 - Paquete: `com.walberryholdings.app`
-- Versión: 1.0.5
+- Versión: 1.0.6
 - Android mínimo: 5
-- Tamaño: 33.415 bytes
+- Tamaño: 1.551.032 bytes
 - Firma: v1 + v2 + v3
 
 ## Por qué no existe una instalación APK de cero acciones
