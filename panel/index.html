@@ -2208,6 +2208,15 @@ html,body{max-width:100%;overflow-x:hidden}
   box-shadow:0 0 0 1.5px rgba(31,74,63,.55), 0 0 10px rgba(31,74,63,.30), 0 0 22px rgba(31,74,63,.16)!important;transform:scale(.985)}
 .dash-tile.press .cuadro{box-shadow:0 0 0 1.6px rgba(255,255,255,.9), 0 0 12px rgba(190,255,225,.55)!important}
 
+
+  /* La barra superior comparte clase con las barras de progreso: se blinda la del panel */
+  .main > .barra {
+    height: auto; min-height: 64px; max-height: none;
+    margin-top: 0; border-radius: 0; overflow: visible;
+    background: #fff; border-bottom: 1px solid var(--borde);
+    padding: 11px 24px; align-items: center;
+  }
+  .main > .barra .busq-wrap, .main > .barra .der { top: auto; }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#112A46">
