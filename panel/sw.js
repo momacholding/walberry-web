@@ -1,5 +1,5 @@
 /* Service worker mínimo: la app abre aunque la red falle; los datos siempre van a la red. */
-const CACHE = 'walberry-v5';
+const CACHE = 'walberry-v6';
 const SHELL = ['/', '/index.html', '/assets/app-192.png', '/assets/app-512.png', '/assets/app-180.png', '/assets/app-mask-192.png', '/assets/app-mask-512.png', '/manifest.json'];
 
 self.addEventListener('install', (e) => {

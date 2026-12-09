@@ -880,6 +880,8 @@ body{color:var(--tinta); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe U
 .today-date{font-size:12.5px;color:var(--mute);margin:4px 0 0}
 .today-live{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--mute);background:#fff;border:1px solid var(--borde);border-radius:99px;padding:6px 10px}
 .today-live i{width:6px;height:6px;border-radius:50%;background:#1F4A3F;box-shadow:0 0 0 3px rgba(31,74,63,.1)}
+.today-refresh{width:31px;height:31px;border:1px solid var(--borde);border-radius:8px;background:#fff;color:var(--mute);font:inherit;font-size:16px;line-height:1;cursor:pointer;padding:0}
+.today-refresh:hover{background:#F7F4EF;color:var(--tinta)}
 .today-top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .today-hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(225px,.55fr);gap:22px;background:linear-gradient(135deg,#112A46 0%,#08131F 100%);border-radius:16px;padding:23px 24px;color:#F6F3EC;box-shadow:0 12px 28px rgba(8,19,31,.16);position:relative;overflow:hidden}
 .today-hero:after{content:"";position:absolute;width:280px;height:280px;right:-100px;top:-160px;border:1px solid rgba(217,195,165,.22);border-radius:50%;pointer-events:none}
@@ -7296,7 +7298,7 @@ window.addEventListener("error", function (ev) {
       : '<div class="today-next-empty">' + (en ? "No meetings in the next seven days." : "Sin reuniones en los próximos siete días.") + "</div>";
     var greeting = now.getHours() < 12 ? (en ? "Good morning" : "Buenos días") : (now.getHours() < 18 ? (en ? "Good afternoon" : "Buenas tardes") : (en ? "Good evening" : "Buenas noches"));
     var brief = '<b>' + tasks.length + '</b> ' + (en ? "open tasks" : "tareas abiertas") + ' · <b>' + nextEvents.length + '</b> ' + (en ? "meetings this week" : "reuniones esta semana") + ' · <b class="' + (overdue.length ? "gold" : "") + '">' + overdue.length + '</b> ' + (en ? "overdue" : "vencidas") + ". " + (first ? (en ? "First move: " : "Primer paso: ") + '<b>' + esc(first.titulo || "") + "</b>" : (en ? "Your list is clear." : "Tu lista está despejada.")) + ".";
-    return '<div class="today-page"><div class="today-top"><div><h1 class="today-title">' + (en ? "Today" : "Hoy") + '</h1><p class="today-date">' + esc(HOY.largo) + '</p></div><div class="today-top-right"><span class="today-live"><i></i>' + (en ? "live" : "en vivo") + " · " + esc(now.toLocaleTimeString(en ? "en-GB" : "es-ES", { hour: "2-digit", minute: "2-digit" })) + '</span><button class="today-btn" data-act="sec" data-s="asistente">' + ico("spark", 13) + " " + (en ? "Ask Walberry" : "Preguntar a Walberry") + '</button><button class="today-btn primary" data-act="nueva">' + ico("plus", 13) + " " + (en ? "New task" : "Nueva tarea") + "</button></div></div>" +
+    return '<div class="today-page"><div class="today-top"><div><h1 class="today-title">' + (en ? "Today" : "Hoy") + '</h1><p class="today-date">' + esc(HOY.largo) + '</p></div><div class="today-top-right"><span class="today-live"><i></i>' + (en ? "live" : "en vivo") + " · " + esc(now.toLocaleTimeString(en ? "en-GB" : "es-ES", { hour: "2-digit", minute: "2-digit" })) + '</span><button class="today-refresh" data-act="hoy-refresh" aria-label="' + (en ? "Refresh today" : "Actualizar hoy") + '" title="' + (en ? "Refresh today" : "Actualizar hoy") + '">↻</button><button class="today-btn" data-act="sec" data-s="asistente">' + ico("spark", 13) + " " + (en ? "Ask Walberry" : "Preguntar a Walberry") + '</button><button class="today-btn primary" data-act="nueva">' + ico("plus", 13) + " " + (en ? "New task" : "Nueva tarea") + "</button></div></div>" +
       '<section class="today-hero"><div class="today-copy"><div class="today-eyebrow">' + (en ? "Daily brief" : "Resumen del día") + '</div><h2>' + greeting + (en ? ", Mauro." : ", Mauro.") + '</h2><p class="today-brief">' + brief + '</p><div class="today-actions"><button class="today-btn primary" data-act="sec" data-s="asistente">' + ico("spark", 13) + " " + (en ? "Open assistant" : "Abrir asistente") + '</button><button class="today-btn" data-act="sec" data-s="correo">' + ico("mail", 13) + " " + (en ? "Review inbox" : "Revisar correo") + "</button></div></div><div class=\"today-hero-side\">" + heroNext + "</div></section>" +
       '<div class="today-kpis">' +
       kpi(en ? "Revenue · Dec" : "Ventas · dic", eur(revMonth), finKeys.length + (en ? " companies" : " empresas"), "wallet", "good") +
@@ -8706,6 +8708,7 @@ window.addEventListener("error", function (ev) {
       render();
     },
     ventana: function (d) { S.ventana = d.v; render(); },
+    "hoy-refresh": function () { window.__APP = null; window.__hoyPedido = false; window.__AGRES = null; cargarResumenApp(); render(); },
     resolver: function (d) {
       S.resueltos[d.i] = true;
       anota("Hoy", "Resuelto: " + (ITEMS_HOY.filter(function (x) { return x.id === d.i; })[0] || {}).t);
