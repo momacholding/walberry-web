@@ -709,6 +709,64 @@ body{color:var(--tinta); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe U
 .leyenda-hm i.c1{background:rgba(11,92,77,.12)}
 .leyenda-hm i.c2{background:rgba(11,92,77,.28)}
 .leyenda-hm i.c3{background:rgba(201,138,0,.42)}
+.cal-card{margin-top:14px;padding:18px 18px 16px;overflow:hidden}
+.cal-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.cal-kicker{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#8A8578;font-weight:750}
+.cal-title{font-size:22px;font-weight:820;letter-spacing:-.03em;color:#14284B;line-height:1.1;margin-top:3px}
+.cal-pais{display:flex;flex-direction:column;gap:5px;font-size:10.5px;color:#6B7280;font-weight:650}
+.cal-pais select{height:34px;max-width:240px;border:1px solid #E2DCCE;border-radius:9px;background:#FBFAF6;color:#14284B;padding:0 9px;font:inherit;font-size:12px;font-weight:650}
+.cal-toolbar{display:flex;align-items:center;gap:9px;margin:17px 0 10px}
+.cal-toolbar b{font-size:14px;color:#14284B;min-width:140px;text-align:center}
+.cal-nav{width:30px;height:30px;border:1px solid #E2DCCE;border-radius:9px;background:#fff;color:#14284B;font-size:19px;line-height:1;cursor:pointer;padding:0}
+.cal-hoy{margin-left:auto;border:1px solid #DDE5DF;border-radius:9px;background:#F3F7F2;color:#1F4A3F;font:inherit;font-size:11.5px;font-weight:750;padding:7px 11px;cursor:pointer}
+.cal-semana,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal-semana{margin-bottom:4px}
+.cal-semana span{text-align:center;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#9A9488;font-weight:750}
+.cal-dia{position:relative;min-height:56px;border:1px solid #EEEAE1;border-radius:10px;background:#FCFBF7;color:#26374F;padding:7px 6px 5px;text-align:left;cursor:pointer;overflow:hidden;font:inherit}
+.cal-dia:hover{border-color:#C9D8CF;background:#F7FAF6}
+.cal-dia.otro{opacity:.42}
+.cal-dia.fest{background:#FFF7EA}
+.cal-dia.hoy{box-shadow:inset 0 0 0 1px #1F4A3F}
+.cal-dia.sel{background:#14284B;border-color:#14284B;color:#F6F3EC;box-shadow:none}
+.cal-dia.sel .cal-num{color:#F6F3EC}
+.cal-num{display:block;font-size:12px;font-weight:750;line-height:1.2}
+.cal-marcas{position:absolute;left:7px;bottom:6px;display:flex;gap:3px;align-items:center}
+.cal-punto{display:inline-block;width:5px;height:5px;border-radius:99px;background:#1F4A3F}
+.cal-punto.fest-punto{background:#A8894F}
+.cal-punto.ev-punto{background:#2D5F8B}
+.cal-leyenda{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin:10px 0 0;font-size:10.5px;color:#6B7280}
+.cal-leyenda>span{display:inline-flex;align-items:center;gap:5px}
+.cal-nota{margin-left:auto;color:#9A9488;font-size:10px}
+.cal-cargando{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#6B7280;margin-top:12px}
+.cal-detalle{margin-top:14px;border:1px solid #EEEAE1;border-radius:12px;background:#FBFAF6;padding:12px}
+.cal-detalle-cab{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:8px}
+.cal-detalle-cab b{font-size:12.5px;color:#14284B;text-transform:capitalize}
+.cal-evento{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;border:0;border-top:1px solid #EEEAE1;background:transparent;padding:8px 0;font:inherit;cursor:pointer;color:#26374F}
+.cal-evento:first-of-type{border-top:0}
+.cal-evento>span{color:#2D5F8B;font-size:12px;line-height:1.4}
+.cal-evento.fest-evento>span{color:#A8894F}
+.cal-evento b{display:block;font-size:12px;line-height:1.35;color:#14284B;font-weight:700}
+.cal-evento small{display:block;font-size:10.5px;color:#7A756A;margin-top:2px}
+.cal-vacio{font-size:11.5px;color:#8A8578;margin:3px 0 0}
+.cal-hols{margin-top:14px;border-top:1px solid #EEEAE1;padding-top:11px}
+.cal-sub{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:#14284B;margin-bottom:5px}
+.cal-sub span{font-size:10px;color:#8A8578;background:#F1EEE5;border-radius:99px;padding:2px 7px}
+.cal-hol{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;font-size:11px;color:#5D5A52;padding:3px 0}
+.cal-hol-f{font-weight:750;color:#A8894F;white-space:nowrap}
+@media (max-width:760px){
+.cal-card{padding:14px 12px 13px}
+.cal-title{font-size:19px}
+.cal-pais select{max-width:190px;font-size:11px}
+.cal-dia{min-height:44px;border-radius:8px;padding:5px 4px}
+.cal-num{font-size:11px}
+.cal-marcas{left:5px;bottom:4px}
+.cal-punto{width:4px;height:4px}
+.cal-semana span{font-size:9px}
+.cal-leyenda{font-size:10px;gap:10px}
+.cal-nota{margin-left:0;width:100%}
+.cal-detalle{padding:10px}
+.cal-hol{grid-template-columns:54px minmax(0,1fr);font-size:10.5px}
+}
 .dos-panes{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
 .pane-cab{display:flex;align-items:center;gap:8px;padding:13px 15px 9px;border-bottom:1px solid var(--borde)}
 .pane-cab h2{font-size:13px;font-weight:600}
@@ -2495,6 +2553,109 @@ window.addEventListener("error", function (ev) {
     { h: "16:30", t: "Avance de Expo X", d: "Valeria · propuesta v1", k: "revision" }
   ];
 
+  /* Calendario: festivos públicos de los países del Golfo.
+     Las fechas islámicas son estimadas: la luna puede moverlas un día. */
+  var FESTIVOS = {
+    AE: { nombre: "United Arab Emirates · Dubai", bandera: "🇦🇪", anios: {
+      2026: [
+        ["01-01", "New Year's Day", "fixed"], ["03-20", "Eid al-Fitr", "islamic"],
+        ["03-21", "Eid al-Fitr holiday", "islamic"], ["03-22", "Eid al-Fitr holiday", "islamic"],
+        ["05-26", "Arafat Day", "islamic"], ["05-27", "Eid al-Adha", "islamic"],
+        ["05-28", "Eid al-Adha holiday", "islamic"], ["05-29", "Eid al-Adha holiday", "islamic"],
+        ["06-16", "Islamic New Year", "islamic"], ["08-25", "Prophet Muhammad's Birthday", "islamic"],
+        ["11-30", "Commemoration Day", "fixed"], ["12-02", "National Day", "fixed"], ["12-03", "National Day holiday", "fixed"]
+      ],
+      2027: [
+        ["01-01", "New Year's Day", "fixed"], ["03-09", "Eid al-Fitr", "islamic"],
+        ["03-10", "Eid al-Fitr holiday", "islamic"], ["03-11", "Eid al-Fitr holiday", "islamic"],
+        ["05-16", "Arafat Day", "islamic"], ["05-17", "Eid al-Adha", "islamic"],
+        ["05-18", "Eid al-Adha holiday", "islamic"], ["05-19", "Eid al-Adha holiday", "islamic"],
+        ["06-06", "Islamic New Year", "islamic"], ["08-15", "Prophet Muhammad's Birthday", "islamic"],
+        ["11-30", "Commemoration Day", "fixed"], ["12-02", "National Day", "fixed"], ["12-03", "National Day holiday", "fixed"]
+      ]
+    }},
+    QA: { nombre: "Qatar · Doha", bandera: "🇶🇦", anios: {
+      2026: [
+        ["02-10", "National Sports Day", "fixed"], ["03-20", "Eid al-Fitr", "islamic"],
+        ["03-21", "Eid al-Fitr holiday", "islamic"], ["03-22", "Eid al-Fitr holiday", "islamic"],
+        ["05-26", "Arafat Day", "islamic"], ["05-27", "Eid al-Adha", "islamic"],
+        ["05-28", "Eid al-Adha holiday", "islamic"], ["05-29", "Eid al-Adha holiday", "islamic"],
+        ["12-18", "National Day", "fixed"]
+      ],
+      2027: [
+        ["02-09", "National Sports Day", "fixed"], ["03-09", "Eid al-Fitr", "islamic"],
+        ["03-10", "Eid al-Fitr holiday", "islamic"], ["03-11", "Eid al-Fitr holiday", "islamic"],
+        ["05-16", "Arafat Day", "islamic"], ["05-17", "Eid al-Adha", "islamic"],
+        ["05-18", "Eid al-Adha holiday", "islamic"], ["05-19", "Eid al-Adha holiday", "islamic"],
+        ["12-18", "National Day", "fixed"]
+      ]
+    }},
+    SA: { nombre: "Saudi Arabia · Riyadh", bandera: "🇸🇦", anios: {
+      2026: [
+        ["02-22", "Founding Day", "fixed"], ["03-20", "Eid al-Fitr", "islamic"],
+        ["03-21", "Eid al-Fitr holiday", "islamic"], ["03-22", "Eid al-Fitr holiday", "islamic"],
+        ["03-23", "Eid al-Fitr holiday", "islamic"], ["05-26", "Arafat Day", "islamic"],
+        ["05-27", "Eid al-Adha", "islamic"], ["05-28", "Eid al-Adha holiday", "islamic"],
+        ["05-29", "Eid al-Adha holiday", "islamic"], ["09-23", "National Day", "fixed"]
+      ],
+      2027: [
+        ["02-22", "Founding Day", "fixed"], ["03-09", "Eid al-Fitr", "islamic"],
+        ["03-10", "Eid al-Fitr holiday", "islamic"], ["03-11", "Eid al-Fitr holiday", "islamic"],
+        ["03-12", "Eid al-Fitr holiday", "islamic"], ["05-16", "Arafat Day", "islamic"],
+        ["05-17", "Eid al-Adha", "islamic"], ["05-18", "Eid al-Adha holiday", "islamic"],
+        ["05-19", "Eid al-Adha holiday", "islamic"], ["09-23", "National Day", "fixed"]
+      ]
+    }},
+    BH: { nombre: "Bahrain · Manama", bandera: "🇧🇭", anios: {
+      2026: [
+        ["01-01", "New Year's Day", "fixed"], ["03-20", "Eid al-Fitr", "islamic"],
+        ["03-21", "Eid al-Fitr holiday", "islamic"], ["03-22", "Eid al-Fitr holiday", "islamic"],
+        ["05-26", "Arafat Day", "islamic"], ["05-27", "Eid al-Adha", "islamic"],
+        ["05-28", "Eid al-Adha holiday", "islamic"], ["05-29", "Eid al-Adha holiday", "islamic"],
+        ["12-16", "National Day", "fixed"], ["12-17", "National Day holiday", "fixed"]
+      ],
+      2027: [
+        ["01-01", "New Year's Day", "fixed"], ["03-09", "Eid al-Fitr", "islamic"],
+        ["03-10", "Eid al-Fitr holiday", "islamic"], ["03-11", "Eid al-Fitr holiday", "islamic"],
+        ["05-16", "Arafat Day", "islamic"], ["05-17", "Eid al-Adha", "islamic"],
+        ["05-18", "Eid al-Adha holiday", "islamic"], ["05-19", "Eid al-Adha holiday", "islamic"],
+        ["12-16", "National Day", "fixed"], ["12-17", "National Day holiday", "fixed"]
+      ]
+    }},
+    KW: { nombre: "Kuwait · Kuwait City", bandera: "🇰🇼", anios: {
+      2026: [
+        ["01-01", "New Year's Day", "fixed"], ["02-25", "National Day", "fixed"],
+        ["02-26", "Liberation Day", "fixed"], ["03-20", "Eid al-Fitr", "islamic"],
+        ["03-21", "Eid al-Fitr holiday", "islamic"], ["03-22", "Eid al-Fitr holiday", "islamic"],
+        ["05-26", "Arafat Day", "islamic"], ["05-27", "Eid al-Adha", "islamic"],
+        ["05-28", "Eid al-Adha holiday", "islamic"], ["05-29", "Eid al-Adha holiday", "islamic"]
+      ],
+      2027: [
+        ["01-01", "New Year's Day", "fixed"], ["02-25", "National Day", "fixed"],
+        ["02-26", "Liberation Day", "fixed"], ["03-09", "Eid al-Fitr", "islamic"],
+        ["03-10", "Eid al-Fitr holiday", "islamic"], ["03-11", "Eid al-Fitr holiday", "islamic"],
+        ["05-16", "Arafat Day", "islamic"], ["05-17", "Eid al-Adha", "islamic"],
+        ["05-18", "Eid al-Adha holiday", "islamic"], ["05-19", "Eid al-Adha holiday", "islamic"]
+      ]
+    }},
+    OM: { nombre: "Oman · Muscat", bandera: "🇴🇲", anios: {
+      2026: [
+        ["03-20", "Eid al-Fitr", "islamic"], ["03-21", "Eid al-Fitr holiday", "islamic"],
+        ["03-22", "Eid al-Fitr holiday", "islamic"], ["05-26", "Arafat Day", "islamic"],
+        ["05-27", "Eid al-Adha", "islamic"], ["05-28", "Eid al-Adha holiday", "islamic"],
+        ["05-29", "Eid al-Adha holiday", "islamic"], ["07-23", "Renaissance Day", "fixed"],
+        ["11-18", "National Day", "fixed"]
+      ],
+      2027: [
+        ["03-09", "Eid al-Fitr", "islamic"], ["03-10", "Eid al-Fitr holiday", "islamic"],
+        ["03-11", "Eid al-Fitr holiday", "islamic"], ["05-16", "Arafat Day", "islamic"],
+        ["05-17", "Eid al-Adha", "islamic"], ["05-18", "Eid al-Adha holiday", "islamic"],
+        ["05-19", "Eid al-Adha holiday", "islamic"], ["07-23", "Renaissance Day", "fixed"],
+        ["11-18", "National Day", "fixed"]
+      ]
+    }}
+  };
+
   var TAREAS = {
     dia: [
       { t: "Aprobar la contrapropuesta de gobernanza", e: "hecho", p: "alta", h: "09:30", org: "chat", emp: "topexpo" },
@@ -3789,6 +3950,111 @@ window.addEventListener("error", function (ev) {
       '<span class="hora mono">' + esc(t.h) + "</span></div>";
   }
 
+  function calISO(d) {
+    var y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, "0"), dd = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + dd;
+  }
+  function calFechaDe(a) {
+    var raw = String((a && a.creado) || "").trim();
+    if (!raw) return "";
+    if (!/(Z|[+-]\d\d:?\d\d)$/.test(raw)) raw = raw.replace(" ", "T") + "Z";
+    var d = new Date(raw);
+    return isNaN(d) ? raw.slice(0, 10) : calISO(d);
+  }
+  function calHoraDe(a) {
+    var raw = String((a && a.creado) || "").trim();
+    if (!raw) return "";
+    if (!/(Z|[+-]\d\d:?\d\d)$/.test(raw)) raw = raw.replace(" ", "T") + "Z";
+    var d = new Date(raw);
+    if (isNaN(d)) return raw.slice(11, 16);
+    return d.toLocaleTimeString(S.lang === "en" ? "en-GB" : "es-ES", { hour: "2-digit", minute: "2-digit" });
+  }
+  function calPaisInicial() {
+    try { var g = localStorage.getItem("wb-cal-pais"); if (g && FESTIVOS[g]) return g; } catch (e) {}
+    try {
+      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      if (/qatar/i.test(tz)) return "QA";
+      if (/riyadh|saudi/i.test(tz)) return "SA";
+      if (/bahrain/i.test(tz)) return "BH";
+      if (/kuwait/i.test(tz)) return "KW";
+      if (/muscat/i.test(tz)) return "OM";
+    } catch (e) {}
+    return "AE";
+  }
+  function calFestivos(pais, anio) {
+    var p = FESTIVOS[pais] || FESTIVOS.AE;
+    var base = (p.anios && p.anios[anio]) || [];
+    return base.map(function (x) { return { fecha: anio + "-" + x[0], nombre: x[1], tipo: x[2] }; })
+      .sort(function (a, b) { return a.fecha < b.fecha ? -1 : 1; });
+  }
+  function calFechaLarga(iso) {
+    var en = S.lang === "en";
+    var d = new Date(iso + "T12:00:00");
+    if (isNaN(d)) return iso;
+    var loc = en ? "en-GB" : "es-ES";
+    return d.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" });
+  }
+  function calMesTitulo(y, m) {
+    var en = S.lang === "en";
+    return new Date(y, m, 1).toLocaleDateString(en ? "en-GB" : "es-ES", { month: "long", year: "numeric" });
+  }
+  function calendarioHTML() {
+    var C = window.__CAL || (window.__CAL = { actas: null, c: false, y: null, m: null, sel: null, pais: null });
+    if (!C.pais) C.pais = calPaisInicial();
+    var en = S.lang === "en";
+    var hoy = new Date(), hoyIso = calISO(hoy);
+    if (C.y === null || C.m === null) { C.y = hoy.getFullYear(); C.m = hoy.getMonth(); C.sel = hoyIso; }
+    if (!C.sel) C.sel = (C.y === hoy.getFullYear() && C.m === hoy.getMonth()) ? hoyIso : calISO(new Date(C.y, C.m, 1));
+    if (C.actas === null && !C.c) {
+      C.c = true;
+      pedir("/api/actas").then(function (d) { C.actas = Array.isArray(d) ? d : []; C.c = false; render(); })
+        .catch(function () { C.actas = []; C.c = false; render(); });
+    }
+    var fest = calFestivos(C.pais, C.y), festMap = {};
+    fest.forEach(function (f) { (festMap[f.fecha] || (festMap[f.fecha] = [])).push(f); });
+    var porDia = {};
+    (C.actas || []).forEach(function (a) {
+      var k = calFechaDe(a);
+      if (k) (porDia[k] || (porDia[k] = [])).push(a);
+    });
+    var first = new Date(C.y, C.m, 1), inicio = (first.getDay() + 6) % 7;
+    var celdas = [];
+    for (var i = 0; i < 42; i++) {
+      var d = new Date(C.y, C.m, 1 - inicio + i), iso = calISO(d);
+      var otro = d.getMonth() !== C.m, diaFest = festMap[iso] || [], diaEv = porDia[iso] || [];
+      var cls = "cal-dia" + (otro ? " otro" : "") + (diaFest.length ? " fest" : "") + (iso === hoyIso ? " hoy" : "") + (iso === C.sel ? " sel" : "");
+      celdas.push('<button class="' + cls + '" data-act="cal-dia" data-fecha="' + iso + '"' +
+        (diaFest.length ? ' title="' + esc(diaFest.map(function (f) { return f.nombre; }).join(" · ")) + '"' : "") + ">" +
+        '<span class="cal-num">' + d.getDate() + "</span>" +
+        '<span class="cal-marcas">' + (diaFest.length ? '<i class="cal-punto fest-punto"></i>' : "") + (diaEv.length ? '<i class="cal-punto ev-punto"></i>' : "") + "</span></button>");
+    }
+    var cabecera = (en ? ["M", "T", "W", "T", "F", "S", "S"] : ["L", "M", "X", "J", "V", "S", "D"])
+      .map(function (x) { return "<span>" + x + "</span>"; }).join("");
+    var opciones = Object.keys(FESTIVOS).map(function (k) {
+      var p = FESTIVOS[k]; return '<option value="' + k + '"' + (C.pais === k ? " selected" : "") + ">" + p.bandera + " " + esc(p.nombre) + "</option>";
+    }).join("");
+    var festMes = fest.filter(function (f) { return Number(f.fecha.slice(5, 7)) === C.m + 1; });
+    var selEv = porDia[C.sel] || [], selFest = festMap[C.sel] || [];
+    var detalle = '<div class="cal-detalle"><div class="cal-detalle-cab"><b>' + esc(calFechaLarga(C.sel)) + "</b>" +
+      (selEv.length ? '<span class="badge neutral">' + selEv.length + " " + (en ? "meetings" : "reuniones") + "</span>" : "") + "</div>";
+    if (selFest.length) detalle += selFest.map(function (f) { return '<div class="cal-evento fest-evento"><span>🎉</span><div><b>' + esc(f.nombre) + '</b><small>' + (f.tipo === "islamic" ? (en ? "Expected Islamic holiday" : "Festivo islámico estimado") : (en ? "Public holiday" : "Festivo público")) + "</small></div></div>"; }).join("");
+    if (selEv.length) detalle += selEv.map(function (a) {
+      return '<button class="cal-evento" data-act="app-ver" data-id="' + a.id + '"><span>◉</span><div><b>' + esc(a.numero || "") + " · " + esc(a.titulo || a.resumen || (en ? "Meeting" : "Reunión")) + "</b><small>" + esc(calHoraDe(a)) + " · " + esc(a.sociedad || "") + "</small></div></button>";
+    }).join("");
+    if (!selEv.length && !selFest.length) detalle += '<p class="cal-vacio">' + (en ? "No meetings or holidays on this day." : "Sin reuniones ni festivos este día.") + "</p>";
+    detalle += "</div>";
+    var listaFest = festMes.length ? '<div class="cal-hols"><div class="cal-sub"><b>' + (en ? "Holidays this month" : "Festivos del mes") + "</b><span>" + festMes.length + "</span></div>" +
+      festMes.map(function (f) { return '<div class="cal-hol"><span class="cal-hol-f">' + esc(new Date(f.fecha + "T12:00:00").toLocaleDateString(en ? "en-GB" : "es-ES", { day: "2-digit", month: "short" })) + "</span><span>" + esc(f.nombre) + "</span></div>"; }).join("") + "</div>" : "";
+    var carga = C.actas === null ? '<div class="cal-cargando"><span class="girando"></span> ' + (en ? "Loading meetings…" : "Cargando reuniones…") + "</div>" : "";
+    return '<div class="card cal-card">' +
+      '<div class="cal-top"><div><div class="cal-kicker">' + (en ? "Meetings & public holidays" : "Reuniones y festivos") + '</div><div class="cal-title">' + (en ? "Calendar" : "Calendario") + "</div></div>" +
+      '<label class="cal-pais"><span>' + (en ? "Holidays in" : "Festivos en") + '</span><select id="calPais">' + opciones + "</select></label></div>" +
+      '<div class="cal-toolbar"><button class="cal-nav" data-act="cal-mes" data-d="-1" aria-label="Previous month">‹</button><b>' + esc(calMesTitulo(C.y, C.m)) + '</b><button class="cal-nav" data-act="cal-mes" data-d="1" aria-label="Next month">›</button><button class="cal-hoy" data-act="cal-hoy">' + (en ? "Today" : "Hoy") + "</button></div>" +
+      '<div class="cal-semana">' + cabecera + "</div><div class=\"cal-grid\">" + celdas.join("") + "</div>" +
+      '<div class="cal-leyenda"><span><i class="cal-punto ev-punto"></i>' + (en ? "Meeting" : "Reunión") + '</span><span><i class="cal-punto fest-punto"></i>' + (en ? "Public holiday" : "Festivo") + "</span><span class=\"cal-nota\">" + (en ? "Islamic dates are expected and may move by one day." : "Las fechas islámicas son estimadas y pueden moverse un día.") + "</span></div>" +
+      carga + detalle + listaFest + "</div>";
+  }
+
   function vAsistente() {
     var sub = S.asistTab || "chat";
     var pestanas = '<div class="asist-tabs" role="tablist">' +
@@ -3843,6 +4109,7 @@ window.addEventListener("error", function (ev) {
       '<div class="tile"><div class="tile-cab"><span class="ico-cuad">' + ico("chat", 15) + "</span>Desde el chat</div>" +
       '<div class="tile-v num">' + tareas.filter(function (t) { return t.org === "chat"; }).length +
       '</div><div class="tile-b">pedidas hablando</div></div></div>' +
+      calendarioHTML() +
       '<div class="dos-panes"><div class="pane-lista"><div class="pane-cab"><h2>Plan</h2>' +
       '<span class="cuenta num">' + tareas.length + "</span></div>" + lista + "</div>" +
       '<div class="pila"><div class="card"><div class="pane-cab"><h2>Necesita tu visto bueno</h2>' +
@@ -5351,6 +5618,7 @@ window.addEventListener("error", function (ev) {
       '<div class="card"><div class="resumen"><div><b>' + ab.length + '</b><span><span class="p">●</span> ' + (en ? "Open" : "Abiertas") + "</span></div>" +
       "<div><b>" + he.length + '</b><span><span class="ok">✓</span> ' + (en ? "Done" : "Hechas") + "</span></div>" +
       "<div><b>" + rec.length + "</b><span>🔔 " + (en ? "Reminders" : "Avisos") + "</span></div></div></div>" +
+      calendarioHTML() +
       '<div class="seccion-t"><b>' + (en ? "Open tasks" : "Abiertas") + " (" + visibles.length + ")</b></div>" +
       '<div class="tabs">' + tabs.map(function (x) {
         return '<button class="' + (tab === x[0] ? "on" : "") + '" data-act="task-tab" data-t="' + x[0] + '">' + x[1] + "</button>";
@@ -5506,6 +5774,12 @@ window.addEventListener("error", function (ev) {
 
   document.addEventListener("change", function (e) {
     var t = e.target;
+    if (t && t.id === "calPais") {
+      var C = window.__CAL || (window.__CAL = {});
+      C.pais = t.value; C.sel = null;
+      try { localStorage.setItem("wb-cal-pais", C.pais); } catch (x) {}
+      render(); return;
+    }
     if (!t || t.id !== "asisFoto" || !t.files || !t.files[0]) return;
     var f = t.files[0];
     var fr = new FileReader();
@@ -7111,6 +7385,7 @@ window.addEventListener("error", function (ev) {
     perfil: null, seguridad: {}, fotos: {}, busca: "", rango: 12, item: "h1", ventana: "semana", resueltos: {}, filtroTrab: "todos", menu: false,
     grab: "g1", tabGrab: "transcripcion", grabFiltro: "todas", buscaGrab: "", creadas: {}
   };
+  window.S = S;
   /* ---------- persistencia en el servidor ---------- */
   var __clave = "wb-token";
   function __token(){ try{ return sessionStorage.getItem(__clave)||sessionStorage.getItem("walberry-token"); }catch(e){ return null; } }
@@ -8350,6 +8625,25 @@ window.addEventListener("error", function (ev) {
     if (act === "app-ir-red") { e.preventDefault(); S.sec = "conexiones"; render(); return; }
     if (act === "inf-rango") { e.preventDefault(); window.__infRango = el.dataset.r === "mes" ? "mes" : "sem"; render(); return; }
     if (act === "wa-rango") { e.preventDefault(); window.__rangoMes = (el.dataset.r === "mes"); render(); return; }
+    if (act === "cal-mes") {
+      e.preventDefault();
+      var Cm = window.__CAL || (window.__CAL = {});
+      var signo = Number(el.dataset.d || 0);
+      var dm = new Date((Cm.y === null || Cm.y === undefined ? new Date().getFullYear() : Cm.y), (Cm.m === null || Cm.m === undefined ? new Date().getMonth() : Cm.m) + signo, 1);
+      Cm.y = dm.getFullYear(); Cm.m = dm.getMonth(); Cm.sel = null; render(); return;
+    }
+    if (act === "cal-hoy") {
+      e.preventDefault();
+      var Ch = window.__CAL || (window.__CAL = {});
+      var dh = new Date(); Ch.y = dh.getFullYear(); Ch.m = dh.getMonth(); Ch.sel = calISO(dh); render(); return;
+    }
+    if (act === "cal-dia") {
+      e.preventDefault();
+      var Cd = window.__CAL || (window.__CAL = {});
+      var fd = el.dataset.fecha; if (!fd) return;
+      var dd = new Date(fd + "T12:00:00"); if (isNaN(dd)) return;
+      Cd.y = dd.getFullYear(); Cd.m = dd.getMonth(); Cd.sel = fd; render(); return;
+    }
     if (act === "min-filtro") {
       e.preventDefault();
       window.__minFiltro = el.getAttribute("data-f") || "all";
