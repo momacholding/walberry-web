@@ -2732,6 +2732,27 @@ html,body{max-width:100%;overflow-x:hidden}
 })();
 </script>
 
+<div id="splash" style="position:fixed;inset:0;background:#08131F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;z-index:99999;transition:opacity .5s">
+  <img src="assets/logo-blanco.png" alt="Walberry Holdings" style="width:min(78%,440px);height:auto;display:block">
+  <div style="width:min(58%,230px);height:5px;border-radius:99px;background:rgba(246,243,236,.16);overflow:hidden">
+    <i id="splashBar" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#A8894F,#F6F3EC)"></i>
+  </div>
+</div>
+<script>
+(function(){
+  var s=document.getElementById('splash'), b=document.getElementById('splashBar');
+  if(!s||!b) return;
+  var t0=Date.now(), dur=3000;
+  function paso(){
+    var p=Math.min(1,(Date.now()-t0)/dur);
+    b.style.width=(p*100)+'%';
+    if(p<1){ requestAnimationFrame(paso); }
+    else { s.style.opacity='0'; setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); },550); }
+  }
+  requestAnimationFrame(paso);
+})();
+</script>
+
 <div id="app"></div>
 <noscript><div style="max-width:600px;margin:48px auto;font:14px/1.6 system-ui,sans-serif;color:#141c2b;padding:0 20px">
 <h1 style="font-size:20px">Walberry AI-OS</h1>
