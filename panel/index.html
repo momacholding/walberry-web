@@ -4287,7 +4287,7 @@ window.addEventListener("error", function (ev) {
         (abierto ? '<ul class="rama" style="list-style:none;padding-left:14px;margin:0">' + gente.map(function (p) {
                   return '<li><button class="persona" data-act="usuario" data-u="' + p.id + '"' +
                     (S.usuario === p.id ? ' aria-current="true"' : "") + '><span class="av">' + esc(p.ini) + "</span>" +
-                    "<span>" + esc(p.nom) + '</span><span class="rol">' + esc(p.rol) + "</span></button></li>";
+                    "<span>" + esc(p.nom) + '</span><span class="rol">' + esc(rolNom(p.rol)) + "</span></button></li>";
                 }).join("") + "</ul>" : "") + "</li>";
     }).join("");
 
@@ -4296,7 +4296,7 @@ window.addEventListener("error", function (ev) {
     var ficha = '<div class="panel"><div class="ficha-head">' +
       (S.fotos[u.id] ? '<img class="av lg" src="' + S.fotos[u.id] + '" alt="">' : '<div class="av lg">' + esc(u.ini) + "</div>") +
       '<div style="flex:1;min-width:0"><h2>' + esc(u.nom) + "</h2>" +
-      '<div class="m">' + esc(u.rol) + " · " + esc(e.nom) + "</div>" +
+      '<div class="m">' + esc(rolNom(u.rol)) + " · " + esc(e.nom) + "</div>" +
       '<div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap">' +
       (u.estado === "activo" ? '<span class="chip ok">Activo</span>' : '<span class="chip av">Invitado</span>') +
       '<span class="chip mono">@' + esc(u.agente) + "</span>" +
@@ -6969,6 +6969,16 @@ window.addEventListener("error", function (ev) {
         '<button class="cta" data-act="gas-dl" data-d="30" style="width:100%">' + (en ? "Last 30 days" : "Últimos 30 días") + "</button></div>" : "") + "</div>";
   }
 
+  function rolNom(r) {
+    if (!r) return "";
+    var key = r === "admin" ? "holding" : (typeof ROLES !== "undefined" && ROLES[r] ? r : null);
+    var nom = key ? ((ROLES[key] || {}).nom || r) : String(r);
+    var en = (typeof S !== "undefined" && S.lang === "en");
+    if (!en) return nom;
+    var TR = { "CEO del grupo": "Group CEO", "CEO de empresa": "Company CEO", "CEO empresa": "Company CEO", "Finanzas": "Finance", "Dirección": "Management", "Colaborador": "Team member", "Auditor": "Auditor", "Holding": "Holding", "Directora": "Director", "Director": "Director", "Operaciones": "Operations", "Comercial": "Sales", "Inversión": "Investment", "Soporte": "Support", "Cuentas": "Accounts", "Sin cargo definido": "No role set" };
+    return TR[nom] || nom;
+  }
+
   function vPersonasApp() {
     var en = S.lang === "en";
     var G = window.__MG || (window.__MG = { datos: null, c: false });
@@ -6989,7 +6999,7 @@ window.addEventListener("error", function (ev) {
         '<div class="lista" style="margin:0 16px">' + grupos[k].map(function (p) {
           var ini = String(p.nombre || "?").split(" ").filter(Boolean).map(function (x) { return x[0]; }).join("").slice(0, 2).toUpperCase();
           return '<button class="per-fila" data-act="per-abrir" data-id="' + p.id + '"><span class="wa-av2">' + esc(ini) + "</span>" +
-            '<span class="t"><b>' + esc(p.nombre) + "</b><small>" + esc(p.rol || "") + "</small></span>" +
+            '<span class="t"><b>' + esc(p.nombre) + "</b><small>" + esc(rolNom(p.rol)) + "</small></span>" +
             '<span class="badge ' + (p.activo ? "ok" : "neutral") + '">' + esc(p.activo ? (en ? "active" : "activo") : haceEN(p.hace)) + "</span></button>";
         }).join("") + "</div>";
     }).join("");
@@ -7012,7 +7022,7 @@ window.addEventListener("error", function (ev) {
     return '<div class="per-hoja" data-act="per-cerrar"><div class="c" data-act="per-nada" style="position:relative">' +
       '<button class="cerrar" data-act="per-cerrar" aria-label="' + (en ? "Close" : "Cerrar") + '">✕</button>' +
       '<div class="cab"><span class="wa-av2" style="width:52px;height:52px;font-size:15px">' + esc(ini) + "</span>" +
-      '<div><b>' + esc(p.nombre) + "</b><span>" + esc((p.rol || "") + (p.sociedad && p.sociedad !== "—" ? " · " + p.sociedad : "")) + "</span></div></div>" +
+      '<div><b>' + esc(p.nombre) + "</b><span>" + esc(rolNom(p.rol) + (p.sociedad && p.sociedad !== "—" ? " · " + p.sociedad : "")) + "</span></div></div>" +
       '<div class="resumen" style="background:#fff;border:1px solid #EAE5DC;border-radius:16px;padding:12px 6px">' +
       "<div><b>" + p.tareasAbiertas + '</b><span>' + (en ? "open tasks" : "abiertas") + "</span></div>" +
       "<div><b>" + p.actas + '</b><span>' + (en ? "minutes" : "actas") + "</span></div>" +
