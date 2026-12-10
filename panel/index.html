@@ -6286,7 +6286,7 @@ window.addEventListener("error", function (ev) {
     }).join("");
     if (!total) agenda += '<div class="mcal-empty"><b>' + (en ? "No entries this day" : "Sin entradas este día") + "</b><span>" + (en ? "Your day is clear" : "Tu día está libre") + "</span></div>";
     var carga = (C.actas === null || C.tareas === null || C.eventos === null) ? '<div class="mcal-carga"><span class="girando"></span> ' + (en ? "Loading agenda…" : "Cargando agenda…") + "</div>" : "";
-    return '<header class="hdr"><div><p class="k">' + (en ? "Meetings, tasks & reminders" : "Reuniones, tareas y avisos") + '</p><h1 class="t">' + (en ? "Calendar" : "Calendario") + '</h1></div>' +
+    return '<header class="hdr"><div><p class="k">' + (en ? "Agenda" : "Agenda") + '</p><h1 class="t">' + (en ? "Calendar" : "Calendario") + '</h1></div>' +
       '<div class="hdr-acc"><button class="ico-btn solido" data-act="tarea-nueva" aria-label="' + (en ? "New task" : "Nueva tarea") + '">' + fic("mas") + "</button></div></header>" +
       '<div class="mcal">' +
       '<div class="mcal-toolbar"><button class="mcal-nav" data-act="cal-mes" data-d="-1" aria-label="' + (en ? "Previous month" : "Mes anterior") + '">‹</button>' +
@@ -7180,7 +7180,7 @@ window.addEventListener("error", function (ev) {
         '<figcaption style="margin-top:6px"><b style="font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(i.tipo || i.nombre) + "</b>" +
         '<span style="font-size:10px;color:#8A8578">' + esc(imp || String(i.creado).slice(0, 10)) + "</span></figcaption></figure>";
     }).join("");
-    return '<div class="appx"><header class="hdr"><div><p class="k">' + (en ? "Receipts and invoices · " : "Recibos y facturas · ") + lista.length +
+    return '<div class="appx"><header class="hdr"><div><p class="k">' + (en ? "Receipts · " : "Recibos · ") + lista.length +
       '</p><h1 class="t">' + (en ? "Photos" : "Fotos") + '</h1></div>' +
       '<div class="hdr-acc"><button class="ico-btn solido" data-act="gas-foto" aria-label="' + (en ? "Take a photo" : "Hacer foto") + '">' + fic("camara") + "</button></div></header>" +
       (grid ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 20px">' + grid + "</div>"
@@ -8284,7 +8284,13 @@ window.addEventListener("error", function (ev) {
     var sel = null; for (var i = 0; i < mensajes.length; i++) if (String(mensajes[i].id) === String(M.sel)) sel = mensajes[i];
     if (!sel) sel = mensajes[0] || null;
     if (sel && String(M.sel) !== String(sel.id)) M.sel = sel.id;
-    var cab = '<div class="toolbar"><div class="tb-l"><h1>' + (en ? "Inbox" : "Correo") + '</h1><span class="tb-fecha">' + (en ? "Walberry reads the inbox · it never replies without you" : "Walberry lee el correo · nunca responde sin ti") + '</span></div><div class="tb-r">' +
+    var cab = modoApp()
+      ? '<header class="hdr"><div><p class="k">' + (cuenta ? (en ? "Your mail" : "Tu correo") : (en ? "Not connected" : "Sin conectar")) + '</p><h1 class="t">' + (en ? "Inbox" : "Correo") + '</h1></div>' +
+        '<div class="hdr-acc">' +
+        '<button class="ico-btn" data-act="mail-refresh" aria-label="' + (en ? "Refresh" : "Actualizar") + '">' + fic("sync") + '</button>' +
+        (cuenta ? '<button class="ico-btn" data-act="mail-sync" aria-label="' + (en ? "Sync inbox" : "Sincronizar") + '">' + fic("mail") + '</button>' : "") +
+        '</div></header>'
+      : '<div class="toolbar"><div class="tb-l"><h1>' + (en ? "Inbox" : "Correo") + '</h1><span class="tb-fecha">' + (en ? "Walberry reads the inbox · it never replies without you" : "Walberry lee el correo · nunca responde sin ti") + '</span></div><div class="tb-r">' +
       '<button class="btn btn-sm" data-act="mail-refresh">' + (en ? "Refresh" : "Actualizar") + '</button>' +
       (cuenta ? '<button class="btn btn-sm" data-act="mail-sync">' + (en ? "Sync inbox" : "Sincronizar") + '</button>' : "") +
       '<a class="btn btn-sm" href="correo.html">' + (en ? "Account" : "Cuenta") + '</a></div></div>';
