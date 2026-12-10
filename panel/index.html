@@ -6952,7 +6952,7 @@ window.addEventListener("error", function (ev) {
     });
 
     var chips = [["all", en ? "All" : "Todos", items.length], ["aprob", en ? "Approvals" : "Aprobaciones", props.length],
-      ["tarea", en ? "Tasks" : "Tareas", urgentes.length], ["record", en ? "Reminders" : "Recordatorios", record.length]];
+      ["tarea", en ? "Tasks" : "Tareas", urgentes.length], ["record", en ? "Reminders" : "Recordatorios", record.filter(function (r) { return r.estado !== "hecho"; }).length]];
     var vis = items.filter(function (x) { return filtro === "all" || x.tipo === filtro; });
 
     var filas = vis.map(function (x) {
