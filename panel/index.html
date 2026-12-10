@@ -6179,6 +6179,13 @@ window.addEventListener("error", function (ev) {
     return m[String(e || "").toLowerCase()] || e;
   }
 
+  function appCalendario() {
+    var en = S.lang === "en";
+    return '<header class="hdr"><div><p class="k">' + (en ? "Agenda" : "Agenda") + '</p><h1 class="t">' + (en ? "Calendar" : "Calendario") + '</h1></div>' +
+      '<div class="hdr-acc"><button class="ico-btn solido" data-act="tarea-nueva" aria-label="' + (en ? "New task" : "Nueva tarea") + '">' + fic("mas") + '</button></div></header>' +
+      calendarioHTML();
+  }
+
   function appTareas() {
     var A = window.__MT || (window.__MT = { datos: null, c: false });
     if (!A.datos && !A.c) { A.c = true; pedir("/api/tareas").then(function (d) { A.datos = d || { abiertas: [], hechas: [], recordatorios: [] }; A.c = false; render(); }); }
@@ -6427,6 +6434,7 @@ window.addEventListener("error", function (ev) {
       ["fotos", "camara", en ? "Photos" : "Fotos", "dash-fotos", ""],
       ["rec", "micro", en ? "Record" : "Grabar", "rec-abrir", ""],
       ["asis", "send", en ? "Assistant" : "Asistente", "dash-asis", ""],
+      ["cal", "calendario", en ? "Calendar" : "Calendario", "app-tab", "calendario"],
       ["tasks", "tareas", en ? "Tasks" : "Tareas", "app-tab", "tareas"],
       ["new", "mas", en ? "New task" : "Nueva tarea", "dash-new", ""],
       ["gas", "acta", en ? "Expenses" : "Gastos", "dash-gas", ""],
@@ -6499,7 +6507,7 @@ window.addEventListener("error", function (ev) {
     if (!window.__appTab) window.__appTab = 'inicio';
     var tab = window.__appTab;
     if (tab === 'mas') { window.__appMas = true; tab = 'inicio'; }
-    var cuerpo = tab === "actas" ? appActas(D) : tab === "tareas" ? appTareas() : tab === "perfil" ? appPerfil(D) : appInicio(D);
+    var cuerpo = tab === "actas" ? appActas(D) : tab === "tareas" ? appTareas() : tab === "calendario" ? appCalendario() : tab === "perfil" ? appPerfil(D) : appInicio(D);
     var nombre = (D.me && D.me.nombre) || 'Walberry';
     var ini = String(nombre).split(' ').filter(Boolean).map(function (p) { return p[0]; }).join('').slice(0, 2).toUpperCase();
     var locales = { es: 'es-ES', en: 'en-GB', ar: 'ar', zh: 'zh-CN' };
