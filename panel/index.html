@@ -10103,7 +10103,10 @@ window.addEventListener("error", function (ev) {
       function finalizar() {
         clearInterval(relojTramos);
         clearInterval(reloj);
+        var colaFinal = tomarTramo();
+        if (colaFinal && colaFinal.datos.length > 1600) cola.push(colaFinal);
         try { proc.onaudioprocess = null; proc.disconnect(); fuente.disconnect(); } catch (e) {}
+        if (cola.length || subiendo) { procesarCola(); return; }
         estado('cerrando…');
         fetch(api + '/api/audio/sesion/' + sesionId + '/cerrar', {
           method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk }, body: '{}'
@@ -10209,8 +10212,13 @@ window.addEventListener("error", function (ev) {
     if (d && d.id && !vacia) {
       window.__actaId = d.id;
       window.__actaCache = d;
-      if (window.__renderPanel) window.__renderPanel();
-      mostrarAviso(L('Transcripción lista. La tienes en el acta.', 'Transcript ready. It is in the minutes.'));
+      var props = (d.propuestas || []).filter(function (p) { return p.estado === 'pendiente'; });
+      if (props.length) {
+        abrirPropuestas(props, d);
+      } else {
+        if (window.__renderPanel) window.__renderPanel();
+        mostrarAviso(L('Transcripción lista. La tienes en el acta.', 'Transcript ready. It is in the minutes.'));
+      }
       return;
     }
     mostrarActa(d);
@@ -10238,49 +10246,53 @@ window.addEventListener("error", function (ev) {
 
   function abrirPropuestas(lista, acta) {
     var tipos = { tarea: 'Tarea', recordatorio: 'Recordatorio', reunion: 'Reunión' };
+    var en = (typeof S !== 'undefined' && S.lang === 'en');
     var capa = document.createElement('div');
     capa.style.cssText = 'position:fixed;inset:0;background:rgba(8,19,31,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px';
     var c = document.createElement('div');
-    c.style.cssText = 'background:#F6F3EC;color:#112A46;padding:22px 24px;border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)';
+    c.style.cssText = 'background:#F6F3EC;color:#112A46;padding:22px 24px;border-radius:14px;max-width:560px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)';
     var a0 = acta || {};
-    var filas = (lista.length ? lista : []).map(function (p, i) {
-      return '<label style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #e2ddd0;cursor:pointer">'
-        + '<input type="checkbox" data-prop="' + p.id + '" checked style="margin-top:3px;width:16px;height:16px">'
-        + '<span style="flex:1"><b style="font-size:14px">' + (p.titulo || '') + '</b>'
-        + '<span style="font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a8578;margin-left:8px">' + (tipos[p.tipo] || p.tipo) + '</span>'
-        + ((p.fecha || p.responsable) ? '<div style="font-size:12px;color:#5C6B78;margin-top:3px">' + [p.fecha, p.responsable].filter(Boolean).join(' · ') + '</div>' : '')
-        + (p.detalle ? '<div style="font-size:12.5px;color:#5C6B78;margin-top:2px">' + p.detalle + '</div>' : '')
+    var filas = (lista.length ? lista : []).map(function (p) {
+      var meta = [p.fecha, p.hora, p.responsable].filter(Boolean).join(' · ');
+      return '<label style="display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid #e2ddd0;cursor:pointer">'
+        + '<input type="checkbox" data-prop="' + p.id + '" checked style="margin-top:3px;width:17px;height:17px;flex:none">'
+        + '<span style="flex:1"><b style="font-size:14px">' + esc(p.titulo || '') + '</b>'
+        + '<span style="font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8a8578;margin-left:8px">' + (tipos[p.tipo] || p.tipo) + '</span>'
+        + (meta ? '<div style="font-size:12px;color:#5C6B78;margin-top:3px">' + esc(meta) + '</div>' : '')
+        + (p.detalle ? '<div style="font-size:12.5px;color:#5C6B78;margin-top:2px">' + esc(String(p.detalle).slice(0, 200)) + '</div>' : '')
         + '</span></label>';
     }).join('');
-    c.innerHTML = '<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">' + (a0.numero || 'Acta') + (a0.segundos ? ' · ' + a0.segundos + ' s' : '') + '</div>'
-      + '<div style="font-size:19px;margin:6px 0 4px">' + (lista.length ? 'Esto he entendido de la reunión' : 'Acta guardada') + '</div>'
-      + (a0.acuerdos && a0.acuerdos.resumen ? '<div style="font-size:13.5px;line-height:1.5;color:#3c4a56;border-left:2px solid #D9C3A5;padding-left:10px;margin:8px 0">' + a0.acuerdos.resumen + '</div>' : '')
-      + (a0.texto ? '<div style="font-size:12px;color:#5C6B78;max-height:110px;overflow:auto;margin:8px 0;line-height:1.5">' + a0.texto.slice(0, 900) + '</div>' : '')
-      + (lista.length ? '<div style="font-size:13px;color:#5C6B78;margin:10px 0 2px">Desmarca lo que no quieras guardar.</div>' + filas
-                      : '<div style="font-size:13px;color:#5C6B78;margin:10px 0">No he detectado tareas nuevas. El acta ya está en el chat.</div>')
-      + '<div style="font-size:11.5px;color:#8a8578;margin-top:12px">' + (a0.trozos || 0) + ' tramos · ' + (a0.segundos || 0) + ' s de audio' + (a0.fallos ? ' · ' + a0.fallos + ' con error' : '') + '</div>'
+    var transcripcion = String(a0.texto || '').trim();
+    c.innerHTML = '<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">' + esc(a0.numero || 'Acta') + (a0.segundos ? ' · ' + a0.segundos + ' s' : '') + '</div>'
+      + '<div style="font-size:19px;margin:6px 0 4px">' + (en ? 'This is what I understood' : 'Esto he entendido de la reunión') + '</div>'
+      + (a0.acuerdos && a0.acuerdos.resumen ? '<div style="font-size:13.5px;line-height:1.5;color:#3c4a56;border-left:2px solid #D9C3A5;padding-left:10px;margin:8px 0">' + esc(a0.acuerdos.resumen) + '</div>' : '')
+      + (transcripcion ? '<div style="font-size:12px;color:#5C6B78;max-height:160px;overflow:auto;margin:8px 0;line-height:1.55;background:#fff;border:1px solid #e2ddd0;border-radius:8px;padding:10px 12px">' + esc(transcripcion) + '</div>' : '')
+      + (lista.length ? '<div style="font-size:13px;color:#5C6B78;margin:12px 0 2px"><b>' + (en ? 'Detected tasks — uncheck what you do not want.' : 'Tareas detectadas — desmarca lo que no quieras guardar.') + '</b></div>' + filas
+                      : '<div style="font-size:13px;color:#5C6B78;margin:10px 0">' + (en ? 'No new tasks detected. The minutes are saved.' : 'No he detectado tareas nuevas. El acta queda guardada.') + '</div>')
+      + '<div style="font-size:11.5px;color:#8a8578;margin-top:12px">' + (a0.trozos || 0) + ' ' + (en ? 'chunks' : 'tramos') + ' · ' + (a0.segundos || 0) + ' s' + (a0.fallos ? ' · ' + a0.fallos + ' ' + (en ? 'with error' : 'con error') : '') + '</div>'
       + '<div style="display:flex;gap:10px;margin-top:18px">'
-      + '<button id="wbPropOk" style="flex:1;padding:11px;border:0;border-radius:8px;background:#112A46;color:#F6F3EC;cursor:pointer">Guardar seleccionadas</button>'
-      + '<button id="wbPropNo" style="padding:11px 16px;border:1px solid #d8d3c6;background:transparent;border-radius:8px;cursor:pointer">Ahora no</button></div>';
+      + '<button id="wbPropOk" style="flex:1;padding:12px;border:0;border-radius:8px;background:#112A46;color:#F6F3EC;cursor:pointer;font-size:14px">' + (en ? 'Save selected' : 'Guardar seleccionadas') + '</button>'
+      + '<button id="wbPropNo" style="padding:12px 16px;border:1px solid #d8d3c6;background:transparent;border-radius:8px;cursor:pointer">' + (en ? 'Later' : 'Ahora no') + '</button></div>'
+      + '<div style="font-size:11px;color:#8a8578;margin-top:8px">' + (en ? 'Meetings go to the calendar, tasks to your list, reminders to your agenda.' : 'Las reuniones van al calendario, las tareas a tu lista y los recordatorios a tu agenda.') + '</div>';
     capa.appendChild(c); document.body.appendChild(capa);
     var cerrar = function () { capa.remove(); };
-    c.querySelector('#wbPropNo').onclick = function () {
-      var ids = [].slice.call(c.querySelectorAll('[data-prop]')).map(function (x) { return Number(x.dataset.prop); });
-      fetch((window.__API || '') + '/api/propuestas/decidir', { method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token')) },
-        body: JSON.stringify({ aceptar: [], descartar: ids }) }).catch(function () {});
-      cerrar();
-    };
+    c.querySelector('#wbPropNo').onclick = function () { cerrar(); };
     c.querySelector('#wbPropOk').onclick = function () {
       var cajas = [].slice.call(c.querySelectorAll('[data-prop]'));
       var aceptar = cajas.filter(function (x) { return x.checked; }).map(function (x) { return Number(x.dataset.prop); });
       var descartar = cajas.filter(function (x) { return !x.checked; }).map(function (x) { return Number(x.dataset.prop); });
+      var btn = this; btn.disabled = true; btn.textContent = (en ? 'Saving…' : 'Guardando…');
       fetch((window.__API || '') + '/api/propuestas/decidir', { method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (sessionStorage.getItem('wb-token') || sessionStorage.getItem('walberry-token')) },
         body: JSON.stringify({ aceptar: aceptar, descartar: descartar }) })
-        .then(function (r) { return r.json(); })
-        .then(function (d) { cerrar(); mostrarAviso(d.guardadas + ' guardadas · ' + (d.descartadas || 0) + ' descartadas'); })
-        .catch(function () { cerrar(); mostrarAviso(L('No se pudieron guardar las propuestas.', 'Could not save the proposals.')); });
+        .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.message || r.status); return d; }); })
+        .then(function (d) {
+          cerrar();
+          mostrarAviso(d.guardadas + ' ' + (en ? 'saved' : 'guardadas') + ' · ' + (d.descartadas || 0) + ' ' + (en ? 'discarded' : 'descartadas'));
+          window.__actaCache = null;
+          if (window.__renderPanel) window.__renderPanel(); else if (window.render) window.render();
+        })
+        .catch(function (e) { cerrar(); mostrarAviso((en ? 'Could not save: ' : 'No se pudo guardar: ') + e.message); });
     };
   }
 
