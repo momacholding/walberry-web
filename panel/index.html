@@ -10253,6 +10253,7 @@ window.addEventListener("error", function (ev) {
   function abrirPropuestas(lista, acta) {
     var tipos = { tarea: 'Tarea', recordatorio: 'Recordatorio', reunion: 'Reunión' };
     var en = (typeof S !== 'undefined' && S.lang === 'en');
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
     if (!document.getElementById('wb-prop-styles')) {
       var st = document.createElement('style');
       st.id = 'wb-prop-styles';
