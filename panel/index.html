@@ -2661,6 +2661,68 @@ html,body{max-width:100%;overflow-x:hidden}
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Walberry">
 <link rel="apple-touch-icon" href="assets/app-180.png">
+
+<style id="app-home-v2">
+/* App home · Daily Desk */
+.ah-wrap{padding:4px 0 calc(112px + env(safe-area-inset-bottom,0px));background:#F7F4EF}
+.ah-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:2px 1px 13px}
+.ah-kicker{font-size:8.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#A8894F;margin:0 0 5px}
+.ah-top h1{font-size:25px;line-height:1.08;letter-spacing:-.04em;color:#112A46;margin:0}
+.ah-date{font-size:10.5px;color:#7C858C;margin:4px 0 0}
+.ah-avatar{width:38px;height:38px;border-radius:50%;border:1px solid #D6CEBE;background:linear-gradient(135deg,#E8E0D0,#F8F4EA);display:grid;place-items:center;font-size:12px;font-weight:750;color:#112A46;cursor:pointer;flex:none}
+.ah-seg{display:flex;background:#EDE8DE;padding:3px;border-radius:10px;margin-bottom:13px}
+.ah-seg button{flex:1;border:0;background:none;border-radius:7px;padding:8px 4px;font-size:10px;font-weight:650;color:#7A7368;cursor:pointer}
+.ah-seg button.on{background:#fff;color:#112A46;box-shadow:0 1px 3px rgba(17,42,70,.08)}
+.ah-hero{background:linear-gradient(140deg,#112A46,#08131F);border-radius:17px;padding:18px 16px;color:#F6F3EC;box-shadow:0 12px 26px rgba(8,19,31,.16);position:relative;overflow:hidden;border:0;text-align:left;width:100%;cursor:pointer}
+.ah-hero:after{content:"";position:absolute;width:170px;height:170px;border:1px solid rgba(217,195,165,.2);border-radius:50%;right:-58px;top:-84px}
+.ah-hero .ah-kicker{color:#D9C3A5;margin-bottom:7px}
+.ah-hero h2{font-size:21px;line-height:1.14;letter-spacing:-.035em;margin:0;color:#F6F3EC;max-width:285px}
+.ah-hero .ah-brief{font-size:10.5px;line-height:1.55;color:rgba(246,243,236,.72);margin:6px 0 0}
+.ah-hero .ah-brief b{color:#fff;font-weight:700}
+.ah-metrics{display:flex;gap:15px;margin:14px 0 11px;position:relative;z-index:1}
+.ah-metrics span{font-size:8px;line-height:1.25;color:rgba(246,243,236,.55)}
+.ah-metrics b{display:block;font-size:16px;color:#F6F3EC;line-height:1.05;margin-bottom:2px;font-weight:750}
+.ah-actions{display:flex;gap:6px;position:relative;z-index:1;flex-wrap:wrap}
+.ah-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid rgba(246,243,236,.24);background:rgba(246,243,236,.08);color:#F6F3EC;border-radius:8px;padding:8px 10px;font-size:9.5px;font-weight:700;cursor:pointer}
+.ah-btn.primary{background:#F6F3EC;border-color:#F6F3EC;color:#112A46}
+.ah-mini{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.ah-mini button{background:#fff;border:1px solid #E8E2D7;border-radius:13px;padding:11px 12px;text-align:left;min-height:83px;box-shadow:0 2px 9px rgba(17,42,70,.03);cursor:pointer}
+.ah-mini .k{display:flex;align-items:center;gap:5px;font-size:8.5px;color:#7C858C}
+.ah-mini .v{font-size:19px;font-weight:750;letter-spacing:-.03em;margin-top:7px;line-height:1}
+.ah-mini .n{font-size:8.5px;color:#A0A7AB;margin-top:4px;line-height:1.3}
+.ah-section-head{display:flex;align-items:center;justify-content:space-between;padding:0 1px;margin:15px 0 7px}
+.ah-section-head h2{font-size:12.5px;margin:0;color:#112A46;letter-spacing:-.01em}
+.ah-section-head button{border:0;background:none;padding:0;color:#1F4A3F;font-size:9.5px;font-weight:750;cursor:pointer}
+.ah-card{background:#fff;border:1px solid #E8E2D7;border-radius:14px;overflow:hidden;box-shadow:0 3px 13px rgba(17,42,70,.035)}
+.ah-row{display:flex;align-items:flex-start;gap:9px;width:100%;border:0;border-bottom:1px solid #F0ECE4;background:none;text-align:left;padding:10px 13px;cursor:pointer;color:inherit;font:inherit}
+.ah-row:last-child{border-bottom:0}
+.ah-row:active{background:#FCFBF8}
+.ah-ic{width:25px;height:25px;border-radius:7px;background:#F2EFE7;color:#1F4A3F;display:grid;place-items:center;flex:none;margin-top:1px}
+.ah-ic.gold{background:#F6EFE2;color:#A8894F}.ah-ic.wine{background:#F8EAEC;color:#7B2D3A}
+.ah-ic svg{width:13px;height:13px}
+.ah-main{flex:1;min-width:0}
+.ah-title{display:block;font-size:11.5px;font-weight:650;line-height:1.35;color:#112A46;overflow-wrap:anywhere}
+.ah-sub{display:block;font-size:9.5px;line-height:1.4;color:#7C858C;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ah-side{font-size:9px;color:#A0A7AB;white-space:nowrap;margin-top:2px}
+.ah-pill{font-size:8.5px;font-weight:750;border-radius:99px;padding:3px 6px;white-space:nowrap}
+.ah-pill.high{background:#FBEAEC;color:#8B323B}.ah-pill.ok{background:#EDF4EF;color:#1F4A3F}
+.ah-money{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.ah-money button{background:#fff;border:1px solid #E8E2D7;border-radius:13px;padding:11px 12px;text-align:left;cursor:pointer}
+.ah-money .k{font-size:8.5px;color:#7C858C}.ah-money .v{font-size:16px;font-weight:750;letter-spacing:-.025em;margin-top:4px}.ah-money .n{font-size:8px;color:#A0A7AB;margin-top:2px}
+.ah-sheet-capa{position:fixed;inset:0;background:rgba(8,19,31,.44);z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.ah-sheet{width:100%;max-width:430px;max-height:78vh;overflow:auto;background:#F7F4EF;border-radius:22px 22px 0 0;padding:10px 17px 23px;box-shadow:0 -12px 40px rgba(0,0,0,.14)}
+.ah-sheet-grip{width:34px;height:4px;border-radius:99px;background:#D6CEBE;margin:0 auto 13px}
+.ah-sheet h2{font-size:19px;letter-spacing:-.03em;margin:0 0 4px;color:#112A46}.ah-sheet .ah-sub{margin:0 0 13px}
+.ah-sheet-close{float:right;border:1px solid #E2DCCE;background:#fff;border-radius:50%;width:28px;height:28px;color:#7C858C;font-size:13px;cursor:pointer}
+.ah-sheet-box{background:#fff;border:1px solid #E8E2D7;border-radius:12px;padding:12px;margin-top:9px;font-size:11px;line-height:1.5;color:#52606B}
+.ah-sheet-box b{color:#112A46}
+/* larger main nav icons */
+.wa-nav .caja{width:48px!important;height:44px!important;border-radius:13px!important}
+.wa-nav .caja svg{width:25px!important;height:25px!important}
+.wa-nav .lb{font-size:10.5px!important;font-weight:700!important}
+.wa-nav button{gap:4px!important}
+.wa-nav{padding-top:8px!important}
+</style>
 </head>
 <body>
 <script>
@@ -5832,49 +5894,128 @@ window.addEventListener("error", function (ev) {
 
   /* ------------------------------------------------------------------ inicio tipo app (móvil) */
   function vHoyApp() {
-    var L = (typeof S !== 'undefined' && S.lang) || 'es';
-    var P = {
-      es: { abiertas: 'abiertas', guardadas: 'guardadas', pend: 'pendientes', pend1: 'pendiente' },
-      en: { abiertas: 'open', guardadas: 'saved', pend: 'pending', pend1: 'pending' },
-      ar: { abiertas: 'مفتوحة', guardadas: 'محفوظة', pend: 'معلقة', pend1: 'معلقة' },
-      zh: { abiertas: '未完成', guardadas: '已保存', pend: '待处理', pend1: '待处理' }
-    }[L] || { abiertas: 'abiertas', guardadas: 'guardadas', pend: 'pendientes', pend1: 'pendiente' };
-    var A = window.__APP || (window.__APP = { tareas: null, actas: null });
-    if (A.tareas === null || A.actas === null) cargarResumenApp();
-    var t = A.tareas || {}, nTareas = (t.abiertas || []).length, nRec = (t.recordatorios || []).filter(function (r) { return r.estado !== 'hecho'; }).length;
-    var nActas = (A.actas || []).length;
-    var proximas = (t.abiertas || []).filter(function (x) { return x.vence; }).slice(0, 3).map(function (x) {
-      return '<div class="fila" style="padding:7px 0"><span style="color:#A8894F">•</span><span>' + esc(x.titulo) + '</span>' +
-        '<span class="m" style="margin-left:auto;white-space:nowrap">' + esc(String(x.vence).slice(8, 10) + '/' + String(x.vence).slice(5, 7)) + '</span></div>';
-    }).join('');
-
-    var tile = function (accion, icono, titulo, pie, color) {
-      return '<button data-act="' + accion + '" style="display:flex;flex-direction:column;align-items:flex-start;gap:8px;' +
-        'padding:16px 15px;border:1px solid #e4dfd2;border-radius:14px;background:#fff;text-align:left;min-height:112px;' +
-        'box-shadow:0 2px 10px rgba(17,42,70,.05)">' +
-        '<span style="width:38px;height:38px;border-radius:10px;background:' + color + ';color:#F6F3EC;display:grid;place-items:center;font-size:17px">' + icono + '</span>' +
-        '<span style="font-weight:600;font-size:15px;color:#112A46">' + titulo + '</span>' +
-        '<span style="font-size:12px;color:#5C6B78">' + pie + '</span></button>';
+    var en = S.lang === "en";
+    var A = window.__APP || (window.__APP = {});
+    if (!A.tareas || !A.eventos || !A.correo || !A.contratos) {
+      if (!A.cargando) cargarResumenApp();
+    }
+    var period = window.__appPeriod || "day";
+    var rawTasks = (A.tareas && A.tareas.abiertas) || [];
+    var doneTasks = (A.tareas && A.tareas.hechas) || [];
+    var actas = A.actas || [];
+    var evBox = A.eventos || {};
+    var events = Array.isArray(evBox) ? evBox : (evBox.eventos || []);
+    var cr = A.correo || {};
+    var mails = [].concat(cr.mensajes || [], cr.ultimos || []);
+    var contBox = A.contratos || {};
+    var contracts = contBox.contratos || [];
+    var gastos = (A.gastos && A.gastos.gastos) || [];
+    var now = new Date();
+    var iso = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    var endD = new Date(now); endD.setDate(endD.getDate() + 7);
+    var isoFin = new Date(endD.getTime() - endD.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    var fmtDate = function (f) {
+      try { return new Date(f + "T12:00:00").toLocaleDateString(en ? "en-GB" : "es-ES", { weekday: "short", day: "numeric", month: "short" }); }
+      catch (e) { return String(f || ""); }
     };
-
-    return '<div style="padding:4px 2px 8px">' +
-      '<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">Tu día</div>' +
-      '<div style="font-size:24px;font-weight:600;color:#112A46;margin:4px 0 14px">' + nTareas + ' ' + P.abiertas + ' · ' + nActas + ' ' + P.guardadas + '</div>' +
-      '<button data-act="grabar" style="width:100%;display:flex;align-items:center;gap:12px;padding:16px;border:0;border-radius:14px;background:#7B2D3A;color:#fff;text-align:left;margin-bottom:14px">' +
-      '<span style="width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:18px">●</span>' +
-      '<span><b style="font-size:16px">Grabar reunión</b><br><span style="font-size:12px;opacity:.85">Transcribe y saca el acta</span></span></button>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
-      tile('sec-tareas', '✓', 'Tareas', nTareas + ' ' + P.abiertas, '#1F4A3F') +
-      tile('sec-actas', '≡', 'Actas', nActas + ' ' + P.guardadas, '#2D5F8B') +
-      tile('sec-chat', '✉', 'Asistente', 'Pregunta lo que sea', '#112A46') +
-      tile('sec-informe', '↗', 'Informe', 'La semana en PDF', '#A8894F') +
-      '</div>' +
-      (proximas ? '<div style="margin-top:16px;background:#fff;border:1px solid #e4dfd2;border-radius:14px;padding:12px 14px">' +
-        '<div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a8578;margin-bottom:4px">Lo que vence</div>' + proximas + '</div>' : '') +
-      (nRec ? '<div style="margin-top:10px;font-size:12.5px;color:#5C6B78;text-align:center">' + nRec + ' · ' + (nRec > 1 ? P.pend : P.pend1) + '</div>' : '') +
-      '</div>';
+    var seen = {}, tasks = [];
+    rawTasks.forEach(function (t) {
+      var k = String(t.titulo || "") + "|" + String(t.sociedad || "");
+      if (!seen[k]) { seen[k] = 1; tasks.push(t); }
+    });
+    var pv = function (p) { return p === "alta" ? 0 : (p === "baja" ? 2 : 1); };
+    tasks.sort(function (a, b) {
+      var pa = pv(a.prioridad), pb = pv(b.prioridad);
+      if (pa !== pb) return pa - pb;
+      if (!a.vence && b.vence) return 1; if (a.vence && !b.vence) return -1;
+      return String(a.vence || "").localeCompare(String(b.vence || ""));
+    });
+    var overdue = tasks.filter(function (t) { return t.vence && t.vence < iso; });
+    var nextEvents = events.filter(function (e) { return e.fecha >= iso && e.fecha <= isoFin; }).sort(function (a, b) { return String(a.fecha + a.hora).localeCompare(String(b.fecha + b.hora)); });
+    var todayEvents = events.filter(function (e) { return e.fecha === iso; });
+    var monthEvents = events.filter(function (e) { return e.fecha >= iso; }).sort(function (a, b) { return String(a.fecha + a.hora).localeCompare(String(b.fecha + b.hora)); });
+    var periodEvents = period === "day" ? todayEvents : period === "week" ? nextEvents : monthEvents;
+    var next = monthEvents[0] || null;
+    var first = tasks[0] || null;
+    var activeContracts = contracts.filter(function (c) { return !c.estado || c.estado === "vigente"; });
+    var expiring = activeContracts.filter(function (c) { return c.fin && c.fin >= iso && c.fin <= isoFin; });
+    var proposals = 0;
+    actas.forEach(function (a) { proposals += Math.max(0, Number(a.propuestas || 0) - Number(a.aceptadas || 0)); });
+    var FIN = (typeof FINANZAS !== "undefined" && FINANZAS) ? FINANZAS : {};
+    var finKeys = Object.keys(FIN).filter(function (k) { return S.ambito === "grupo" || k === S.ambito; });
+    var rev = 0, cash = 0, margin = 0;
+    finKeys.forEach(function (k) { var f = FIN[k] || {}; rev += Number((f.ventas || {}).mes || 0); cash += Number(f.caja || 0); margin += Number(f.margen || 0); });
+    if (finKeys.length) margin = Math.round(margin / finKeys.length);
+    var spend = gastos.reduce(function (n, g) { return n + Number(g.importe || 0); }, 0);
+    var spendCur = (gastos[0] && gastos[0].moneda) || "AED";
+    var labels = { day: en ? "Today" : "Hoy", week: en ? "This week" : "Esta semana", month: en ? "This month" : "Este mes" };
+    var greeting = now.getHours() < 12 ? (en ? "Good morning" : "Buenos días") : (now.getHours() < 18 ? (en ? "Good afternoon" : "Buenas tardes") : (en ? "Good evening" : "Buenas noches"));
+    var periodLabel = labels[period] || labels.day;
+    if (!A.tareas) return '<div class="ah-wrap" style="padding-top:40px;text-align:center;color:#7C858C"><span class="girando"></span><p style="font-size:12px">' + (en ? "Loading today…" : "Cargando hoy…") + "</p></div>";
+    var icon = function (name, cls) { return '<span class="ah-ic' + (cls ? " " + cls : "") + '">' + ico(name, 13) + "</span>"; };
+    var row = function (action, attrs, ic, cls, title, sub, side, pill) {
+      return '<button class="ah-row" data-act="' + action + '"' + (attrs || "") + '>' + icon(ic, cls) +
+        '<span class="ah-main"><span class="ah-title">' + esc(title) + '</span><span class="ah-sub">' + esc(sub) + "</span></span>" +
+        (side ? '<span class="ah-side">' + esc(side) + "</span>" : "") + (pill || "") + "</button>";
+    };
+    var taskRows = tasks.slice(0, 3).map(function (t) {
+      var company = t.sociedad ? emp(t.sociedad).nom : (en ? "Group" : "Grupo");
+      var due = !t.vence ? (en ? "No date" : "Sin fecha") : (t.vence < iso ? (en ? "Overdue · " : "Vencida · ") + fmtDate(t.vence) : t.vence === iso ? (en ? "Today" : "Hoy") : (en ? "Due " : "Vence ") + fmtDate(t.vence));
+      return row("app-tab", ' data-t="tareas"', "check", "", t.titulo || "", company + " · " + due, "", t.prioridad === "alta" ? '<span class="ah-pill high">' + (en ? "High" : "Alta") + "</span>" : "");
+    }).join("");
+    var meetingRows = periodEvents.slice(0, 2).map(function (ev) {
+      var sub = (period === "day" ? "" : fmtDate(ev.fecha) + " · ") + (ev.lugar || (en ? "No location" : "Sin lugar"));
+      return row("app-sheet", ' data-k="meeting" data-id="' + ev.id + '"', "calendar", "gold", ev.titulo || "", sub, ev.hora || "");
+    }).join("");
+    var fallbackMeeting = "";
+    if (!meetingRows && next) fallbackMeeting = row("app-sheet", ' data-k="meeting" data-id="' + next.id + '"', "calendar", "gold", next.titulo || "", (en ? "Next · " : "Próxima · ") + fmtDate(next.fecha) + (next.lugar ? " · " + next.lugar : ""), next.hora || "");
+    var noMeetings = '<div class="ah-row" style="cursor:default;color:#A0A7AB;font-size:10.5px;line-height:1.45;display:block">' + (en ? "No meetings in this period." : "Sin reuniones en este periodo.") + "</div>";
+    var mailValue = cr.cuenta ? mails.length : "—";
+    var mailNote = cr.cuenta ? (mails.length ? (en ? mails.length + " messages" : mails.length + " mensajes") : (en ? "Inbox is clear" : "Bandeja al día")) : (en ? "Not connected · tap to connect" : "Sin conectar · toca para conectar");
+    var contractNote = activeContracts.length ? (expiring.length ? expiring.length + (en ? " renew soon" : " renuevan pronto") : (en ? "active · no renewals" : "activos · sin renovaciones")) : (en ? "No contracts on record" : "Sin contratos registrados");
+    var brief = '<b>' + tasks.length + "</b> " + (en ? "open tasks" : "tareas abiertas") + " · <b>" + nextEvents.length + "</b> " + (en ? "meetings this week" : "reuniones esta semana") + " · <b" + (overdue.length ? ' style="color:#D9C3A5"' : "") + ">" + overdue.length + "</b> " + (en ? "overdue" : "vencidas") + ". " + (first ? (en ? "First move: " : "Primer paso: ") + "<b>" + esc(first.titulo || "") + "</b>" : (en ? "Your list is clear." : "Tu lista está despejada.")) + ".";
+    var nombre = (window.__SEED && window.__SEED.__yo && window.__SEED.__yo.nombre) || (window.__APPD && window.__APPD.me && window.__APPD.me.nombre) || "Mauro";
+    var avatar = String(nombre).split(" ").filter(Boolean).map(function (x) { return x[0]; }).join("").slice(0, 2).toUpperCase();
+    var firstName = String(nombre).split(" ")[0] || "Mauro";
+    var heroSide = next ? '<div class="ah-kicker" style="color:#D9C3A5">' + (en ? "Next meeting" : "Próxima reunión") + '</div><div style="font-size:13px;font-weight:650;line-height:1.3;color:#F6F3EC">' + esc(next.titulo || "") + '</div><div style="font-size:9.5px;color:rgba(246,243,236,.62);margin-top:4px">' + esc(fmtDate(next.fecha)) + " · " + esc(next.hora || "") + '</div>' : '<div style="font-size:11px;color:rgba(246,243,236,.6)">' + (en ? "No meetings in the next seven days." : "Sin reuniones en los próximos siete días.") + "</div>";
+    return '<div class="ah-wrap">' +
+      '<header class="ah-top"><div><p class="ah-kicker">Walberry AI-OS</p><h1>' + (en ? "Today" : "Hoy") + '</h1><p class="ah-date">' + esc(periodLabel) + " · " + esc(HOY.largo) + '</p></div><button class="ah-avatar" data-act="app-tab" data-t="perfil" aria-label="' + (en ? "Profile" : "Perfil") + '">' + esc(avatar) + "</button></header>" +
+      '<div class="ah-seg" role="tablist"><button class="' + (period === "day" ? "on" : "") + '" data-act="app-period" data-p="day">' + (en ? "Today" : "Hoy") + '</button><button class="' + (period === "week" ? "on" : "") + '" data-act="app-period" data-p="week">' + (en ? "This week" : "Esta semana") + '</button><button class="' + (period === "month" ? "on" : "") + '" data-act="app-period" data-p="month">' + (en ? "This month" : "Este mes") + "</button></div>" +
+      '<section class="ah-hero" data-act="app-sheet" data-k="brief" role="button" tabindex="0"><div class="ah-kicker">' + (en ? "Daily brief" : "Resumen del día") + '</div><h2>' + greeting + (en ? ", " : ", ") + esc(firstName) + '.</h2><p class="ah-brief">' + brief + '</p><div class="ah-metrics"><span><b>' + tasks.length + '</b>' + (en ? "open tasks" : "tareas") + '</span><span><b>' + nextEvents.length + '</b>' + (en ? "meetings" : "reuniones") + '</span><span><b>' + proposals + '</b>' + (en ? "approvals" : "aprobaciones") + '</span></div><div class="ah-actions"><button class="ah-btn primary" data-act="tab-asis">' + ico("spark", 12) + " " + (en ? "Ask Walberry" : "Preguntar") + '</button><button class="ah-btn" data-act="app-ir" data-s="correo">' + ico("mail", 12) + " " + (en ? "Review inbox" : "Ver correo") + "</button></div></section>" +
+      '<div class="ah-mini"><button data-act="app-ir" data-s="correo"><span class="ah-ic">' + ico("mail", 13) + '</span><div class="k">Inbox</div><div class="v">' + esc(mailValue) + '</div><div class="n">' + esc(mailNote) + '</div></button><button data-act="app-sheet" data-k="contracts"><span class="ah-ic">' + ico("doc", 13) + '</span><div class="k">Contracts</div><div class="v">' + activeContracts.length + '</div><div class="n">' + esc(contractNote) + "</div></button></div>" +
+      '<div class="ah-section-head"><h2>' + (period === "day" ? (en ? "Today’s meetings" : "Reuniones de hoy") : (en ? "Next meetings" : "Próximas reuniones")) + '</h2><button data-act="app-sheet" data-k="meetings">' + (en ? "View all" : "Ver todas") + "</button></div>" +
+      '<section class="ah-card">' + (meetingRows || fallbackMeeting || noMeetings) + "</section>" +
+      '<div class="ah-section-head"><h2>' + (en ? "Priority tasks" : "Tareas prioritarias") + '</h2><button data-act="app-tab" data-t="tareas">' + (en ? "All tasks" : "Ver todas") + "</button></div>" +
+      '<section class="ah-card">' + (taskRows || '<div class="ah-row" style="cursor:default;color:#A0A7AB;font-size:10.5px">' + (en ? "No open tasks." : "Sin tareas abiertas.") + "</div>") + "</section>" +
+      '<div class="ah-money"><button data-act="app-ir" data-s="finanzas"><div class="k">Revenue · Dec</div><div class="v">' + eur(rev) + '</div><div class="n">' + (en ? "group · demo" : "grupo · demo") + '</div></button><button data-act="app-ir" data-s="finanzas"><div class="k">Spend · Dec</div><div class="v">' + (spend ? spend.toLocaleString(en ? "en-GB" : "es-ES") + " " + spendCur : "—") + '</div><div class="n">' + gastos.length + (en ? " expenses" : " gastos") + "</div></button></div>" +
+      '<div class="ah-section-head"><h2>' + (en ? "Needs you" : "Te necesita") + '</h2><button data-act="dash-alerts">' + (en ? "Open" : "Abrir") + "</button></div>" +
+      '<section class="ah-card">' + row("dash-alerts", "", "spark", "", (en ? "Approvals waiting" : "Aprobaciones pendientes"), (en ? "Review proposals from minutes" : "Revisa propuestas de actas"), String(proposals), '<span class="ah-pill ok">' + proposals + "</span>") + row("tab-asis", "", "mail", "", (en ? "Assistant" : "Asistente"), (en ? "Ask about your day or draft a reply" : "Pregunta por tu día o redacta una respuesta"), "", "") + "</section>" +
+      "</div>" + (window.__appSheet ? appSheetHTML() : "");
   }
 
+  function appSheetHTML() {
+    var en = S.lang === "en";
+    var sh = window.__appSheet || {};
+    var A = window.__APP || {};
+    var evs = ((A.eventos && A.eventos.eventos) || []);
+    var title = "", body = "";
+    if (sh.k === "brief") {
+      title = en ? "Daily brief" : "Resumen del día";
+      body = '<div class="ah-sheet-box"><b>' + (en ? "One clear view of your day." : "Tu día en una vista clara.") + '</b><p style="margin:6px 0 0">' + (en ? "Open tasks, meetings, inbox and approvals are connected to their real sections. Tap any card to go deeper." : "Tareas, reuniones, correo y aprobaciones están conectadas a sus secciones reales. Toca cualquier tarjeta para entrar.") + "</p></div>";
+    } else if (sh.k === "meetings") {
+      title = en ? "Meetings" : "Reuniones";
+      var list = evs.slice(0, 6).map(function (e) { return '<button class="ah-row" data-act="app-sheet" data-k="meeting" data-id="' + e.id + '"><span class="ah-ic gold">' + ico("calendar", 13) + '</span><span class="ah-main"><span class="ah-title">' + esc(e.titulo) + '</span><span class="ah-sub">' + esc(e.fecha + " · " + (e.hora || "")) + "</span></span></button>"; }).join("");
+      body = '<div class="ah-card">' + (list || '<div class="ah-row" style="display:block;cursor:default;font-size:11px;color:#7C858C">' + (en ? "No meetings on record." : "Sin reuniones registradas.") + "</div>") + "</div>";
+    } else if (sh.k === "meeting") {
+      var ev = evs.filter(function (x) { return String(x.id) === String(sh.id); })[0] || {};
+      title = ev.titulo || (en ? "Meeting" : "Reunión");
+      body = '<div class="ah-sheet-box"><b>' + esc(ev.fecha || "") + " · " + esc(ev.hora || "") + '</b><p style="margin:6px 0 0">' + esc(ev.detalle || ev.lugar || (en ? "No extra detail." : "Sin detalle adicional.")) + "</p></div>";
+    } else if (sh.k === "contracts") {
+      title = en ? "Contracts" : "Contratos";
+      body = '<div class="ah-sheet-box"><b>' + (en ? "No contracts on record." : "Sin contratos registrados.") + '</b><p style="margin:6px 0 0">' + (en ? "The contracts section is ready to receive the first record. It will show renewal dates and value here." : "La sección de contratos está lista para el primer registro. Mostrará renovaciones y valor aquí.") + "</p></div>";
+    }
+    return '<div class="ah-sheet-capa" data-act="app-sheet-cerrar"><div class="ah-sheet" data-act="nada"><button class="ah-sheet-close" data-act="app-sheet-cerrar" aria-label="Close">✕</button><div class="ah-sheet-grip"></div><h2>' + esc(title) + '</h2><div class="ah-sub">' + (en ? "Walberry AI-OS" : "Walberry AI-OS") + "</div>" + body + "</div></div>";
+  }
   function cargarResumenApp() {
     var A = window.__APP || (window.__APP = {});
     if (A.cargando) return;
@@ -6851,128 +6992,7 @@ window.addEventListener("error", function (ev) {
       "</div>";
   }
   function appInicio(D) {
-    var en = S.lang === "en";
-    var t = D.tareas || {}, abiertas = t.abiertas || [], hechas = t.hechas || [];
-    var actas = D.actas || [];
-    var nombre = (D.me && D.me.nombre) || "Walberry";
-    var hoyD = new Date(); var dow = (hoyD.getDay() + 6) % 7;
-    var lunes = new Date(hoyD); lunes.setDate(hoyD.getDate() - dow); lunes.setHours(0, 0, 0, 0);
-    var semana = actas.filter(function (a) { return new Date(a.creado) >= lunes; });
-    var seg = semana.reduce(function (x, a) { return x + (Number(a.segundos) || 0); }, 0);
-    var hh = Math.floor(seg / 3600), mm = Math.round((seg % 3600) / 60);
-    var grabado = hh ? hh + "h " + (mm < 10 ? "0" + mm : mm) + "m" : mm + "m";
-
-    var total = abiertas.length + hechas.length;
-    var pct = total ? Math.round((hechas.length / total) * 100) : 0;
-    var circ = 2 * Math.PI * 40;
-    var donut = '<div class="donut"><svg viewBox="0 0 100 100"><circle class="trazo" cx="50" cy="50" r="40"></circle>' +
-      '<circle class="avance" cx="50" cy="50" r="40" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + (circ * (1 - pct / 100)).toFixed(1) + '"></circle></svg>' +
-      '<div class="centro"><b>' + pct + '%</b><span>' + (hechas.length + " / " + total + (en ? " tasks" : " tareas")) + "</span></div></div>";
-
-    // racha
-    var dias = {}; actas.forEach(function (a) { dias[String(a.creado).slice(0, 10)] = 1; });
-    var racha = 0, dd = new Date();
-    for (var i = 0; i < 90; i++) {
-      var k = dd.toISOString().slice(0, 10);
-      if (dias[k]) { racha++; dd.setDate(dd.getDate() - 1); }
-      else if (i === 0) { dd.setDate(dd.getDate() - 1); }
-      else break;
-    }
-    var letras = en ? ["M", "T", "W", "T", "F"] : ["L", "M", "X", "J", "V"];
-    var marcas = letras.map(function (L, i) {
-      var f = new Date(lunes); f.setDate(lunes.getDate() + i);
-      var hecho = !!dias[f.toISOString().slice(0, 10)] || i < racha;
-      return '<span class="' + (hecho ? "hecho" : "") + '">' + (hecho ? "✓" : "") + "</span>";
-    }).join("");
-
-    // barras
-    var etiquetas = en ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
-    var esMes = window.__rangoMes === true;
-    var porDia = [0, 0, 0, 0, 0, 0, 0], barras = "";
-    if (esMes) {
-      var mesY = hoyD.getFullYear(), mesM = hoyD.getMonth();
-      var bloques = [0, 0, 0, 0];
-      actas.forEach(function (a) {
-        var f = new Date(a.creado);
-        if (f.getFullYear() !== mesY || f.getMonth() !== mesM) return;
-        var q = Math.min(3, Math.floor((f.getDate() - 1) / 7));
-        bloques[q]++;
-      });
-      var maxM = Math.max.apply(null, bloques.concat([1]));
-      barras = bloques.map(function (v, i) {
-        var h = Math.max(4, Math.round(v / maxM * 100));
-        return '<div class="dia' + (i === Math.min(3, Math.floor((hoyD.getDate() - 1) / 7)) ? " hoy" : "") + '"><span class="val">' + (v || "") + '</span>' +
-          '<div class="pista"><i style="height:' + h + '%"></i></div><span>' + (en ? "W" + (i + 1) : "S" + (i + 1)) + "</span></div>";
-      }).join("");
-    } else {
-      semana.forEach(function (a) { porDia[(new Date(a.creado).getDay() + 6) % 7]++; });
-      var maxD = Math.max.apply(null, porDia.concat([1]));
-      barras = porDia.map(function (v, i) {
-        var h = Math.max(4, Math.round(v / maxD * 100));
-        return '<div class="dia' + (i === dow ? " hoy" : "") + '"><span class="val">' + (v ? v : "") + '</span><div class="pista"><i style="height:' + h + '%"></i></div>' +
-          "<span>" + etiquetas[i] + "</span>" + (i === dow ? '<span class="punto"></span>' : "") + "</div>";
-      }).join("");
-    }
-
-    var ini2 = String(nombre).split(" ").filter(Boolean).map(function (x) { return x[0]; }).join("").slice(0, 2).toUpperCase();
-
-    return '<header class="hdr"><div><p class="k">' + (en ? "Good morning," : "Buenos días,") + "</p>" +
-      '<h1 class="t">' + (en ? "Ready to work?" : "¿Listo para trabajar?") + "</h1></div>" +
-      '<div class="hdr-acc"><button class="ico-btn rel" data-act="av-abrir" aria-label="' + (en ? "Notifications" : "Avisos") + '">' + fic("campana") + '<span class="punto"></span></button>' +
-      '<button class="avatar" data-act="app-menu" aria-label="' + (en ? "Account" : "Cuenta") + '">' + esc(ini2) + '<span class="estado"></span></button></div></header>' +
-
-      '<div class="card"><div class="card-h"><b>' + (en ? "This week" : "Esta semana") + '</b>' +
-      '<span class="badge ok"><i></i>' + (en ? "On track" : "Al día") + "</span></div>" +
-      '<div class="metricas"><div>' + fic("calendario") + "<b>" + semana.length + "</b><span>" + (en ? "Meetings" : "Reuniones") + "</span></div>" +
-      "<div>" + fic("micro") + "<b>" + grabado + "</b><span>" + (en ? "Recorded" : "Grabado") + "</span></div>" +
-      "<div>" + fic("check") + "<b>" + hechas.length + "/" + total + "</b><span>" + (en ? "Tasks done" : "Tareas hechas") + "</span></div></div></div>" +
-
-      '<div class="card"><div class="card-h"><b>' + (en ? "Activity" : "Actividad") + '</b>' +
-      '<div class="seg2"><button class="on">' + (en ? "Today" : "Hoy") + '</button><button data-act="wa-semana">' + (en ? "Week" : "Semana") + "</button></div></div>" +
-      '<div class="donut-fila">' + donut + '<div class="donut-lado"><b>' + (pct >= 60 ? (en ? "On track" : "Al día") : (en ? "Keep going" : "Sigue así")) + "</b>" +
-      "<p>" + (en ? "You have completed " + pct + "% of your daily goal." : "Has completado el " + pct + "% de tu objetivo diario.") + "</p>" +
-      '<div class="barra"><i style="width:' + pct + '%"></i></div></div></div></div>' +
-
-      '<div class="racha"><div class="fuego">' + fic("llama") + '</div><div><b>' + racha + (en ? " day streak" : (racha === 1 ? " día seguido" : " días seguidos")) + "</b>" +
-      "<p>" + (en ? "Unstoppable. Keep the momentum going." : "Imparable. No pierdas el ritmo.") + '</p></div>' +
-      '<div class="semana"><div class="letras">' + letras.map(function (L) { return "<span>" + L + "</span>"; }).join("") + '</div><div class="dias">' + marcas + "</div></div></div>" +
-
-      (function () {
-        var rol = appRol(); var bloqueA = "", bloqueB = "", bloqueC = "";
-        var pend = actas.filter(function (a) { return a.propuestas && a.aceptadas > 0 && a.aceptadas < a.propuestas; }).slice(0, 2);
-        var bloques = "";
-        if (pend.length && ["holding", "owner", "direccion"].indexOf(rol) >= 0) {
-          bloqueA = '<div class="card"><div class="card-h"><b>' + (en ? "Waiting for you" : "Pendiente de ti") + '</b>' +
-            '<span class="badge warn">' + pend.length + " " + (en ? "to approve" : "por aprobar") + "</span></div>" +
-            pend.map(function (a) {
-              return '<button class="fila" style="padding:10px 0;border-bottom:1px solid #F1EDE3" data-act="app-ver" data-id="' + a.id + '">' +
-                '<div class="cuerpo"><b style="font-size:14px">' + esc(a.numero) + '</b>' +
-                '<div class="sub"><em>' + esc(String(a.resumen).slice(0, 42)) + '</em>' +
-                '<span class="badge warn">' + a.aceptadas + "/" + a.propuestas + "</span></div></div>" +
-                '<span class="chev">›</span></button>';
-            }).join("") + "</div>";
-        }
-        if (rol === "finanzas" || rol === "holding" || rol === "owner") {
-          var g = ((D.informe || {}).gastos || [])[0];
-          if (g) bloqueB = '<div class="card"><div class="card-h"><b>' + (en ? "Spending this month" : "Gasto del mes") + "</b>" +
-            '<span class="badge neutral">' + (en ? "Finance" : "Finanzas") + '</span></div>' +
-            '<div class="metricas"><div><b style="font-size:24px">' + esc(String(g.total) + " " + (g.moneda || "")) + "</b><span>" + (en ? "Spent" : "Gastado") + "</span></div>" +
-            "<div><b>" + (D.tareas ? (D.tareas.abiertas || []).length : 0) + "</b><span>" + (en ? "Open tasks" : "Abiertas") + "</span></div>" +
-            "<div><b>" + ((D.informe || {}).tareasHechas || 0) + "</b><span>" + (en ? "Done" : "Hechas") + "</span></div></div></div>";
-        }
-        if (rol === "auditor") {
-          bloqueC = '<div class="card"><div class="card-h"><b>' + (en ? "Read-only access" : "Acceso de solo lectura") + '</b>' +
-            '<span class="badge neutral">' + (en ? "Auditor" : "Auditor") + "</span></div>" +
-            '<p style="font-size:12.5px;color:#6B7280;margin:0;line-height:1.5">' +
-            (en ? "You can review minutes, tasks and activity. Recording and approvals are disabled." : "Puedes revisar actas, tareas y actividad. Grabar y aprobar está desactivado.") + "</p></div>";
-        }
-        return (typeof bloqueA === "string" ? bloqueA : "") + (typeof bloqueB === "string" ? bloqueB : "") + (typeof bloqueC === "string" ? bloqueC : "");
-      })() +
-      '<div class="card"><div class="card-h"><div><b>' + (en ? "Weekly activity" : "Actividad semanal") + "</b>" +
-      '<p style="font-size:11.5px;color:#6B7280;margin:2px 0 0">' + (en ? "Meetings per day" : "Reuniones por día") + "</p></div>" +
-      '<div class="seg2"><button class="' + (esMes ? "" : "on") + '" data-act="wa-rango" data-r="sem">' + (en ? "Week" : "Semana") + '</button><button class="' + (esMes ? "on" : "") + '" data-act="wa-rango" data-r="mes">' + (en ? "Month" : "Mes") + "</button></div></div>" +
-      '<div class="barras2">' + barras + "</div>" +
-      (appGraba() ? '<div class="cta-fila"><button class="cta" data-act="rec-abrir">' + fic("micro") + (en ? " Record meeting" : " Grabar reunión") + "</button></div>" : "") + "</div>";
+    return vHoyApp();
   }
 
   function appActas(D) {
@@ -8812,6 +8832,9 @@ window.addEventListener("error", function (ev) {
       window.__appTab = (t === "mas") ? "mas" : t;
       render(); return;
     }
+    if (act === "app-period") { e.preventDefault(); window.__appPeriod = el.dataset.p || "day"; window.__appSheet = null; render(); return; }
+    if (act === "app-sheet") { e.preventDefault(); window.__appSheet = { k: el.dataset.k || "brief", id: el.dataset.id || "" }; render(); return; }
+    if (act === "app-sheet-cerrar") { e.preventDefault(); window.__appSheet = null; render(); return; }
     if (act === "app-actas") { e.preventDefault(); window.__appTab = "actas"; render(); return; }
     if (act === "app-informe") { e.preventDefault(); window.__appTab = "informe"; render(); return; }
     if (act === "app-tareas") { e.preventDefault(); S.sec = "tareas"; window.__appTab = "inicio"; render(); return; }
@@ -10502,7 +10525,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   (function () {
     var y0 = null, modo = null;
     document.addEventListener("touchstart", function (e) {
-      var g = e.target.closest && e.target.closest(".dash-grip");
+      var g = e.target.closest && e.target.closest(".dash-grip, .wa-nav");
       var p = e.target.closest && e.target.closest(".dash-panel");
       if (g) { modo = "grip"; y0 = e.touches[0].clientY; }
       else if (p) { modo = "panel"; y0 = e.touches[0].clientY; }
@@ -10520,8 +10543,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
       var dy = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : y0) - y0;
       var p = document.getElementById("dashPanel");
       if (p) { p.style.transition = ""; p.style.transform = ""; }
-      if (modo === "grip" && dy < -22) { window.__dash = true; render(); }
-      else if (modo === "panel" && dy > 90) { window.__dash = false; render(); }
+      if (modo === "grip" && dy < -22) {
+        var abre = document.querySelector('[data-act="dash-abrir"]');
+        if (abre) abre.click(); else if (window.__dash !== undefined) { window.__dash = true; }
+      } else if (modo === "panel" && dy > 90) {
+        var cierra = document.querySelector('[data-act="dash-cerrar"]');
+        if (cierra) cierra.click(); else window.__dash = false;
+      }
       modo = null; y0 = null;
     });
   })();
