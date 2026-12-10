@@ -6279,7 +6279,7 @@ window.addEventListener("error", function (ev) {
     }).join("");
     if (selEv.length) agenda += selEv.map(function (ev) {
       var tm = calTema(ev.tema);
-      var sub = (en ? tm.en : tm.es) + (ev.sub ? " · " + ev.sub : "") + (ev.kind === "task" ? (en ? " · task" : " · tarea") : "");
+      var sub = (en ? tm.en : tm.es) + (ev.sub ? " · " + ev.sub : "") + (ev.kind === "task" && ev.tema !== "other" ? (en ? " · task" : " · tarea") : "");
       var inner = '<span class="mcal-hora">' + esc(ev.hora) + '</span><span class="mcal-ic" style="background:' + tm.color + '1a;color:' + tm.color + '">' + tm.icon + "</span>" +
         '<div class="mcal-t"><b>' + esc(ev.titulo) + "</b><small>" + esc(sub) + "</small></div>";
       return ev.kind === "meeting" ? '<button class="mcal-row" data-act="app-ver" data-id="' + ev.raw.id + '">' + inner + "</button>" : '<div class="mcal-row">' + inner + "</div>";
