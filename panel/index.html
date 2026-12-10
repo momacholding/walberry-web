@@ -3227,22 +3227,22 @@ window.addEventListener("error", function (ev) {
   /* roles aprobados: 5 + la vista del holding */
   var ROLES = {
     holding: { nom: "CEO del grupo", corto: "Holding",
-      mods: ["main", "chat", "usuarios", "asistente", "correo", "calendario", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas", "tareas", "auditoria", "informe", "agentes", "negocios", "contratos", "productos", "sistemas"] },
+      mods: ["main", "chat", "usuarios", "asistente", "correo", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas", "tareas", "auditoria", "informe", "agentes", "negocios", "contratos", "productos", "sistemas"] },
     owner: { nom: "CEO de empresa", corto: "CEO empresa",
-      mods: ["main", "chat", "usuarios", "asistente", "correo", "calendario", "datainfo", "trabajos", "finanzas", "herramientas", "modelo", "tareas", "informe", "agentes", "negocios", "contratos", "productos", "sistemas"] },
+      mods: ["main", "chat", "usuarios", "asistente", "correo", "grabaciones", "datainfo", "trabajos", "finanzas", "herramientas", "modelo", "tareas", "informe", "agentes", "negocios", "contratos", "productos", "sistemas"] },
     finanzas: { nom: "Finanzas", corto: "Finanzas",
       mods: ["main", "chat", "asistente", "correo", "datainfo", "trabajos", "finanzas", "tareas", "informe"] },
     direccion: { nom: "Dirección", corto: "Dirección",
-      mods: ["main", "chat", "asistente", "correo", "calendario", "datainfo", "trabajos", "tareas", "informe", "agentes", "negocios", "contratos", "productos", "sistemas"] },
+      mods: ["main", "chat", "asistente", "correo", "grabaciones", "datainfo", "trabajos", "tareas", "informe", "agentes", "negocios", "contratos", "productos", "sistemas"] },
     colaborador: { nom: "Colaborador", corto: "Colaborador",
-      mods: ["main", "chat", "asistente", "correo", "trabajos", "tareas", "calendario"] },
+      mods: ["main", "chat", "asistente", "correo", "trabajos", "tareas", "grabaciones"] },
     auditor: { nom: "Auditor", corto: "Auditor",
       mods: ["main", "trabajos", "datainfo", "finanzas", "conexiones", "tareas", "informe"] }
   };
 
   var SUB_BUSINESS = { contratos: "negocios", productos: "negocios", sistemas: "negocios" };
   var MODULOS = [["main", "Hoy"], ["chat", "Chat"], ["usuarios", "Usuarios"], ["asistente", "Asistente"], ["correo", "Inbox"],
-    ["calendario", "Calendario"], ["datainfo", "Data info"], ["trabajos", "Trabajos"],
+    ["grabaciones", "Calendario"], ["datainfo", "Data info"], ["trabajos", "Trabajos"],
     ["finanzas", "Finanzas"], ["conexiones", "Conexiones"], ["herramientas", "Herramientas"],
     ["modelo", "Modelo"], ["vistas", "Vistas por rol"], ["tareas", "Tareas"], ["auditoria", "Auditoría"], ["informe", "Informe"], ["agentes", "Agents"], ["negocios", "Business"], ["contratos", "Contracts"], ["productos", "Products"], ["sistemas", "Systems"]];
 
@@ -3957,7 +3957,7 @@ window.addEventListener("error", function (ev) {
     var noLeidos = 0;
     CHATS.forEach(function (c) { noLeidos += c.noLeidos; });
     var todos = { main: ["main", "Hoy", "home", 0], chat: ["chat", "Chat", "chat", noLeidos], usuarios: ["usuarios", "Usuarios", "users", 0],
-      asistente: ["asistente", "Asistente", "spark", 3], correo: ["correo", "Inbox", "mail", 0], calendario: ["calendario", "Calendario", "calendar", 0],
+      asistente: ["asistente", "Asistente", "spark", 3], correo: ["correo", "Inbox", "mail", 0], grabaciones: ["grabaciones", "Calendario", "calendar", 0],
       datainfo: ["datainfo", "Data info", "data", 0], trabajos: ["trabajos", "Trabajos", "check", 0],
       finanzas: ["finanzas", "Finanzas", "wallet", 0], conexiones: ["conexiones", "Conexiones", "net", 0],
       herramientas: ["herramientas", "Herramientas", "tools", 0], modelo: ["modelo", "Modelo", "layers", 0],
@@ -4009,7 +4009,7 @@ window.addEventListener("error", function (ev) {
     usuarios: ["Usuarios", "Quién es quién y con qué permisos"],
     asistente: ["Asistente", "Lo de hoy, la semana y el mes"],
     correo: ["Inbox", "Read, decide and turn email into work"],
-    calendario: ["Calendario", "Reuniones, tareas y festivos del equipo"],
+    grabaciones: ["Calendario", "Reuniones, tareas y festivos del equipo"],
     vistas: ["Vistas por rol", "Qué ve cada persona al entrar"],
     tareas: ["Tareas", "Lo que aprobaste en las actas, y lo que queda hecho"],
     auditoria: ["Auditoría", "Quién hizo qué, cuándo y desde dónde"],
@@ -6325,7 +6325,7 @@ window.addEventListener("error", function (ev) {
     var en = S.lang === "en";
     var nombres = { holding: en ? "Group CEO" : "CEO del grupo", owner: en ? "Company CEO" : "CEO de empresa", finanzas: en ? "Finance" : "Finanzas",
       direccion: en ? "Management" : "Dirección", colaborador: en ? "Team member" : "Colaborador", auditor: en ? "Auditor" : "Auditor" };
-    var MOD_EN = { main: "Today", chat: "Chat", usuarios: "People", asistente: "Assistant", calendario: "Calendar", datainfo: "Company data",
+    var MOD_EN = { main: "Today", chat: "Chat", usuarios: "People", asistente: "Assistant", grabaciones: "Calendar", datainfo: "Company data",
       trabajos: "Work", finanzas: "Finance", tareas: "Tasks", informe: "Report", conexiones: "Network", herramientas: "Tools",
       auditoria: "Activity", vistas: "Role views", modelo: "Model", correo: "Mail", gastos: "Expenses" };
     var tarjetas = Object.keys(ROLES).map(function (k) {
@@ -8127,8 +8127,7 @@ window.addEventListener("error", function (ev) {
       if (S.sec === "usuarios") return vUsuarios();
       if (S.sec === "asistente") return vAsistente();
       if (S.sec === "correo") return vCorreo();
-      if (S.sec === "calendario") return vCalendario();
-      if (S.sec === "grabaciones") return vGrabaciones();
+      if (S.sec === "grabaciones") return vCalendario();
       if (S.sec === "datainfo") return vData();
       if (S.sec === "trabajos") return vTrabajos();
       if (S.sec === "finanzas") return vFin();
