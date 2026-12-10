@@ -9311,7 +9311,8 @@ window.addEventListener("error", function (ev) {
             }).then(function (r) { return r.json(); }).then(function (d) {
               var ta2 = document.getElementById("asisTxt");
               if (ta2) ta2.value = (d && d.texto) ? d.texto : "";
-              if (!d || !d.texto) { if (window.aviso) window.aviso(S.lang === "en" ? "I could not hear anything." : "No se ha entendido el audio."); }
+              if (d && d.texto) { window.__asisEnviar(d.texto); }
+              else if (window.aviso) { window.aviso(S.lang === "en" ? "I could not hear anything." : "No se ha entendido el audio."); }
             }).catch(function () {
               var ta3 = document.getElementById("asisTxt");
               if (ta3) ta3.value = "";
