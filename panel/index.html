@@ -841,6 +841,40 @@ body{color:var(--tinta); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe U
 .cal-sub span{font-size:10px;color:#8A8578;background:#F1EEE5;border-radius:99px;padding:2px 7px}
 .cal-hol{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;font-size:11px;color:#5D5A52;padding:3px 0}
 .cal-hol-f{font-weight:750;color:#A8894F;white-space:nowrap}
+/* ===== calendario móvil (app) ===== */
+.mcal{padding:0 14px calc(96px + env(safe-area-inset-bottom,0px))}
+.mcal-toolbar{display:flex;align-items:center;gap:10px;margin:14px 0 10px}
+.mcal-toolbar b{font-size:16px;font-weight:800;color:#14284B;flex:1;text-align:center;letter-spacing:-.01em}
+.mcal-nav{width:40px;height:40px;border:1px solid #E2DCCE;border-radius:12px;background:#fff;color:#14284B;font-size:20px;line-height:1;cursor:pointer;padding:0;flex:none}
+.mcal-hoy{border:1px solid #DDE5DF;border-radius:12px;background:#F3F7F2;color:#1F4A3F;font:inherit;font-size:12px;font-weight:750;padding:0 14px;height:40px;cursor:pointer;flex:none}
+.mcal-semana,.mcal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.mcal-semana{margin-bottom:6px}
+.mcal-semana span{text-align:center;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#9A9488;font-weight:750}
+.mcal-vacio{display:block}
+.mcal-dia{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:48px;border:0;border-radius:14px;background:transparent;color:#26374F;cursor:pointer;font:inherit;padding:0}
+.mcal-num{font-size:14px;font-weight:700;line-height:1;color:#26374F}
+.mcal-dot{width:4px;height:4px;border-radius:99px;background:#2D5F8B}
+.mcal-dia.fest .mcal-dot{background:#A8894F}
+.mcal-dia.hoy{box-shadow:inset 0 0 0 1.5px #1F4A3F;background:#F3F7F2}
+.mcal-dia.hoy .mcal-num{color:#1F4A3F;font-weight:800}
+.mcal-dia.sel{background:#14284B;box-shadow:none}
+.mcal-dia.sel .mcal-num{color:#F6F3EC}
+.mcal-dia.sel .mcal-dot{background:#F6F3EC}
+.mcal-carga{display:flex;align-items:center;gap:8px;font-size:12px;color:#6B7280;margin-top:12px}
+.mcal-agenda{margin-top:16px;background:#FBFAF6;border:1px solid #EEEAE1;border-radius:16px;padding:12px 14px}
+.mcal-agenda-cab{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:6px}
+.mcal-agenda-cab b{font-size:13.5px;color:#14284B;text-transform:capitalize}
+.mcal-row{display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;border:0;border-top:1px solid #EEEAE1;background:transparent;padding:11px 0;font:inherit;color:#26374F;cursor:pointer}
+.mcal-row:first-of-type{border-top:0}
+.mcal-row.fest{cursor:default}
+.mcal-hora{font-size:11px;font-weight:800;color:#14284B;min-width:46px;padding-top:2px;font-variant-numeric:tabular-nums}
+.mcal-ic{flex:none;width:28px;height:28px;border-radius:9px;background:#F3F0E6;display:grid;place-items:center;font-size:14px}
+.mcal-t{min-width:0;padding-top:1px}
+.mcal-t b{display:block;font-size:13px;line-height:1.3;color:#14284B;font-weight:700}
+.mcal-t small{display:block;font-size:11px;color:#7A756A;margin-top:3px}
+.mcal-empty{display:flex;flex-direction:column;gap:3px;padding:12px 0 4px;color:#7A756A}
+.mcal-empty b{font-size:13px;color:#14284B}
+.mcal-empty span{font-size:11.5px;color:#9A9488}
 @media (max-width:760px){
 .cal-card{padding:14px 12px 13px}
 .cal-title{font-size:19px}
@@ -4447,7 +4481,7 @@ window.addEventListener("error", function (ev) {
     var C = window.__CAL; if (!C) return;
     C.actas = null; C.tareas = null; C.eventos = null; C.c = false;
   }
-  function calendarioHTML() {
+  function calDatos() {
     var C = window.__CAL || (window.__CAL = { actas: null, tareas: null, eventos: null, c: false, y: null, m: null, sel: null, pais: null });
     if (C.tareas === undefined) C.tareas = null;
     if (C.eventos === undefined) C.eventos = null;
@@ -4491,7 +4525,12 @@ window.addEventListener("error", function (ev) {
     Object.keys(porDia).forEach(function (k) {
       porDia[k].sort(function (a, b) { return String(a.hora).localeCompare(String(b.hora)); });
     });
-    var first = new Date(C.y, C.m, 1), inicio = (first.getDay() + 6) % 7;
+    return { C: C, en: en, hoyIso: hoyIso, fest: fest, festMap: festMap, porDia: porDia };
+  }
+
+  function calendarioHTML() {
+    var D = calDatos(), C = D.C, en = D.en, hoyIso = D.hoyIso, fest = D.fest, festMap = D.festMap, porDia = D.porDia;
+        var first = new Date(C.y, C.m, 1), inicio = (first.getDay() + 6) % 7;
     var celdas = [];
     for (var i = 0; i < 42; i++) {
       var d = new Date(C.y, C.m, 1 - inicio + i), iso = calISO(d);
@@ -6214,10 +6253,50 @@ window.addEventListener("error", function (ev) {
   }
 
   function appCalendario() {
-    var en = S.lang === "en";
-    return '<header class="hdr"><div><p class="k">' + (en ? "Agenda" : "Agenda") + '</p><h1 class="t">' + (en ? "Calendar" : "Calendario") + '</h1></div>' +
-      '<div class="hdr-acc"><button class="ico-btn solido" data-act="tarea-nueva" aria-label="' + (en ? "New task" : "Nueva tarea") + '">' + fic("mas") + '</button></div></header>' +
-      calendarioHTML();
+    var D = calDatos();
+    var C = D.C, en = D.en, hoyIso = D.hoyIso, festMap = D.festMap, porDia = D.porDia;
+    var first = new Date(C.y, C.m, 1), inicio = (first.getDay() + 6) % 7;
+    var diasEnMes = new Date(C.y, C.m + 1, 0).getDate();
+    var cabecera = (en ? ["M", "T", "W", "T", "F", "S", "S"] : ["L", "M", "X", "J", "V", "S", "D"])
+      .map(function (x) { return "<span>" + x + "</span>"; }).join("");
+    var celdas = "";
+    for (var i = 0; i < inicio; i++) celdas += '<span class="mcal-vacio"></span>';
+    for (var d = 1; d <= diasEnMes; d++) {
+      var iso = calISO(new Date(C.y, C.m, d));
+      var diaEv = porDia[iso] || [], diaFest = festMap[iso] || [];
+      var hay = diaEv.length || diaFest.length;
+      var cls = "mcal-dia" + (iso === hoyIso ? " hoy" : "") + (iso === C.sel ? " sel" : "") + (diaFest.length ? " fest" : "");
+      celdas += '<button class="' + cls + '" data-act="cal-dia" data-fecha="' + iso + '" aria-label="' + esc(calFechaLarga(iso)) + '">' +
+        '<span class="mcal-num">' + d + '</span>' + (hay ? '<span class="mcal-dot"></span>' : "") + "</button>";
+    }
+    var selEv = porDia[C.sel] || [], selFest = festMap[C.sel] || [];
+    var total = selEv.length + selFest.length;
+    var agenda = '<div class="mcal-agenda-cab"><b>' + esc(calFechaLarga(C.sel)) + "</b>" +
+      (total ? '<span class="badge neutral">' + total + " " + (en ? "scheduled" : "agendado") + "</span>" : "") + "</div>";
+    if (selFest.length) agenda += selFest.map(function (f) {
+      return '<div class="mcal-row fest"><span class="mcal-hora">' + (en ? "All day" : "Todo el día") + '</span><span class="mcal-ic">🎉</span>' +
+        '<div class="mcal-t"><b>' + esc(f.nombre) + "</b><small>" + (en ? "Public holiday" : "Festivo público") + "</small></div></div>";
+    }).join("");
+    if (selEv.length) agenda += selEv.map(function (ev) {
+      var tm = calTema(ev.tema);
+      var sub = (en ? tm.en : tm.es) + (ev.sub ? " · " + ev.sub : "") + (ev.kind === "task" ? (en ? " · task" : " · tarea") : "");
+      var inner = '<span class="mcal-hora">' + esc(ev.hora) + '</span><span class="mcal-ic" style="background:' + tm.color + '1a;color:' + tm.color + '">' + tm.icon + "</span>" +
+        '<div class="mcal-t"><b>' + esc(ev.titulo) + "</b><small>" + esc(sub) + "</small></div>";
+      return ev.kind === "meeting" ? '<button class="mcal-row" data-act="app-ver" data-id="' + ev.raw.id + '">' + inner + "</button>" : '<div class="mcal-row">' + inner + "</div>";
+    }).join("");
+    if (!total) agenda += '<div class="mcal-empty"><b>' + (en ? "No entries this day" : "Sin entradas este día") + "</b><span>" + (en ? "Your day is clear" : "Tu día está libre") + "</span></div>";
+    var carga = (C.actas === null || C.tareas === null || C.eventos === null) ? '<div class="mcal-carga"><span class="girando"></span> ' + (en ? "Loading agenda…" : "Cargando agenda…") + "</div>" : "";
+    return '<header class="hdr"><div><p class="k">' + (en ? "Meetings, tasks & reminders" : "Reuniones, tareas y avisos") + '</p><h1 class="t">' + (en ? "Calendar" : "Calendario") + '</h1></div>' +
+      '<div class="hdr-acc"><button class="ico-btn solido" data-act="tarea-nueva" aria-label="' + (en ? "New task" : "Nueva tarea") + '">' + fic("mas") + "</button></div></header>" +
+      '<div class="mcal">' +
+      '<div class="mcal-toolbar"><button class="mcal-nav" data-act="cal-mes" data-d="-1" aria-label="' + (en ? "Previous month" : "Mes anterior") + '">‹</button>' +
+      "<b>" + esc(calMesTitulo(C.y, C.m)) + "</b>" +
+      '<button class="mcal-nav" data-act="cal-mes" data-d="1" aria-label="' + (en ? "Next month" : "Mes siguiente") + '">›</button>' +
+      '<button class="mcal-hoy" data-act="cal-hoy">' + (en ? "Today" : "Hoy") + "</button></div>" +
+      '<div class="mcal-semana">' + cabecera + '</div><div class="mcal-grid">' + celdas + "</div>" +
+      carga +
+      '<div class="mcal-agenda">' + agenda + "</div>" +
+      "</div>";
   }
 
   function appTareas() {
