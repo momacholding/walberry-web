@@ -7060,6 +7060,10 @@ window.addEventListener("error", function (ev) {
       '<div class="resumen"><div><b>' + (d.movimientos || 0) + '</b><span>' + (en ? "Movements" : "Movimientos") + "</span></div>" +
       "<div><b>" + cuenta("pendiente") + '</b><span>' + (en ? "Pending" : "Pendientes") + "</span></div>" +
       "<div><b>" + cuenta("aprobado") + '</b><span>' + (en ? "Approved" : "Aprobados") + "</span></div></div></div>" +
+      '<div class="card" style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px">' +
+      '<div style="min-width:0"><b style="font-size:13.5px;color:#14284B">' + (en ? "Expense report · PDF" : "Informe de gastos · PDF") + '</b>' +
+      '<div style="font-size:11.5px;color:#6B7280;margin-top:3px;line-height:1.4">' + (en ? "Table of all expenses with their receipt photos." : "Tabla de todos los gastos con las fotos de los recibos.") + '</div></div>' +
+      '<button class="wa-btn" style="width:auto;height:42px;padding:0 18px;font-size:13px;flex:none" data-act="gas-informe">' + (en ? "Create" : "Crear") + '</button></div>' +
       '<div class="chips">' + [["all", en ? "All" : "Todos", todos.length], ["pendiente", en ? "Pending" : "Pendientes", cuenta("pendiente")],
         ["aprobado", en ? "Approved" : "Aprobados", cuenta("aprobado")], ["rechazado", en ? "Rejected" : "Rechazados", cuenta("rechazado")]].map(function (c) {
         return '<button class="chip' + (filtro === c[0] ? " on" : "") + '" data-act="gas-filtro" data-f="' + c[0] + '">' + c[1] + " " + c[2] + "</button>";
@@ -7068,9 +7072,10 @@ window.addEventListener("error", function (ev) {
       '<div class="seccion-t"><b>' + (en ? "Receipt photos" : "Fotos de recibos") + '</b><span style="font-size:11px;color:#6B7280">' + img.length + "</span></div>" +
       '<div style="margin-top:10px">' + bloqueFacturas(true) + "</div>" +
       (window.__gasInf ? '<div class="velo" data-act="gas-inf-cerrar"></div><div class="hoja"><div class="hoja-h"><b>' + (en ? "Expense report" : "Informe de gastos") + '</b><button class="ico-btn" data-act="gas-inf-cerrar">' + fic("x") + "</button></div>" +
-        '<p style="font-size:12px;color:#6B7280;margin:0 0 14px">' + (en ? "Summary first, then every receipt (max 6 per page). Expenses without a photo print a proof of record." : "Primero el resumen y luego cada voleta (máx. 6 por hoja). Los gastos sin foto imprimen un comprobante de registro.") + "</p>" +
-        '<button class="cta" data-act="gas-dl" data-d="7" style="width:100%;margin-bottom:10px">' + (en ? "Last 7 days" : "Últimos 7 días") + "</button>" +
-        '<button class="cta" data-act="gas-dl" data-d="30" style="width:100%">' + (en ? "Last 30 days" : "Últimos 30 días") + "</button></div>" : "") + "</div>";
+        '<p style="font-size:12px;color:#6B7280;margin:0 0 14px">' + (en ? "Table of all expenses plus each receipt photo (max 6 per page). Choose the period:" : "Tabla de todos los gastos más la foto de cada recibo (máx. 6 por hoja). Elige el periodo:") + "</p>" +
+        '<button class="cta" data-act="gas-dl" data-d="7" data-l="semanal" style="width:100%;margin-bottom:10px">' + (en ? "Weekly" : "Semanal") + "</button>" +
+        '<button class="cta" data-act="gas-dl" data-d="30" data-l="mensual" style="width:100%;margin-bottom:10px">' + (en ? "Monthly" : "Mensual") + "</button>" +
+        '<button class="cta" data-act="gas-dl" data-d="365" data-l="anual" style="width:100%">' + (en ? "Annual" : "Anual") + "</button></div>" : "") + "</div>";
   }
 
   function rolNom(r) {
@@ -9443,6 +9448,8 @@ window.addEventListener("error", function (ev) {
     if (act === "gas-dl") {
       e.preventDefault();
       var dias = el.dataset.d || "7";
+      var lab = el.dataset.l || "semanal";
+      var etiqueta = (lab === "semanal" ? (S.lang === "en" ? "Weekly" : "Semanal") : lab === "mensual" ? (S.lang === "en" ? "Monthly" : "Mensual") : (S.lang === "en" ? "Annual" : "Anual"));
       var tk = tokenPanel();
       el.disabled = true; el.textContent = S.lang === "en" ? "Preparing…" : "Preparando…";
       fetch((window.__API || "https://api.walberryholdings.com") + "/api/gastos/informe?dias=" + dias, { headers: { Authorization: "Bearer " + tk } })
@@ -9450,13 +9457,13 @@ window.addEventListener("error", function (ev) {
         .then(function (blob) {
           var a = document.createElement("a");
           a.href = URL.createObjectURL(blob);
-          a.download = "gastos-" + dias + "d.pdf";
+          a.download = "gastos-" + lab + ".pdf";
           document.body.appendChild(a); a.click(); a.remove();
           setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-          el.disabled = false; el.textContent = S.lang === "en" ? "Last " + dias + " days" : "Últimos " + dias + " días";
+          el.disabled = false; el.textContent = etiqueta;
           if (window.aviso) window.aviso(S.lang === "en" ? "Report downloaded." : "Informe descargado.");
         })
-        .catch(function (err) { el.disabled = false; el.textContent = S.lang === "en" ? "Last " + dias + " days" : "Últimos " + dias + " días"; if (window.aviso) window.aviso("Error: " + err.message); });
+        .catch(function (err) { el.disabled = false; el.textContent = etiqueta; if (window.aviso) window.aviso("Error: " + err.message); });
       return;
     }
     if (act === "gas-estado") {
