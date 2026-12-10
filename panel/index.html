@@ -3810,9 +3810,22 @@ window.addEventListener("error", function (ev) {
     if (!S.lang || S.lang === "es") return;
     var d = TX[S.lang] || {}, en = TX.en || {}, raiz = document.getElementById("app");
     if (!raiz) return;
+    // el idioma seleccionado solo traduce TEXTO DEL SISTEMA, nunca contenido del usuario.
+    var UIDATA = ['msg', 'burbuja', 'acta-transcripcion', 'acta-resumen', 'mail-copy', 'plan-title', 'chatx-hilo'];
+    function esUsuario(nodo) {
+      var p = nodo.parentElement;
+      while (p && p !== raiz) {
+        if (p.classList && p.classList.length) {
+          for (var ci = 0; ci < UIDATA.length; ci++) if (p.classList.contains(UIDATA[ci])) return true;
+        }
+        p = p.parentElement;
+      }
+      return false;
+    }
     var w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, null), n, nodos = [];
     while ((n = w.nextNode())) nodos.push(n);
     nodos.forEach(function (nodo) {
+      if (esUsuario(nodo)) return;
       var k = nodo.nodeValue.trim();
       var tr = d[k] || en[k] || patronTraduccion(k);
       if (!k || !tr) return;
