@@ -10252,35 +10252,87 @@ window.addEventListener("error", function (ev) {
   function abrirPropuestas(lista, acta) {
     var tipos = { tarea: 'Tarea', recordatorio: 'Recordatorio', reunion: 'Reunión' };
     var en = (typeof S !== 'undefined' && S.lang === 'en');
-    var capa = document.createElement('div');
-    capa.style.cssText = 'position:fixed;inset:0;background:rgba(8,19,31,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px';
-    var c = document.createElement('div');
-    c.style.cssText = 'background:#F6F3EC;color:#112A46;padding:22px 24px;border-radius:14px;max-width:560px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)';
+    if (!document.getElementById('wb-prop-styles')) {
+      var st = document.createElement('style');
+      st.id = 'wb-prop-styles';
+      st.textContent = [
+        '.wb-prop{position:fixed;inset:0;background:rgba(8,19,31,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px}',
+        '.wb-prop-card{background:#F6F3EC;color:#112A46;border-radius:18px;max-width:560px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 24px 60px rgba(8,19,31,.4);display:flex;flex-direction:column}',
+        '.wb-prop-head{padding:20px 22px 14px;border-bottom:1px solid #EAE2D4}',
+        '.wb-prop-kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8A8578}',
+        '.wb-prop-title{font-size:19px;font-weight:700;margin:5px 0 0;color:#112A46}',
+        '.wb-prop-scroll{padding:16px 22px}',
+        '.wb-prop-resumen{background:#fff;border:1px solid #EAE2D4;border-left:3px solid #A8894F;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.55;color:#3c4a56;margin-bottom:14px}',
+        '.wb-prop-trans{background:#fff;border:1px solid #EAE2D4;border-radius:12px;margin-bottom:16px;overflow:hidden}',
+        '.wb-prop-trans-h{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #EFE9DD;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8A8578;font-weight:700}',
+        '.wb-prop-trans-b{max-height:170px;overflow:auto;padding:12px 14px;font-size:12.5px;line-height:1.6;color:#5C6B78}',
+        '.wb-prop-sub{font-size:13px;color:#5C6B78;margin:0 0 10px;font-weight:700}',
+        '.wb-prop-item{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #EAE2D4;border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:border-color .15s,opacity .15s,box-shadow .15s}',
+        '.wb-prop-item:hover{border-color:#D9C3A5;box-shadow:0 4px 12px rgba(20,40,75,.06)}',
+        '.wb-prop-item.off{opacity:.5}',
+        '.wb-prop-item.off .wb-prop-titulo{text-decoration:line-through}',
+        '.wb-prop-item input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:#1F4A3F;cursor:pointer}',
+        '.wb-prop-body{flex:1;min-width:0}',
+        '.wb-prop-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
+        '.wb-prop-titulo{font-size:14px;font-weight:700;color:#14284B;line-height:1.3}',
+        '.wb-prop-badge{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;flex:none}',
+        '.wb-prop-badge.tarea{background:#EDF3EF;color:#1F4A3F}',
+        '.wb-prop-badge.reunion{background:#EEF2F7;color:#2D5F8B}',
+        '.wb-prop-badge.recordatorio{background:#F7EDDF;color:#8B6420}',
+        '.wb-prop-meta{font-size:12px;color:#8A8578;margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}',
+        '.wb-prop-detalle{font-size:12.5px;color:#5C6B78;margin-top:4px;line-height:1.5}',
+        '.wb-prop-note{font-size:11.5px;color:#8A8578;margin:2px 0 14px}',
+        '.wb-prop-pie{padding:14px 22px 18px;border-top:1px solid #EAE2D4;display:flex;gap:10px;align-items:center}',
+        '.wb-prop-btn{border:0;border-radius:11px;padding:13px 16px;cursor:pointer;font-size:14px;font-weight:700;font-family:inherit}',
+        '.wb-prop-btn.primario{flex:1;background:#112A46;color:#F6F3EC}',
+        '.wb-prop-btn.primario:disabled{opacity:.6;cursor:default}',
+        '.wb-prop-btn.fantasma{background:transparent;border:1px solid #D8D3C6;color:#5C6B78}',
+        '.wb-prop-hint{font-size:11px;color:#8A8578;text-align:center;padding:0 22px 4px}'
+      ].join('\n');
+      document.head.appendChild(st);
+    }
     var a0 = acta || {};
     var filas = (lista.length ? lista : []).map(function (p) {
-      var meta = [p.fecha, p.hora, p.responsable].filter(Boolean).join(' · ');
-      return '<label style="display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid #e2ddd0;cursor:pointer">'
-        + '<input type="checkbox" data-prop="' + p.id + '" checked style="margin-top:3px;width:17px;height:17px;flex:none">'
-        + '<span style="flex:1"><b style="font-size:14px">' + esc(p.titulo || '') + '</b>'
-        + '<span style="font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8a8578;margin-left:8px">' + (tipos[p.tipo] || p.tipo) + '</span>'
-        + (meta ? '<div style="font-size:12px;color:#5C6B78;margin-top:3px">' + esc(meta) + '</div>' : '')
-        + (p.detalle ? '<div style="font-size:12.5px;color:#5C6B78;margin-top:2px">' + esc(String(p.detalle).slice(0, 200)) + '</div>' : '')
+      var meta = [];
+      if (p.fecha) meta.push('<i>📅 ' + esc(p.fecha) + '</i>');
+      if (p.hora) meta.push('<i>🕐 ' + esc(p.hora) + '</i>');
+      if (p.responsable) meta.push('<i>👤 ' + esc(p.responsable) + '</i>');
+      return '<label class="wb-prop-item" data-row="' + p.id + '">'
+        + '<input type="checkbox" data-prop="' + p.id + '" checked>'
+        + '<span class="wb-prop-body">'
+        + '<span class="wb-prop-line"><span class="wb-prop-titulo">' + esc(p.titulo || '') + '</span>'
+        + '<span class="wb-prop-badge ' + (p.tipo || 'tarea') + '">' + (tipos[p.tipo] || p.tipo) + '</span></span>'
+        + (meta.length ? '<span class="wb-prop-meta">' + meta.join('<span style="opacity:.4">·</span>') + '</span>' : '')
+        + (p.detalle ? '<span class="wb-prop-detalle">' + esc(String(p.detalle).slice(0, 200)) + '</span>' : '')
         + '</span></label>';
     }).join('');
     var transcripcion = String(a0.texto || '').trim();
-    c.innerHTML = '<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8578">' + esc(a0.numero || 'Acta') + (a0.segundos ? ' · ' + a0.segundos + ' s' : '') + '</div>'
-      + '<div style="font-size:19px;margin:6px 0 4px">' + (en ? 'This is what I understood' : 'Esto he entendido de la reunión') + '</div>'
-      + (a0.acuerdos && a0.acuerdos.resumen ? '<div style="font-size:13.5px;line-height:1.5;color:#3c4a56;border-left:2px solid #D9C3A5;padding-left:10px;margin:8px 0">' + esc(a0.acuerdos.resumen) + '</div>' : '')
-      + (transcripcion ? '<div style="font-size:12px;color:#5C6B78;max-height:160px;overflow:auto;margin:8px 0;line-height:1.55;background:#fff;border:1px solid #e2ddd0;border-radius:8px;padding:10px 12px">' + esc(transcripcion) + '</div>' : '')
-      + (lista.length ? '<div style="font-size:13px;color:#5C6B78;margin:12px 0 2px"><b>' + (en ? 'Detected tasks — uncheck what you do not want.' : 'Tareas detectadas — desmarca lo que no quieras guardar.') + '</b></div>' + filas
-                      : '<div style="font-size:13px;color:#5C6B78;margin:10px 0">' + (en ? 'No new tasks detected. The minutes are saved.' : 'No he detectado tareas nuevas. El acta queda guardada.') + '</div>')
-      + '<div style="font-size:11.5px;color:#8a8578;margin-top:12px">' + (a0.trozos || 0) + ' ' + (en ? 'chunks' : 'tramos') + ' · ' + (a0.segundos || 0) + ' s' + (a0.fallos ? ' · ' + a0.fallos + ' ' + (en ? 'with error' : 'con error') : '') + '</div>'
-      + '<div style="display:flex;gap:10px;margin-top:18px">'
-      + '<button id="wbPropOk" style="flex:1;padding:12px;border:0;border-radius:8px;background:#112A46;color:#F6F3EC;cursor:pointer;font-size:14px">' + (en ? 'Save selected' : 'Guardar seleccionadas') + '</button>'
-      + '<button id="wbPropNo" style="padding:12px 16px;border:1px solid #d8d3c6;background:transparent;border-radius:8px;cursor:pointer">' + (en ? 'Later' : 'Ahora no') + '</button></div>'
-      + '<div style="font-size:11px;color:#8a8578;margin-top:8px">' + (en ? 'Meetings go to the calendar, tasks to your list, reminders to your agenda.' : 'Las reuniones van al calendario, las tareas a tu lista y los recordatorios a tu agenda.') + '</div>';
+    var capa = document.createElement('div');
+    capa.className = 'wb-prop';
+    var c = document.createElement('div');
+    c.className = 'wb-prop-card';
+    c.innerHTML =
+      '<div class="wb-prop-head"><div class="wb-prop-kicker">' + esc(a0.numero || 'Acta') + (a0.segundos ? ' · ' + a0.segundos + ' s' : '') + '</div>'
+      + '<div class="wb-prop-title">' + (en ? 'This is what I understood' : 'Esto he entendido de la reunión') + '</div></div>'
+      + '<div class="wb-prop-scroll">'
+      + (a0.acuerdos && a0.acuerdos.resumen ? '<div class="wb-prop-resumen">' + esc(a0.acuerdos.resumen) + '</div>' : '')
+      + (transcripcion ? '<div class="wb-prop-trans"><div class="wb-prop-trans-h">📝 ' + (en ? 'Transcript' : 'Transcripción') + '</div><div class="wb-prop-trans-b">' + esc(transcripcion) + '</div></div>' : '')
+      + (lista.length ? '<div class="wb-prop-sub">' + (en ? 'Detected — uncheck what you do not want' : 'Detectado — desmarca lo que no quieras guardar') + ' (' + lista.length + ')</div>' + filas
+                      : '<div class="wb-prop-sub">' + (en ? 'No new tasks detected.' : 'No he detectado tareas nuevas.') + '</div>')
+      + '<div class="wb-prop-note">' + (a0.trozos || 0) + ' ' + (en ? 'chunks' : 'tramos') + ' · ' + (a0.segundos || 0) + ' s' + (a0.fallos ? ' · ' + a0.fallos + ' ' + (en ? 'with error' : 'con error') : '') + '</div>'
+      + '</div>'
+      + '<div class="wb-prop-hint">' + (en ? 'Meetings go to the calendar, tasks to your list, reminders to your agenda.' : 'Las reuniones van al calendario, las tareas a tu lista y los recordatorios a tu agenda.') + '</div>'
+      + '<div class="wb-prop-pie">'
+      + '<button id="wbPropOk" class="wb-prop-btn primario">' + (en ? 'Save selected' : 'Guardar seleccionadas') + '</button>'
+      + '<button id="wbPropNo" class="wb-prop-btn fantasma">' + (en ? 'Later' : 'Ahora no') + '</button></div>';
     capa.appendChild(c); document.body.appendChild(capa);
     var cerrar = function () { capa.remove(); };
+    [].slice.call(c.querySelectorAll('.wb-prop-item input')).forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        var row = inp.closest('.wb-prop-item');
+        if (row) row.classList.toggle('off', !inp.checked);
+      });
+    });
     c.querySelector('#wbPropNo').onclick = function () { cerrar(); };
     c.querySelector('#wbPropOk').onclick = function () {
       var cajas = [].slice.call(c.querySelectorAll('[data-prop]'));
