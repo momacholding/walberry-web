@@ -5940,7 +5940,7 @@ window.addEventListener("error", function (ev) {
     var activeContracts = contracts.filter(function (c) { return !c.estado || c.estado === "vigente"; });
     var expiring = activeContracts.filter(function (c) { return c.fin && c.fin >= iso && c.fin <= isoFin; });
     var proposals = 0;
-    actas.forEach(function (a) { proposals += Math.max(0, Number(a.propuestas || 0) - Number(a.aceptadas || 0)); });
+    actas.forEach(function (a) { proposals += Math.max(0, Number(a.pendientes != null ? a.pendientes : ((a.propuestas || 0) - (a.aceptadas || 0)))); });
     var FIN = (typeof FINANZAS !== "undefined" && FINANZAS) ? FINANZAS : {};
     var finKeys = Object.keys(FIN).filter(function (k) { return S.ambito === "grupo" || k === S.ambito; });
     var rev = 0, cash = 0, margin = 0;
@@ -6934,7 +6934,7 @@ window.addEventListener("error", function (ev) {
     if (A.actas === null) return '<div class="appx"><header class="hdr"><div><p class="k">' + (en ? "What needs you" : "Lo que te necesita") + '</p><h1 class="t">' + (en ? "Alerts" : "Avisos") + "</h1></div></header><div class=\"card\" style=\"text-align:center;padding:30px\"><span class=\"girando\"></span></div></div>";
 
     var hoy = new Date().toISOString().slice(0, 10);
-    var props = (A.actas || []).filter(function (a) { return a.propuestas && a.aceptadas < a.propuestas; });
+    var props = (A.actas || []).filter(function (a) { return (a.pendientes != null ? a.pendientes : ((a.propuestas || 0) - (a.aceptadas || 0))) > 0; });
     var tareas = (A.tareas && A.tareas.abiertas) || [];
     var record = (A.tareas && A.tareas.recordatorios) || [];
     var urgentes = tareas.filter(function (t) { return t.vence && t.vence <= hoy; });
