@@ -6567,7 +6567,7 @@ window.addEventListener("error", function (ev) {
       ["gas", "acta", en ? "Expenses" : "Gastos", "dash-gas", ""],
       ["people", "equipo", en ? "People" : "Personas", "dash-people", ""],
       ["alerts", "campana", en ? "Alerts" : "Avisos", "dash-alerts", ""],
-      ["profile", "perfil", en ? "Profile" : "Perfil", "app-tab", "perfil"],
+      ["agentes", "llama", en ? "Agents" : "Agentes", "dash-agentes", ""],
       ["team", "equipo", en ? "Team chat" : "Chat equipo", "dash-team", ""]
     ];
 
@@ -9351,6 +9351,7 @@ window.addEventListener("error", function (ev) {
     if (act === "dash-gas") { e.preventDefault(); window.__dash = false; window.__fotos = false; window.__asis = false; window.__rec = false; S.sec = "finanzas"; render(); return; }
     if (act === "dash-fotos") { e.preventDefault(); window.__dash = false; window.__fotos = true; window.__asis = false; window.__rec = false; render(); return; }
     if (act === "dash-people") { e.preventDefault(); window.__dash = false; window.__fotos = false; window.__asis = false; window.__rec = false; S.sec = "usuarios"; render(); return; }
+    if (act === "dash-agentes") { e.preventDefault(); window.__dash = false; window.__fotos = false; window.__asis = false; window.__rec = false; S.sec = "agentes"; render(); return; }
     if (act === "dash-alerts") { e.preventDefault(); window.__dash = false; window.__fotos = false; window.__asis = false; window.__rec = false; window.__avisos = true; render(); return; }
     if (act === "dash-acta") {
       e.preventDefault();
