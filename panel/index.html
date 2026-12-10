@@ -5295,11 +5295,11 @@ window.addEventListener("error", function (ev) {
       var acc = "";
       if (puede) {
         acc = '<div style="display:flex;gap:8px;margin-top:10px">' +
-          (est === "agente" ? '<button class="chip" data-act="ag-open" data-id="' + p.agente_id + '">' + (en ? "Open" : "Abrir") + "</button>" : "") +
+          (est === "agente" ? '<button class="chip" data-act="ag-open" data-id="' + p.agente_id + '">' + (en ? "Give work" : "Dar trabajo") + "</button>" : "") +
           '<button class="chip" data-act="ag-assign" data-id="' + p.id + '">' + (est === "vacante" ? (en ? "Assign" : "Asignar") : (en ? "Change" : "Cambiar")) + "</button>" +
           (est !== "vacante" ? '<button class="chip" data-act="ag-vacante" data-id="' + p.id + '">' + (en ? "Leave vacant" : "Dejar vacante") + "</button>" : "") + "</div>";
       } else if (est === "agente") {
-        acc = '<div style="margin-top:10px"><button class="chip" data-act="ag-open" data-id="' + p.agente_id + '">' + (en ? "Open" : "Abrir") + "</button></div>";
+        acc = '<div style="margin-top:10px"><button class="chip" data-act="ag-open" data-id="' + p.agente_id + '">' + (en ? "Give work" : "Dar trabajo") + "</button></div>";
       }
       return '<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">' +
         '<div><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8A8578;font-weight:700">' + esc(p.corto) + "</div>" +
@@ -5345,6 +5345,11 @@ window.addEventListener("error", function (ev) {
         '<div class="ag-hright"><span class="ag-pill ' + (ag.estado === "pausado" ? "off" : "on") + '">' + (ag.estado === "pausado" ? "Paused" : "Active") + '</span>' +
         '<button class="ag-x" data-act="ag-cerrar-det" aria-label="Close">✕</button></div></div>' +
         '<div class="ag-modal-b">' +
+        '<label class="ag-label" style="margin-top:16px">' + (en ? "Instruction for this run (optional)" : "Instrucción para esta ejecución (opcional)") + '</label>' +
+        '<textarea id="agRunInstr" class="ag-area" rows="2" placeholder="' + (en ? "What do you need from this seat?" : "¿Qué necesitas de este puesto?") + '"></textarea>' +
+        '<div class="ag-actions"><button class="ag-primary" data-act="ag-run" data-id="' + ag.id + '">' + (en ? "Run now" : "Ejecutar ahora") + '</button>' +
+        '<button class="ag-ghost" data-act="ag-pausa" data-id="' + ag.id + '" data-e="' + (ag.estado === "pausado" ? "activo" : "pausado") + '">' + (ag.estado === "pausado" ? (en ? "Activate" : "Activar") : (en ? "Pause" : "Pausar")) + '</button></div>' +
+        (window.__agRun ? '<div style="padding:14px 0"><span class="girando"></span></div>' : "") +
         '<div class="ag-usage-row"><span>' + (limite > 0 ? usado.toLocaleString("en-GB") + ' / ' + limite.toLocaleString("en-GB") + ' tokens ' + (en ? "this month" : "este mes") : usado.toLocaleString("en-GB") + ' tokens ' + (en ? "this month · no cap during testing" : "este mes · sin tope en pruebas")) + '</span>' +
         (ag.modelo ? '<span class="ag-model">' + esc(ag.modelo) + '</span>' : "") + '</div>' +
         (limite > 0 ? '<div class="ag-usage"><i style="width:' + pct + '%"></i></div>' : '') +
@@ -5357,11 +5362,6 @@ window.addEventListener("error", function (ev) {
         '<div><label class="ag-label">' + (en ? "Monthly cap (thousands)" : "Tope mensual (miles)") + '</label><input id="agEditTope" class="ag-input" type="number" min="0" step="1" value="' + Number(ag.tope_mes || 0) + '"></div></div>' +
         '<div style="margin-top:10px"><button class="ag-ghost" data-act="ag-edit" data-id="' + ag.id + '">' + (en ? "Save changes" : "Guardar cambios") + '</button></div>' +
         '<p class="ag-note">' + (en ? "Cap is in thousands of tokens per month. 0 means no cap." : "El tope va en miles de tokens al mes. 0 significa sin tope.") + '</p></details>' +
-        '<label class="ag-label" style="margin-top:16px">' + (en ? "Instruction for this run (optional)" : "Instrucción para esta ejecución (opcional)") + '</label>' +
-        '<textarea id="agRunInstr" class="ag-area" rows="2" placeholder="' + (en ? "What do you need from this seat?" : "¿Qué necesitas de este puesto?") + '"></textarea>' +
-        '<div class="ag-actions"><button class="ag-primary" data-act="ag-run" data-id="' + ag.id + '">' + (en ? "Run now" : "Ejecutar ahora") + '</button>' +
-        '<button class="ag-ghost" data-act="ag-pausa" data-id="' + ag.id + '" data-e="' + (ag.estado === "pausado" ? "activo" : "pausado") + '">' + (ag.estado === "pausado" ? (en ? "Activate" : "Activar") : (en ? "Pause" : "Pausar")) + '</button></div>' +
-        (window.__agRun ? '<div style="padding:14px 0"><span class="girando"></span></div>' : "") +
         '<div class="ag-activity"><div class="ag-kicker">' + (en ? "Activity" : "Actividad") + '</div>' + (runs || '<p class="ag-note">' + (en ? "No runs yet." : "Sin ejecuciones todavía.") + '</p>') + '</div>' +
         '<div class="ag-triggers"><div class="ag-kicker">' + (en ? "Triggers" : "Disparadores") + '</div>' +
         ((A.disparadores || []).length ? (A.disparadores || []).map(function (t) {
