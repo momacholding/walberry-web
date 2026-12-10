@@ -55,3 +55,7 @@ Tras ejecutarlo, Home y Tareas quedarán ambos en 11.
 ## Límites externos (no son fallos)
 
 Correo IMAP sin cuenta, OAuth/ERP/banco sin credenciales, 2FA inactivo, instalación física y micrófono de dispositivo no probados.
+
+## Demo de solo lectura (añadido)
+
+Se creó `demo@walberryholdings.com` (rol `auditor`) y se detectó que el rol auditor **no bloqueaba escrituras reales** (solo avisaba en la UI). Corrección: guard global que rechaza POST/PUT/DELETE/PATCH para auditor (403 "Tu rol es de solo lectura."), dejando lecturas, cambio de ámbito, chat, logout y perfil propio. Commit `e2e4574`.
