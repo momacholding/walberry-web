@@ -8833,6 +8833,11 @@ window.addEventListener("error", function (ev) {
       e.preventDefault();
       if (window.__recRec) { if (window.aviso) window.aviso(S.lang === "en" ? "Stop the recording first." : "Detén la grabación primero."); return; }
       var t = el.dataset.t || "inicio";
+      // limpia toda vista superpuesta para que Home siempre lleve al inicio
+      window.__fotos = false; window.__avisos = false; window.__chatTeam = false;
+      window.__asis = false; window.__ntOpen = false; window.__actaId = null; window.__actaCache = null;
+      window.__rec = false; window.__recRec = false; window.__recLogo = false;
+      window.__appMas = false; window.__dash = false; window.__appSheet = null;
       if (t === "asistente") { S.sec = "chat"; window.__appChat = true; window.__appTab = "asistente"; render(); return; }
       S.sec = "main"; window.__appChat = false;
       window.__appTab = (t === "mas") ? "mas" : t;
