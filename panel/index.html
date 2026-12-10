@@ -2629,6 +2629,20 @@ html,body{max-width:100%;overflow-x:hidden}
   .ag-primary:hover{background:#0E1F38}
   .ag-ghost{height:44px;padding:0 18px;border-radius:12px;background:#fff;border:1px solid #E5DFD4;color:#14284B;font-size:13px;font-weight:600;cursor:pointer}
   .ag-ghost:hover{background:#F7F4EF}
+  .ag-chat{display:flex;flex-direction:column;border:1px solid #E9E4D9;border-radius:14px;background:#FBFAF6;margin-bottom:14px;overflow:hidden}
+  .ag-chat-list{display:flex;flex-direction:column;gap:8px;padding:12px;max-height:260px;overflow-y:auto}
+  .ag-msg{display:flex;flex-direction:column;max-width:88%}
+  .ag-msg.user{align-self:flex-end;align-items:flex-end}
+  .ag-msg.bot{align-self:flex-start;align-items:flex-start}
+  .ag-bub{padding:9px 12px;border-radius:14px;font-size:12.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+  .ag-msg.user .ag-bub{background:#14284B;color:#F6F3EC;border-bottom-right-radius:4px}
+  .ag-msg.bot .ag-bub{background:#fff;color:#1B2A3A;border:1px solid #EAE5DC;border-bottom-left-radius:4px}
+  .ag-primary.sm{height:34px;padding:0 14px;font-size:12px;border-radius:9px;margin-top:6px}
+  .ag-planning{display:flex;align-items:center;gap:8px;font-size:12px;color:#6B7280;padding:0 12px 8px}
+  .ag-chat-input{display:flex;gap:8px;padding:10px;border-top:1px solid #E9E4D9;background:#fff;align-items:flex-end}
+  .ag-chat-input .ag-area{flex:1;resize:none}
+  .ag-chat-input .ag-primary{height:auto;min-height:44px;padding:0 18px;flex:none}
+  .ag-chat-foot{padding:0 12px 10px;display:flex;justify-content:flex-end}
   .ag-note{font-size:11px;color:#8A8578;line-height:1.5;margin:10px 0 0}
   .ag-activity{margin-top:18px}
   .ag-run-item{border-top:1px solid #F0EBE1;padding:12px 0}
@@ -5345,11 +5359,20 @@ window.addEventListener("error", function (ev) {
         '<div class="ag-hright"><span class="ag-pill ' + (ag.estado === "pausado" ? "off" : "on") + '">' + (ag.estado === "pausado" ? "Paused" : "Active") + '</span>' +
         '<button class="ag-x" data-act="ag-cerrar-det" aria-label="Close">✕</button></div></div>' +
         '<div class="ag-modal-b">' +
-        '<label class="ag-label" style="margin-top:16px">' + (en ? "Instruction for this run (optional)" : "Instrucción para esta ejecución (opcional)") + '</label>' +
-        '<textarea id="agRunInstr" class="ag-area" rows="2" placeholder="' + (en ? "What do you need from this seat?" : "¿Qué necesitas de este puesto?") + '"></textarea>' +
-        '<div class="ag-actions"><button class="ag-primary" data-act="ag-run" data-id="' + ag.id + '">' + (en ? "Run now" : "Ejecutar ahora") + '</button>' +
-        '<button class="ag-ghost" data-act="ag-pausa" data-id="' + ag.id + '" data-e="' + (ag.estado === "pausado" ? "activo" : "pausado") + '">' + (ag.estado === "pausado" ? (en ? "Activate" : "Activar") : (en ? "Pause" : "Pausar")) + '</button></div>' +
-        (window.__agRun ? '<div style="padding:14px 0"><span class="girando"></span></div>' : "") +
+        '<div class="ag-chat">' +
+        '<div class="ag-chat-list">' +
+        ((window.__agChat && window.__agChat.length) ? window.__agChat.map(function (m) {
+          return '<div class="ag-msg ' + m.de + '"><div class="ag-bub">' + esc(m.t) + '</div>' +
+            (m.plan ? '<button class="ag-primary sm" data-act="ag-run" data-id="' + ag.id + '">' + (en ? "Run now" : "Ejecutar ahora") + '</button>' : '') +
+            '</div>';
+        }).join('') : '<div class="ag-msg bot"><div class="ag-bub">' + (en ? "Tell me what you need and I'll outline what I'll do before running." : "Dime qué necesitas y te resumo lo que haré antes de ejecutar.") + '</div></div>') +
+        '</div>' +
+        (window.__agPlanning ? '<div class="ag-planning"><span class="girando"></span> ' + (en ? "Outlining the plan…" : "Preparando el plan…") + '</div>' : '') +
+        (window.__agRun ? '<div class="ag-planning"><span class="girando"></span> ' + (en ? "Running…" : "Ejecutando…") + '</div>' : '') +
+        '<div class="ag-chat-input"><textarea id="agChatInstr" class="ag-area" rows="2" placeholder="' + (en ? "What do you need from this seat?" : "¿Qué necesitas de este puesto?") + '"></textarea>' +
+        '<button class="ag-primary" data-act="ag-plan" data-id="' + ag.id + '">' + (en ? "Send" : "Enviar") + '</button></div>' +
+        '<div class="ag-chat-foot"><button class="ag-ghost sm" data-act="ag-pausa" data-id="' + ag.id + '" data-e="' + (ag.estado === "pausado" ? "activo" : "pausado") + '">' + (ag.estado === "pausado" ? (en ? "Activate" : "Activar") : (en ? "Pause" : "Pausar")) + '</button></div>' +
+        '</div>' +
         '<div class="ag-usage-row"><span>' + (limite > 0 ? usado.toLocaleString("en-GB") + ' / ' + limite.toLocaleString("en-GB") + ' tokens ' + (en ? "this month" : "este mes") : usado.toLocaleString("en-GB") + ' tokens ' + (en ? "this month · no cap during testing" : "este mes · sin tope en pruebas")) + '</span>' +
         (ag.modelo ? '<span class="ag-model">' + esc(ag.modelo) + '</span>' : "") + '</div>' +
         (limite > 0 ? '<div class="ag-usage"><i style="width:' + pct + '%"></i></div>' : '') +
@@ -9247,11 +9270,11 @@ window.addEventListener("error", function (ev) {
     }
     if (act === "ag-open") {
       e.preventDefault();
-      window.__agAbierto = Number(el.dataset.id); window.__agDet = null; render();
+      window.__agAbierto = Number(el.dataset.id); window.__agDet = null; window.__agChat = null; window.__agPending = null; window.__agPlanning = false; render();
       pedir("/api/agentes/" + window.__agAbierto).then(function (d) { window.__agDet = d; render(); });
       return;
     }
-    if (act === "ag-cerrar-det") { e.preventDefault(); window.__agAbierto = null; window.__agDet = null; render(); return; }
+    if (act === "ag-cerrar-det") { e.preventDefault(); window.__agAbierto = null; window.__agDet = null; window.__agChat = null; window.__agPending = null; window.__agPlanning = false; render(); return; }
     if (act === "ag-pausa") {
       e.preventDefault();
       pedir("/api/agentes/" + Number(el.dataset.id) + "/estado", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify({ estado: el.dataset.e }) })
@@ -9335,15 +9358,41 @@ window.addEventListener("error", function (ev) {
         .then(function (r) { if (!r || !r.ok) { if (window.aviso) window.aviso((r && r.message) || "Error"); return; } if (window.aviso) window.aviso(S.lang === "en" ? "Saved." : "Guardado."); return pedir("/api/agentes/" + window.__agAbierto).then(function (d) { window.__agDet = d; render(); }); });
       return;
     }
+    if (act === "ag-plan") {
+      e.preventDefault();
+      var inpP = document.getElementById("agChatInstr");
+      var vP = inpP ? inpP.value.trim() : "";
+      if (vP.length < 3) { if (window.aviso) window.aviso(S.lang === "en" ? "Write the instruction first." : "Escribe la instrucción primero."); return; }
+      window.__agChat = window.__agChat || [];
+      window.__agChat.push({ de: "user", t: vP });
+      window.__agPending = vP;
+      window.__agPlanning = true;
+      if (inpP) inpP.value = "";
+      render();
+      pedir("/api/agentes/" + Number(el.dataset.id) + "/planear", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify({ instruccion: vP }) })
+        .then(function (r) {
+          window.__agPlanning = false;
+          if (!r || !r.ok) { window.__agChat.push({ de: "bot", t: (r && r.message) || "Error" }); render(); return; }
+          window.__agChat.push({ de: "bot", t: String(r.plan || "Listo."), plan: true });
+          render();
+        })
+        .catch(function () { window.__agPlanning = false; window.__agChat.push({ de: "bot", t: S.lang === "en" ? "Could not prepare the plan." : "No se pudo preparar el plan." }); render(); });
+      return;
+    }
     if (act === "ag-run") {
       e.preventDefault();
-      var inp = document.getElementById("agRunInstr");
-      window.__agRun = true; render();
-      pedir("/api/agentes/" + Number(el.dataset.id) + "/ejecutar", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify({ instruccion: inp ? inp.value.trim() : "" }) })
+      var instr = window.__agPending || "";
+      window.__agRun = true;
+      window.__agChat = window.__agChat || [];
+      var ult = window.__agChat[window.__agChat.length - 1];
+      if (ult && ult.de === "bot" && ult.plan) ult.plan = false;
+      render();
+      pedir("/api/agentes/" + Number(el.dataset.id) + "/ejecutar", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: JSON.stringify({ instruccion: instr }) })
         .then(function (r) {
           window.__agRun = false;
-          if (!r || !r.ok) { if (window.aviso) window.aviso((r && r.message) || "Error"); render(); return; }
-          if (window.aviso) window.aviso(S.lang === "en" ? "Brief ready." : "Informe listo.");
+          if (!r || !r.ok) { window.__agChat.push({ de: "bot", t: (r && r.message) || "Error" }); render(); return; }
+          window.__agPending = null;
+          window.__agChat.push({ de: "bot", t: String(r.salida || (S.lang === "en" ? "Brief ready." : "Informe listo.")) });
           return pedir("/api/agentes/" + window.__agAbierto).then(function (d) { window.__agDet = d; render(); });
         });
       return;
