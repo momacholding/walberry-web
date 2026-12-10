@@ -9461,7 +9461,7 @@ window.addEventListener("error", function (ev) {
           document.body.appendChild(a); a.click(); a.remove();
           setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
           el.disabled = false; el.textContent = etiqueta;
-          if (window.aviso) window.aviso(S.lang === "en" ? "Report downloaded." : "Informe descargado.");
+          if (window.aviso) window.aviso(S.lang === "en" ? "Report downloaded and registered." : "Informe descargado y registrado.");
         })
         .catch(function (err) { el.disabled = false; el.textContent = etiqueta; if (window.aviso) window.aviso("Error: " + err.message); });
       return;
