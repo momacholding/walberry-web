@@ -10110,7 +10110,7 @@ window.addEventListener("error", function (ev) {
             window.__rec = false;
             window.__recOn = false;
             window.__recLogo = false;
-            render();
+            if (window.__renderPanel) window.__renderPanel(); else if (window.render) window.render();
             mostrarAviso(L('No se pudo cerrar la grabación: ', 'Could not finish the recording: ') + e.message);
           });
       }
