@@ -4104,7 +4104,7 @@ window.addEventListener("error", function (ev) {
         '<div style="display:flex;gap:6px;margin-top:7px"><button type="button" class="btn btn-p btn-sm" data-act="nom-guardar">' + L("Guardar", "Save") + '</button>' +
         '<button type="button" class="btn btn-sm" data-act="nom-cancelar">' + L("Cancelar", "Cancel") + '</button></div></div></div>'
       : '<div class="c-cab"><span class="av lg">' + esc(ini) + "</span><div><b>" + esc(nombre) + "</b>" +
-        '<span class="m">' + esc((y.rol || rol) + (y.sociedad ? " · " + y.sociedad : "")) + "</span>" +
+        '<span class="m">' + esc(rolNom(y.rol || rol) + (y.sociedad ? " · " + y.sociedad : "")) + "</span>" +
         (correo ? '<span class="m mail">' + esc(correo) + "</span>" : "") + "</div>" +
         '<button type="button" class="c-edit" data-act="nom-editar">' + L("Cambiar", "Edit") + '</button></div>';
     return cab +
@@ -4134,7 +4134,7 @@ window.addEventListener("error", function (ev) {
     return '<div class="menu-sel cuenta">' +
       '<button type="button" class="usuario" data-act="menu-abrir" data-id="cuenta" aria-haspopup="menu" aria-expanded="' + (abierto ? "true" : "false") + '">' +
       (S.fotos && S.fotos.lucia ? '<img class="av" src="' + S.fotos.lucia + '" alt="">' : '<span class="av">' + esc(ini) + "</span>") +
-      '<span class="quien"><b>' + esc(nombre) + '</b><small>' + esc((y.rol || rol) + (y.sociedad ? " · " + y.sociedad : "")) + "</small></span>" +
+      '<span class="quien"><b>' + esc(nombre) + '</b><small>' + esc(rolNom(y.rol || rol) + (y.sociedad ? " · " + y.sociedad : "")) + "</small></span>" +
       FLECHA + "</button>" +
       (abierto ? '<div class="panel cuenta-panel" role="menu">' + panelCuenta() + "</div>" : "") + "</div>";
   }
