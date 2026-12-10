@@ -9277,51 +9277,66 @@ window.addEventListener("error", function (ev) {
     if (act === "asis-voz") {
       e.preventDefault();
       var btnV = document.getElementById("asisVoz");
-      if (window.__asisGrab && window.__asisGrab.state === "recording") {
-        window.__asisGrab.stop();
+      if (window.__asisGrab && window.__asisGrab.state === "recording") { window.__asisGrab.stop(); return; }
+      if (!navigator.mediaDevices || !(window.AudioContext || window.webkitAudioContext)) {
+        if (window.aviso) window.aviso(S.lang === "en" ? "Voice needs a browser with microphone support." : "La voz necesita micrófono compatible.");
         return;
       }
-      if (!navigator.mediaDevices || !window.MediaRecorder) {
-        if (window.aviso) window.aviso(S.lang === "en" ? "Voice notes need a browser with microphone support." : "Las notas de voz necesitan micrófono compatible.");
-        return;
-      }
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flujo) {
-        var trozos = [];
-        var opciones = {};
-        var candidatos = ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus", "audio/webm"];
-        for (var ci = 0; ci < candidatos.length; ci++) {
-          if (!MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(candidatos[ci])) { opciones.mimeType = candidatos[ci]; break; }
-        }
-        var rec = MediaRecorder.isTypeSupported ? new MediaRecorder(flujo, opciones) : new MediaRecorder(flujo);
-        window.__asisGrab = rec;
-        rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) trozos.push(ev.data); };
-        rec.onstop = function () {
+      navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (flujo) {
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === "suspended") ctx.resume();
+        var sr = ctx.sampleRate;
+        var fuente = ctx.createMediaStreamSource(flujo);
+        var proc = ctx.createScriptProcessor(4096, 1, 1);
+        var trozos = [], muestras = 0;
+        proc.onaudioprocess = function (e) {
+          var d = e.inputBuffer.getChannelData(0);
+          trozos.push(new Float32Array(d));
+          muestras += d.length;
+        };
+        fuente.connect(proc); proc.connect(ctx.destination);
+        var ctrl = { state: "recording", stop: function () {
+          if (ctrl.state !== "recording") return;
+          ctrl.state = "stopping";
+          try { proc.onaudioprocess = null; proc.disconnect(); fuente.disconnect(); } catch (e) {}
           flujo.getTracks().forEach(function (t) { t.stop(); });
+          try { ctx.close(); } catch (e) {}
           if (btnV) btnV.classList.remove("on");
           window.__asisGrab = null;
-          var blob = new Blob(trozos, { type: rec.mimeType || opciones.mimeType || "audio/webm" });
-          var fr = new FileReader();
-          fr.onload = function () {
-            var ta = document.getElementById("asisTxt");
-            if (ta) ta.value = S.lang === "en" ? "Transcribing…" : "Transcribiendo…";
-            fetch((window.__API || "") + "/api/eco", {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + (sessionStorage.getItem("wb-token") || sessionStorage.getItem("walberry-token")) },
-              body: JSON.stringify({ audio: fr.result })
-            }).then(function (r) { return r.json(); }).then(function (d) {
-              var ta2 = document.getElementById("asisTxt");
-              if (ta2) ta2.value = (d && d.texto) ? d.texto : "";
-              if (d && d.texto) { window.__asisEnviar(d.texto); }
-              else if (window.aviso) { window.aviso(S.lang === "en" ? "I could not hear anything." : "No se ha entendido el audio."); }
-            }).catch(function () {
-              var ta3 = document.getElementById("asisTxt");
-              if (ta3) ta3.value = "";
-              if (window.aviso) window.aviso(S.lang === "en" ? "Could not transcribe the audio." : "No se pudo transcribir el audio.");
-            });
-          };
-          fr.readAsDataURL(blob);
-        };
-        rec.start();
+          // construir WAV 16-bit PCM mono (el servidor remuestrea a 16 kHz)
+          var total = new Float32Array(muestras), pos = 0;
+          trozos.forEach(function (t) { total.set(t, pos); pos += t.length; });
+          trozos = []; muestras = 0;
+          var n = total.length;
+          var buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+          var w = function (p, t2) { for (var k = 0; k < t2.length; k++) v.setUint8(p + k, t2.charCodeAt(k)); };
+          w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+          v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+          v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+          w(36, 'data'); v.setUint32(40, n * 2, true);
+          var o = 44;
+          for (var k2 = 0; k2 < n; k2++) { var x = Math.max(-1, Math.min(1, total[k2])); v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7FFF, true); o += 2; }
+          var bytes = new Uint8Array(buf), bin = '';
+          for (var k3 = 0; k3 < bytes.length; k3 += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(k3, k3 + 8192));
+          var url = 'data:audio/wav;base64,' + btoa(bin);
+          var ta = document.getElementById("asisTxt");
+          if (ta) ta.value = S.lang === "en" ? "Transcribing…" : "Transcribiendo…";
+          fetch((window.__API || "") + "/api/eco", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + (sessionStorage.getItem("wb-token") || sessionStorage.getItem("walberry-token")) },
+            body: JSON.stringify({ audio: url })
+          }).then(function (r) { return r.json(); }).then(function (d) {
+            var ta2 = document.getElementById("asisTxt");
+            if (ta2) ta2.value = (d && d.texto) ? d.texto : "";
+            if (d && d.texto) { window.__asisEnviar(d.texto); }
+            else if (window.aviso) { window.aviso(S.lang === "en" ? "I could not hear anything." : "No se ha entendido el audio."); }
+          }).catch(function () {
+            var ta3 = document.getElementById("asisTxt");
+            if (ta3) ta3.value = "";
+            if (window.aviso) window.aviso(S.lang === "en" ? "Could not transcribe the audio." : "No se pudo transcribir el audio.");
+          });
+        }};
+        window.__asisGrab = ctrl;
         if (btnV) btnV.classList.add("on");
         if (window.aviso) window.aviso(S.lang === "en" ? "Recording… tap the microphone again to stop." : "Grabando… toca el micrófono otra vez para parar.");
       }).catch(function () {
