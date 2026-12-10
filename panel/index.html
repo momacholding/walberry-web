@@ -6162,7 +6162,8 @@ window.addEventListener("error", function (ev) {
     { id: "usuarios", t: "Usuarios", e: "People", i: "☺" },
     { id: "auditoria", t: "Auditoría", e: "Audit log", i: "▦" },
     { id: "vistas", t: "Vistas por rol", e: "Role views", i: "◫" },
-    { id: "modelo", t: "Modelo", e: "Model", i: "◇" }
+    { id: "modelo", t: "Modelo", e: "Model", i: "◇" },
+    { id: "agentes", t: "Agentes", e: "Agents", i: "🤖" }
   ];
   function seccionesApp() {
     var mods = (ROLES[appRol()] || ROLES.colaborador).mods;
@@ -6491,6 +6492,7 @@ window.addEventListener("error", function (ev) {
       case "modelo": return appModeloApp();
       case "chat": return appChatLista();
       case "correo": return vCorreo();
+      case "agentes": return vAgentes();
       default: return "";
     }
   }
