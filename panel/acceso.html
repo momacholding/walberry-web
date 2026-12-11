@@ -25,6 +25,10 @@ aside:after{content:"";position:absolute;inset:0;background:
  radial-gradient(120% 90% at 0% 100%, rgba(31,74,63,.55), transparent 60%),
  radial-gradient(90% 70% at 100% 0%, rgba(45,95,139,.35), transparent 65%);pointer-events:none}
 aside>*{position:relative;z-index:1}
+aside::before{content:"";position:absolute;left:50%;bottom:-5%;transform:translateX(-50%);
+ width:128%;max-width:760px;aspect-ratio:756/512;
+ background:url("assets/planeta.png") center bottom/contain no-repeat;
+ opacity:.94;pointer-events:none;z-index:0}
 aside img{width:min(280px,60%);height:auto;display:block}
 .claim{font-size:clamp(19px,2vw,26px);line-height:1.35;color:#fff;max-width:22ch;margin:clamp(28px,6vh,64px) 0 0}
 .claim span{color:var(--oro)}
@@ -65,7 +69,7 @@ textarea{min-height:96px;resize:vertical}
  .wrap{grid-template-columns:1fr}
  aside{padding:26px 24px;flex-direction:row;align-items:center;gap:18px}
  aside img{width:150px}
- .claim{display:none}aside p.pie{display:none}
+ .claim{display:none}aside p.pie{display:none}aside::before{display:none}
  main{padding:26px 22px 40px;align-items:flex-start}
 }
 
