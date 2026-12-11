@@ -21,14 +21,10 @@ a{color:inherit}
 .wrap{display:grid;grid-template-columns:minmax(0,44%) minmax(0,56%);min-height:100%}
 /* panel izquierdo */
 aside{position:relative;background:var(--negro);color:var(--marfil);padding:clamp(28px,4vw,64px);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
-aside:after{content:"";position:absolute;inset:0;background:
- radial-gradient(120% 90% at 0% 100%, rgba(31,74,63,.55), transparent 60%),
- radial-gradient(90% 70% at 100% 0%, rgba(45,95,139,.35), transparent 65%);pointer-events:none}
 aside>*{position:relative;z-index:1}
-aside::before{content:"";position:absolute;left:50%;bottom:-5%;transform:translateX(-50%);
- width:128%;max-width:760px;aspect-ratio:756/512;
+aside::before{content:"";position:absolute;left:0;bottom:0;width:100%;aspect-ratio:756/512;
  background:url("assets/planeta.png") center bottom/contain no-repeat;
- opacity:.94;pointer-events:none;z-index:0}
+ opacity:1;pointer-events:none;z-index:0}
 aside img{width:min(280px,60%);height:auto;display:block}
 .claim{font-size:clamp(19px,2vw,26px);line-height:1.35;color:#fff;max-width:22ch;margin:clamp(28px,6vh,64px) 0 0}
 .claim span{color:var(--oro)}
