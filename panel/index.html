@@ -8462,9 +8462,9 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
     var tipos = (D.meta && D.meta.tipos) || ['cliente', 'proveedor', 'socio', 'inversor', 'referido', 'amigo', 'familia'];
     var filtros = '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;align-items:center">' +
       '<input id="cont-q" placeholder="Buscar…" value="' + esc(S.contQ || '') + '" style="flex:1;min-width:160px;padding:8px 10px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px">' +
-      '<button class="btn btn-sm" data-act="cont-buscar">' + (en ? 'Search' : 'Buscar') + '</button>' +
-      '<select id="cont-amb" data-act="cont-filtro" style="padding:8px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px"><option value="">Ámbito: todos</option><option value="personal"' + (famb === 'personal' ? ' selected' : '') + '>Personal</option><option value="empresarial"' + (famb === 'empresarial' ? ' selected' : '') + '>Empresarial</option></select>' +
-      '<select id="cont-tipo" data-act="cont-filtro" style="padding:8px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px"><option value="">Tipo: todos</option>' + tipos.map(function (t) { return '<option value="' + t + '"' + (ftipo === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></div>';
+      
+      '<select id="cont-amb" style="padding:8px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px"><option value="">Ámbito: todos</option><option value="personal"' + (famb === 'personal' ? ' selected' : '') + '>Personal</option><option value="empresarial"' + (famb === 'empresarial' ? ' selected' : '') + '>Empresarial</option></select>' +
+      '<select id="cont-tipo" style="padding:8px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px"><option value="">Tipo: todos</option>' + tipos.map(function (t) { return '<option value="' + t + '"' + (ftipo === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></div>';
 
     var filas = lista.map(function (c) {
       var on = (S.contId === c.id) ? ' style="outline:2px solid var(--acento-sup, #2D5F8B)"' : '';
@@ -8502,7 +8502,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
     }
 
     return cab + tabs + filtros + extra + '<div style="display:flex;gap:14px;padding:0 16px 16px;flex-wrap:wrap;align-items:flex-start">' +
-      '<div class="lista" style="flex:1;min-width:280px">' + (filas || '<div class="sub">Sin contactos. Importá CSV o creá el primero.</div>') + '</div>' +
+      '<div class="lista" style="flex:1;min-width:280px">' + (filas || (D.lista.length ? '<div class="sub">Sin resultados para el filtro.</div>' : '<div class="sub">Sin contactos. Importá CSV o creá el primero.</div>')) + '</div>' +
       derecha + '</div>';
   }
 
@@ -8621,8 +8621,6 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
     "cont-editar": function () { S.contEdit = true; S.contNuevo = false; render(); },
     "cont-cancelar": function () { S.contNuevo = false; S.contEdit = false; render(); },
     "cont-borrar": function (d) { if (!window.confirm('¿Borrar este contacto?')) return; fetch((window.__API || '') + '/api/contactos/' + d.id, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + tokenPanel() } }).then(function () { var D = window.__CONT; if (D) { D.lista = null; D.c = false; } S.contId = null; render(); if (window.aviso) window.aviso('Contacto borrado.'); }); },
-    "cont-buscar": function () { var el = document.getElementById('cont-q'); S.contQ = el ? el.value : ''; render(); },
-    "cont-filtro": function () { var a = document.getElementById('cont-amb'), t = document.getElementById('cont-tipo'); S.contAmbito = a ? a.value : ''; S.contTipo = t ? t.value : ''; render(); },
     "cont-guardar": function (d) { var f = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }; var cuerpo = { nombre: f('c_nombre'), empresa: f('c_empresa'), cargo: f('c_cargo'), telefono: f('c_telefono'), email: f('c_email'), ambito: f('c_ambito'), tipo: f('c_tipo'), sociedad: f('c_sociedad'), etiquetas: f('c_etiquetas').split(',').map(function (x) { return x.trim(); }).filter(Boolean), que_hace: f('c_quehace'), para_quien: f('c_paraquien'), para_que_sirve: f('c_paraque') }; var id = d.id ? Number(d.id) : 0; var url = (window.__API || '') + '/api/contactos' + (id ? '/' + id : ''); var metodo = id ? 'PATCH' : 'POST'; fetch(url, { method: metodo, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tokenPanel() }, body: JSON.stringify(cuerpo) }).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.ok) { if (window.aviso) window.aviso((j && j.message) || 'No se pudo guardar.'); return; } var D = window.__CONT; if (D) { D.lista = null; D.c = false; } S.contNuevo = false; S.contEdit = false; S.contId = j.id || id; render(); if (window.aviso) window.aviso('Contacto guardado.'); }); },
     "cont-accion": function (d) { var texto = window.prompt('Mensaje (opcional):', ''); if (texto === null) return; fetch((window.__API || '') + '/api/contactos/' + d.id + '/accion', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tokenPanel() }, body: JSON.stringify({ tipo: d.t, texto: texto || '', asunto: 'Mensaje' }) }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.enlace) window.open(j.enlace, '_blank'); if (window.__CONT) window.__CONT.ficha = null; render(); }); },
     "cont-importar": function () { S.contImportar = !S.contImportar; render(); },
@@ -10155,6 +10153,12 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
       window.__appQ = setTimeout(function () { render(); var c3 = document.getElementById('appBusca'); if (c3) { c3.focus(); try { c3.setSelectionRange(vq2.length, vq2.length); } catch (err) {} } }, 260);
       return;
     }
+    if (e.target.id === "cont-q") {
+      var vqc = e.target.value; S.contQ = vqc;
+      clearTimeout(window.__contQ);
+      window.__contQ = setTimeout(function () { render(); var cc = document.getElementById('cont-q'); if (cc) { cc.focus(); try { cc.setSelectionRange(vqc.length, vqc.length); } catch (err) {} } }, 180);
+      return;
+    }
     if (e.target.id === "busca-acta") {
       var vq = e.target.value;
       if (window.__ACTAS) window.__ACTAS.q = vq;
@@ -10252,6 +10256,8 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
       render(); return;
     }
     if (e.target.id === "buscador") { S.busca = e.target.value; render(); return; }
+    if (e.target.id === "cont-amb") { S.contAmbito = e.target.value; render(); return; }
+    if (e.target.id === "cont-tipo") { S.contTipo = e.target.value; render(); return; }
     if (e.target.id === "p-new") {
       var v = e.target.value, n = 0;
       if (v.length >= 12) n++;
