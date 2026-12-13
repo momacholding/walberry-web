@@ -5821,6 +5821,9 @@ window.addEventListener("error", function (ev) {
   function vFin() {
     var en = S.lang === 'en';
     var e = emp(S.finEmpresa), f = FINANZAS[S.finEmpresa];
+    if (!f || !f.serie) return secHead(en ? 'Finance' : 'Finanzas', en ? 'Finance' : 'Finanzas') +
+      '<div class="card" style="text-align:center;padding:36px;color:#6B7280"><b>' + (en ? 'No financial data yet.' : 'Aún no hay datos financieros.') + '</b>' +
+      '<p style="margin:8px 0 0">' + (en ? 'Add income and expenses to see the dashboard.' : 'Cargá ingresos y gastos para ver el panel.') + '</p></div>';
     var max = Math.max.apply(null, f.serie);
     var barras = f.serie.map(function (v, i) {
       var h = Math.round(v / max * 100);
