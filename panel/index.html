@@ -3308,13 +3308,13 @@ window.addEventListener("error", function (ev) {
   /* roles aprobados: 5 + la vista del holding */
   var ROLES = {
     holding: { nom: "CEO del grupo", corto: "Holding",
-      mods: ["main", "chat", "usuarios", "asistente", "correo", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas", "tareas", "auditoria", "informe", "agentes", "negocios", "contratos", "productos", "sistemas"] },
+      mods: ["main", "chat", "usuarios", "asistente", "correo", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas", "tareas", "auditoria", "informe", "agentes", "contactos", "negocios", "contratos", "productos", "sistemas"] },
     owner: { nom: "CEO de empresa", corto: "CEO empresa",
-      mods: ["main", "chat", "usuarios", "asistente", "correo", "grabaciones", "datainfo", "trabajos", "finanzas", "herramientas", "modelo", "tareas", "informe", "agentes", "negocios", "contratos", "productos", "sistemas"] },
+      mods: ["main", "chat", "usuarios", "asistente", "correo", "grabaciones", "datainfo", "trabajos", "finanzas", "herramientas", "modelo", "tareas", "informe", "agentes", "contactos", "negocios", "contratos", "productos", "sistemas"] },
     finanzas: { nom: "Finanzas", corto: "Finanzas",
       mods: ["main", "chat", "asistente", "correo", "datainfo", "trabajos", "finanzas", "tareas", "informe"] },
     direccion: { nom: "Dirección", corto: "Dirección",
-      mods: ["main", "chat", "asistente", "correo", "grabaciones", "datainfo", "trabajos", "tareas", "informe", "agentes", "negocios", "contratos", "productos", "sistemas"] },
+      mods: ["main", "chat", "asistente", "correo", "grabaciones", "datainfo", "trabajos", "tareas", "informe", "agentes", "contactos", "negocios", "contratos", "productos", "sistemas"] },
     colaborador: { nom: "Colaborador", corto: "Colaborador",
       mods: ["main", "chat", "asistente", "correo", "trabajos", "tareas", "grabaciones"] },
     auditor: { nom: "Auditor", corto: "Auditor",
@@ -3325,7 +3325,7 @@ window.addEventListener("error", function (ev) {
   var MODULOS = [["main", "Hoy"], ["chat", "Chat"], ["usuarios", "Usuarios"], ["asistente", "Asistente"], ["correo", "Inbox"],
     ["grabaciones", "Actas"], ["datainfo", "Data info"], ["trabajos", "Trabajos"],
     ["finanzas", "Finanzas"], ["conexiones", "Conexiones"], ["herramientas", "Herramientas"],
-    ["modelo", "Modelo"], ["vistas", "Vistas por rol"], ["tareas", "Tareas"], ["auditoria", "Auditoría"], ["informe", "Informe"], ["agentes", "Agents"], ["negocios", "Business"], ["contratos", "Contracts"], ["productos", "Products"], ["sistemas", "Systems"]];
+    ["modelo", "Modelo"], ["vistas", "Vistas por rol"], ["tareas", "Tareas"], ["auditoria", "Auditoría"], ["informe", "Informe"], ["agentes", "Agents"], ["contactos", "Contacts"], ["negocios", "Business"], ["contratos", "Contracts"], ["productos", "Products"], ["sistemas", "Systems"]];
 
 
   var COMPILADO = "6 dic 2026 · 07:45";
@@ -4055,7 +4055,7 @@ window.addEventListener("error", function (ev) {
       datainfo: ["datainfo", "Data info", "data", 0], trabajos: ["trabajos", "Trabajos", "check", 0],
       finanzas: ["finanzas", "Finanzas", "wallet", 0], conexiones: ["conexiones", "Conexiones", "net", 0],
       herramientas: ["herramientas", "Herramientas", "tools", 0], modelo: ["modelo", "Modelo", "layers", 0],
-      vistas: ["vistas", "Vistas por rol", "users", 0], tareas: ["tareas", "Tareas", "check", 0], auditoria: ["auditoria", "Auditoría", "layers", 0], informe: ["informe", "Informe", "data", 0], agentes: ["agentes", "Agents", "users", 0], negocios: ["negocios", "Business", "wallet", 0], contratos: ["contratos", "Contracts", "doc", 0], productos: ["productos", "Products", "grid", 0], sistemas: ["sistemas", "Systems", "doc", 0] };
+      vistas: ["vistas", "Vistas por rol", "users", 0], tareas: ["tareas", "Tareas", "check", 0], auditoria: ["auditoria", "Auditoría", "layers", 0], informe: ["informe", "Informe", "data", 0], agentes: ["agentes", "Agents", "users", 0], negocios: ["negocios", "Business", "wallet", 0], contratos: ["contratos", "Contracts", "doc", 0], productos: ["productos", "Products", "grid", 0], sistemas: ["sistemas", "Systems", "doc", 0], contactos: ["contactos", "Contactos", "users", 0] };
     var permitidos = ROLES[S.rol].mods;
     var orden = MODULOS.map(function (m) { return m[0]; });
     var porOrden = function (a, b) { return orden.indexOf(a) - orden.indexOf(b); };
@@ -6195,6 +6195,7 @@ window.addEventListener("error", function (ev) {
     { id: "conexiones", t: "Red del equipo", e: "Team network", i: "◎" },
     { id: "herramientas", t: "Herramientas", e: "Tools", i: "◆" },
     { id: "usuarios", t: "Usuarios", e: "People", i: "☺" },
+    { id: "contactos", t: "Contactos", e: "Contacts", i: "☺" },
     { id: "auditoria", t: "Auditoría", e: "Audit log", i: "▦" },
     { id: "vistas", t: "Vistas por rol", e: "Role views", i: "◫" },
     { id: "modelo", t: "Modelo", e: "Model", i: "◇" },
@@ -8361,10 +8362,156 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
     return cab + '<div class="mail-grid"><div class="mail-list"><div class="mail-list-head"><b>' + (en ? "Latest mail" : "Últimos correos") + '</b><span>' + mensajes.length + '</span></div>' + (filas || '<div class="m" style="padding:20px;text-align:center;color:#8A8578">' + (en ? "No messages." : "Sin mensajes.") + '</div>') + '</div>' + cuerpo + '</div>';
   }
 
+  function contIni(n) { return String(n || '?').split(' ').filter(Boolean).map(function (p) { return p[0]; }).join('').slice(0, 2).toUpperCase(); }
+  function contCargar() {
+    var D = window.__CONT || (window.__CONT = { lista: null, meta: null, c: false });
+    if (!D.lista && !D.c) {
+      D.c = true;
+      pedir('/api/contactos').then(function (d) { D.lista = (d && d.contactos) || []; D.c = false; render(); });
+      pedir('/api/contactos/meta').then(function (m) { D.meta = m; render(); });
+      pedir('/api/admin/usuarios').then(function (u) { window.__CONT.equipo = u || []; render(); }).catch(function () {});
+    }
+    return D;
+  }
+  function contFicha(c) {
+    var en = S.lang === 'en';
+    var acc = function (t, label) { return '<button class="btn btn-sm" data-act="cont-accion" data-id="' + c.id + '" data-t="' + t + '">' + label + '</button>'; };
+    var etiquetas = (c.etiquetas || []).map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join('');
+    var ficha = window.__CONT.ficha;
+    var actividad = (ficha && ficha.contacto && ficha.contacto.id === c.id ? ficha.actividad : []) || [];
+    var hist = actividad.length ? actividad.slice(0, 10).map(function (a) {
+      return '<div class="m-row"><div class="t"><b>' + esc(a.tipo) + '</b><small>' + esc(String(a.creado || '').slice(0, 16).replace('T', ' ')) + '</small></div><div class="s">' + esc(a.detalle || '') + '</div></div>';
+    }).join('') : '<div class="sub">Sin actividad.</div>';
+    return '<div class="card" style="flex:1.4;min-width:320px"><div class="cuerpo">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">' +
+      '<div><span class="av" style="width:44px;height:44px;font-size:15px">' + contIni(c.nombre) + '</span>' +
+      '<h2 style="margin:10px 0 2px;font-size:18px">' + esc(c.nombre) + '</h2>' +
+      '<div class="sub"><em>' + esc((c.empresa ? c.empresa + ' · ' : '') + (c.cargo || '')) + '</em></div></div>' +
+      '<button class="btn btn-sm" data-act="cont-editar">' + (en ? 'Edit' : 'Editar') + '</button></div>' +
+      '<div class="ficha-grid" style="padding:12px 0">' +
+      '<div class="dato"><div class="k">Ámbito</div><div class="v">' + esc(c.ambito || '—') + '</div></div>' +
+      '<div class="dato"><div class="k">Tipo</div><div class="v">' + esc(c.tipo || '—') + '</div></div>' +
+      '<div class="dato"><div class="k">Teléfono</div><div class="v">' + (c.telefono ? '<a href="tel:' + esc(c.telefono) + '">' + esc(c.telefono) + '</a>' : '—') + '</div></div>' +
+      '<div class="dato"><div class="k">Email</div><div class="v">' + (c.email ? '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' : '—') + '</div></div>' +
+      '<div class="dato"><div class="k">Sociedad</div><div class="v">' + esc(c.sociedad || '—') + '</div></div></div>' +
+      (c.que_hace ? '<p class="sub"><b>Qué hace:</b> ' + esc(c.que_hace) + '</p>' : '') +
+      (c.para_quien ? '<p class="sub"><b>Para quién:</b> ' + esc(c.para_quien) + '</p>' : '') +
+      (c.para_que_sirve ? '<p class="sub"><b>Para qué sirve:</b> ' + esc(c.para_que_sirve) + '</p>' : '') +
+      (etiquetas ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">' + etiquetas + '</div>' : '') +
+      '<div class="sep"></div><div style="display:flex;gap:8px;flex-wrap:wrap;padding:10px 0">' +
+      acc('mensaje_wsp', 'WhatsApp') + acc('llamada', 'Llamar') + acc('sms', 'SMS') + acc('correo', 'Correo') + '</div>' +
+      '<div style="display:flex;gap:8px"><button class="btn btn-sm" data-act="cont-borrar" data-id="' + c.id + '" style="color:#7B2D3A;border-color:#E5C9CE">' + (en ? 'Delete' : 'Borrar') + '</button></div>' +
+      '<div class="sep"></div><h3 style="font-size:12.5px;margin:10px 0 6px">' + (en ? 'Activity' : 'Actividad') + '</h3>' + hist +
+      '</div></div>';
+  }
+  function contForm(c) {
+    var en = S.lang === 'en';
+    var D = window.__CONT || { meta: {} };
+    var tipos = (D.meta && D.meta.tipos) || ['cliente', 'proveedor', 'socio', 'inversor', 'referido', 'amigo', 'familia'];
+    var ambitos = (D.meta && D.meta.ambitos) || ['personal', 'empresarial'];
+    var opTipo = tipos.map(function (t) { return '<option value="' + t + '"' + (c && c.tipo === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('');
+    var opAmb = ambitos.map(function (a) { return '<option value="' + a + '"' + ((c ? c.ambito : 'empresarial') === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('');
+    var v = function (k) { return c ? (c[k] || '') : ''; };
+    var socs = ['Walberry Holdings', 'Top Expo Group', 'BlockEstate', 'Momac Holdings', 'GulfBridge', 'TREG Holdings'];
+    var opSoc = socs.map(function (soc) { return '<option value="' + esc(soc) + '"' + (v('sociedad') === soc ? ' selected' : '') + '>' + esc(soc) + '</option>'; }).join('');
+    return '<div class="card" style="flex:1.4;min-width:320px"><div class="cuerpo"><h2 style="font-size:16px;margin-bottom:10px">' + (c ? (en ? 'Edit contact' : 'Editar contacto') : (en ? 'New contact' : 'Nuevo contacto')) + '</h2>' +
+      '<div class="rej2">' + campo('c_nombre', 'Nombre', v('nombre')) + campo('c_empresa', 'Empresa', v('empresa')) +
+      campo('c_cargo', 'Cargo', v('cargo')) + campo('c_telefono', 'Teléfono', v('telefono')) +
+      campo('c_email', 'Email', v('email')) + '</div>' +
+      '<div class="rej2" style="margin-top:10px">' +
+      '<div><label class="k">Ámbito</label><select id="c_ambito" style="width:100%;padding:9px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px">' + opAmb + '</select></div>' +
+      '<div><label class="k">Tipo</label><select id="c_tipo" style="width:100%;padding:9px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px"><option value="">—</option>' + opTipo + '</select></div>' +
+      '<div><label class="k">Sociedad</label><select id="c_sociedad" style="width:100%;padding:9px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px"><option value="">—</option>' + opSoc + '</select></div></div>' +
+      '<div style="margin-top:10px"><label class="k">Etiquetas (separadas por coma)</label><input id="c_etiquetas" value="' + esc((c && c.etiquetas || []).join(', ')) + '" style="width:100%;padding:9px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px"></div>' +
+      '<label class="k" style="display:block;margin:10px 0 4px">Qué hace</label><textarea id="c_quehace" rows="2" style="width:100%;padding:9px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px">' + esc(v('que_hace')) + '</textarea>' +
+      '<label class="k" style="display:block;margin:10px 0 4px">Para quién trabaja</label><textarea id="c_paraquien" rows="2" style="width:100%;padding:9px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px">' + esc(v('para_quien')) + '</textarea>' +
+      '<label class="k" style="display:block;margin:10px 0 4px">Para qué sirve</label><textarea id="c_paraque" rows="2" style="width:100%;padding:9px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px">' + esc(v('para_que_sirve')) + '</textarea>' +
+      '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-sm" data-act="cont-guardar" data-id="' + (c ? c.id : '') + '" style="background:var(--tinta);color:#fff;border-color:var(--tinta)">Guardar</button>' +
+      '<button class="btn btn-sm" data-act="cont-cancelar">Cancelar</button></div></div></div>';
+  }
+  function vContactos() {
+    var en = S.lang === 'en';
+    var D = contCargar();
+    var tab = S.contTab || 'contactos';
+    var cab = secHead((en ? 'Contacts' : 'Contactos'), (en ? 'CRM' : 'CRM'),
+      '<button class="btn btn-sm" data-act="cont-nuevo">' + (en ? 'New' : 'Nuevo') + '</button>' +
+      '<button class="btn btn-sm" data-act="cont-importar">' + (en ? 'Import CSV' : 'Importar CSV') + '</button>' +
+      '<button class="btn btn-sm" data-act="cont-masivo">' + (en ? 'Bulk send' : 'Envío masivo') + '</button>');
+    var tabs = '<div style="display:flex;gap:6px;padding:0 16px 10px">' +
+      '<button class="btn btn-sm' + (tab === 'contactos' ? '' : ' ghost') + '" data-act="cont-tab" data-t="contactos">Contactos</button>' +
+      '<button class="btn btn-sm' + (tab === 'equipo' ? '' : ' ghost') + '" data-act="cont-tab" data-t="equipo">Equipo</button></div>';
+
+    if (tab === 'equipo') {
+      var eq = window.__CONT.equipo || null;
+      if (!eq) return cab + tabs + '<div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div>';
+      var filasE = eq.map(function (u) {
+        return '<div class="fila"><span class="av">' + contIni(u.nombre) + '</span><div class="cuerpo"><b>' + esc(u.nombre) + '</b><div class="sub"><em>' + esc(u.email) + '</em></div></div><span class="badge neutral">' + esc(u.rol) + '</span>' + (u.sociedad ? '<span class="badge neutral">' + esc(u.sociedad) + '</span>' : '') + '</div>';
+      }).join('');
+      return cab + tabs + '<div class="lista" style="margin:0 16px">' + (filasE || '<div class="sub">Sin equipo.</div>') + '</div>';
+    }
+
+    if (!D.lista) return cab + tabs + '<div class="card" style="text-align:center;padding:30px"><span class="girando"></span></div>';
+    var q = (S.contQ || '').toLowerCase();
+    var famb = S.contAmbito || '', ftipo = S.contTipo || '';
+    var lista = D.lista.filter(function (c) {
+      if (q && (c.nombre + ' ' + c.empresa + ' ' + c.cargo + ' ' + c.telefono + ' ' + c.email).toLowerCase().indexOf(q) < 0) return false;
+      if (famb && c.ambito !== famb) return false;
+      if (ftipo && c.tipo !== ftipo) return false;
+      return true;
+    });
+    var tipos = (D.meta && D.meta.tipos) || ['cliente', 'proveedor', 'socio', 'inversor', 'referido', 'amigo', 'familia'];
+    var filtros = '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;align-items:center">' +
+      '<input id="cont-q" placeholder="Buscar…" value="' + esc(S.contQ || '') + '" style="flex:1;min-width:160px;padding:8px 10px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px">' +
+      '<button class="btn btn-sm" data-act="cont-buscar">' + (en ? 'Search' : 'Buscar') + '</button>' +
+      '<select id="cont-amb" data-act="cont-filtro" style="padding:8px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px"><option value="">Ámbito: todos</option><option value="personal"' + (famb === 'personal' ? ' selected' : '') + '>Personal</option><option value="empresarial"' + (famb === 'empresarial' ? ' selected' : '') + '>Empresarial</option></select>' +
+      '<select id="cont-tipo" data-act="cont-filtro" style="padding:8px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px"><option value="">Tipo: todos</option>' + tipos.map(function (t) { return '<option value="' + t + '"' + (ftipo === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></div>';
+
+    var filas = lista.map(function (c) {
+      var on = (S.contId === c.id) ? ' style="outline:2px solid var(--acento-sup, #2D5F8B)"' : '';
+      return '<button class="fila" data-act="cont-abrir" data-id="' + c.id + '" style="text-align:left;width:100%' + (S.contId === c.id ? ';outline:2px solid #2D5F8B' : '') + '">' +
+        '<span class="av">' + contIni(c.nombre) + '</span>' +
+        '<div class="cuerpo"><b>' + esc(c.nombre) + '</b><div class="sub"><em>' + esc((c.empresa ? c.empresa + ' · ' : '') + (c.cargo || '')) + '</em></div></div>' +
+        '<span class="badge neutral">' + esc(c.ambito || '') + '</span>' + (c.tipo ? '<span class="badge neutral">' + esc(c.tipo) + '</span>' : '') +
+        '<span class="chev">›</span></button>';
+    }).join('');
+
+    var derecha = '';
+    if (S.contNuevo || S.contEdit) derecha = contForm(S.contId ? D.lista.filter(function (x) { return x.id === S.contId; })[0] : null);
+    else if (S.contId) {
+      var c = D.lista.filter(function (x) { return x.id === S.contId; })[0];
+      if (c) derecha = contFicha(c);
+    }
+
+    var extra = '';
+    if (S.contImportar) {
+      extra = '<div class="card" style="margin:0 16px 12px"><div class="cuerpo"><b>' + (en ? 'Import contacts (CSV)' : 'Importar contactos (CSV)') + '</b>' +
+        '<p class="sub" style="margin:6px 0 10px">Columnas: nombre (obligatoria), telefono, email, empresa, cargo, tipo, ambito, notas.</p>' +
+        '<input type="file" id="cont-csv-file" accept=".csv,text/csv" style="margin-bottom:8px;font-size:13px">' +
+        '<textarea id="cont-csv-text" rows="3" placeholder="…o pegá el CSV aquí" style="width:100%;padding:9px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:12px"></textarea>' +
+        '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-sm" data-act="cont-importar-archivo" style="background:var(--tinta);color:#fff;border-color:var(--tinta)">Importar</button>' +
+        '<button class="btn btn-sm" data-act="cont-importar">Cerrar</button></div></div></div>';
+    }
+    if (S.contMasivo) {
+      extra += '<div class="card" style="margin:0 16px 12px"><div class="cuerpo"><b>' + (en ? 'Bulk send' : 'Envío masivo') + ' · ' + D.lista.length + (en ? ' contacts (all)' : ' contactos (todos)') + '</b>' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">' +
+        '<select id="cm-canal" style="padding:8px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px"><option value="mensaje_wsp">WhatsApp</option><option value="sms">SMS</option><option value="correo">Correo</option><option value="documento">Documento (correo)</option></select>' +
+        '<input id="cm-asunto" placeholder="Asunto" style="flex:1;min-width:140px;padding:8px 10px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px"></div>' +
+        '<textarea id="cm-texto" rows="3" placeholder="Mensaje…" style="width:100%;margin-top:8px;padding:9px;border:1px solid var(--borde);border-radius:9px;font:inherit;font-size:13px"></textarea>' +
+        '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-sm" data-act="cont-masivo-enviar" style="background:var(--tinta);color:#fff;border-color:var(--tinta)">Enviar</button>' +
+        '<button class="btn btn-sm" data-act="cont-masivo">Cerrar</button></div></div></div>';
+    }
+
+    return cab + tabs + filtros + extra + '<div style="display:flex;gap:14px;padding:0 16px 16px;flex-wrap:wrap;align-items:flex-start">' +
+      '<div class="lista" style="flex:1;min-width:280px">' + (filas || '<div class="sub">Sin contactos. Importá CSV o creá el primero.</div>') + '</div>' +
+      derecha + '</div>';
+  }
+
+
   function vista() {
     try {
       if (S.sec === "main") return vHoy();
       if (S.sec === "usuarios") return vUsuarios();
+      if (S.sec === "contactos") return vContactos();
       if (S.sec === "asistente") return vAsistente();
       if (S.sec === "correo") return vCorreo();
       if (S.sec === "grabaciones") return vGrabaciones();
@@ -8467,6 +8614,22 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
   /* ------------------------------------------------------------------ acciones */
   var ACT = {
     nada: function () { },
+
+    "cont-tab": function (d) { S.contTab = d.t; S.contId = null; S.contNuevo = false; S.contEdit = false; render(); },
+    "cont-nuevo": function () { S.contNuevo = true; S.contEdit = false; S.contId = null; render(); },
+    "cont-abrir": function (d) { S.contId = Number(d.id); S.contNuevo = false; S.contEdit = false; render(); pedir('/api/contactos/' + d.id).then(function (r) { if (r && window.__CONT) { window.__CONT.ficha = r; render(); } }); },
+    "cont-editar": function () { S.contEdit = true; S.contNuevo = false; render(); },
+    "cont-cancelar": function () { S.contNuevo = false; S.contEdit = false; render(); },
+    "cont-borrar": function (d) { if (!window.confirm('¿Borrar este contacto?')) return; fetch((window.__API || '') + '/api/contactos/' + d.id, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + tokenPanel() } }).then(function () { var D = window.__CONT; if (D) { D.lista = null; D.c = false; } S.contId = null; render(); if (window.aviso) window.aviso('Contacto borrado.'); }); },
+    "cont-buscar": function () { var el = document.getElementById('cont-q'); S.contQ = el ? el.value : ''; render(); },
+    "cont-filtro": function () { var a = document.getElementById('cont-amb'), t = document.getElementById('cont-tipo'); S.contAmbito = a ? a.value : ''; S.contTipo = t ? t.value : ''; render(); },
+    "cont-guardar": function (d) { var f = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }; var cuerpo = { nombre: f('c_nombre'), empresa: f('c_empresa'), cargo: f('c_cargo'), telefono: f('c_telefono'), email: f('c_email'), ambito: f('c_ambito'), tipo: f('c_tipo'), sociedad: f('c_sociedad'), etiquetas: f('c_etiquetas').split(',').map(function (x) { return x.trim(); }).filter(Boolean), que_hace: f('c_quehace'), para_quien: f('c_paraquien'), para_que_sirve: f('c_paraque') }; var id = d.id ? Number(d.id) : 0; var url = (window.__API || '') + '/api/contactos' + (id ? '/' + id : ''); var metodo = id ? 'PATCH' : 'POST'; fetch(url, { method: metodo, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tokenPanel() }, body: JSON.stringify(cuerpo) }).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.ok) { if (window.aviso) window.aviso((j && j.message) || 'No se pudo guardar.'); return; } var D = window.__CONT; if (D) { D.lista = null; D.c = false; } S.contNuevo = false; S.contEdit = false; S.contId = j.id || id; render(); if (window.aviso) window.aviso('Contacto guardado.'); }); },
+    "cont-accion": function (d) { var texto = window.prompt('Mensaje (opcional):', ''); if (texto === null) return; fetch((window.__API || '') + '/api/contactos/' + d.id + '/accion', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tokenPanel() }, body: JSON.stringify({ tipo: d.t, texto: texto || '', asunto: 'Mensaje' }) }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.enlace) window.open(j.enlace, '_blank'); if (window.__CONT) window.__CONT.ficha = null; render(); }); },
+    "cont-importar": function () { S.contImportar = !S.contImportar; render(); },
+    "cont-importar-archivo": function () { var f = null; var inp = document.getElementById('cont-csv-file'); if (inp && inp.files && inp.files[0]) f = inp.files[0]; var tx = document.getElementById('cont-csv-text'); var enviarCSV = function (csv) { fetch((window.__API || '') + '/api/contactos/importar', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tokenPanel() }, body: JSON.stringify({ csv: csv }) }).then(function (r) { return r.json(); }).then(function (j) { var D = window.__CONT; if (D) { D.lista = null; D.c = false; } S.contImportar = false; render(); if (window.aviso) window.aviso((j && j.importados !== undefined) ? ('Importados: ' + j.importados + (j.conError ? ' · error: ' + j.conError : '')) : ((j && j.message) || 'Listo.')); }); }; if (!f && tx && tx.value.trim()) { enviarCSV(tx.value); return; } if (!f) { if (window.aviso) window.aviso('Elegí un archivo CSV o pegá el texto.'); return; } var lec = new FileReader(); lec.onload = function () { enviarCSV(String(lec.result || '')); }; lec.readAsText(f); },
+    "cont-masivo": function () { S.contMasivo = !S.contMasivo; render(); },
+    "cont-masivo-enviar": function () { var D = window.__CONT; var ids = (D && D.lista ? D.lista : []).map(function (x) { return x.id; }); if (!ids.length) { if (window.aviso) window.aviso('No hay contactos.'); return; } var canal = (document.getElementById('cm-canal') || {}).value || 'mensaje_wsp'; var texto = (document.getElementById('cm-texto') || {}).value || ''; var asunto = (document.getElementById('cm-asunto') || {}).value || ''; fetch((window.__API || '') + '/api/contactos/enviar', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tokenPanel() }, body: JSON.stringify({ ids: ids, canal: canal, texto: texto, asunto: asunto }) }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.enlace) window.open(j.enlace, '_blank'); if (j && j.enlaces && j.enlaces.length) { j.enlaces.slice(0, 20).forEach(function (e) { window.open(e, '_blank'); }); } S.contMasivo = false; render(); if (window.aviso) window.aviso((j && j.fallo) ? ('Fallo: ' + j.fallo) : ((j && j.enviados) ? ('Correos enviados: ' + j.enviados) : 'Listo.')); }); },
+
     sec: function (d) { S.sec = d.s; S.borrador = ""; S.menu = false; render(); },
     chat: function (d) { S.chat = d.c; S.borrador = ""; S.pend = []; S.errAdj = ""; render(); },
     clip: function () { var el = document.getElementById("archivo"); if (el) el.click(); },
