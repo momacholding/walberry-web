@@ -4374,7 +4374,7 @@ window.addEventListener("error", function (ev) {
       '<div class="dato"><div class="k">Correo</div><div class="v"><a href="#" data-act="nada">' + esc(u.mail) + "</a></div></div>" +
       '<div class="dato"><div class="k">Teléfono</div><div class="v">' + esc(u.tel) + "</div></div>" +
       '<div class="dato"><div class="k">Empresa</div><div class="v">' + esc(e.nom) + " · " + esc(e.sede) + "</div></div>" +
-      '<div class="dato"><div class="k">Reporta a</div><div class="v">' + esc(u.rol === "CEO" ? "Consejo" : "Lucía Marín") + "</div></div>" +
+      '<div class="dato"><div class="k">Reporta a</div><div class="v">' + esc(u.jefe ? per(u.jefe).nom : "—") + "</div></div>" +
       "</div>" +
       (u.bot ? '<div class="sep"></div><div style="padding:14px 16px"><h3 style="font-size:12.5px;margin-bottom:8px">Activación y acceso</h3>' +
         (S.log.filter(function (l) { return l.quien === u.id; }).slice(-3).reverse().map(function (l) {
