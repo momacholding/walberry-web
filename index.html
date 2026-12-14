@@ -596,6 +596,15 @@ img,svg,video,figure{max-width:100%}
   footer ul{gap:2px}
   footer li a,footer .dato a,footer .legal a{display:inline-block;padding:8px 0;min-height:36px;line-height:1.4}
 }
+
+/* Timeline / roadmap */
+.timeline{position:relative;margin-top:46px}
+.timeline .track{position:absolute;top:7px;left:0;right:0;height:2px;background:linear-gradient(90deg,#A8894F,#C9AD72 60%,rgba(201,173,114,.28))}
+.timeline .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;position:relative}
+.timeline .dot{width:15px;height:15px;border-radius:50%;background:#A8894F;border:3px solid #FCFAF5;box-shadow:0 0 0 2px #A8894F;margin-bottom:20px}
+.timeline .yr{font-size:13px;letter-spacing:.16em;color:#A8894F;font-weight:600;margin:0 0 8px}
+.timeline .tx{font-size:13.5px;line-height:1.55;color:#1F2B38;margin:0}
+@media(max-width:820px){.timeline .track{display:none}.timeline .grid{grid-template-columns:1fr;gap:26px}.timeline .item{position:relative;padding-left:26px;border-left:2px solid rgba(168,137,79,.35)}.timeline .dot{position:absolute;left:-9px;top:0;margin:0}}
 </style>
 </head>
 <body>
@@ -725,14 +734,17 @@ img,svg,video,figure{max-width:100%}
       <div class="wrap" style="margin-top:64px;border-top:1px solid rgba(17,42,70,.15);padding-top:48px">
         <h2 style="margin:0 0 14px">De una generación a la siguiente.</h2>
         <p style="max-width:72ch;color:#4A5563;margin:0 0 28px">Waleed Al Qadoumi comenzó en el mundo de los eventos en 1993 y fundó Top Expo Group en 1995. En 1998 fundó Top Real Estate Group, conectando a promotores internacionales con compradores del Golfo. Mohammed trabajó en las empresas familiares en ventas y desarrollo de negocio entre 2010 y 2017. Fundó Walberry para construir sobre esa experiencia y planificar la continuidad entre generaciones.</p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:22px">
-          <div><p style="font-size:11px;letter-spacing:.22em;color:#A8894F;margin:0 0 6px">1993</p><p style="font-size:14px;color:#1F2B38;margin:0">Comienza en el mundo de los eventos.</p></div>
-          <div><p style="font-size:11px;letter-spacing:.22em;color:#A8894F;margin:0 0 6px">1995</p><p style="font-size:14px;color:#1F2B38;margin:0">Funda Top Expo Group.</p></div>
-          <div><p style="font-size:11px;letter-spacing:.22em;color:#A8894F;margin:0 0 6px">1998</p><p style="font-size:14px;color:#1F2B38;margin:0">Funda Top Real Estate Group.</p></div>
-          <div><p style="font-size:11px;letter-spacing:.22em;color:#A8894F;margin:0 0 6px">2016</p><p style="font-size:14px;color:#1F2B38;margin:0">Top Expo acuerda con Cityscape (Informa) dos ferias inmobiliarias en Kuwait.</p></div>
-          <div><p style="font-size:11px;letter-spacing:.22em;color:#A8894F;margin:0 0 6px">2017</p><p style="font-size:14px;color:#1F2B38;margin:0">Mohammed organiza el Canadian International Real Estate Marketplace en Toronto. Top Expo pausa operaciones.</p></div>
-          <div><p style="font-size:11px;letter-spacing:.22em;color:#A8894F;margin:0 0 6px">Hoy</p><p style="font-size:14px;color:#1F2B38;margin:0">Top Expo se relanza mediante una nueva joint venture del sector turístico.</p></div>
-        </div>
+        <div class="timeline">
+      <div class="track"></div>
+      <div class="grid">
+        <div class="item"><div class="dot"></div><p class="yr">1993</p><p class="tx">Comienza en el mundo de los eventos.</p></div>
+        <div class="item"><div class="dot"></div><p class="yr">1995</p><p class="tx">Funda Top Expo Group.</p></div>
+        <div class="item"><div class="dot"></div><p class="yr">1998</p><p class="tx">Funda Top Real Estate Group.</p></div>
+        <div class="item"><div class="dot"></div><p class="yr">2016</p><p class="tx">Top Expo acuerda con Cityscape (Informa) dos ferias inmobiliarias en Kuwait.</p></div>
+        <div class="item"><div class="dot"></div><p class="yr">2017</p><p class="tx">Mohammed organiza el Canadian International Real Estate Marketplace en Toronto. Top Expo pausa operaciones.</p></div>
+        <div class="item"><div class="dot"></div><p class="yr">Hoy</p><p class="tx">Top Expo se relanza mediante una nueva joint venture del sector turístico.</p></div>
+      </div>
+    </div>
       </div>
 
   </section>
