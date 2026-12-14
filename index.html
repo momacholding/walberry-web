@@ -625,6 +625,14 @@ img,svg,video,figure{max-width:100%}
 .serv .dos ul{list-style:none;padding:0;margin:18px 0 0}
 .serv .dos li{color:#46505C;font-size:14px;line-height:1.6;padding:0 0 9px 20px;position:relative;margin:0}
 .serv .dos li:before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--oro)}
+
+/* botones hero: píldora sólida + ghost */
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px}
+.btn-h{display:inline-flex;align-items:center;justify-content:center;padding:14px 28px;border-radius:999px;font-size:14px;font-weight:500;letter-spacing:.02em;text-decoration:none;line-height:1.2;transition:all .25s ease}
+.btn-h-solid{background:var(--oro);color:#08131F}
+.btn-h-solid:hover{background:#C9AD72}
+.btn-h-ghost{border:1px solid rgba(255,255,255,.5);color:#fff}
+.btn-h-ghost:hover{border-color:#fff;background:rgba(255,255,255,.1)}
 </style>
 </head>
 <body>
@@ -692,10 +700,10 @@ img,svg,video,figure{max-width:100%}
       <p class="kicker">Holding privado y asesoría empresarial · Dubái</p>
       <h1>Pensado para el largo plazo.</h1>
       <p>Walberry reúne los intereses empresariales de Mohammed Al Qaddoumi y ayuda a propietarios a estructurar, hacer crecer y dirigir sus compañías.</p>
-      <a class="flecha" href="#servicios">Conoce la asesoría
-          <svg viewBox="0 0 22 10" fill="none" aria-hidden="true"><path d="M0 5h20M15 1l5 4-5 4" stroke="currentColor" stroke-width="1.3"/></svg></a>
-        <a class="flecha" href="#cartera">Conoce el portafolio
-          <svg viewBox="0 0 22 10" fill="none" aria-hidden="true"><path d="M0 5h20M15 1l5 4-5 4" stroke="currentColor" stroke-width="1.3"/></svg></a>
+      <div class="hero-ctas">
+          <a class="btn-h btn-h-solid" href="#servicios">Cómo te ayudamos</a>
+          <a class="btn-h btn-h-ghost" href="#cartera">Nuestras empresas</a>
+        </div>
     </div>
     <span class="scroll">Desliza</span>
   </section>
@@ -1309,11 +1317,11 @@ window.WALBERRY_I18N={
 "Walberry reúne los intereses empresariales de Mohammed Al Qaddoumi y ayuda a propietarios a estructurar, hacer crecer y dirigir sus compañías.": {
 "en": "Walberry brings Mohammed Al Qaddoumi's business interests together and helps owners structure, grow and run their companies."
 },
-"Conoce la asesoría": {
-"en": "Explore advisory"
+"Cómo te ayudamos": {
+"en": "How we can help"
 },
-"Conoce el portafolio": {
-"en": "Explore the portfolio"
+"Nuestras empresas": {
+"en": "Our companies"
 },
 "Propiedad": {
 "en": "Ownership"
