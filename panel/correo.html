@@ -212,6 +212,7 @@ $('#btnGoogle').onclick=async()=>{
   const q=new URLSearchParams(location.search), r=q.get('correo');
   if(r==='ok'){ const m=$('#msgGoogle'); m.style.display='block'; m.style.borderColor='var(--verde)'; m.textContent='Conectado con Google. Ya puedes leer tu correo desde el panel.'; }
   else if(r==='error'){ const m=$('#msgGoogle'); m.style.display='block'; m.textContent='No se pudo conectar con Google. Inténtalo de nuevo.'; }
+  else if(r==='mismatch'){ const m=$('#msgGoogle'); m.style.display='block'; m.style.borderColor='var(--vino)'; m.textContent='El correo que autorizaste no coincide con el de tu cuenta en Walberry. Cada usuario debe conectar su propio correo.'; }
   try{ history.replaceState(null,'',location.pathname); }catch(e){}
 })();
 $('#btnSync').onclick=async()=>{
