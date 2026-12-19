@@ -4117,7 +4117,7 @@ window.addEventListener("error", function (ev) {
   };
 
   function cabPagina() {
-    if (S.sec === "main" || S.sec === "chat") return "";
+    if (S.sec === "main" || S.sec === "chat" || S.sec === "correo") return "";
     var t = TITULOS[S.sec] || ["", ""];
     return '<div class="toolbar"><div class="tb-l"><h1>' + esc(t[0]) + '</h1>' +
       '<span class="tb-fecha">' + esc(t[1]) + "</span></div></div>";
