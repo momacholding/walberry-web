@@ -3308,21 +3308,21 @@ window.addEventListener("error", function (ev) {
   /* roles aprobados: 5 + la vista del holding */
   var ROLES = {
     holding: { nom: "CEO del grupo", corto: "Holding",
-      mods: ["main", "chat", "usuarios", "asistente", "correo", "propuestas", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas", "tareas", "auditoria", "informe", "agentes", "contactos", "negocios", "contratos", "productos", "sistemas"] },
+      mods: ["main", "chat", "usuarios", "asistente", "correo", "grabaciones", "datainfo", "trabajos", "finanzas", "conexiones", "herramientas", "modelo", "vistas", "tareas", "auditoria", "informe", "agentes", "contactos", "negocios", "contratos", "productos", "sistemas"] },
     owner: { nom: "CEO de empresa", corto: "CEO empresa",
-      mods: ["main", "chat", "usuarios", "asistente", "correo", "propuestas", "grabaciones", "datainfo", "trabajos", "finanzas", "herramientas", "modelo", "tareas", "informe", "agentes", "contactos", "negocios", "contratos", "productos", "sistemas"] },
+      mods: ["main", "chat", "usuarios", "asistente", "correo", "grabaciones", "datainfo", "trabajos", "finanzas", "herramientas", "modelo", "tareas", "informe", "agentes", "contactos", "negocios", "contratos", "productos", "sistemas"] },
     finanzas: { nom: "Finanzas", corto: "Finanzas",
-      mods: ["main", "chat", "asistente", "correo", "propuestas", "datainfo", "trabajos", "finanzas", "tareas", "informe"] },
+      mods: ["main", "chat", "asistente", "correo", "datainfo", "trabajos", "finanzas", "tareas", "informe"] },
     direccion: { nom: "Dirección", corto: "Dirección",
-      mods: ["main", "chat", "asistente", "correo", "propuestas", "grabaciones", "datainfo", "trabajos", "tareas", "informe", "agentes", "contactos", "negocios", "contratos", "productos", "sistemas"] },
+      mods: ["main", "chat", "asistente", "correo", "grabaciones", "datainfo", "trabajos", "tareas", "informe", "agentes", "contactos", "negocios", "contratos", "productos", "sistemas"] },
     colaborador: { nom: "Colaborador", corto: "Colaborador",
-      mods: ["main", "chat", "asistente", "correo", "propuestas", "trabajos", "tareas", "grabaciones"] },
+      mods: ["main", "chat", "asistente", "correo", "trabajos", "tareas", "grabaciones"] },
     auditor: { nom: "Auditor", corto: "Auditor",
       mods: ["main", "trabajos", "datainfo", "finanzas", "conexiones", "tareas", "informe"] }
   };
 
   var SUB_BUSINESS = { contratos: "negocios", productos: "negocios", sistemas: "negocios" };
-  var MODULOS = [["main", "Hoy"], ["chat", "Chat"], ["usuarios", "Usuarios"], ["asistente", "Asistente"], ["correo", "Inbox"], ["propuestas", "Propuestas"],
+  var MODULOS = [["main", "Hoy"], ["chat", "Chat"], ["usuarios", "Usuarios"], ["asistente", "Asistente"], ["correo", "Inbox"],
     ["grabaciones", "Actas"], ["datainfo", "Data info"], ["trabajos", "Trabajos"],
     ["finanzas", "Finanzas"], ["conexiones", "Conexiones"], ["herramientas", "Herramientas"],
     ["modelo", "Modelo"], ["vistas", "Vistas por rol"], ["tareas", "Tareas"], ["auditoria", "Auditoría"], ["informe", "Informe"], ["agentes", "Agents"], ["contactos", "Contacts"], ["negocios", "Business"], ["contratos", "Contracts"], ["productos", "Products"], ["sistemas", "Systems"]];
@@ -4051,7 +4051,7 @@ window.addEventListener("error", function (ev) {
     var noLeidos = 0;
     CHATS.forEach(function (c) { noLeidos += c.noLeidos; });
     var todos = { main: ["main", "Hoy", "home", 0], chat: ["chat", "Chat", "chat", noLeidos], usuarios: ["usuarios", "Usuarios", "users", 0],
-      asistente: ["asistente", "Asistente", "spark", 3], correo: ["correo", "Inbox", "mail", 0], propuestas: ["propuestas", "Propuestas", "mail", 0], grabaciones: ["grabaciones", "Actas", "rec", 2],
+      asistente: ["asistente", "Asistente", "spark", 3], correo: ["correo", "Inbox", "mail", 0], grabaciones: ["grabaciones", "Actas", "rec", 2],
       datainfo: ["datainfo", "Data info", "data", 0], trabajos: ["trabajos", "Trabajos", "check", 0],
       finanzas: ["finanzas", "Finanzas", "wallet", 0], conexiones: ["conexiones", "Conexiones", "net", 0],
       herramientas: ["herramientas", "Herramientas", "tools", 0], modelo: ["modelo", "Modelo", "layers", 0],
@@ -4103,7 +4103,6 @@ window.addEventListener("error", function (ev) {
     usuarios: ["Usuarios", "Quién es quién y con qué permisos"],
     asistente: ["Asistente", "Lo de hoy, la semana y el mes"],
     correo: ["Inbox", "Read, decide and turn email into work"],
-    propuestas: ["Propuestas", "Acciones que el asistente detectó en tu correo"],
     grabaciones: ["Actas", "Tus reuniones numeradas, con acuerdos y propuestas"],
     vistas: ["Vistas por rol", "Qué ve cada persona al entrar"],
     tareas: ["Tareas", "Lo que aprobaste en las actas, y lo que queda hecho"],
@@ -8363,7 +8362,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
     } else {
       cuerpo = '<div class="card" style="text-align:center;padding:38px;color:#6B7280">' + (en ? "No messages yet. Sync the inbox to read new mail." : "Aún no hay mensajes. Sincroniza el correo para leer los nuevos.") + '</div>';
     }
-    return cab + '<div class="mail-grid"><div class="mail-list"><div class="mail-list-head"><b>' + (en ? "Latest mail" : "Últimos correos") + '</b><span>' + mensajes.length + '</span></div>' + (filas || '<div class="m" style="padding:20px;text-align:center;color:#8A8578">' + (en ? "No messages." : "Sin mensajes.") + '</div>') + '</div>' + cuerpo + '</div>';
+    return cab + propuestasInbox() + '<div class="mail-grid"><div class="mail-list"><div class="mail-list-head"><b>' + (en ? "Latest mail" : "Últimos correos") + '</b><span>' + mensajes.length + '</span></div>' + (filas || '<div class="m" style="padding:20px;text-align:center;color:#8A8578">' + (en ? "No messages." : "Sin mensajes.") + '</div>') + '</div>' + cuerpo + '</div>';
   }
 
   function contIni(n) { return String(n || '?').split(' ').filter(Boolean).map(function (p) { return p[0]; }).join('').slice(0, 2).toUpperCase(); }
@@ -8511,7 +8510,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
   }
 
 
-  function vPropuestas() {
+  function propuestasInbox() {
     var en = S.lang === "en";
     var P = window.__PROP || (window.__PROP = { lista: null, cargando: false });
     if (P.lista === null && !P.cargando) {
@@ -8521,27 +8520,21 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
         .then(function (j) { P.lista = j.propuestas || []; P.pendientes = j.pendientes; P.cargando = false; render(); })
         .catch(function () { P.lista = []; P.cargando = false; render(); });
     }
+    if (!P.lista) return '';
+    var pend = P.lista.filter(function (x) { return x.estado === 'pendiente'; });
+    if (!pend.length) return '';
     var etiquetas = { contrato: en ? 'Contract' : 'Contrato', reunion: en ? 'Meeting' : 'Reunión', documento: en ? 'Document' : 'Documento', pago: en ? 'Payment' : 'Pago', tarea: en ? 'Task' : 'Tarea', otro: en ? 'Other' : 'Otro' };
     var colores = { alta: 'var(--vino)', media: 'var(--oro)', baja: 'var(--verde)' };
-    var barra = '<div class="toolbar"><div class="tb-l"><h1>' + (en ? 'Proposals' : 'Propuestas') + '</h1><span class="tb-fecha">' + (P.pendientes != null ? (en ? 'Pending: ' : 'Pendientes: ') + P.pendientes : '') + '</span></div><div class="tb-r"><button class="btn btn-sm" data-act="prop-analizar">' + (en ? 'Analyze inbox' : 'Analizar correo') + '</button></div></div>';
-    if (P.lista === null) return barra + '<div class="card"><div class="cuerpo" style="text-align:center;padding:30px"><span class="girando"></span></div></div>';
-    if (!P.lista.length) return barra + '<div class="card"><div class="cuerpo" style="text-align:center;padding:26px;color:var(--tenue)">' + (en ? 'No proposals yet. Sync the inbox and tap "Analyze inbox".' : 'Aún no hay propuestas. Sincroniza el correo y pulsa "Analizar correo".') + '</div></div>';
-    var filas = P.lista.map(function (p) {
-      var badge = '<span class="chip" style="margin:0">' + (etiquetas[p.tipo] || esc(p.tipo)) + '</span>';
-      var urg = '<span style="color:' + (colores[p.urgencia] || 'var(--tenue)') + ';font-size:11px;text-transform:uppercase;letter-spacing:.08em">' + esc(p.urgencia || '') + '</span>';
-      var botones = p.estado === 'pendiente'
-        ? '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-sm btn-p" data-act="prop-aprobar" data-id="' + p.id + '">' + (en ? 'Approve' : 'Aprobar') + '</button><button class="btn btn-sm" data-act="prop-descartar" data-id="' + p.id + '">' + (en ? 'Dismiss' : 'Descartar') + '</button></div>'
-        : '<div class="sub" style="margin-top:8px;color:' + (p.estado === 'aprobada' ? 'var(--verde)' : 'var(--tenue)') + '">' + (p.estado === 'aprobada' ? (en ? 'Approved' : 'Aprobada') : (en ? 'Dismissed' : 'Descartada')) + '</div>';
-      return '<div class="card" style="margin-bottom:10px;' + (p.estado === 'pendiente' ? '' : 'opacity:.6') + '">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' + badge + urg + '</div>' +
-        '<b style="display:block;margin-top:6px;font-size:14px">' + esc(p.accion_detalle || p.resumen) + '</b>' +
-        '<p class="sub" style="margin:4px 0 0">' + esc(p.resumen) + '</p>' +
-        '<div class="sub" style="margin-top:4px;color:var(--tenue);font-size:12px">' + esc(p.de || '') + ' · ' + esc(p.asunto || '') + '</div>' +
-        (p.entidades ? '<div class="sub" style="margin-top:4px;font-size:12px">' + (en ? 'Related: ' : 'Relacionado: ') + esc(p.entidades) + '</div>' : '') +
-        botones +
+    var filas = pend.map(function (p) {
+      return '<div style="padding:10px 0;border-top:1px solid var(--linea2)">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="chip" style="margin:0">' + (etiquetas[p.tipo] || esc(p.tipo)) + '</span><span style="color:' + (colores[p.urgencia] || 'var(--tenue)') + ';font-size:11px;text-transform:uppercase;letter-spacing:.08em">' + esc(p.urgencia || '') + '</span></div>' +
+        '<b style="display:block;margin-top:5px;font-size:13.5px">' + esc(p.accion_detalle || p.resumen) + '</b>' +
+        '<p class="sub" style="margin:3px 0 0;font-size:12.5px">' + esc(p.resumen) + '</p>' +
+        (p.entidades ? '<div class="sub" style="margin-top:3px;font-size:12px;color:var(--tenue)">' + (en ? 'Related: ' : 'Relacionado: ') + esc(p.entidades) + '</div>' : '') +
+        '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-sm btn-p" data-act="prop-aprobar" data-id="' + p.id + '">' + (en ? 'Approve' : 'Aprobar') + '</button><button class="btn btn-sm" data-act="prop-descartar" data-id="' + p.id + '">' + (en ? 'Dismiss' : 'Descartar') + '</button></div>' +
         '</div>';
     }).join('');
-    return barra + filas;
+    return '<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><h3 style="margin:0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--azul)">' + (en ? 'Proposals' : 'Propuestas') + ' <span class="chip">' + pend.length + '</span></h3><button class="text-link" data-act="prop-analizar">' + (en ? 'Analyze inbox' : 'Analizar correo') + '</button></div>' + filas + '</div>';
   }
 
   function vista() {
@@ -8551,7 +8544,6 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
       if (S.sec === "contactos") return vContactos();
       if (S.sec === "asistente") return vAsistente();
       if (S.sec === "correo") return vCorreo();
-      if (S.sec === "propuestas") return vPropuestas();
       if (S.sec === "grabaciones") return vGrabaciones();
       if (S.sec === "datainfo") return vData();
       if (S.sec === "trabajos") return vTrabajos();
