@@ -5258,7 +5258,7 @@ window.addEventListener("error", function (ev) {
         '</div></div>';
     }
     return '<div class="ag-page"><header class="hdr"><div><p class="k">Legal</p><h1 class="t">Contracts</h1></div>' +
-      '<div class="hdr-acc">' + (puede ? '<button class="ico-btn solido" data-act="con-add">' + fic("mas") + "</button>" : "") + (puede ? '<button class="ico-btn solido" data-act="con-firmar" title="Send for signature">' + fic("check") + "</button>" : "") + '</div></header>' +
+      '<div class="hdr-acc">' + (puede ? '<button class="ico-btn solido" data-act="con-add" title="New contract">' + fic("mas") + "</button>" : "") + (puede ? '<button class="btn btn-sm btn-p" data-act="con-firmar" style="margin-left:8px">' + fic("check") + ' <span>Send for signature</span></button>' : "") + '</div></header>' +
       (empresas.length > 1 ? '<div class="chips" style="padding-top:0">' + empresas.map(function (e) { return '<button class="chip' + (C.actual === e.id ? " on" : "") + '" data-act="con-empresa" data-e="' + e.id + '">' + esc(e.nombre) + '</button>'; }).join("") + '</div>' : "") +
       '<div class="card" style="margin:14px 0"><div class="ag-usage-row"><span>' + activos.length + ' active · ' + (C.porVencer || 0) + ' expiring in 30d</span><span>' + (C.vencidos || 0) + ' expired</span></div>' +
       '<div style="font-size:26px;font-weight:800;color:#14284B;letter-spacing:-.02em;margin-top:6px">' + valorTxt + '</div></div>' +
