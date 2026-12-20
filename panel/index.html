@@ -5132,7 +5132,7 @@ window.addEventListener("error", function (ev) {
     var estL = { pendiente: 'Pending', enviado: 'Sent', visto: 'Viewed', firmado: 'Signed', cancelado: 'Cancelled' };
     var filas = F.lista.map(function (s) {
       var b = s.estado === 'firmado' ? 'ok' : (s.estado === 'cancelado' ? 'warn' : 'neutral');
-      return '<div class="neg-row"><div class="neg-main"><b>' + esc(s.titulo) + '</b><div class="neg-sub">' + esc(s.signer_email) + (s.firmado_hash ? ' · hash ' + esc(String(s.firmado_hash).slice(0, 14)) : '') + '</div></div>' +
+      return '<div class="neg-row"><div class="neg-main"><b>' + esc(s.titulo) + '</b><div class="neg-sub">' + ((s.firmantes || []).map(function (f) { return esc(f.nombre || f.email) + (f.estado === 'firmado' || f.estado === 'aprobado' ? ' [ok]' : ' [...]'); }).join(' ') || esc(s.signer_email)) + (s.firmado_hash ? ' · hash ' + esc(String(s.firmado_hash).slice(0, 14)) : '') + '</div></div>' +
         '<div class="neg-mid"><span class="badge ' + b + '">' + esc(estL[s.estado] || s.estado) + '</span></div>' +
         '<div class="neg-val" style="font-size:12px">' + (s.acceso ? 'code ' + esc(s.acceso) : '') + '</div>' +
         '<div class="neg-acc">' +
@@ -5143,20 +5143,34 @@ window.addEventListener("error", function (ev) {
     }).join('');
     return '<div class="card" style="margin:14px 0"><div class="ag-usage-row"><span>Sent for signature · ' + F.lista.length + '</span></div><div class="neg-list" style="margin-top:8px">' + filas + '</div></div>';
   }
+  function filaFirma(n, e) {
+    return '<div class="ag-grid2 firma-fila" style="margin-top:6px">' +
+      '<div><input class="ag-input firmaN" placeholder="Name" value="' + esc(n || '') + '"></div>' +
+      '<div><input class="ag-input firmaE" type="email" placeholder="email@company.com" value="' + esc(e || '') + '"></div></div>';
+  }
   function vFirmaModal() {
     if (window.__conFirma === undefined || window.__conFirma === null) return '';
     var F = window.__FIRMA || (window.__FIRMA = {});
     var r = F.resultado || null;
     var head, body;
     if (r) {
+      var linksHtml = (r.firmantes || []).map(function (sf) {
+        return '<div style="margin:8px 0;padding:10px;border:1px solid var(--linea);border-radius:9px">' +
+          '<b>' + esc(sf.nombre || 'Firmante') + '</b> <span class="m">' + esc(sf.email) + ' · orden ' + esc(sf.orden) + '</span>' +
+          '<div style="display:flex;gap:6px;margin-top:6px"><input class="ag-input" value="' + esc(sf.link) + '" readonly style="font-size:11px">' +
+          '<button class="chip" data-act="firma-copiar-link" data-link="' + esc(sf.link) + '">Copy</button></div></div>';
+      }).join('');
       head = '<div class="ag-kicker">Ready to sign</div><h2>' + esc(r.titulo || 'Contract') + '</h2>';
-      body = '<label class="ag-label">Signing link</label><textarea id="firmaLink" class="ag-area" rows="3" readonly>' + esc(r.link) + '</textarea>' +
-        '<label class="ag-label">Access code</label><div style="font-size:22px;font-weight:800;letter-spacing:.18em;color:#14284B">' + esc(r.acceso) + '</div>' +
+      body = '<label class="ag-label">Signing links</label>' + linksHtml +
+        (r.acceso ? '<label class="ag-label">Access code</label><div style="font-size:22px;font-weight:800;letter-spacing:.18em;color:#14284B">' + esc(r.acceso) + '</div>' : '') +
         '<div class="ag-actions"><button class="ag-primary" data-act="firma-enviar" data-id="' + r.id + '">Send by email</button><button class="ag-ghost" data-act="con-firma-cerrar">Close</button></div>';
     } else {
       head = '<div class="ag-kicker">Send for signature</div><h2>Electronic signature</h2>';
       body = '<label class="ag-label">Title</label><input id="firmaTitulo" class="ag-input" placeholder="Service Agreement">' +
-        '<div class="ag-grid2"><div><label class="ag-label">Signer name</label><input id="firmaNombre" class="ag-input"></div><div><label class="ag-label">Signer email</label><input id="firmaEmail" class="ag-input" type="email"></div></div>' +
+        '<label class="ag-label">Signers (sign in order)</label>' +
+        '<div id="firmaList">' + filaFirma('', '') + '</div>' +
+        '<button class="ag-ghost" type="button" data-act="firma-add-signer" style="margin-top:6px">+ Add signer</button>' +
+        '<label class="ag-label">Access code (optional)</label><input id="firmaAcceso" class="ag-input" inputmode="numeric" placeholder="6 digits — empty to disable">' +
         '<label class="ag-label">Document (PDF)</label><input id="firmaFile" class="ag-input" type="file" accept=".pdf">' +
         '<div class="ag-actions"><button class="ag-primary" data-act="firma-crear">Create link</button><button class="ag-ghost" data-act="con-firma-cerrar">Cancel</button></div>';
     }
@@ -9506,17 +9520,27 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
     }
     if (act === "con-firmar") { e.preventDefault(); window.__conFirma = 1; var Ff = window.__FIRMA || (window.__FIRMA = {}); Ff.resultado = null; render(); return; }
     if (act === "con-firma-cerrar") { e.preventDefault(); window.__conFirma = null; if (window.__FIRMA) window.__FIRMA.resultado = null; render(); return; }
+    if (act === "firma-add-signer") { e.preventDefault(); var lst = document.getElementById("firmaList"); if (lst) lst.insertAdjacentHTML("beforeend", filaFirma("", "")); return; }
+    if (act === "firma-copiar-link") { e.preventDefault(); var lnk = el.dataset.link; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lnk).then(function () { if (window.aviso) window.aviso("Link copied."); }); else window.prompt("Copy link:", lnk); return; }
     if (act === "firma-crear") {
       e.preventDefault();
       var fi = document.getElementById("firmaFile");
       var f = fi && fi.files && fi.files[0];
       if (!f) { if (window.aviso) window.aviso("Choose a PDF document."); return; }
-      var emailF = (document.getElementById("firmaEmail") || {}).value || "";
-      if (!emailF) { if (window.aviso) window.aviso("Signer email is required."); return; }
+      var nombres = document.querySelectorAll(".firmaN");
+      var correos = document.querySelectorAll(".firmaE");
+      var firmantes = [];
+      for (var i = 0; i < correos.length; i++) {
+        var em = (correos[i].value || "").trim();
+        if (!em) continue;
+        firmantes.push({ email: em, nombre: nombres[i] ? nombres[i].value : "", orden: firmantes.length + 1 });
+      }
+      if (!firmantes.length) { if (window.aviso) window.aviso("Add at least one signer with a valid email."); return; }
+      var accesoF = (document.getElementById("firmaAcceso") || {}).value || "";
       var fr = new FileReader();
       fr.onload = function () {
         pedir("/api/firma/sobres", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() },
-          body: JSON.stringify({ titulo: (document.getElementById("firmaTitulo") || {}).value || f.name, signer_nombre: (document.getElementById("firmaNombre") || {}).value || "", signer_email: emailF, documento_nombre: f.name, documento_base64: String(fr.result) }) })
+          body: JSON.stringify({ titulo: (document.getElementById("firmaTitulo") || {}).value || f.name, firmantes: firmantes, acceso: accesoF, documento_nombre: f.name, documento_base64: String(fr.result) }) })
           .then(function (j) { if (!j || !j.ok) { if (window.aviso) window.aviso((j && j.message) || "Error"); return; } var Fx = window.__FIRMA || (window.__FIRMA = {}); Fx.resultado = j; Fx.lista = null; render(); });
       };
       fr.readAsDataURL(f);
