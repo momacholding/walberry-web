@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Firma de contrato · Walberry</title>
 <style>
-:root{--tinta:#112A46;--tinta2:#0f2440;--acento:#1F4A3F;--crema:#F6F3EC;--linea:#E2DCCE;--vino:#B03A2E;--ok:#1F4A3F;--tenue:#8A8578}
+:root{--tinta:#112A46;--acento:#1F4A3F;--oro:#A8894F;--crema:#F6F3EC;--arena:#D9C3A5;--linea:#E2DCCE;--vino:#7B2D3A;--ok:#1F4A3F;--tenue:#8A8578}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--crema);color:var(--tinta);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 .wrap{max-width:680px;margin:0 auto;padding:20px 16px 60px}
@@ -65,6 +65,10 @@ function pintar(d){
       '<div class="meta">'+esc(d.documento_nombre||'')+(d.firmante_nombre?' · Para: '+esc(d.firmante_nombre):'')+(d.orden>1?' · Firma #'+d.orden:'')+'</div>'+
       '<iframe class="frame" src="'+API+'/api/firma/firmar/'+encodeURIComponent(t)+'/documento" title="Documento"></iframe>'+
     '</div>';
+  if(d.solo_copia){
+    app.innerHTML=doc+'<div class="espera"><b>Destinatario de copia</b><p style="margin:6px 0 0">No necesitas firmar. Este documento se te comparte solo a título informativo.</p></div>';
+    return;
+  }
   if(!d.puede_firmar){
     app.innerHTML=doc+'<div class="espera"><b>A la espera</b><p style="margin:6px 0 0">Todavía no te toca firmar. Te avisaremos cuando llegue tu turno.</p></div>';
     return;
