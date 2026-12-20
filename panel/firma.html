@@ -7,25 +7,30 @@
 <style>
 :root{--tinta:#112A46;--acento:#1F4A3F;--oro:#A8894F;--crema:#F6F3EC;--arena:#D9C3A5;--linea:#E2DCCE;--vino:#7B2D3A;--ok:#1F4A3F;--tenue:#8A8578}
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--crema);color:var(--tinta);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+html,body{margin:0;padding:0;background:var(--crema);color:var(--tinta);font:15px/1.5 "Interstate","Inter","Helvetica Neue",Arial,sans-serif}
 .wrap{max-width:680px;margin:0 auto;padding:20px 16px 60px}
 .cab{display:flex;align-items:center;gap:12px;margin-bottom:20px}
-.cab img{width:42px;height:42px;border-radius:11px}
-.cab h1{font-size:18px;margin:0;letter-spacing:-.02em}
+.cab img{width:44px;height:44px;border-radius:11px}
+.cab h1{font-size:18px;margin:0;letter-spacing:-.02em;font-weight:800}
 .cab small{display:block;color:var(--tenue);font-size:12px}
 .card{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:18px;margin-bottom:14px}
-.card h2{font-size:15px;margin:0 0 10px}
+.card h2{font-size:15px;margin:0 0 10px;font-weight:700}
 .doctitle{font-size:14px;font-weight:600;margin-bottom:6px}
 .meta{font-size:12.5px;color:var(--tenue);margin-bottom:12px}
 .frame{width:100%;height:420px;border:1px solid var(--linea);border-radius:10px;background:#faf8f3}
 label{display:block;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);margin:12px 0 5px}
 input{width:100%;padding:11px 12px;border:1px solid var(--linea);border-radius:9px;font:inherit;font-size:15px;background:#fff}
 input:focus{outline:2px solid var(--acento);outline-offset:0;border-color:var(--acento)}
+.tabs{display:flex;border-bottom:1px solid var(--linea);margin-bottom:12px}
+.tabs button{background:none;border:none;padding:9px 14px;font:inherit;font-size:13px;font-weight:600;color:var(--tenue);cursor:pointer;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--acento);border-bottom:2px solid var(--acento)}
 .firmapad{width:100%;height:180px;border:1px solid var(--linea);border-radius:10px;background:#fff;touch-action:none;display:block}
 .padbar{display:flex;justify-content:flex-end;margin-top:6px}
 .padbar button{background:none;border:none;color:var(--acento);font-size:12.5px;font-weight:600;cursor:pointer}
+.tipo-preview{font-size:30px;font-family:"Segoe Script","Brush Script MT","Comic Sans MS",cursive;font-style:italic;color:var(--tinta);border-bottom:2px solid var(--oro);padding:8px 4px;min-height:52px}
 .btn{display:block;width:100%;padding:14px;border:none;border-radius:11px;background:var(--acento);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.amarillo{background:var(--oro);color:#fff}
 .aviso{font-size:12.5px;color:var(--vino);margin-top:8px;min-height:18px}
 .ok-box{background:#eef5f0;border:1px solid #cddfd1;border-radius:12px;padding:16px;text-align:center}
 .ok-box h2{color:var(--ok);margin:0 0 8px}
@@ -33,13 +38,14 @@ input:focus{outline:2px solid var(--acento);outline-offset:0;border-color:var(--
 .spin{display:inline-block;width:16px;height:16px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:g .8s linear infinite;vertical-align:-3px;margin-right:6px}
 @keyframes g{to{transform:rotate(360deg)}}
 .espera{background:#fdf3e3;border:1px solid #eed9ae;border-radius:12px;padding:16px;text-align:center;color:#9a6b0f}
+.up-preview{max-width:100%;max-height:120px;border:1px solid var(--linea);border-radius:8px;background:#fff;margin-top:8px;display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="cab">
     <img src="https://panel.walberryholdings.com/assets/app-192.png" alt="Walberry">
-    <div><h1>Walberry · Firma de contrato</h1><small>Firma segura con hash criptográfico</small></div>
+    <div><h1>Walberry Holdings</h1><small>Firma segura con hash criptográfico</small></div>
   </div>
   <div id="app"></div>
 </div>
@@ -47,13 +53,14 @@ input:focus{outline:2px solid var(--acento);outline-offset:0;border-color:var(--
 var API = 'https://api.walberryholdings.com';
 var t = new URLSearchParams(location.search).get('t') || '';
 var app = document.getElementById('app');
+var estilo = 'draw';
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 app.innerHTML='<div class="card" style="text-align:center;color:#8A8578">Cargando documento…</div>';
 
 fetch(API + '/api/firma/firmar/' + encodeURIComponent(t))
   .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||('Error '+r.status));return j})})
   .then(pintar)
-  .catch(function(e){app.innerHTML='<div class="card" style="text-align:center"><h2>No se pudo abrir</h2><p style="color:#B03A2E">'+esc(e.message)+'</p></div>'});
+  .catch(function(e){app.innerHTML='<div class="card" style="text-align:center"><h2>No se pudo abrir</h2><p style="color:var(--vino)">'+esc(e.message)+'</p></div>'});
 
 function pintar(d){
   if(d.sobre_estado==='firmado'){app.innerHTML=ok('Este documento ya está firmado por todas las partes.', d.completado, null);return}
@@ -79,13 +86,30 @@ function pintar(d){
       '<label for="email">Tu correo electrónico</label>'+
       '<input id="email" type="email" autocomplete="email" placeholder="el mismo correo que recibió la invitación">'+
       (d.requiere_acceso ? '<label for="acceso">Código de acceso</label><input id="acceso" type="password" inputmode="numeric" autocomplete="one-time-code" placeholder="6 dígitos">' : '')+
-      '<label>Dibuja tu firma</label>'+
-      '<canvas class="firmapad" id="pad"></canvas>'+
-      '<div class="padbar"><button type="button" id="limpiar">Borrar firma</button></div>'+
+      '<label>Estilo de firma</label>'+
+      '<div class="tabs" id="sigTabs">'+
+        '<button class="on" data-e="draw">Draw</button>'+
+        '<button data-e="type">Type</button>'+
+        '<button data-e="upload">Upload</button>'+
+      '</div>'+
+      '<div id="boxDraw">'+
+        '<canvas class="firmapad" id="pad"></canvas>'+
+        '<div class="padbar"><button type="button" id="limpiar">Borrar firma</button></div>'+
+      '</div>'+
+      '<div id="boxType" style="display:none">'+
+        '<input id="tipoNombre" placeholder="Escribe tu nombre completo" style="font-size:18px">'+
+        '<div class="tipo-preview" id="tipoPrev"></div>'+
+      '</div>'+
+      '<div id="boxUpload" style="display:none">'+
+        '<input id="upFile" type="file" accept="image/png,image/jpeg" style="padding:8px">'+
+        '<img class="up-preview" id="upPrev" alt="">'+
+      '</div>'+
       '<div class="aviso" id="aviso"></div>'+
-      '<button class="btn" id="firmar">Firmar documento</button>'+
-      '<p class="meta" style="margin-top:10px">Al firmar aceptas el contenido del documento. Tu firma, tu correo y el hash del documento quedarán registrados de forma inmutable.</p>'+
+      '<button class="btn" id="firmar">Adopt and Sign</button>'+
+      '<p class="meta" style="margin-top:10px">Al firmar aceptas el contenido del documento. Tu firma, tu correo y el hash quedarán registrados de forma inmutable.</p>'+
     '</div>';
+
+  // canvas (draw)
   var pad = document.getElementById('pad');
   var ctx = pad.getContext('2d');
   var dibujando=false, ultimo=null;
@@ -98,20 +122,42 @@ function pintar(d){
   pad.addEventListener('mousedown',down);pad.addEventListener('mousemove',move);window.addEventListener('mouseup',up);
   pad.addEventListener('touchstart',down);pad.addEventListener('touchmove',move);pad.addEventListener('touchend',up);
   document.getElementById('limpiar').onclick=function(){ctx.fillStyle='#fff';ctx.fillRect(0,0,pad.width,pad.height)};
+
+  // tabs
+  document.getElementById('sigTabs').addEventListener('click',function(ev){
+    var b=ev.target.closest('button'); if(!b) return;
+    estilo=b.getAttribute('data-e');
+    document.querySelectorAll('#sigTabs button').forEach(function(x){x.classList.toggle('on',x===b)});
+    document.getElementById('boxDraw').style.display = estilo==='draw'?'block':'none';
+    document.getElementById('boxType').style.display = estilo==='type'?'block':'none';
+    document.getElementById('boxUpload').style.display = estilo==='upload'?'block':'none';
+  });
+  // type preview
+  document.getElementById('tipoNombre').addEventListener('input',function(ev){
+    document.getElementById('tipoPrev').textContent=ev.target.value;
+  });
+  // upload preview
+  document.getElementById('upFile').addEventListener('change',function(ev){
+    var f=ev.target.files[0]; if(!f) return;
+    var r=new FileReader(); r.onload=function(){ var im=document.getElementById('upPrev'); im.src=r.result; im.style.display='block'; }; r.readAsDataURL(f);
+  });
+
   document.getElementById('firmar').onclick=function(){
     var email=document.getElementById('email').value.trim();
     var acceso=d.requiere_acceso ? (document.getElementById('acceso').value.trim()) : '';
     var av=document.getElementById('aviso');
     if(!email){av.textContent='Escribe tu correo.';return}
     if(d.requiere_acceso && !acceso){av.textContent='Escribe el código de acceso.';return}
-    var firma=pad.toDataURL('image/png');
+    var body={email:email,acceso:acceso,nombre:d.firmante_nombre||''};
+    if(estilo==='draw'){ body.firma=pad.toDataURL('image/png'); }
+    else if(estilo==='type'){ var tn=(document.getElementById('tipoNombre').value||'').trim(); if(!tn){av.textContent='Escribe tu nombre para firmar.';return} body.texto_firma=tn; }
+    else { var f=document.getElementById('upFile').files[0]; if(!f){av.textContent='Sube una imagen de tu firma.';return} body.firma=document.getElementById('upPrev').src; }
     var bn=document.getElementById('firmar');bn.disabled=true;bn.innerHTML='<span class="spin"></span>Firmando…';
     fetch(API+'/api/firma/firmar/'+encodeURIComponent(t)+'/firmar',{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({email:email,acceso:acceso,nombre:d.firmante_nombre||'',firma:firma})
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
     }).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||('Error '+r.status));return j})})
       .then(function(j){app.innerHTML=ok(j.completado?'Documento firmado por todas las partes.':'Has firmado. Quedan pendientes otros firmantes.',j.firmado_el,j.hash)})
-      .catch(function(e){bn.disabled=false;bn.textContent='Firmar documento';av.textContent=e.message});
+      .catch(function(e){bn.disabled=false;bn.textContent='Adopt and Sign';av.textContent=e.message});
   };
 }
 function ok(titulo, cuando, hash){
