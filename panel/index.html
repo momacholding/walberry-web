@@ -9586,12 +9586,15 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
       var Fs = window.__FIRMA || (window.__FIRMA = {});
       var ws = Fs.wiz || (Fs.wiz = { paso: 4 });
       ws.mensaje = { asunto: (document.getElementById("wizAsunto") || {}).value || "", texto: (document.getElementById("wizTexto") || {}).value || "" };
-      ws.acceso = (document.getElementById("wizAcceso") || {}).value || "";
-      if (!ws.documento) { if (window.aviso) window.aviso("Falta el documento."); return; }
-      if (!ws.firmantes || !ws.firmantes.length) { if (window.aviso) window.aviso("Faltan los firmantes."); return; }
-      pedir("/api/firma/sobres", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() },
+      ws.acceso = (document.getElementById("wizAcceso") || {}).value.trim() || "";
+      if (ws.acceso && !/^\d{4,8}$/.test(ws.acceso)) { if (window.aviso) window.aviso("El código de acceso debe tener de 4 a 8 dígitos."); return; }
+      if (!ws.documento) { if (window.aviso) window.aviso("Falta el documento. Vuelve al paso 1 y súbelo."); return; }
+      if (!ws.firmantes || !ws.firmantes.length) { if (window.aviso) window.aviso("Faltan los firmantes. Vuelve al paso 2."); return; }
+      fetch((window.__API || "") + "/api/firma/sobres", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() },
         body: JSON.stringify({ titulo: ws.mensaje.asunto || ws.documento.nombre, firmantes: ws.firmantes, acceso: ws.acceso, documento_nombre: ws.documento.nombre, documento_base64: ws.documento.base64 }) })
-        .then(function (j) { if (!j || !j.ok) { if (window.aviso) window.aviso((j && j.message) || "Error"); return; } Fs.resultado = j; Fs.lista = null; Fs.wiz = null; render(); });
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || ("Error " + r.status)); return j; }); })
+        .then(function (j) { Fs.resultado = j; Fs.lista = null; Fs.wiz = null; render(); })
+        .catch(function (e) { if (window.aviso) window.aviso(e.message || "Error al enviar."); });
       return;
     }
     if (act === "firma-copiar") {
