@@ -4059,9 +4059,9 @@ window.addEventListener("error", function (ev) {
     var permitidos = ROLES[S.rol].mods;
     var orden = MODULOS.map(function (m) { return m[0]; });
     var porOrden = function (a, b) { return orden.indexOf(a) - orden.indexOf(b); };
-    var items = permitidos.filter(function (k) { return ["conexiones", "herramientas", "modelo", "vistas"].indexOf(k) < 0 && !SUB_BUSINESS[k]; })
+    var items = permitidos.filter(function (k) { return ["conexiones", "herramientas", "modelo", "vistas"].indexOf(k) < 0 && !SUB_BUSINESS[k] && todos[k]; })
       .sort(porOrden).map(function (k) { return todos[k]; });
-    var sistema = permitidos.filter(function (k) { return ["conexiones", "herramientas", "modelo", "vistas"].indexOf(k) >= 0; })
+    var sistema = permitidos.filter(function (k) { return ["conexiones", "herramientas", "modelo", "vistas"].indexOf(k) >= 0 && todos[k]; })
       .sort(porOrden).map(function (k) { return todos[k]; });
     var enlace = function (i) {
       var act = (S.sec === i[0]) || (i[0] === "negocios" && SUB_BUSINESS[S.sec]);
