@@ -774,6 +774,22 @@ body{color:var(--tinta); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe U
 .mail-aiout{margin-top:11px;border-top:1px solid #DCE9DF;padding-top:10px;font-size:11.5px;line-height:1.55;color:#354451;max-height:280px;overflow:auto}.mail-aiout b{display:block;font-size:10.5px;color:#1F4A3F;margin-bottom:4px}.mail-aiout div{white-space:pre-wrap;overflow-wrap:anywhere}
 .mail-draft{margin-top:12px;border-top:1px solid #DCE9DF;padding-top:11px}.mail-draft b{display:block;font-size:10.5px;color:#1F4A3F;margin-bottom:6px}.mail-draft textarea{width:100%;min-height:130px;border:1px solid #CDE0D1;border-radius:9px;background:#fff;color:#26374F;font:inherit;font-size:11.5px;line-height:1.55;padding:9px;resize:vertical}
 .mail-draft-actions{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}.mail-draft-actions span{font-size:9.5px;color:#7A857A}
+@keyframes wbPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(1.7)}}
+.wb-prop{position:relative;padding:11px 12px;border:1px solid var(--linea);border-left:4px solid #ccc;border-radius:10px;margin-top:9px;background:#fff;transition:box-shadow .2s}
+.wb-prop.alta{border-left-color:#e53935}.wb-prop.media{border-left-color:#fb8c00}.wb-prop.baja{border-left-color:#f9a825}
+.wb-prop:hover{box-shadow:0 4px 14px rgba(20,28,43,.08)}
+.wb-ico{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:13px;background:rgba(20,28,43,.05);flex:none}
+.wb-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;animation:wbPulse 1.4s ease-in-out infinite}
+.wb-dot.alta{background:#e53935}.wb-dot.media{background:#fb8c00}.wb-dot.baja{background:#f9a825}
+.wb-urg{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.wb-urg.alta{color:#e53935}.wb-urg.media{color:#fb8c00}.wb-urg.baja{color:#f9a825}
+.wb-gauge{display:inline-flex;gap:2.5px;align-items:flex-end;height:14px;margin-left:auto;flex:none}
+.wb-gauge i{display:inline-block;width:5px;border-radius:2px;background:#e5e7eb}
+.wb-gauge i:nth-child(1){height:6px}.wb-gauge i:nth-child(2){height:10px}.wb-gauge i:nth-child(3){height:14px}
+.wb-gauge.alta i{background:#e53935}
+.wb-gauge.media i:nth-child(1),.wb-gauge.media i:nth-child(2){background:#fb8c00}
+.wb-gauge.baja i:nth-child(1){background:#f9a825}
+.wb-prop-t{display:block;margin-top:7px;font-size:13.5px;color:#1c2b3a}
 .mail-empty{text-align:center;padding:38px 24px}.mail-empty-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#EEF5EF;color:#1F4A3F;margin:0 auto 10px}.mail-empty-ic svg{width:21px;height:21px}.mail-empty b{font-size:15px;color:#14284B}.mail-empty p{font-size:12px;color:#6B7280;line-height:1.55;max-width:420px;margin:7px auto 14px}
 @media(max-width:920px){.mail-grid{grid-template-columns:1fr;padding:12px 14px 28px}.mail-list{max-height:270px;overflow:auto}.mail-detail{padding:13px}.mail-md b{font-size:15px}}
 .cal-card{margin-top:14px;padding:18px 18px 16px;overflow:hidden}
@@ -8319,6 +8335,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
   function vCorreo() {
     var M = window.__MAIL || (window.__MAIL = { datos: null, c: false, sel: null, busy: "", analysis: null, draft: null });
     var en = S.lang === "en";
+    mailAuto();
     if (!M.datos && !M.c) {
       M.c = true;
       pedir("/api/correo").then(function (d) {
@@ -8362,7 +8379,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
     } else {
       cuerpo = '<div class="card" style="text-align:center;padding:38px;color:#6B7280">' + (en ? "No messages yet. Sync the inbox to read new mail." : "Aún no hay mensajes. Sincroniza el correo para leer los nuevos.") + '</div>';
     }
-    return cab + propuestasInbox() + '<div class="mail-grid"><div class="mail-list"><div class="mail-list-head"><b>' + (en ? "Latest mail" : "Últimos correos") + '</b><span>' + mensajes.length + '</span></div>' + (filas || '<div class="m" style="padding:20px;text-align:center;color:#8A8578">' + (en ? "No messages." : "Sin mensajes.") + '</div>') + '</div>' + cuerpo + '</div>';
+    return cab + '<div class="mail-grid"><div class="mail-list"><div class="mail-list-head"><b>' + (en ? "Latest mail" : "Últimos correos") + '</b><span>' + mensajes.length + '</span></div>' + (filas || '<div class="m" style="padding:20px;text-align:center;color:#8A8578">' + (en ? "No messages." : "Sin mensajes.") + '</div>') + '</div>' + cuerpo + '</div>' + propuestasInbox();
   }
 
   function contIni(n) { return String(n || '?').split(' ').filter(Boolean).map(function (p) { return p[0]; }).join('').slice(0, 2).toUpperCase(); }
@@ -8510,6 +8527,20 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
   }
 
 
+  function mailAuto() {
+    var M = window.__MAIL || (window.__MAIL = {});
+    if (M.autoT) return;
+    M.autoT = setInterval(function () {
+      if (S.sec !== "correo") return;
+      if (M.syncing) return;
+      M.syncing = true;
+      fetch((window.__API || "") + "/api/correo/sync", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: "{}" })
+        .then(function (r) { return r.json(); })
+        .then(function () { M.datos = null; M.c = false; var P = window.__PROP; if (P) P.lista = null; render(); })
+        .catch(function () {})
+        .then(function () { M.syncing = false; });
+    }, 120000);
+  }
   function propuestasInbox() {
     var en = S.lang === "en";
     var P = window.__PROP || (window.__PROP = { lista: null, cargando: false });
@@ -8523,18 +8554,26 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
     if (!P.lista) return '';
     var pend = P.lista.filter(function (x) { return x.estado === 'pendiente'; });
     if (!pend.length) return '';
+    var icos = { contrato: '📝', reunion: '📅', documento: '📄', pago: '💳', tarea: '✅', otro: '📥' };
     var etiquetas = { contrato: en ? 'Contract' : 'Contrato', reunion: en ? 'Meeting' : 'Reunión', documento: en ? 'Document' : 'Documento', pago: en ? 'Payment' : 'Pago', tarea: en ? 'Task' : 'Tarea', otro: en ? 'Other' : 'Otro' };
-    var colores = { alta: 'var(--vino)', media: 'var(--oro)', baja: 'var(--verde)' };
+    var urgTxt = { alta: en ? 'High' : 'Alta', media: en ? 'Medium' : 'Media', baja: en ? 'Low' : 'Baja' };
     var filas = pend.map(function (p) {
-      return '<div style="padding:10px 0;border-top:1px solid var(--linea2)">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="chip" style="margin:0">' + (etiquetas[p.tipo] || esc(p.tipo)) + '</span><span style="color:' + (colores[p.urgencia] || 'var(--tenue)') + ';font-size:11px;text-transform:uppercase;letter-spacing:.08em">' + esc(p.urgencia || '') + '</span></div>' +
-        '<b style="display:block;margin-top:5px;font-size:13.5px">' + esc(p.accion_detalle || p.resumen) + '</b>' +
+      var u = p.urgencia === 'alta' ? 'alta' : (p.urgencia === 'media' ? 'media' : 'baja');
+      return '<div class="wb-prop ' + u + '">' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<span class="wb-ico">' + (icos[p.tipo] || '📥') + '</span>' +
+          '<span class="wb-dot ' + u + '"></span>' +
+          '<span class="chip" style="margin:0">' + (etiquetas[p.tipo] || esc(p.tipo)) + '</span>' +
+          '<span class="wb-urg ' + u + '">' + (urgTxt[u] || '') + '</span>' +
+          '<span class="wb-gauge ' + u + '" title="' + (urgTxt[u] || '') + '"><i></i><i></i><i></i></span>' +
+        '</div>' +
+        '<b class="wb-prop-t">' + esc(p.accion_detalle || p.resumen) + '</b>' +
         '<p class="sub" style="margin:3px 0 0;font-size:12.5px">' + esc(p.resumen) + '</p>' +
         (p.entidades ? '<div class="sub" style="margin-top:3px;font-size:12px;color:var(--tenue)">' + (en ? 'Related: ' : 'Relacionado: ') + esc(p.entidades) + '</div>' : '') +
-        '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-sm btn-p" data-act="prop-aprobar" data-id="' + p.id + '">' + (en ? 'Approve' : 'Aprobar') + '</button><button class="btn btn-sm" data-act="prop-descartar" data-id="' + p.id + '">' + (en ? 'Dismiss' : 'Descartar') + '</button></div>' +
+        '<div style="display:flex;gap:8px;margin-top:9px"><button class="btn btn-sm btn-p" data-act="prop-aprobar" data-id="' + p.id + '">' + (en ? 'Approve' : 'Aprobar') + '</button><button class="btn btn-sm" data-act="prop-descartar" data-id="' + p.id + '">' + (en ? 'Dismiss' : 'Descartar') + '</button></div>' +
         '</div>';
     }).join('');
-    return '<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><h3 style="margin:0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--azul)">' + (en ? 'Proposals' : 'Propuestas') + ' <span class="chip">' + pend.length + '</span></h3><button class="text-link" data-act="prop-analizar">' + (en ? 'Analyze inbox' : 'Analizar correo') + '</button></div>' + filas + '</div>';
+    return '<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--azul)">' + (en ? 'Proposals' : 'Propuestas') + ' <span class="chip">' + pend.length + '</span></h3><button class="text-link" data-act="prop-analizar">' + (en ? 'Analyze inbox' : 'Analizar correo') + '</button></div>' + filas + '</div>';
   }
 
   function vista() {
@@ -8934,7 +8973,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
     "mail-sync": function () {
       var M = window.__MAIL || (window.__MAIL = {});
       fetch((window.__API || "") + "/api/correo/sync", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() }, body: "{}" })
-        .then(function (r) { return r.json(); }).then(function (j) { M.datos = null; M.c = false; render(); if (window.aviso) window.aviso(j.ok ? ((S.lang === "en" ? "Inbox synced: " : "Correo sincronizado: ") + (j.total || 0) + (S.lang === "en" ? " messages." : " mensajes.")) : (j.message || (S.lang === "en" ? "Could not sync." : "No se pudo sincronizar."))); })
+        .then(function (r) { return r.json(); }).then(function (j) { M.datos = null; M.c = false; var P = window.__PROP; if (P) P.lista = null; render(); if (window.aviso) window.aviso(j.ok ? ((S.lang === "en" ? "Inbox synced: " : "Correo sincronizado: ") + (j.total || 0) + (S.lang === "en" ? " messages." : " mensajes.")) : (j.message || (S.lang === "en" ? "Could not sync." : "No se pudo sincronizar."))); })
         .catch(function () { if (window.aviso) window.aviso(S.lang === "en" ? "Could not sync." : "No se pudo sincronizar."); });
     },
     "mail-analyze": function () { mailLlamar("analyze"); },
