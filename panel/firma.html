@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Firma de contrato · Walberry</title>
+<style>
+:root{--tinta:#112A46;--tinta2:#0f2440;--acento:#1F4A3F;--crema:#F6F3EC;--linea:#E2DCCE;--vino:#B03A2E;--ok:#1F4A3F;--tenue:#8A8578}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--crema);color:var(--tinta);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px 60px}
+.cab{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.cab img{width:42px;height:42px;border-radius:11px}
+.cab h1{font-size:18px;margin:0;letter-spacing:-.02em}
+.cab small{display:block;color:var(--tenue);font-size:12px}
+.card{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:18px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px}
+.doctitle{font-size:14px;font-weight:600;margin-bottom:6px}
+.meta{font-size:12.5px;color:var(--tenue);margin-bottom:12px}
+.frame{width:100%;height:420px;border:1px solid var(--linea);border-radius:10px;background:#faf8f3}
+label{display:block;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);margin:12px 0 5px}
+input[type=email],input[type=text],input[type=password]{width:100%;padding:11px 12px;border:1px solid var(--linea);border-radius:9px;font:inherit;font-size:15px;background:#fff}
+input:focus{outline:2px solid var(--acento);outline-offset:0;border-color:var(--acento)}
+.firmapad{width:100%;height:180px;border:1px solid var(--linea);border-radius:10px;background:#fff;touch-action:none;display:block}
+.padbar{display:flex;justify-content:flex-end;margin-top:6px}
+.padbar button{background:none;border:none;color:var(--acento);font-size:12.5px;font-weight:600;cursor:pointer}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:11px;background:var(--acento);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sec{background:transparent;color:var(--acento);border:1px solid var(--acento)}
+.aviso{font-size:12.5px;color:var(--vino);margin-top:8px;min-height:18px}
+.ok-box{background:#eef5f0;border:1px solid #cddfd1;border-radius:12px;padding:16px;text-align:center}
+.ok-box h2{color:var(--ok);margin:0 0 8px}
+.hash{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all;background:#f1efe9;border-radius:8px;padding:10px;margin-top:10px;color:var(--tinta)}
+.firma-preview{max-width:100%;height:90px;border:1px solid var(--linea);border-radius:8px;background:#fff;margin-top:8px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:g .8s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes g{to{transform:rotate(360deg)}}
+.estado{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;display:inline-block}
+.estado.firmado{background:#e8f3ec;color:var(--ok)}
+.estado.pendiente{background:#fdf3e3;color:#9a6b0f}
+.estado.cancelado{background:#f7e6e4;color:var(--vino)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="cab">
+    <img src="https://panel.walberryholdings.com/assets/app-192.png" alt="Walberry">
+    <div><h1>Walberry · Firma de contrato</h1><small>Firma segura con hash criptográfico</small></div>
+  </div>
+  <div id="app"></div>
+</div>
+<script>
+var API = 'https://api.walberryholdings.com';
+var token = new URLSearchParams(location.search).get('token') || '';
+var app = document.getElementById('app');
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function carga(){app.innerHTML='<div class="card" style="text-align:center;color:#8A8578">Cargando documento…</div>';}
+carga();
+
+fetch(API + '/api/firma/firmar/' + encodeURIComponent(token))
+  .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||('Error '+r.status));return j})})
+  .then(pintar)
+  .catch(function(e){app.innerHTML='<div class="card" style="text-align:center"><h2>No se pudo abrir</h2><p style="color:#B03A2E">'+esc(e.message)+'</p></div>'});
+
+function pintar(d){
+  var estado = d.estado;
+  if(estado==='firmado'){app.innerHTML=ok('Este documento ya está firmado.', d.completado, d.documento_hash);return}
+  if(estado==='cancelado'){app.innerHTML='<div class="card" style="text-align:center"><h2>Sobre cancelado</h2><p class="meta">El remitente canceló este envío.</p></div>';return}
+  app.innerHTML =
+    '<div class="card">'+
+      '<h2>Documento a firmar</h2>'+
+      '<div class="doctitle">'+esc(d.titulo||'Contrato')+'</div>'+
+      '<div class="meta">'+esc(d.documento_nombre||'')+(d.signer_nombre?' · Para: '+esc(d.signer_nombre):'')+'</div>'+
+      '<iframe class="frame" src="'+API+'/api/firma/firmar/'+encodeURIComponent(token)+'/documento" title="Documento"></iframe>'+
+    '</div>'+
+    '<div class="card">'+
+      '<h2>Tu identidad</h2>'+
+      '<label for="email">Correo electrónico</label>'+
+      '<input id="email" type="email" autocomplete="email" placeholder="tu@correo.com">'+
+      '<label for="acceso">Código de acceso</label>'+
+      '<input id="acceso" type="password" inputmode="numeric" autocomplete="one-time-code" placeholder="6 dígitos">'+
+      '<label>Tu firma</label>'+
+      '<canvas class="firmapad" id="pad"></canvas>'+
+      '<div class="padbar"><button type="button" id="limpiar">Borrar firma</button></div>'+
+      '<div class="aviso" id="aviso"></div>'+
+      '<button class="btn" id="firmar">Firmar documento</button>'+
+      '<p class="meta" style="margin-top:10px">Al firmar aceptas el contenido del documento. Tu firma, tu correo y el hash del documento quedarán registrados de forma inmutable.</p>'+
+    '</div>';
+  var pad = document.getElementById('pad');
+  var ctx = pad.getContext('2d');
+  var dibujando=false, ultimo=null;
+  function tam(){var r=pad.getBoundingClientRect();pad.width=r.width;pad.height=r.height;ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#14243e';ctx.fillStyle='#fff';ctx.fillRect(0,0,pad.width,pad.height)}
+  tam();window.addEventListener('resize',tam);
+  function pt(e){var t=e.touches?e.touches[0]:e;var r=pad.getBoundingClientRect();return{x:t.clientX-r.left,y:t.clientY-r.top}}
+  function down(e){dibujando=true;ultimo=pt(e);e.preventDefault()}
+  function move(e){if(!dibujando)return;var p=pt(e);ctx.beginPath();ctx.moveTo(ultimo.x,ultimo.y);ctx.lineTo(p.x,p.y);ctx.stroke();ultimo=p;e.preventDefault()}
+  function up(){dibujando=false;ultimo=null}
+  pad.addEventListener('mousedown',down);pad.addEventListener('mousemove',move);window.addEventListener('mouseup',up);
+  pad.addEventListener('touchstart',down);pad.addEventListener('touchmove',move);pad.addEventListener('touchend',up);
+  document.getElementById('limpiar').onclick=function(){ctx.fillStyle='#fff';ctx.fillRect(0,0,pad.width,pad.height)};
+  document.getElementById('firmar').onclick=function(){
+    var email=document.getElementById('email').value.trim();
+    var acceso=document.getElementById('acceso').value.trim();
+    var av=document.getElementById('aviso');
+    if(!email){av.textContent='Escribe tu correo.';return}
+    if(!acceso){av.textContent='Escribe el código de acceso.';return}
+    var firma=pad.toDataURL('image/png');
+    var bn=document.getElementById('firmar');bn.disabled=true;bn.innerHTML='<span class="spin"></span>Firmando…';
+    fetch(API+'/api/firma/firmar/'+encodeURIComponent(token)+'/firmar',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email:email,acceso:acceso,nombre:d.signer_nombre||'',firma:firma})
+    }).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||('Error '+r.status));return j})})
+      .then(function(j){app.innerHTML=ok('Documento firmado correctamente.',j.firmado_el,j.hash)})
+      .catch(function(e){bn.disabled=false;bn.textContent='Firmar documento';av.textContent=e.message});
+  };
+}
+function ok(titulo, cuando, hash){
+  return '<div class="ok-box"><h2>✓ '+esc(titulo)+'</h2>'+
+    '<p class="meta">Firmado el '+esc(cuando||'')+'</p>'+
+    '<div class="hash">Hash SHA-256<br>'+esc(hash||'')+'</div>'+
+    '<p class="meta" style="margin-top:10px">Este hash identifica de forma única el documento firmado. Puedes guardarlo como comprobante.</p></div>';
+}
+</script>
+</body>
+</html>

@@ -5122,6 +5122,46 @@ window.addEventListener("error", function (ev) {
       hoja + '</div>';
   }
 
+  function vFirmaLista() {
+    var F = window.__FIRMA || (window.__FIRMA = { lista: null, c: false });
+    if (!F.lista && !F.c) {
+      F.c = true;
+      pedir('/api/firma/sobres').then(function (d) { F.lista = (d && d.sobres) || []; F.c = false; render(); }).catch(function () { F.lista = []; F.c = false; render(); });
+    }
+    if (!F.lista || !F.lista.length) return '';
+    var estL = { pendiente: 'Pending', enviado: 'Sent', visto: 'Viewed', firmado: 'Signed', cancelado: 'Cancelled' };
+    var filas = F.lista.map(function (s) {
+      var b = s.estado === 'firmado' ? 'ok' : (s.estado === 'cancelado' ? 'warn' : 'neutral');
+      return '<div class="neg-row"><div class="neg-main"><b>' + esc(s.titulo) + '</b><div class="neg-sub">' + esc(s.signer_email) + (s.firmado_hash ? ' · hash ' + esc(String(s.firmado_hash).slice(0, 14)) : '') + '</div></div>' +
+        '<div class="neg-mid"><span class="badge ' + b + '">' + esc(estL[s.estado] || s.estado) + '</span></div>' +
+        '<div class="neg-val" style="font-size:12px">' + (s.acceso ? 'code ' + esc(s.acceso) : '') + '</div>' +
+        '<div class="neg-acc">' +
+          '<button class="chip" data-act="firma-copiar" data-id="' + s.id + '">Copy</button>' +
+          (s.estado !== 'firmado' && s.estado !== 'cancelado' ? '<button class="chip" data-act="firma-enviar" data-id="' + s.id + '">Send</button>' : '') +
+          (s.estado === 'firmado' ? '<button class="chip" data-act="firma-descargar" data-id="' + s.id + '">PDF</button>' : '') +
+        '</div></div>';
+    }).join('');
+    return '<div class="card" style="margin:14px 0"><div class="ag-usage-row"><span>Sent for signature · ' + F.lista.length + '</span></div><div class="neg-list" style="margin-top:8px">' + filas + '</div></div>';
+  }
+  function vFirmaModal() {
+    if (window.__conFirma === undefined || window.__conFirma === null) return '';
+    var F = window.__FIRMA || (window.__FIRMA = {});
+    var r = F.resultado || null;
+    var head, body;
+    if (r) {
+      head = '<div class="ag-kicker">Ready to sign</div><h2>' + esc(r.titulo || 'Contract') + '</h2>';
+      body = '<label class="ag-label">Signing link</label><textarea id="firmaLink" class="ag-area" rows="3" readonly>' + esc(r.link) + '</textarea>' +
+        '<label class="ag-label">Access code</label><div style="font-size:22px;font-weight:800;letter-spacing:.18em;color:#14284B">' + esc(r.acceso) + '</div>' +
+        '<div class="ag-actions"><button class="ag-primary" data-act="firma-enviar" data-id="' + r.id + '">Send by email</button><button class="ag-ghost" data-act="con-firma-cerrar">Close</button></div>';
+    } else {
+      head = '<div class="ag-kicker">Send for signature</div><h2>Electronic signature</h2>';
+      body = '<label class="ag-label">Title</label><input id="firmaTitulo" class="ag-input" placeholder="Service Agreement">' +
+        '<div class="ag-grid2"><div><label class="ag-label">Signer name</label><input id="firmaNombre" class="ag-input"></div><div><label class="ag-label">Signer email</label><input id="firmaEmail" class="ag-input" type="email"></div></div>' +
+        '<label class="ag-label">Document (PDF)</label><input id="firmaFile" class="ag-input" type="file" accept=".pdf">' +
+        '<div class="ag-actions"><button class="ag-primary" data-act="firma-crear">Create link</button><button class="ag-ghost" data-act="con-firma-cerrar">Cancel</button></div>';
+    }
+    return '<div class="ag-velo" data-act="con-firma-cerrar"></div><div class="ag-modal"><div class="ag-modal-h"><div>' + head + '</div><button class="ag-x" data-act="con-firma-cerrar">✕</button></div><div class="ag-modal-b">' + body + '</div></div>';
+  }
   function vContratos() {
     var en = S.lang === "en";
     var quiere = window.__conEmpresa || "";
@@ -5172,12 +5212,12 @@ window.addEventListener("error", function (ev) {
         '</div></div>';
     }
     return '<div class="ag-page"><header class="hdr"><div><p class="k">Legal</p><h1 class="t">Contracts</h1></div>' +
-      '<div class="hdr-acc">' + (puede ? '<button class="ico-btn solido" data-act="con-add">' + fic("mas") + "</button>" : "") + '</div></header>' +
+      '<div class="hdr-acc">' + (puede ? '<button class="ico-btn solido" data-act="con-add">' + fic("mas") + "</button>" : "") + (puede ? '<button class="ico-btn solido" data-act="con-firmar" title="Send for signature">' + fic("check") + "</button>" : "") + '</div></header>' +
       (empresas.length > 1 ? '<div class="chips" style="padding-top:0">' + empresas.map(function (e) { return '<button class="chip' + (C.actual === e.id ? " on" : "") + '" data-act="con-empresa" data-e="' + e.id + '">' + esc(e.nombre) + '</button>'; }).join("") + '</div>' : "") +
       '<div class="card" style="margin:14px 0"><div class="ag-usage-row"><span>' + activos.length + ' active · ' + (C.porVencer || 0) + ' expiring in 30d</span><span>' + (C.vencidos || 0) + ' expired</span></div>' +
       '<div style="font-size:26px;font-weight:800;color:#14284B;letter-spacing:-.02em;margin-top:6px">' + valorTxt + '</div></div>' +
       '<div class="neg-list">' + (filas || '<div class="card" style="text-align:center;color:#6B7280;font-size:12.5px;padding:24px">No contracts yet.</div>') + '</div>' +
-      hoja + '</div>';
+      vFirmaLista() + hoja + vFirmaModal() + '</div>';
   }
 
   function vNegocios() {
@@ -9462,6 +9502,45 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
       if (!window.confirm(S.lang === "en" ? "Delete this contract?" : "¿Borrar este contrato?")) return;
       pedir("/api/contratos/" + Number(el.dataset.id), { method: "DELETE", headers: { "Authorization": "Bearer " + tokenPanel() } })
         .then(function () { window.__CON = null; render(); });
+      return;
+    }
+    if (act === "con-firmar") { e.preventDefault(); window.__conFirma = 1; var Ff = window.__FIRMA || (window.__FIRMA = {}); Ff.resultado = null; render(); return; }
+    if (act === "con-firma-cerrar") { e.preventDefault(); window.__conFirma = null; if (window.__FIRMA) window.__FIRMA.resultado = null; render(); return; }
+    if (act === "firma-crear") {
+      e.preventDefault();
+      var fi = document.getElementById("firmaFile");
+      var f = fi && fi.files && fi.files[0];
+      if (!f) { if (window.aviso) window.aviso("Choose a PDF document."); return; }
+      var emailF = (document.getElementById("firmaEmail") || {}).value || "";
+      if (!emailF) { if (window.aviso) window.aviso("Signer email is required."); return; }
+      var fr = new FileReader();
+      fr.onload = function () {
+        pedir("/api/firma/sobres", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() },
+          body: JSON.stringify({ titulo: (document.getElementById("firmaTitulo") || {}).value || f.name, signer_nombre: (document.getElementById("firmaNombre") || {}).value || "", signer_email: emailF, documento_nombre: f.name, documento_base64: String(fr.result) }) })
+          .then(function (j) { if (!j || !j.ok) { if (window.aviso) window.aviso((j && j.message) || "Error"); return; } var Fx = window.__FIRMA || (window.__FIRMA = {}); Fx.resultado = j; Fx.lista = null; render(); });
+      };
+      fr.readAsDataURL(f);
+      return;
+    }
+    if (act === "firma-copiar") {
+      e.preventDefault();
+      var s2 = ((window.__FIRMA && window.__FIRMA.lista) || []).filter(function (x) { return String(x.id) === String(el.dataset.id); })[0];
+      if (!s2) return;
+      var link = "https://panel.walberryholdings.com/firma.html?token=" + s2.token;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(function () { if (window.aviso) window.aviso("Link copied."); });
+      else window.prompt("Copy link:", link);
+      return;
+    }
+    if (act === "firma-enviar") {
+      e.preventDefault();
+      pedir("/api/firma/sobres/" + Number(el.dataset.id) + "/enviar", { method: "POST", headers: { "Authorization": "Bearer " + tokenPanel() }, body: "{}" })
+        .then(function (j) { if (window.aviso) window.aviso(j && j.ok ? "Email sent." : ((j && j.message) || "Error")); if (window.__FIRMA) window.__FIRMA.lista = null; render(); });
+      return;
+    }
+    if (act === "firma-descargar") {
+      e.preventDefault();
+      fetch("https://api.walberryholdings.com/api/firma/sobres/" + Number(el.dataset.id) + "/firmado", { headers: { "Authorization": "Bearer " + tokenPanel() } })
+        .then(function (r) { return r.blob(); }).then(function (b) { var u = URL.createObjectURL(b); window.open(u, "_blank"); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); });
       return;
     }
     if (act === "neg-empresa") { e.preventDefault(); window.__negEmpresa = el.dataset.e; window.__NEG = null; window.__negEquipo = null; render(); return; }
