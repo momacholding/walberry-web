@@ -4,167 +4,316 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Firma de contrato · Walberry</title>
+<script src="assets/pdf.min.js"></script>
 <style>
 :root{--tinta:#112A46;--acento:#1F4A3F;--oro:#A8894F;--crema:#F6F3EC;--arena:#D9C3A5;--linea:#E2DCCE;--vino:#7B2D3A;--ok:#1F4A3F;--tenue:#8A8578}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--crema);color:var(--tinta);font:15px/1.5 "Interstate","Inter","Helvetica Neue",Arial,sans-serif}
-.wrap{max-width:680px;margin:0 auto;padding:20px 16px 60px}
-.cab{display:flex;align-items:center;gap:12px;margin-bottom:20px}
-.cab img{width:44px;height:44px;border-radius:11px}
-.cab h1{font-size:18px;margin:0;letter-spacing:-.02em;font-weight:800}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 110px}
+.cab{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.cab img{width:42px;height:42px;border-radius:10px}
+.cab h1{font-size:17px;margin:0;font-weight:800;letter-spacing:-.02em}
 .cab small{display:block;color:var(--tenue);font-size:12px}
-.card{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:18px;margin-bottom:14px}
-.card h2{font-size:15px;margin:0 0 10px;font-weight:700}
-.doctitle{font-size:14px;font-weight:600;margin-bottom:6px}
-.meta{font-size:12.5px;color:var(--tenue);margin-bottom:12px}
-.frame{width:100%;height:420px;border:1px solid var(--linea);border-radius:10px;background:#faf8f3}
-label{display:block;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);margin:12px 0 5px}
-input{width:100%;padding:11px 12px;border:1px solid var(--linea);border-radius:9px;font:inherit;font-size:15px;background:#fff}
-input:focus{outline:2px solid var(--acento);outline-offset:0;border-color:var(--acento)}
-.tabs{display:flex;border-bottom:1px solid var(--linea);margin-bottom:12px}
-.tabs button{background:none;border:none;padding:9px 14px;font:inherit;font-size:13px;font-weight:600;color:var(--tenue);cursor:pointer;border-bottom:2px solid transparent}
+.banda{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.banda .t{font-weight:700;font-size:14px}
+.banda .m{color:var(--tenue);font-size:12.5px}
+.pages{display:flex;flex-direction:column;align-items:center;gap:16px}
+.pagina{position:relative;background:#fff;box-shadow:0 3px 18px rgba(17,42,70,.14);border:1px solid var(--linea)}
+.pagina canvas{display:block}
+.marcador{position:absolute;border:2px solid;border-radius:7px;padding:5px 8px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.96);box-shadow:0 1px 5px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap}
+.marcador.hecho{background:#1F4A3F;color:#fff;border-color:#1F4A3F}
+.marcador.activo{outline:3px solid var(--oro)}
+.marcador .dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.barra{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linea);padding:10px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 -4px 18px rgba(17,42,70,.08);z-index:50}
+.barra .prog{flex:1}
+.barra .prog b{font-size:13px;color:var(--tinta)}
+.barra .prog .pista{height:7px;background:#eee9dd;border-radius:99px;margin-top:5px;overflow:hidden}
+.barra .prog .fill{height:100%;background:var(--acento);border-radius:99px;transition:width .3s}
+.btn{display:block;width:100%;padding:13px;border:none;border-radius:11px;background:var(--acento);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.oro{background:var(--oro)}
+.modal-v{position:fixed;inset:0;background:rgba(17,42,70,.45);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.hoja{background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:640px;padding:20px 18px 26px;max-height:86vh;overflow:auto}
+.hoja h2{margin:0 0 4px;font-size:16px}
+.hoja .m{color:var(--tenue);font-size:12.5px;margin-bottom:14px}
+label{display:block;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--tenue);margin:12px 0 5px;font-weight:700}
+input,textarea{width:100%;padding:11px 12px;border:1px solid var(--linea);border-radius:9px;font:inherit;font-size:15px;background:#fff}
+input:focus,textarea:focus{outline:2px solid var(--acento);border-color:var(--acento)}
+.tabs{display:flex;border-bottom:1px solid var(--linea);margin-bottom:10px}
+.tabs button{background:none;border:none;padding:9px 13px;font:inherit;font-size:13px;font-weight:600;color:var(--tenue);cursor:pointer;border-bottom:2px solid transparent}
 .tabs button.on{color:var(--acento);border-bottom:2px solid var(--acento)}
-.firmapad{width:100%;height:180px;border:1px solid var(--linea);border-radius:10px;background:#fff;touch-action:none;display:block}
-.padbar{display:flex;justify-content:flex-end;margin-top:6px}
+.firmapad{width:100%;height:170px;border:1px solid var(--linea);border-radius:10px;background:#fff;touch-action:none;display:block}
+.padbar{display:flex;justify-content:flex-end;margin-top:5px}
 .padbar button{background:none;border:none;color:var(--acento);font-size:12.5px;font-weight:600;cursor:pointer}
-.tipo-preview{font-size:30px;font-family:"Segoe Script","Brush Script MT","Comic Sans MS",cursive;font-style:italic;color:var(--tinta);border-bottom:2px solid var(--oro);padding:8px 4px;min-height:52px}
-.btn{display:block;width:100%;padding:14px;border:none;border-radius:11px;background:var(--acento);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.amarillo{background:var(--oro);color:#fff}
+.tipo-preview{font-size:28px;font-family:"Segoe Script","Brush Script MT",cursive;font-style:italic;color:var(--tinta);border-bottom:2px solid var(--oro);padding:8px 4px;min-height:48px}
+.up-preview{max-width:100%;max-height:110px;border:1px solid var(--linea);border-radius:8px;margin-top:8px;display:none}
 .aviso{font-size:12.5px;color:var(--vino);margin-top:8px;min-height:18px}
-.ok-box{background:#eef5f0;border:1px solid #cddfd1;border-radius:12px;padding:16px;text-align:center}
-.ok-box h2{color:var(--ok);margin:0 0 8px}
-.hash{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all;background:#f1efe9;border-radius:8px;padding:10px;margin-top:10px;color:var(--tinta)}
-.spin{display:inline-block;width:16px;height:16px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:g .8s linear infinite;vertical-align:-3px;margin-right:6px}
+.spin{display:inline-block;width:15px;height:15px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:g .8s linear infinite;vertical-align:-3px;margin-right:6px}
 @keyframes g{to{transform:rotate(360deg)}}
-.espera{background:#fdf3e3;border:1px solid #eed9ae;border-radius:12px;padding:16px;text-align:center;color:#9a6b0f}
-.up-preview{max-width:100%;max-height:120px;border:1px solid var(--linea);border-radius:8px;background:#fff;margin-top:8px;display:none}
+.ok-box{background:#eef5f0;border:1px solid #cddfd1;border-radius:12px;padding:18px;text-align:center;margin-top:14px}
+.ok-box h2{color:var(--ok);margin:0 0 8px}
+.hash{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;word-break:break-all;background:#f1efe9;border-radius:8px;padding:10px;margin-top:10px}
+.espera{background:#fdf3e3;border:1px solid #eed9ae;border-radius:12px;padding:16px;text-align:center;color:#9a6b0f;margin-bottom:14px}
+.x{float:right;background:none;border:none;font-size:20px;color:var(--tenue);cursor:pointer;line-height:1}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="wrap">
   <div class="cab">
     <img src="https://panel.walberryholdings.com/assets/app-192.png" alt="Walberry">
     <div><h1>Walberry Holdings</h1><small>Firma segura con hash criptográfico</small></div>
   </div>
-  <div id="app"></div>
+  <div id="app"><div style="color:#8A8578;text-align:center;padding:40px">Cargando documento…</div></div>
 </div>
 <script>
 var API = 'https://api.walberryholdings.com';
 var t = new URLSearchParams(location.search).get('t') || '';
 var app = document.getElementById('app');
-var estilo = 'draw';
+var INFO = null, PDF = null, escala = 1, campos = [], filled = {}, activo = null;
+var COLOR = { firma:'#112A46', inicial:'#1F4A3F', fecha:'#A8894F', nombre:'#7B2D3A', texto:'#8A8578' };
+var ICO = { firma:'✍', inicial:'✎', fecha:'📅', nombre:'🖊', texto:'📝' };
+var LAB = { firma:'Firma', inicial:'Iniciales', fecha:'Fecha', nombre:'Nombre', texto:'Texto' };
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-app.innerHTML='<div class="card" style="text-align:center;color:#8A8578">Cargando documento…</div>';
+function fechaHoy(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
 fetch(API + '/api/firma/firmar/' + encodeURIComponent(t))
   .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||('Error '+r.status));return j})})
-  .then(pintar)
-  .catch(function(e){app.innerHTML='<div class="card" style="text-align:center"><h2>No se pudo abrir</h2><p style="color:var(--vino)">'+esc(e.message)+'</p></div>'});
+  .then(iniciar)
+  .catch(function(e){app.innerHTML='<div class="espera"><b>No se pudo abrir</b><p style="margin:6px 0 0">'+esc(e.message)+'</p></div>'});
 
-function pintar(d){
-  if(d.sobre_estado==='firmado'){app.innerHTML=ok('Este documento ya está firmado por todas las partes.', d.completado, null);return}
-  if(d.sobre_estado==='cancelado'){app.innerHTML='<div class="card" style="text-align:center"><h2>Sobre cancelado</h2><p class="meta">El remitente canceló este envío.</p></div>';return}
-  var doc =
-    '<div class="card">'+
-      '<h2>Documento a firmar</h2>'+
-      '<div class="doctitle">'+esc(d.titulo||'Contrato')+'</div>'+
-      '<div class="meta">'+esc(d.documento_nombre||'')+(d.firmante_nombre?' · Para: '+esc(d.firmante_nombre):'')+(d.orden>1?' · Firma #'+d.orden:'')+'</div>'+
-      '<iframe class="frame" src="'+API+'/api/firma/firmar/'+encodeURIComponent(t)+'/documento" title="Documento"></iframe>'+
-    '</div>';
-  if(d.solo_copia){
-    app.innerHTML=doc+'<div class="espera"><b>Destinatario de copia</b><p style="margin:6px 0 0">No necesitas firmar. Este documento se te comparte solo a título informativo.</p></div>';
-    return;
-  }
-  if(!d.puede_firmar){
-    app.innerHTML=doc+'<div class="espera"><b>A la espera</b><p style="margin:6px 0 0">Todavía no te toca firmar. Te avisaremos cuando llegue tu turno.</p></div>';
-    return;
-  }
-  app.innerHTML=doc+
-    '<div class="card">'+
-      '<h2>Tu firma</h2>'+
-      '<label for="email">Tu correo electrónico</label>'+
-      '<input id="email" type="email" autocomplete="email" placeholder="el mismo correo que recibió la invitación">'+
-      (d.requiere_acceso ? '<label for="acceso">Código de acceso</label><input id="acceso" type="password" inputmode="numeric" autocomplete="one-time-code" placeholder="6 dígitos">' : '')+
-      '<label>Estilo de firma</label>'+
-      '<div class="tabs" id="sigTabs">'+
-        '<button class="on" data-e="draw">Draw</button>'+
-        '<button data-e="type">Type</button>'+
-        '<button data-e="upload">Upload</button>'+
-      '</div>'+
-      '<div id="boxDraw">'+
-        '<canvas class="firmapad" id="pad"></canvas>'+
-        '<div class="padbar"><button type="button" id="limpiar">Borrar firma</button></div>'+
-      '</div>'+
-      '<div id="boxType" style="display:none">'+
-        '<input id="tipoNombre" placeholder="Escribe tu nombre completo" style="font-size:18px">'+
-        '<div class="tipo-preview" id="tipoPrev"></div>'+
-      '</div>'+
-      '<div id="boxUpload" style="display:none">'+
-        '<input id="upFile" type="file" accept="image/png,image/jpeg" style="padding:8px">'+
-        '<img class="up-preview" id="upPrev" alt="">'+
-      '</div>'+
-      '<div class="aviso" id="aviso"></div>'+
-      '<button class="btn" id="firmar">Adopt and Sign</button>'+
-      '<p class="meta" style="margin-top:10px">Al firmar aceptas el contenido del documento. Tu firma, tu correo y el hash quedarán registrados de forma inmutable.</p>'+
-    '</div>';
+function iniciar(d){
+  INFO = d;
+  if(d.sobre_estado==='firmado'){app.innerHTML=ok('Este documento ya está firmado por todas las partes.',null,null);return}
+  if(d.sobre_estado==='cancelado'){app.innerHTML='<div class="espera"><b>Sobre cancelado</b><p style="margin:6px 0 0">El remitente canceló este envío.</p></div>';return}
+  if(d.solo_copia){app.innerHTML='<div class="espera"><b>Destinatario de copia</b><p style="margin:6px 0 0">Este documento se te comparte solo a título informativo. No necesitas firmar.</p></div>'+
+    '<div id="paginas" class="pages"></div>'; cargarPdf(function(){}); return;}
+  if(!d.puede_firmar){app.innerHTML='<div class="espera"><b>A la espera</b><p style="margin:6px 0 0">Todavía no te toca firmar. Te avisaremos cuando llegue tu turno.</p></div>'+
+    '<div id="paginas" class="pages"></div>'; cargarPdf(function(){}); return;}
+  campos = d.campos || [];
+  if(!campos.length){ app.innerHTML=formSimple(); setTimeout(initSimplePad, 60); return; }
+  app.innerHTML =
+    '<div class="banda"><div><div class="t">'+esc(d.titulo||'Contrato')+'</div><div class="m">'+esc(d.documento_nombre||'')+' · '+(d.orden>1?'Firma #'+d.orden:'Primera firma')+'</div></div>'+
+    '<div class="m">Firma: '+esc(d.firmante_nombre||d.firmante_email)+'</div></div>'+
+    '<div id="paginas" class="pages"></div>'+
+    barra();
+  cargarPdf(dibujarMarcadores);
+}
 
-  // canvas (draw)
-  var pad = document.getElementById('pad');
-  var ctx = pad.getContext('2d');
-  var dibujando=false, ultimo=null;
+function cargarPdf(cb){
+  fetch(API + '/api/firma/firmar/' + encodeURIComponent(t) + '/documento')
+    .then(function(r){ if(!r.ok) throw new Error('Documento no disponible'); return r.arrayBuffer(); })
+    .then(function(buf){
+      try { window.pdfjsLib.GlobalWorkerOptions.workerSrc='assets/pdf.worker.min.js'; } catch(e){}
+      return window.pdfjsLib.getDocument({ data: buf }).promise.then(function(pdf){ return {pdf:pdf, pend: (function(){var a=[];for(var i=1;i<=pdf.numPages;i++)a.push(pdf.getPage(i));return a})()}; });
+    })
+    .then(function(o){
+      return Promise.all(o.pend).then(function(pages){
+        var v1=pages[0].getViewport({scale:1});
+        escala=Math.min(1.5, 820/v1.width);
+        var c=document.getElementById('paginas');
+        if(!c) return;
+        c.innerHTML='';
+        pages.forEach(function(pg,idx){
+          var vp=pg.getViewport({scale:escala});
+          var cont=document.createElement('div');
+          cont.className='pagina';
+          cont.dataset.pagina=String(idx+1);
+          cont.style.width=vp.width+'px'; cont.style.height=vp.height+'px';
+          var cv=document.createElement('canvas'); cv.width=vp.width; cv.height=vp.height;
+          cont.appendChild(cv); c.appendChild(cont);
+          pg.render({canvasContext:cv.getContext('2d'),viewport:vp});
+        });
+        cb();
+      });
+    })
+    .catch(function(e){ var c=document.getElementById('paginas'); if(c) c.innerHTML='<div class="espera" style="width:100%">No se pudo cargar el documento.</div>'; });
+}
+
+function dibujarMarcadores(){
+  document.querySelectorAll('.marcador').forEach(function(e){e.remove()});
+  campos.forEach(function(c){
+    var cont=document.querySelector('.pagina[data-pagina="'+c.pagina+'"]');
+    if(!cont) return;
+    var col=COLOR[c.tipo]||'#112A46';
+    var hecho=!!filled[c.id];
+    var div=document.createElement('div');
+    div.className='marcador'+(hecho?' hecho':'');
+    div.dataset.cid=String(c.id);
+    div.style.left=(c.x*100)+'%';
+    div.style.top=(c.y*100)+'%';
+    div.style.minWidth=Math.max(0.1,c.ancho)*100+'%';
+    div.style.minHeight='30px';
+    div.style.borderColor=col; div.style.color=hecho?'#fff':col;
+    div.innerHTML='<span class="dot"></span><span>'+ICO[c.tipo]+' '+LAB[c.tipo]+(hecho?' ✓':'')+'</span>';
+    div.onclick=function(){ abrirCampo(c, div); };
+    cont.appendChild(div);
+  });
+  actualizarProg();
+}
+
+function actualizarProg(){
+  var n=campos.length, h=campos.filter(function(c){return !!filled[c.id]}).length;
+  var bar=document.getElementById('barra');
+  if(!bar) return;
+  var fill=bar.querySelector('.fill'); if(fill) fill.style.width=(n?Math.round(h/n*100):0)+'%';
+  var tx=bar.querySelector('b'); if(tx) tx.textContent='Campos completados: '+h+' de '+n;
+  var bn=bar.querySelector('.btn'); if(bn) bn.disabled = h<n;
+}
+
+function barra(){
+  return '<div class="barra" id="barra"><div class="prog"><b>Campos completados: 0 de '+campos.length+'</b><div class="pista"><div class="fill" style="width:0%"></div></div></div>'+
+    '<button class="btn" data-fin="1" disabled>Finalizar firma</button></div>';
+}
+
+function abrirCampo(c, div){
+  activo=c; document.querySelectorAll('.marcador').forEach(function(m){m.classList.remove('activo')}); if(div) div.classList.add('activo');
+  var tipo=c.tipo;
+  if(tipo==='firma'||tipo==='inicial') hojaFirma(c);
+  else if(tipo==='fecha') hojaFecha(c);
+  else if(tipo==='nombre') hojaNombre(c);
+  else hojaTexto(c);
+}
+function cerraHoja(){ var mv=document.getElementById('hoja'); if(mv) mv.remove(); activo=null; document.querySelectorAll('.marcador').forEach(function(m){m.classList.remove('activo')}); }
+
+function hojaFirma(c){
+  var mv=document.createElement('div'); mv.className='modal-v'; mv.id='hoja';
+  mv.innerHTML='<div class="hoja"><button class="x" onclick="cerraHoja()">✕</button>'+
+    '<h2>'+ICO[c.tipo]+' '+LAB[c.tipo]+'</h2><div class="m">Dibuja, escribe o sube tu '+(c.tipo==='firma'?'firma':'iniciales')+'.</div>'+
+    '<div class="tabs"><button class="on" data-e="draw">Dibujar</button><button data-e="type">Escribir</button><button data-e="upload">Subir</button></div>'+
+    '<div id="bDraw"><canvas class="firmapad" id="pad"></canvas><div class="padbar"><button type="button" id="limpiar">Borrar</button></div></div>'+
+    '<div id="bType" style="display:none"><input id="tn" placeholder="Escribe tu nombre"><div class="tipo-preview" id="tp"></div></div>'+
+    '<div id="bUp" style="display:none"><input id="uf" type="file" accept="image/png,image/jpeg" style="padding:8px"><img class="up-preview" id="up" alt=""></div>'+
+    '<div class="aviso" id="av"></div><button class="btn" id="ap">Aplicar</button></div>';
+  document.body.appendChild(mv);
+  var estilo='draw';
+  var pad=mv.querySelector('#pad'), ctx=pad.getContext('2d'), dibujando=false, ultimo=null;
   function tam(){var r=pad.getBoundingClientRect();pad.width=r.width;pad.height=r.height;ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#14243e';ctx.fillStyle='#fff';ctx.fillRect(0,0,pad.width,pad.height)}
-  tam();window.addEventListener('resize',tam);
+  tam(); window.addEventListener('resize',tam);
   function pt(e){var x=e.touches?e.touches[0]:e;var r=pad.getBoundingClientRect();return{x:x.clientX-r.left,y:x.clientY-r.top}}
   function down(e){dibujando=true;ultimo=pt(e);e.preventDefault()}
   function move(e){if(!dibujando)return;var p=pt(e);ctx.beginPath();ctx.moveTo(ultimo.x,ultimo.y);ctx.lineTo(p.x,p.y);ctx.stroke();ultimo=p;e.preventDefault()}
   function up(){dibujando=false;ultimo=null}
   pad.addEventListener('mousedown',down);pad.addEventListener('mousemove',move);window.addEventListener('mouseup',up);
   pad.addEventListener('touchstart',down);pad.addEventListener('touchmove',move);pad.addEventListener('touchend',up);
-  document.getElementById('limpiar').onclick=function(){ctx.fillStyle='#fff';ctx.fillRect(0,0,pad.width,pad.height)};
-
-  // tabs
-  document.getElementById('sigTabs').addEventListener('click',function(ev){
-    var b=ev.target.closest('button'); if(!b) return;
-    estilo=b.getAttribute('data-e');
-    document.querySelectorAll('#sigTabs button').forEach(function(x){x.classList.toggle('on',x===b)});
-    document.getElementById('boxDraw').style.display = estilo==='draw'?'block':'none';
-    document.getElementById('boxType').style.display = estilo==='type'?'block':'none';
-    document.getElementById('boxUpload').style.display = estilo==='upload'?'block':'none';
-  });
-  // type preview
-  document.getElementById('tipoNombre').addEventListener('input',function(ev){
-    document.getElementById('tipoPrev').textContent=ev.target.value;
-  });
-  // upload preview
-  document.getElementById('upFile').addEventListener('change',function(ev){
-    var f=ev.target.files[0]; if(!f) return;
-    var r=new FileReader(); r.onload=function(){ var im=document.getElementById('upPrev'); im.src=r.result; im.style.display='block'; }; r.readAsDataURL(f);
-  });
-
-  document.getElementById('firmar').onclick=function(){
-    var email=document.getElementById('email').value.trim();
-    var acceso=d.requiere_acceso ? (document.getElementById('acceso').value.trim()) : '';
-    var av=document.getElementById('aviso');
-    if(!email){av.textContent='Escribe tu correo.';return}
-    if(d.requiere_acceso && !acceso){av.textContent='Escribe el código de acceso.';return}
-    var body={email:email,acceso:acceso,nombre:d.firmante_nombre||''};
-    if(estilo==='draw'){ body.firma=pad.toDataURL('image/png'); }
-    else if(estilo==='type'){ var tn=(document.getElementById('tipoNombre').value||'').trim(); if(!tn){av.textContent='Escribe tu nombre para firmar.';return} body.texto_firma=tn; }
-    else { var f=document.getElementById('upFile').files[0]; if(!f){av.textContent='Sube una imagen de tu firma.';return} body.firma=document.getElementById('upPrev').src; }
-    var bn=document.getElementById('firmar');bn.disabled=true;bn.innerHTML='<span class="spin"></span>Firmando…';
-    fetch(API+'/api/firma/firmar/'+encodeURIComponent(t)+'/firmar',{
-      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
-    }).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||('Error '+r.status));return j})})
-      .then(function(j){app.innerHTML=ok(j.completado?'Documento firmado por todas las partes.':'Has firmado. Quedan pendientes otros firmantes.',j.firmado_el,j.hash)})
-      .catch(function(e){bn.disabled=false;bn.textContent='Adopt and Sign';av.textContent=e.message});
+  mv.querySelector('#limpiar').onclick=function(){ctx.fillStyle='#fff';ctx.fillRect(0,0,pad.width,pad.height)};
+  mv.querySelector('.tabs').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;estilo=b.dataset.e;
+    mv.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});
+    mv.querySelector('#bDraw').style.display=estilo==='draw'?'block':'none';
+    mv.querySelector('#bType').style.display=estilo==='type'?'block':'none';
+    mv.querySelector('#bUp').style.display=estilo==='upload'?'block':'none';});
+  mv.querySelector('#tn').addEventListener('input',function(ev){mv.querySelector('#tp').textContent=ev.target.value});
+  mv.querySelector('#uf').addEventListener('change',function(ev){var f=ev.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=mv.querySelector('#up');im.src=r.result;im.style.display='block'};r.readAsDataURL(f)});
+  mv.querySelector('#ap').onclick=function(){
+    var av=mv.querySelector('#av'); var valor=null;
+    if(estilo==='draw'){ valor=pad.toDataURL('image/png'); }
+    else if(estilo==='type'){ var tn=mv.querySelector('#tn').value.trim(); if(!tn){av.textContent='Escribe tu nombre.';return} valor=tn; }
+    else { var im=mv.querySelector('#up'); if(!im.src||im.style.display==='none'){av.textContent='Sube una imagen.';return} valor=im.src; }
+    filled[c.id]=valor; cerraHoja(); dibujarMarcadores();
   };
 }
+
+function hojaFecha(c){
+  var mv=document.createElement('div'); mv.className='modal-v'; mv.id='hoja';
+  mv.innerHTML='<div class="hoja"><button class="x" onclick="cerraHoja()">✕</button>'+
+    '<h2>📅 Fecha</h2><div class="m">La fecha de firma se registra automáticamente.</div>'+
+    '<label>Fecha</label><input id="fechaV" value="'+fechaHoy()+'" readonly style="background:#f6f3ec">'+
+    '<button class="btn" id="ap" style="margin-top:14px">Aplicar</button></div>';
+  document.body.appendChild(mv);
+  mv.querySelector('#ap').onclick=function(){ filled[c.id]=mv.querySelector('#fechaV').value; cerraHoja(); dibujarMarcadores(); };
+}
+
+function hojaNombre(c){
+  var mv=document.createElement('div'); mv.className='modal-v'; mv.id='hoja';
+  mv.innerHTML='<div class="hoja"><button class="x" onclick="cerraHoja()">✕</button>'+
+    '<h2>🖊 Nombre</h2><div class="m">Tu nombre completo.</div>'+
+    '<label>Nombre</label><input id="nombreV" value="'+esc(INFO.firmante_nombre||'')+'">'+
+    '<button class="btn" id="ap" style="margin-top:14px">Aplicar</button></div>';
+  document.body.appendChild(mv);
+  mv.querySelector('#ap').onclick=function(){ var v=mv.querySelector('#nombreV').value.trim(); if(!v)return; filled[c.id]=v; cerraHoja(); dibujarMarcadores(); };
+}
+
+function hojaTexto(c){
+  var mv=document.createElement('div'); mv.className='modal-v'; mv.id='hoja';
+  mv.innerHTML='<div class="hoja"><button class="x" onclick="cerraHoja()">✕</button>'+
+    '<h2>📝 Texto</h2><div class="m">Escribe el dato solicitado.</div>'+
+    '<label>Texto</label><textarea id="textoV" rows="3" placeholder="Escribe aquí…"></textarea>'+
+    '<button class="btn" id="ap" style="margin-top:14px">Aplicar</button></div>';
+  document.body.appendChild(mv);
+  mv.querySelector('#ap').onclick=function(){ var v=mv.querySelector('#textoV').value.trim(); if(!v)return; filled[c.id]=v; cerraHoja(); dibujarMarcadores(); };
+}
+
+/* formulario final: email + código (si aplica) */
+function pedirFinal(){
+  var mv=document.createElement('div'); mv.className='modal-v'; mv.id='hoja';
+  mv.innerHTML='<div class="hoja"><button class="x" onclick="cerraHoja()">✕</button>'+
+    '<h2>Confirma tu identidad</h2><div class="m">Verificamos que seas el destinatario invitado.</div>'+
+    '<label>Tu correo</label><input id="finEmail" type="email" value="'+esc(INFO.firmante_email||'')+'">'+
+    (INFO.requiere_acceso?'<label>Código de acceso</label><input id="finAcceso" type="password" inputmode="numeric" autocomplete="one-time-code" placeholder="6 dígitos">':'')+
+    '<div class="aviso" id="av"></div><button class="btn" id="finOk">Firmar ahora</button></div>';
+  document.body.appendChild(mv);
+  mv.querySelector('#finOk').onclick=function(){
+    var av=mv.querySelector('#av');
+    var email=mv.querySelector('#finEmail').value.trim();
+    if(!email){av.textContent='Escribe tu correo.';return}
+    var body={email:email, nombre: INFO.firmante_nombre||'', campos: campos.map(function(c){return{id:c.id,valor:filled[c.id]||''}})};
+    if(INFO.requiere_acceso){ var ac=mv.querySelector('#finAcceso').value.trim(); if(!ac){av.textContent='Escribe el código.';return} body.acceso=ac; }
+    var bn=mv.querySelector('#finOk'); bn.disabled=true; bn.innerHTML='<span class="spin"></span>Firmando…';
+    fetch(API+'/api/firma/firmar/'+encodeURIComponent(t)+'/firmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||('Error '+r.status));return j})})
+      .then(function(j){ document.getElementById('wrap').innerHTML='<div class="cab"><img src="https://panel.walberryholdings.com/assets/app-192.png"><div><h1>Walberry Holdings</h1><small>Firma segura</small></div></div>'+ok(j.completado?'Documento firmado por todas las partes.':'Has firmado. Quedan pendientes otros firmantes.',j.firmado_el,j.hash); })
+      .catch(function(e){ bn.disabled=false; bn.textContent='Firmar ahora'; av.textContent=e.message; });
+  };
+}
+
+/* formulario simple (sin campos, compatibilidad) */
+function formSimple(){
+  return '<div class="banda"><div><div class="t">'+esc(INFO.titulo||'Contrato')+'</div><div class="m">'+esc(INFO.documento_nombre||'')+'</div></div></div>'+
+    '<div id="paginas" class="pages"></div>'+
+    '<div class="hoja" style="margin-top:14px"><h2>Firma</h2><div class="m">Dibuja tu firma.</div>'+
+    '<label>Tu correo</label><input id="simpleEmail" type="email" value="'+esc(INFO.firmante_email||'')+'">'+
+    (INFO.requiere_acceso?'<label>Código de acceso</label><input id="simpleAcceso" type="password" inputmode="numeric" placeholder="6 dígitos">':'')+
+    '<canvas class="firmapad" id="pad"></canvas><div class="padbar"><button type="button" id="limpiar">Borrar</button></div>'+
+    '<div class="aviso" id="av"></div><button class="btn" id="simpleOk">Firmar</button></div>';
+}
+function initSimplePad(){
+  var pad=document.getElementById('pad'); if(!pad) return;
+  var ctx=pad.getContext('2d'), dibujando=false, ultimo=null;
+  function tam(){var r=pad.getBoundingClientRect();pad.width=r.width;pad.height=r.height;ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#14243e';ctx.fillStyle='#fff';ctx.fillRect(0,0,pad.width,pad.height)}
+  tam(); window.addEventListener('resize',tam);
+  function pt(e){var x=e.touches?e.touches[0]:e;var r=pad.getBoundingClientRect();return{x:x.clientX-r.left,y:x.clientY-r.top}}
+  function down(e){dibujando=true;ultimo=pt(e);e.preventDefault()}
+  function move(e){if(!dibujando)return;var p=pt(e);ctx.beginPath();ctx.moveTo(ultimo.x,ultimo.y);ctx.lineTo(p.x,p.y);ctx.stroke();ultimo=p;e.preventDefault()}
+  function up(){dibujando=false;ultimo=null}
+  pad.addEventListener('mousedown',down);pad.addEventListener('mousemove',move);window.addEventListener('mouseup',up);
+  pad.addEventListener('touchstart',down);pad.addEventListener('touchmove',move);pad.addEventListener('touchend',up);
+  var l=document.getElementById('limpiar'); if(l) l.onclick=function(){ctx.fillStyle='#fff';ctx.fillRect(0,0,pad.width,pad.height)};
+}
+
 function ok(titulo, cuando, hash){
-  return '<div class="ok-box"><h2>✓ '+esc(titulo)+'</h2>'+
-    '<p class="meta">Firmado el '+esc(cuando||'')+'</p>'+
+  return '<div class="ok-box"><h2>✓ '+esc(titulo)+'</h2><p class="m">Firmado el '+esc(cuando||'')+'</p>'+
     (hash?'<div class="hash">Hash SHA-256<br>'+esc(hash)+'</div>':'')+
-    '<p class="meta" style="margin-top:10px">Este hash identifica de forma única el documento firmado. Guárdalo como comprobante.</p></div>';
+    '<p class="m" style="margin-top:10px">Este hash identifica de forma única el documento firmado.</p></div>';
+}
+
+/* delegación global de botones */
+document.addEventListener('click', function(ev){
+  var fin=ev.target.closest('[data-fin]');
+  if(fin){ pedirFinal(); return; }
+  var sOk=ev.target.closest('#simpleOk');
+  if(sOk){ firmarSimple(); return; }
+});
+
+function firmarSimple(){
+  var email=document.getElementById('simpleEmail').value.trim();
+  var av=document.getElementById('av');
+  if(!email){av.textContent='Escribe tu correo.';return}
+  var body={email:email, nombre: INFO.firmante_nombre||'', firma: document.getElementById('pad').toDataURL('image/png')};
+  if(INFO.requiere_acceso){ body.acceso=document.getElementById('simpleAcceso').value.trim(); }
+  var bn=document.getElementById('simpleOk'); bn.disabled=true; bn.innerHTML='<span class="spin"></span>Firmando…';
+  fetch(API+'/api/firma/firmar/'+encodeURIComponent(t)+'/firmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||('Error '+r.status));return j})})
+    .then(function(j){ document.getElementById('wrap').innerHTML='<div class="cab"><img src="https://panel.walberryholdings.com/assets/app-192.png"><div><h1>Walberry Holdings</h1></div></div>'+ok(j.completado?'Documento firmado por todas las partes.':'Has firmado.',j.firmado_el,j.hash); })
+    .catch(function(e){ bn.disabled=false; bn.textContent='Firmar'; av.textContent=e.message; });
 }
 </script>
 </body>

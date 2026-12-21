@@ -59,6 +59,7 @@
 window.SEED=function(k,def){ var s=window.__SEED; return (s&&s.datos&&s.datos[k])||def; };
 </script>
 <title>Walberry AI-OS · Leadership panel</title>
+<script src="assets/pdf.min.js"></script>
 <!-- Generado por build.py · maqueta privada con datos ficticios, sin red ni IA real -->
 <style>
 *{box-sizing:border-box; min-width:0}
@@ -5164,6 +5165,150 @@ window.addEventListener("error", function (ev) {
     }
     return out;
   }
+  var __CAMPO = null;
+  var __CAMPO_PALETA = ['#112A46', '#1F4A3F', '#A8894F', '#7B2D3A', '#8A8578'];
+  var __CAMPO_LABEL = { firma: 'Signature', inicial: 'Initials', fecha: 'Date', nombre: 'Name', texto: 'Text' };
+  var __CAMPO_ICO = { firma: '✍', inicial: '✎', fecha: '📅', nombre: '🖊', texto: '📝' };
+  function vFirmaEditor(w) {
+    var firmantes = (w.firmantes || []).filter(function (f) { return f.rol !== 'cc'; });
+    var PALETA = __CAMPO_PALETA;
+    var chips = firmantes.map(function (f, i) {
+      return '<button class="campo-signer" data-orden="' + f.orden + '" style="color:' + PALETA[i % PALETA.length] + ';border-color:' + PALETA[i % PALETA.length] + ';background:' + PALETA[i % PALETA.length] + '18">' + esc(f.nombre || f.email) + '</button>';
+    }).join('');
+    var tools = Object.keys(__CAMPO_LABEL).map(function (t) {
+      return '<button class="campo-tool" data-tool="' + t + '">' + __CAMPO_ICO[t] + ' ' + __CAMPO_LABEL[t] + '</button>';
+    }).join('');
+    return '<style>' +
+      '.campo-full{position:fixed;inset:0;background:#F6F3EC;z-index:400;display:flex;flex-direction:column;font-family:inherit}' +
+      '.campo-top{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid #E2DCCE;flex-wrap:wrap;box-shadow:0 2px 10px rgba(17,42,70,.06)}' +
+      '.campo-titulo{font-weight:800;color:#112A46;font-size:15px}' +
+      '.campo-tools{display:flex;gap:7px;flex-wrap:wrap}' +
+      '.campo-tool{border:1.5px solid #E2DCCE;background:#fff;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;color:#112A46;transition:all .12s}' +
+      '.campo-tool:hover{border-color:#1F4A3F}' +
+      '.campo-tool.on{background:#1F4A3F;color:#fff;border-color:#1F4A3F}' +
+      '.campo-sep{width:1px;height:26px;background:#E2DCCE}' +
+      '.campo-signers{display:flex;gap:7px;flex-wrap:wrap}' +
+      '.campo-signer{border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;cursor:pointer;border:2px solid}' +
+      '.campo-signer.on{box-shadow:0 0 0 2px #112A46}' +
+      '.campo-fin{margin-left:auto;background:#1F4A3F;color:#fff;border:none;border-radius:11px;padding:11px 22px;font-weight:800;font-size:14px;cursor:pointer;letter-spacing:.01em}' +
+      '.campo-fin:hover{background:#17362d}' +
+      '.campo-hint{color:#8A8578;font-size:12px}' +
+      '.campo-body{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;align-items:center;gap:18px}' +
+      '.campo-page{position:relative;background:#fff;box-shadow:0 3px 18px rgba(17,42,70,.14);border:1px solid #E2DCCE}' +
+      '.campo-page canvas{display:block}' +
+      '.campo-f{position:absolute;border:1.5px dashed;border-radius:6px;padding:4px 7px;font-size:10.5px;font-weight:700;cursor:move;display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.94);box-shadow:0 1px 5px rgba(0,0,0,.14);user-select:none;touch-action:none;white-space:nowrap}' +
+      '.campo-f .x{position:absolute;top:-9px;right:-9px;width:19px;height:19px;border-radius:50%;background:#7B2D3A;color:#fff;font-size:12px;line-height:19px;text-align:center;cursor:pointer;display:none;font-weight:800}' +
+      '.campo-f:hover .x{display:block}' +
+      '</style>' +
+      '<div class="campo-full">' +
+        '<div class="campo-top">' +
+          '<div class="campo-titulo">Coloca los campos <span class="campo-hint">· elige una herramienta y haz clic o arrastra sobre el documento</span></div>' +
+          '<div class="campo-tools">' + tools + '</div>' +
+          '<div class="campo-sep"></div>' +
+          '<div class="campo-signers">' + chips + '</div>' +
+          '<button class="campo-fin" data-act="firma-campos-finish">Continuar →</button>' +
+        '</div>' +
+        '<div class="campo-body" id="campoBody"><div class="campo-hint" style="padding:50px">Cargando documento…</div></div>' +
+      '</div>';
+  }
+  function campoFirmantes() { var F = window.__FIRMA || {}; var w = F.wiz || {}; return (w.firmantes || []).filter(function (f) { return f.rol !== 'cc'; }); }
+  function campoColorDe() { var m = {}; campoFirmantes().forEach(function (f, i) { m[String(f.orden)] = __CAMPO_PALETA[i % __CAMPO_PALETA.length]; }); return m; }
+  function dibujarCampos() {
+    document.querySelectorAll('.campo-f').forEach(function (e) { e.remove(); });
+    var F = window.__FIRMA || {}; var w = F.wiz || {}; if (!w.campos) w.campos = [];
+    var colorDe = campoColorDe();
+    w.campos.forEach(function (c, i) {
+      var cont = document.querySelector('.campo-page[data-pagina="' + c.pagina + '"]');
+      if (!cont) return;
+      var col = colorDe[String(c.orden)] || '#112A46';
+      var div = document.createElement('div');
+      div.className = 'campo-f';
+      div.dataset.idx = String(i);
+      div.style.left = (c.x * 100) + '%';
+      div.style.top = (c.y * 100) + '%';
+      div.style.width = Math.max(0.08, c.ancho) * 100 + '%';
+      div.style.minHeight = '24px';
+      div.style.borderColor = col; div.style.color = col;
+      div.innerHTML = '<span>' + __CAMPO_ICO[c.tipo] + ' ' + __CAMPO_LABEL[c.tipo] + '</span><span class="x">×</span>';
+      div.querySelector('.x').onclick = function (ev) { ev.stopPropagation(); w.campos.splice(i, 1); dibujarCampos(); };
+      div.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        var r = cont.getBoundingClientRect();
+        function mv(e2) {
+          var nx = (e2.clientX - r.left) / r.width;
+          var ny = (e2.clientY - r.top) / r.height;
+          c.x = Math.max(0, Math.min(1 - c.ancho, nx));
+          c.y = Math.max(0, Math.min(1 - c.alto, ny));
+          div.style.left = (c.x * 100) + '%';
+          div.style.top = (c.y * 100) + '%';
+        }
+        function up() { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); }
+        window.addEventListener('pointermove', mv);
+        window.addEventListener('pointerup', up);
+      });
+      cont.appendChild(div);
+    });
+  }
+  function pintarCampo() {
+    document.querySelectorAll('.campo-tool').forEach(function (b) { b.classList.toggle('on', b.dataset.tool === __CAMPO.tool); });
+    document.querySelectorAll('.campo-signer').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.orden) === Number(__CAMPO.signante)); });
+  }
+  function initCampoEditor() {
+    var F = window.__FIRMA || (window.__FIRMA = {}); var w = F.wiz;
+    if (!w || !w.documento) return;
+    var firmantes = campoFirmantes();
+    __CAMPO = { tool: 'firma', signante: firmantes.length ? firmantes[0].orden : null, escala: 1 };
+    w.campos = w.campos || [];
+    pintarCampo();
+    document.querySelectorAll('.campo-tool').forEach(function (b) { b.onclick = function () { __CAMPO.tool = b.dataset.tool; pintarCampo(); }; });
+    document.querySelectorAll('.campo-signer').forEach(function (b) { b.onclick = function () { __CAMPO.signante = Number(b.dataset.orden); pintarCampo(); }; });
+    var body = document.getElementById('campoBody');
+    if (!body) return;
+    var b64 = String(w.documento.base64 || '').replace(/^data:[^;]+;base64,/, '');
+    if (!b64) { body.innerHTML = '<div style="color:#7B2D3A;padding:40px">No hay documento.</div>'; return; }
+    var bytes;
+    try { bytes = Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); }); }
+    catch (e) { body.innerHTML = '<div style="color:#7B2D3A;padding:40px">Documento no válido.</div>'; return; }
+    if (!window.pdfjsLib) { body.innerHTML = '<div style="color:#7B2D3A;padding:40px">Visor PDF no disponible.</div>'; return; }
+    try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/pdf.worker.min.js'; } catch (e) {}
+    window.pdfjsLib.getDocument({ data: bytes }).promise.then(function (pdf) {
+      var pend = [];
+      for (var i = 1; i <= pdf.numPages; i++) pend.push(pdf.getPage(i));
+      return Promise.all(pend).then(function (pages) {
+        var v1 = pages[0].getViewport({ scale: 1 });
+        var escala = Math.min(1.5, 820 / v1.width);
+        __CAMPO.escala = escala;
+        body.innerHTML = '';
+        pages.forEach(function (pg, idx) {
+          var vp = pg.getViewport({ scale: escala });
+          var cont = document.createElement('div');
+          cont.className = 'campo-page';
+          cont.dataset.pagina = String(idx + 1);
+          cont.style.width = vp.width + 'px';
+          cont.style.height = vp.height + 'px';
+          var cv = document.createElement('canvas');
+          cv.width = vp.width; cv.height = vp.height;
+          cont.appendChild(cv);
+          body.appendChild(cont);
+          pg.render({ canvasContext: cv.getContext('2d'), viewport: vp });
+          cont.addEventListener('pointerdown', function (ev) {
+            if (!__CAMPO.tool) return;
+            if (ev.target.closest('.campo-f')) return;
+            var r = cont.getBoundingClientRect();
+            var x = (ev.clientX - r.left) / r.width;
+            var y = (ev.clientY - r.top) / r.height;
+            var tipo = __CAMPO.tool;
+            var ancho = tipo === 'firma' ? 0.18 : tipo === 'texto' ? 0.30 : 0.12;
+            var alto = tipo === 'firma' ? 0.05 : 0.03;
+            var campo = { orden: __CAMPO.signante, tipo: tipo, pagina: Number(cont.dataset.pagina), x: Math.max(0, Math.min(1 - ancho, x)), y: Math.max(0, Math.min(1 - alto, y)), ancho: ancho, alto: alto };
+            w.campos.push(campo);
+            dibujarCampos();
+          });
+        });
+        dibujarCampos();
+      });
+    }).catch(function (e) { body.innerHTML = '<div style="color:#7B2D3A;padding:40px">No se pudo cargar el PDF: ' + esc(e.message || e) + '</div>'; });
+  }
   function vFirmaModal() {
     if (window.__conFirma === undefined || window.__conFirma === null) return '';
     var F = window.__FIRMA || (window.__FIRMA = {});
@@ -5180,7 +5325,8 @@ window.addEventListener("error", function (ev) {
         (r.acceso ? '<label class="ag-label">Access code</label><div style="font-size:22px;font-weight:800;letter-spacing:.18em;color:#14284B">' + esc(r.acceso) + '</div>' : '') +
         '<div class="ag-actions"><button class="ag-primary" data-act="firma-enviar" data-id="' + r.id + '">Send by email</button><button class="ag-ghost" data-act="con-firma-cerrar">Close</button></div></div></div>';
     }
-    var w = F.wiz || (F.wiz = { paso: 1, firmantes: [], campos: ['firma', 'fecha'], mensaje: { asunto: '', texto: '' }, acceso: '' });
+    var w = F.wiz || (F.wiz = { paso: 1, firmantes: [], campos: [], mensaje: { asunto: '', texto: '' }, acceso: '' });
+    if (w.paso === 3) return vFirmaEditor(w);
     var pasos = ['Document', 'Recipients', 'Fields', 'Message'];
     var head = '<div class="ag-kicker">Send for signature</div><h2>' + pasos[w.paso - 1] + ' <span style="color:#8A8578;font-size:12px;font-weight:400">· paso ' + w.paso + ' de 4</span></h2>';
     var body = '';
@@ -5192,11 +5338,6 @@ window.addEventListener("error", function (ev) {
         (w.firmantes.length ? w.firmantes.map(filaFirmaWiz).join('') : filaFirmaWiz({})) + '</div>' +
         '<button class="ag-ghost" type="button" data-act="firma-add-signer" style="margin-top:6px">+ Add signer</button>' +
         '<button class="ag-ghost" type="button" data-act="firma-add-cc" style="margin-top:6px;margin-left:8px">+ Add CC</button>';
-    } else if (w.paso === 3) {
-      var todos = [['firma', 'Signature'], ['fecha', 'Date signed'], ['inicial', 'Initials'], ['nombre', 'Name'], ['texto', 'Text']];
-      body = '<label class="ag-label">Fields on the document</label>' +
-        todos.map(function (c) { return '<label style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px;text-transform:none;letter-spacing:0;color:#14284B"><input type="checkbox" class="wizCampo" value="' + c[0] + '"' + (w.campos.indexOf(c[0]) >= 0 ? ' checked' : '') + '> ' + c[1] + '</label>'; }).join('') +
-        '<p class="m" style="margin-top:10px">Los campos se estampan al pie de la última página. La colocación arrastrable llega en la siguiente iteración.</p>';
     } else {
       body = '<label class="ag-label">Subject</label><input id="wizAsunto" class="ag-input" value="' + esc(w.mensaje.asunto) + '">' +
         '<label class="ag-label">Message</label><textarea id="wizTexto" class="ag-area" rows="3">' + esc(w.mensaje.texto) + '</textarea>' +
@@ -9558,7 +9699,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
     if (act === "firma-wiz-next") {
       e.preventDefault();
       var Fn = window.__FIRMA || (window.__FIRMA = {});
-      var wn = Fn.wiz || (Fn.wiz = { paso: 1, firmantes: [], campos: ["firma", "fecha"], mensaje: { asunto: "", texto: "" }, acceso: "" });
+      var wn = Fn.wiz || (Fn.wiz = { paso: 1, firmantes: [], campos: [], mensaje: { asunto: "", texto: "" }, acceso: "" });
       if (wn.paso === 1) {
         var fi = document.getElementById("wizFile");
         var f = fi && fi.files && fi.files[0];
@@ -9571,16 +9712,21 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
       if (wn.paso === 2) {
         var firmantes = firmaSigners();
         if (!firmantes.length) { if (window.aviso) window.aviso("Add at least one signer with a valid email."); return; }
-        wn.firmantes = firmantes; wn.paso = 3; render(); return;
-      }
-      if (wn.paso === 3) {
-        wn.campos = [];
-        document.querySelectorAll(".wizCampo").forEach(function (c) { if (c.checked) wn.campos.push(c.value); });
-        wn.paso = 4; render(); return;
+        wn.firmantes = firmantes; wn.paso = 3; render(); initCampoEditor(); return;
       }
       return;
     }
-    if (act === "firma-wiz-back") { e.preventDefault(); var Fb = window.__FIRMA || (window.__FIRMA = {}); var wb = Fb.wiz || (Fb.wiz = { paso: 1 }); if (wb.paso > 1) { wb.paso--; render(); } return; }
+    if (act === "firma-wiz-back") { e.preventDefault(); var Fb = window.__FIRMA || (window.__FIRMA = {}); var wb = Fb.wiz || (Fb.wiz = { paso: 1 }); if (wb.paso > 1) { wb.paso--; render(); if (wb.paso === 3) initCampoEditor(); } return; }
+    if (act === "firma-campos-finish") {
+      e.preventDefault();
+      var Fc = window.__FIRMA || (window.__FIRMA = {}); var wc = Fc.wiz || (Fc.wiz = { paso: 3 });
+      var campos = wc.campos || [];
+      if (!campos.length) { if (window.aviso) window.aviso("Coloca al menos un campo de firma sobre el documento."); return; }
+      var firmantes = (wc.firmantes || []).filter(function (f) { return f.rol !== 'cc'; });
+      var faltan = firmantes.filter(function (f) { return !campos.some(function (c) { return Number(c.orden) === Number(f.orden) && c.tipo === 'firma'; }); });
+      if (faltan.length) { if (window.aviso) window.aviso("Falta la firma de: " + faltan.map(function (f) { return f.nombre || f.email; }).join(", ")); return; }
+      wc.paso = 4; render(); return;
+    }
     if (act === "firma-wiz-send") {
       e.preventDefault();
       var Fs = window.__FIRMA || (window.__FIRMA = {});
@@ -9591,7 +9737,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
       if (!ws.documento) { if (window.aviso) window.aviso("Falta el documento. Vuelve al paso 1 y súbelo."); return; }
       if (!ws.firmantes || !ws.firmantes.length) { if (window.aviso) window.aviso("Faltan los firmantes. Vuelve al paso 2."); return; }
       fetch((window.__API || "") + "/api/firma/sobres", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tokenPanel() },
-        body: JSON.stringify({ titulo: ws.mensaje.asunto || ws.documento.nombre, firmantes: ws.firmantes, acceso: ws.acceso, documento_nombre: ws.documento.nombre, documento_base64: ws.documento.base64 }) })
+        body: JSON.stringify({ titulo: ws.mensaje.asunto || ws.documento.nombre, firmantes: ws.firmantes, acceso: ws.acceso, documento_nombre: ws.documento.nombre, documento_base64: ws.documento.base64, campos: ws.campos || [] }) })
         .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || ("Error " + r.status)); return j; }); })
         .then(function (j) { Fs.resultado = j; Fs.lista = null; Fs.wiz = null; render(); })
         .catch(function (e) { if (window.aviso) window.aviso(e.message || "Error al enviar."); });
