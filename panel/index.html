@@ -8427,7 +8427,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
   LISTO = SEED('LISTO', LISTO);
   CARPETAS = SEED('CARPETAS', CARPETAS);
   TRABAJOS = SEED('TRABAJOS', TRABAJOS);
-  FINANZAS = SEED('FINANZAS', FINANZAS);
+  (function () { var fs = SEED('FINANZAS', null); if (fs && Object.keys(fs).length) FINANZAS = fs; })();
   DOCS = SEED('DOCS', DOCS);
   HERRAMIENTAS = SEED('HERRAMIENTAS', HERRAMIENTAS);
   CONEXIONES = SEED('CONEXIONES', CONEXIONES);
