@@ -21,7 +21,7 @@ html,body{margin:0;padding:0;background:var(--crema);color:var(--tinta);font:15p
 .pagina{position:relative;background:#fff;box-shadow:0 3px 18px rgba(17,42,70,.14);border:1px solid var(--linea)}
 .pagina canvas{display:block}
 .marcador{position:absolute;border:2px solid;border-radius:7px;padding:5px 8px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.96);box-shadow:0 1px 5px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap}
-.marcador.hecho{background:#1F4A3F;color:#fff;border-color:#1F4A3F}
+.marcador.hecho{background:transparent;border:none;box-shadow:none}
 .marcador.activo{outline:3px solid var(--oro)}
 .marcador .dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
 .barra{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linea);padding:10px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 -4px 18px rgba(17,42,70,.08);z-index:50}
@@ -135,16 +135,29 @@ function dibujarMarcadores(){
     var cont=document.querySelector('.pagina[data-pagina="'+c.pagina+'"]');
     if(!cont) return;
     var col=COLOR[c.tipo]||'#112A46';
-    var hecho=!!filled[c.id];
+    var val=filled[c.id];
     var div=document.createElement('div');
-    div.className='marcador'+(hecho?' hecho':'');
+    div.className='marcador'+(val?' hecho':'');
     div.dataset.cid=String(c.id);
     div.style.left=(c.x*100)+'%';
     div.style.top=(c.y*100)+'%';
     div.style.minWidth=Math.max(0.1,c.ancho)*100+'%';
-    div.style.minHeight='30px';
-    div.style.borderColor=col; div.style.color=hecho?'#fff':col;
-    div.innerHTML='<span class="dot"></span><span>'+ICO[c.tipo]+' '+LAB[c.tipo]+(hecho?' ✓':'')+'</span>';
+    if(val){
+      div.style.border='none'; div.style.background='transparent'; div.style.boxShadow='none';
+      div.style.padding='0'; div.style.minHeight='0'; div.style.cursor='pointer';
+      if((c.tipo==='firma'||c.tipo==='inicial') && String(val).indexOf('data:image')===0){
+        div.innerHTML='<img src="'+val+'" style="max-height:60px;max-width:100%;display:block;pointer-events:none">';
+      } else if(c.tipo==='firma'||c.tipo==='inicial'){
+        div.innerHTML='<span style="font-family:\'Segoe Script\',\'Brush Script MT\',cursive;font-style:italic;font-size:26px;color:#14243e;pointer-events:none">'+esc(val)+'</span>';
+      } else {
+        div.innerHTML='<span style="font-size:12px;color:#14243e;background:rgba(255,255,255,.9);border-radius:4px;padding:1px 6px;pointer-events:none">'+esc(val)+'</span>';
+      }
+      div.innerHTML+='<span style="position:absolute;top:-8px;right:-8px;width:20px;height:20px;background:#1F4A3F;color:#fff;border-radius:50%;font-size:12px;line-height:20px;text-align:center;font-weight:800">✓</span>';
+    } else {
+      div.style.borderColor=col; div.style.color=col;
+      div.style.minHeight='30px';
+      div.innerHTML='<span class="dot"></span><span>'+ICO[c.tipo]+' '+LAB[c.tipo]+'</span>';
+    }
     div.onclick=function(){ abrirCampo(c, div); };
     cont.appendChild(div);
   });
@@ -187,7 +200,7 @@ function hojaFirma(c){
   document.body.appendChild(mv);
   var estilo='draw';
   var pad=mv.querySelector('#pad'), ctx=pad.getContext('2d'), dibujando=false, ultimo=null;
-  function tam(){var r=pad.getBoundingClientRect();pad.width=r.width;pad.height=r.height;ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#14243e';ctx.fillStyle='#fff';ctx.fillRect(0,0,pad.width,pad.height)}
+  function tam(){var r=pad.getBoundingClientRect();pad.width=r.width;pad.height=r.height;ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#14243e';ctx.clearRect(0,0,pad.width,pad.height)}
   tam(); window.addEventListener('resize',tam);
   function pt(e){var x=e.touches?e.touches[0]:e;var r=pad.getBoundingClientRect();return{x:x.clientX-r.left,y:x.clientY-r.top}}
   function down(e){dibujando=true;ultimo=pt(e);e.preventDefault()}
@@ -195,7 +208,7 @@ function hojaFirma(c){
   function up(){dibujando=false;ultimo=null}
   pad.addEventListener('mousedown',down);pad.addEventListener('mousemove',move);window.addEventListener('mouseup',up);
   pad.addEventListener('touchstart',down);pad.addEventListener('touchmove',move);pad.addEventListener('touchend',up);
-  mv.querySelector('#limpiar').onclick=function(){ctx.fillStyle='#fff';ctx.fillRect(0,0,pad.width,pad.height)};
+  mv.querySelector('#limpiar').onclick=function(){ctx.clearRect(0,0,pad.width,pad.height)};
   mv.querySelector('.tabs').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;estilo=b.dataset.e;
     mv.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});
     mv.querySelector('#bDraw').style.display=estilo==='draw'?'block':'none';
@@ -278,7 +291,7 @@ function formSimple(){
 function initSimplePad(){
   var pad=document.getElementById('pad'); if(!pad) return;
   var ctx=pad.getContext('2d'), dibujando=false, ultimo=null;
-  function tam(){var r=pad.getBoundingClientRect();pad.width=r.width;pad.height=r.height;ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#14243e';ctx.fillStyle='#fff';ctx.fillRect(0,0,pad.width,pad.height)}
+  function tam(){var r=pad.getBoundingClientRect();pad.width=r.width;pad.height=r.height;ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#14243e';ctx.clearRect(0,0,pad.width,pad.height)}
   tam(); window.addEventListener('resize',tam);
   function pt(e){var x=e.touches?e.touches[0]:e;var r=pad.getBoundingClientRect();return{x:x.clientX-r.left,y:x.clientY-r.top}}
   function down(e){dibujando=true;ultimo=pt(e);e.preventDefault()}
@@ -286,7 +299,7 @@ function initSimplePad(){
   function up(){dibujando=false;ultimo=null}
   pad.addEventListener('mousedown',down);pad.addEventListener('mousemove',move);window.addEventListener('mouseup',up);
   pad.addEventListener('touchstart',down);pad.addEventListener('touchmove',move);pad.addEventListener('touchend',up);
-  var l=document.getElementById('limpiar'); if(l) l.onclick=function(){ctx.fillStyle='#fff';ctx.fillRect(0,0,pad.width,pad.height)};
+  var l=document.getElementById('limpiar'); if(l) l.onclick=function(){ctx.clearRect(0,0,pad.width,pad.height)};
 }
 
 function ok(titulo, cuando, hash){
