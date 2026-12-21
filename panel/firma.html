@@ -74,6 +74,18 @@ var COLOR = { firma:'#112A46', inicial:'#1F4A3F', fecha:'#A8894F', nombre:'#7B2D
 var ICO = { firma:'✍', inicial:'✎', fecha:'📅', nombre:'🖊', texto:'📝' };
 var LAB = { firma:'Firma', inicial:'Iniciales', fecha:'Fecha', nombre:'Nombre', texto:'Texto' };
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fetchT(url, opts, ms){
+  var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  if (ctrl) { opts = opts || {}; opts.signal = ctrl.signal; }
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, ms || 40000) : null;
+  return fetch(url, opts).then(function(r){ if (timer) clearTimeout(timer); return r; }, function(e){ if (timer) clearTimeout(timer); throw e; });
+}
+function msgError(e){
+  var m = String(e && e.message || e);
+  if (m === 'Failed to fetch' || (e && (e.name === 'AbortError' || e.name === 'TimeoutError')))
+    return 'Sin conexión o el servidor tardó en responder. Revisa tu red e intenta de nuevo.';
+  return m;
+}
 function fechaHoy(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
 fetch(API + '/api/firma/firmar/' + encodeURIComponent(t))
@@ -271,10 +283,11 @@ function pedirFinal(){
     var body={email:email, nombre: INFO.firmante_nombre||'', campos: campos.map(function(c){return{id:c.id,valor:filled[c.id]||''}})};
     if(INFO.requiere_acceso){ var ac=mv.querySelector('#finAcceso').value.trim(); if(!ac){av.textContent='Escribe el código.';return} body.acceso=ac; }
     var bn=mv.querySelector('#finOk'); bn.disabled=true; bn.innerHTML='<span class="spin"></span>Firmando…';
-    fetch(API+'/api/firma/firmar/'+encodeURIComponent(t)+'/firmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    mv.querySelector('#av').textContent='';
+    fetchT(API+'/api/firma/firmar/'+encodeURIComponent(t)+'/firmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},45000)
       .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||('Error '+r.status));return j})})
       .then(function(j){ document.getElementById('wrap').innerHTML='<div class="cab"><img src="https://panel.walberryholdings.com/assets/app-192.png"><div><h1>Walberry Holdings</h1><small>Firma segura</small></div></div>'+ok(j.completado?'Documento firmado por todas las partes.':'Has firmado. Quedan pendientes otros firmantes.',j.firmado_el,j.hash); })
-      .catch(function(e){ bn.disabled=false; bn.textContent='Firmar ahora'; av.textContent=e.message; });
+      .catch(function(e){ bn.disabled=false; bn.textContent='Firmar ahora'; av.textContent=msgError(e); });
   };
 }
 
@@ -323,10 +336,11 @@ function firmarSimple(){
   var body={email:email, nombre: INFO.firmante_nombre||'', firma: document.getElementById('pad').toDataURL('image/png')};
   if(INFO.requiere_acceso){ body.acceso=document.getElementById('simpleAcceso').value.trim(); }
   var bn=document.getElementById('simpleOk'); bn.disabled=true; bn.innerHTML='<span class="spin"></span>Firmando…';
-  fetch(API+'/api/firma/firmar/'+encodeURIComponent(t)+'/firmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  var av=document.getElementById('av'); if(av) av.textContent='';
+  fetchT(API+'/api/firma/firmar/'+encodeURIComponent(t)+'/firmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},45000)
     .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||('Error '+r.status));return j})})
     .then(function(j){ document.getElementById('wrap').innerHTML='<div class="cab"><img src="https://panel.walberryholdings.com/assets/app-192.png"><div><h1>Walberry Holdings</h1></div></div>'+ok(j.completado?'Documento firmado por todas las partes.':'Has firmado.',j.firmado_el,j.hash); })
-    .catch(function(e){ bn.disabled=false; bn.textContent='Firmar'; av.textContent=e.message; });
+    .catch(function(e){ bn.disabled=false; bn.textContent='Firmar'; av.textContent=msgError(e); });
 }
 </script>
 </body>
