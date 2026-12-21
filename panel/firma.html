@@ -318,7 +318,29 @@ function initSimplePad(){
 function ok(titulo, cuando, hash){
   return '<div class="ok-box"><h2>✓ '+esc(titulo)+'</h2><p class="m">Firmado el '+esc(cuando||'')+'</p>'+
     (hash?'<div class="hash">Hash SHA-256<br>'+esc(hash)+'</div>':'')+
-    '<p class="m" style="margin-top:10px">Este hash identifica de forma única el documento firmado.</p></div>';
+    '<p class="m" style="margin-top:10px">Este hash identifica de forma única el documento firmado y queda impreso arriba del PDF.</p>'+
+    '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:center">'+
+    '<button class="btn oro" id="btnVerif" style="flex:1;min-width:150px">Verificar documento</button>'+
+    '<button class="btn" id="btnDesc" style="flex:1;min-width:150px">Descargar firmado</button></div>'+
+    '<div class="aviso" id="verifRes"></div></div>';
+}
+function verificar(){
+  var res=document.getElementById('verifRes'); var btn=document.getElementById('btnVerif');
+  if(res){ res.textContent='Verificando…'; res.style.color='#8A8578'; }
+  if(btn) btn.disabled=true;
+  fetchT(API+'/api/firma/firmar/'+encodeURIComponent(t)+'/verificar',{},30000)
+    .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||('Error '+r.status));return j})})
+    .then(function(j){
+      if(btn) btn.disabled=false;
+      if(res){ res.textContent='✓ Verificado. Hash en registro: '+(j.hash||'').slice(0,28)+'… · '+((j.firmo_cuando||'').slice(0,10)); res.style.color='#1F4A3F'; }
+    })
+    .catch(function(e){ if(btn) btn.disabled=false; if(res){ res.textContent=msgError(e); res.style.color='#7B2D3A'; } });
+}
+function descargarFirmado(){
+  var a=document.createElement('a');
+  a.href=API+'/api/firma/firmar/'+encodeURIComponent(t)+'/firmado';
+  a.download='documento-firmado.pdf';
+  document.body.appendChild(a); a.click(); a.remove();
 }
 
 /* delegación global de botones */
@@ -327,6 +349,10 @@ document.addEventListener('click', function(ev){
   if(fin){ pedirFinal(); return; }
   var sOk=ev.target.closest('#simpleOk');
   if(sOk){ firmarSimple(); return; }
+  var bv=ev.target.closest('#btnVerif');
+  if(bv){ verificar(); return; }
+  var bd=ev.target.closest('#btnDesc');
+  if(bd){ descargarFirmado(); return; }
 });
 
 function firmarSimple(){
