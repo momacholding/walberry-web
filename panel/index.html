@@ -5334,6 +5334,7 @@ window.addEventListener("error", function (ev) {
   }
   function vFirmaModal() {
     if (window.__conFirma === undefined || window.__conFirma === null) return '';
+    var en = S.lang === "en";
     var F = window.__FIRMA || (window.__FIRMA = {});
     if (F.resultado) {
       var r = F.resultado;
