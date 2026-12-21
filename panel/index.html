@@ -1015,7 +1015,11 @@ body{color:var(--tinta); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe U
 .today-money-item .v{font-size:16px;font-weight:700;letter-spacing:-.025em;color:var(--tinta);margin-top:3px}
 .today-money-item .n{font-size:9.5px;color:var(--tenue);margin-top:1px}
 .today-money-foot{padding:9px 15px;border-top:1px solid var(--linea2);font-size:9.5px;color:var(--tenue)}
-.today-money-donut{padding:12px 15px 4px;border-top:1px solid var(--linea2)}
+.today-money-donut{padding:12px 15px 6px;border-top:1px solid var(--linea2)}
+.today-money-donut .donut-chart{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center}
+.today-money-donut .donut-title{grid-column:1/-1;text-align:left;margin-bottom:8px}
+.today-money-donut .donut-ring{grid-column:1;grid-row:2}
+.today-money-donut .donut-legend{grid-column:2;grid-row:2;margin-top:0}
 .donut-card-body{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:14px 16px}
 .donut-chart{min-width:0}
 .donut-title{font-size:11px;font-weight:700;color:var(--tinta);margin-bottom:10px;text-align:center;line-height:1.35}
@@ -7848,8 +7852,8 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
       kpi(en ? "Inbox" : "Correo", cr.cuenta ? inbox.length : "—", cr.cuenta ? (unread + (en ? " unread" : " sin leer")) : (en ? "not connected" : "sin conectar"), "mail") +
       kpi(en ? "Contracts" : "Contratos", activeContracts.length, expiring.length ? expiring.length + (en ? " expiring" : " vencen") : (en ? "active" : "activos"), "doc") +
       "</div>" +
-      '<div class="today-grid"><div class="today-main">' + agenda + '<section class="today-card"><div class="today-card-head"><div><div class="today-card-kicker">' + (en ? "Execution" : "Ejecución") + '</div><h3>' + (en ? "Priority tasks" : "Tareas prioritarias") + '</h3><div class="today-card-sub">' + overdue.length + (en ? " overdue" : " vencidas") + " · " + todayTasks.length + (en ? " due today" : " vencen hoy") + '</div></div><button class="today-card-link" data-act="sec" data-s="tareas">' + (en ? "All tasks" : "Ver todas") + "</button></div><div class=\"today-card-body\">" + (taskRows || '<div class="today-empty"><span class="ic">✓</span><div class="bx"><b>' + (en ? "No open tasks." : "Sin tareas abiertas.") + '</b><span>' + (en ? "You are clear for now." : "Estás al día.") + "</span></div></div>") + "</div></section></div>" +
-      '<aside class="today-side">' + inboxCard + contractsCard + money + "</aside></div></div>";
+      '<div class="today-grid"><div class="today-main">' + agenda + '<section class="today-card"><div class="today-card-head"><div><div class="today-card-kicker">' + (en ? "Execution" : "Ejecución") + '</div><h3>' + (en ? "Priority tasks" : "Tareas prioritarias") + '</h3><div class="today-card-sub">' + overdue.length + (en ? " overdue" : " vencidas") + " · " + todayTasks.length + (en ? " due today" : " vencen hoy") + '</div></div><button class="today-card-link" data-act="sec" data-s="tareas">' + (en ? "All tasks" : "Ver todas") + "</button></div><div class=\"today-card-body\">" + (taskRows || '<div class="today-empty"><span class="ic">✓</span><div class="bx"><b>' + (en ? "No open tasks." : "Sin tareas abiertas.") + '</b><span>' + (en ? "You are clear for now." : "Estás al día.") + "</span></div></div>") + "</div></section>" + contractsCard + "</div>" +
+      '<aside class="today-side">' + inboxCard + money + "</aside></div></div>";
   }
 
   function vModelo() {
