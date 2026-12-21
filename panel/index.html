@@ -2653,6 +2653,11 @@ html,body{max-width:100%;overflow-x:hidden}
   .ag-label{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8A8578;font-weight:700;margin:12px 0 6px}
   .ag-input{width:100%;height:42px;border:1px solid #E5DFD4;border-radius:10px;padding:0 12px;background:#fff;font-size:13px;color:#14284B}
   .ag-area{width:100%;border:1px solid #E5DFD4;border-radius:12px;padding:10px 12px;background:#fff;font-size:13px;color:#14284B;resize:vertical;line-height:1.5}
+  .wiz-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:2px dashed #D9C3A5;border-radius:14px;padding:26px 16px;cursor:pointer;background:#FCFBF8;transition:border-color .15s,background .15s;text-align:center}
+  .wiz-drop:hover{border-color:#A8894F;background:#F6F3EC}
+  .wiz-drop-ic{font-size:26px;line-height:1}
+  .wiz-drop-t{font-weight:700;color:#112A46;font-size:14px;overflow-wrap:anywhere}
+  .wiz-drop-s{font-size:11.5px;color:#8A8578}
   .ag-input:focus,.ag-area:focus{outline:2px solid #C9D4C3;outline-offset:1px}
   .ag-tabs{display:flex;gap:8px;margin-bottom:6px}
   .ag-tab{height:38px;padding:0 16px;border-radius:99px;border:1px solid #E5DFD4;background:#fff;color:#6B7280;font-size:12.5px;font-weight:600;cursor:pointer}
@@ -5349,8 +5354,14 @@ window.addEventListener("error", function (ev) {
     var head = '<div class="ag-kicker">Send for signature</div><h2>' + pasos[w.paso - 1] + ' <span style="color:#8A8578;font-size:12px;font-weight:400">· paso ' + w.paso + ' de 4</span></h2>';
     var body = '';
     if (w.paso === 1) {
-      body = '<label class="ag-label">Document (PDF)</label><input id="wizFile" class="ag-input" type="file" accept=".pdf">' +
-        (w.documento ? '<div class="neg-file" style="margin-top:8px">' + esc(w.documento.nombre) + ' · listo</div>' : '');
+      body = '<label class="ag-label">Document (PDF)</label>' +
+        '<label class="wiz-drop" for="wizFile">' +
+          '<input id="wizFile" type="file" accept=".pdf" hidden onchange="var f=this.files[0]; var t=document.getElementById(\'wizDropT\'); if(t&&f){t.textContent=f.name;}">' +
+          '<span class="wiz-drop-ic">📄</span>' +
+          '<span class="wiz-drop-t" id="wizDropT">' + (w.documento ? esc(w.documento.nombre) : (en ? "Choose PDF file" : "Elegir archivo PDF")) + '</span>' +
+          '<span class="wiz-drop-s">' + (en ? "Tap to browse" : "Toca para buscar") + '</span>' +
+        '</label>' +
+        (w.documento ? '<div class="neg-file" style="margin-top:8px">' + esc(w.documento.nombre) + ' · ✓ ready</div>' : '');
     } else if (w.paso === 2) {
       body = '<label class="ag-label">Signers (sign in order)</label><div id="firmaList">' +
         (w.firmantes.length ? w.firmantes.map(filaFirmaWiz).join('') : filaFirmaWiz({})) + '</div>' +
