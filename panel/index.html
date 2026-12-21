@@ -1013,6 +1013,7 @@ body{color:var(--tinta); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe U
 .today-money-item .v{font-size:16px;font-weight:700;letter-spacing:-.025em;color:var(--tinta);margin-top:3px}
 .today-money-item .n{font-size:9.5px;color:var(--tenue);margin-top:1px}
 .today-money-foot{padding:9px 15px;border-top:1px solid var(--linea2);font-size:9.5px;color:var(--tenue)}
+.today-money-donut{padding:12px 15px 4px;border-top:1px solid var(--linea2)}
 .donut-card-body{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:14px 16px}
 .donut-chart{min-width:0}
 .donut-title{font-size:11px;font-weight:700;color:var(--tinta);margin-bottom:10px;text-align:center;line-height:1.35}
@@ -7771,11 +7772,6 @@ window.addEventListener("error", function (ev) {
     var spend = gastos.reduce(function (n, g) { return n + Number(g.importe || 0); }, 0);
     var spendCur = (gastos[0] && gastos[0].moneda) || (gastosBox.totales && gastosBox.totales[0] && gastosBox.totales[0].moneda) || "AED";
     var revByCompany = finKeys.map(function (k) { var f = FIN[k] || {}; return { label: emp(k).nom, value: Number((f.ventas || {}).mes || 0) }; });
-    var cashByCompany = finKeys.map(function (k) { var f = FIN[k] || {}; return { label: emp(k).nom, value: Number(f.caja || 0) }; });
-    var spendCat = {};
-    finKeys.forEach(function (k) { (FIN[k].gastos || []).forEach(function (g) { var c = g[0], v = Number(g[1] || 0); spendCat[c] = (spendCat[c] || 0) + v; }); });
-    var spendByCat = Object.keys(spendCat).map(function (c) { return { label: c, value: spendCat[c] }; }).sort(function (a, b) { return b.value - a.value; });
-    var spendDemoTotal = spendByCat.reduce(function (n, s) { return n + s.value; }, 0);
     var next = nextAll[0] || null;
     var first = topTasks[0] || null;
     var kpi = function (label, value, note, icon, tone) {
@@ -7831,12 +7827,9 @@ window.addEventListener("error", function (ev) {
       '<div class="today-money-item"><div class="k">' + (en ? "Cash" : "Caja") + '</div><div class="v">' + eur(cash) + '</div><div class="n">' + finKeys.length + (en ? " companies" : " empresas") + '</div></div>' +
       '<div class="today-money-item"><div class="k">' + (en ? "Gross margin" : "Margen bruto") + '</div><div class="v">' + margin + '%</div><div class="n">' + (en ? "weighted" : "ponderado") + '</div></div>' +
       '<div class="today-money-item"><div class="k">' + (en ? "Spend · Dec" : "Gasto · dic") + '</div><div class="v">' + (spend ? spend.toLocaleString(en ? "en-GB" : "es-ES") + " " + spendCur : "—") + '</div><div class="n">' + gastos.length + (en ? " expenses" : " gastos") + '</div></div></div>' +
+      '<div class="today-money-donut">' + donutChart(en ? "Revenue by company" : "Ventas por empresa", revByCompany, eur(revMonth)) + '</div>' +
       '<div class="today-money-foot">' + (en ? "Finance is demo until ERP and bank are connected." : "Finanzas es demo hasta conectar ERP y banco.") + "</div></section>";
-    var panorama = '<section class="today-card"><div class="today-card-head"><div><div class="today-card-kicker">' + (en ? "Overview" : "Panorama") + '</div><h3>' + (en ? "Key breakdowns" : "Desgloses clave") + '</h3><div class="today-card-sub">' + (en ? "Where revenue, spend and cash sit." : "Dónde están ingresos, gasto y caja.") + '</div></div></div><div class="donut-card-body">' +
-      donutChart(en ? "Revenue by company" : "Ventas por empresa", revByCompany, eur(revMonth)) +
-      donutChart(en ? "Spend by category" : "Gasto por categoría", spendByCat, eur(spendDemoTotal)) +
-      donutChart(en ? "Cash by company" : "Caja por empresa", cashByCompany, eur(cash)) +
-      "</div></section>";
+
     var heroNext = next
       ? '<div class="today-next-label">' + (en ? "Next meeting" : "Próxima reunión") + '</div><div class="today-next-title">' + esc(next.titulo || "") + '</div><div class="today-next-meta">' + esc(fmtDate(next.fecha)) + " · " + esc(next.hora || "") + (next.lugar ? " · " + esc(next.lugar) : "") + "</div>"
       : '<div class="today-next-empty">' + (en ? "No meetings in the next seven days." : "Sin reuniones en los próximos siete días.") + "</div>";
@@ -7853,7 +7846,6 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
       kpi(en ? "Inbox" : "Correo", cr.cuenta ? inbox.length : "—", cr.cuenta ? (unread + (en ? " unread" : " sin leer")) : (en ? "not connected" : "sin conectar"), "mail") +
       kpi(en ? "Contracts" : "Contratos", activeContracts.length, expiring.length ? expiring.length + (en ? " expiring" : " vencen") : (en ? "active" : "activos"), "doc") +
       "</div>" +
-      panorama +
       '<div class="today-grid"><div class="today-main">' + agenda + '<section class="today-card"><div class="today-card-head"><div><div class="today-card-kicker">' + (en ? "Execution" : "Ejecución") + '</div><h3>' + (en ? "Priority tasks" : "Tareas prioritarias") + '</h3><div class="today-card-sub">' + overdue.length + (en ? " overdue" : " vencidas") + " · " + todayTasks.length + (en ? " due today" : " vencen hoy") + '</div></div><button class="today-card-link" data-act="sec" data-s="tareas">' + (en ? "All tasks" : "Ver todas") + "</button></div><div class=\"today-card-body\">" + (taskRows || '<div class="today-empty"><b>' + (en ? "No open tasks." : "Sin tareas abiertas.") + '</b><span>' + (en ? "You are clear for now." : "Estás al día.") + "</span></div>") + "</div></section></div>" +
       '<aside class="today-side">' + inboxCard + contractsCard + money + "</aside></div></div>";
   }
