@@ -997,9 +997,9 @@ body{color:var(--tinta); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe U
 .today-inbox-row:hover{background:#FCFBF8}
 .today-inbox-ic{width:23px;height:23px;border-radius:7px;background:#F3F0E8;color:#7B2D3A;display:grid;place-items:center;margin-top:1px}
 .today-inbox-ic svg{width:13px;height:13px}
-.today-inbox-main{min-width:0}
-.today-inbox-subject{font-size:11.5px;font-weight:650;line-height:1.35;color:var(--tinta);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.today-inbox-from{font-size:10px;color:var(--tenue);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.today-inbox-main{min-width:0;display:block}
+.today-inbox-subject{display:block;font-size:11.5px;font-weight:650;line-height:1.35;color:var(--tinta);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.today-inbox-from{display:block;font-size:10px;color:var(--tenue);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .today-inbox-time{font-size:9.5px;color:var(--tenue);white-space:nowrap;margin-top:2px}
 .today-contract-row{display:flex;align-items:center;gap:9px;padding:10px 17px;border-bottom:1px solid var(--linea2)}
 .today-contract-row:last-child{border-bottom:0}
@@ -7779,7 +7779,7 @@ window.addEventListener("error", function (ev) {
     var inboxRows = inbox.slice(0, 3).map(function (m) {
       var subject = m.asunto || m.titulo || (en ? "(no subject)" : "(sin asunto)");
       var from = m.nombre || m.de || m.de_email || "";
-      var when = String(m.fecha || "").slice(0, 16).replace("T", " ");
+      var when = String(m.fecha || "").slice(11, 16);
       return '<button class="today-inbox-row" data-act="sec" data-s="correo"><span class="today-inbox-ic">' + ico("mail", 13) + '</span><span class="today-inbox-main"><span class="today-inbox-subject">' + esc(subject) + '</span><span class="today-inbox-from">' + esc(from) + '</span></span><span class="today-inbox-time">' + esc(when) + "</span></button>";
     }).join("");
     var inboxEmpty = cr.cuenta
