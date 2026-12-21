@@ -1013,6 +1013,17 @@ body{color:var(--tinta); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe U
 .today-money-item .v{font-size:16px;font-weight:700;letter-spacing:-.025em;color:var(--tinta);margin-top:3px}
 .today-money-item .n{font-size:9.5px;color:var(--tenue);margin-top:1px}
 .today-money-foot{padding:9px 15px;border-top:1px solid var(--linea2);font-size:9.5px;color:var(--tenue)}
+.donut-card-body{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:14px 16px}
+.donut-chart{min-width:0}
+.donut-title{font-size:11px;font-weight:700;color:var(--tinta);margin-bottom:10px;text-align:center;line-height:1.35}
+.donut-ring{width:98px;height:98px;border-radius:50%;display:grid;place-items:center;margin:0 auto}
+.donut-hole{width:62px;height:62px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--tinta);text-align:center;padding:4px;line-height:1.15}
+.donut-legend{margin-top:10px;display:flex;flex-direction:column;gap:4px}
+.donut-leg{display:flex;align-items:center;gap:6px;font-size:10px;line-height:1.3}
+.donut-dot{width:8px;height:8px;border-radius:2px;flex:none}
+.donut-leg-l{flex:1;color:var(--tenue);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.donut-leg-v{font-weight:700;color:var(--tinta);white-space:nowrap}
+@media(max-width:760px){.donut-card-body{grid-template-columns:1fr 1fr 1fr;gap:10px;padding:12px 12px}.donut-ring{width:76px;height:76px}.donut-hole{width:48px;height:48px;font-size:9.5px}}
 .today-side .today-card:last-child{flex:1}
 @media(max-width:1300px){.today-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1080px){.today-grid{grid-template-columns:minmax(0,1fr)}.today-hero{grid-template-columns:minmax(0,1.3fr) minmax(190px,.7fr)}}
@@ -7682,6 +7693,24 @@ window.addEventListener("error", function (ev) {
   }
 
   /* ------------------------------------------------------------------ HOY */
+  function donutChart(titulo, segs, centro) {
+    var PAL = ['#112A46', '#1F4A3F', '#A8894F', '#7B2D3A', '#D9C3A5', '#8A8578', '#5A7A6A', '#9B7B4A'];
+    var items = (segs || []).map(function (s, i) { return { label: s.label, value: Number(s.value || 0), color: s.color || PAL[i % PAL.length] }; }).filter(function (s) { return s.value > 0; });
+    var total = items.reduce(function (n, s) { return n + s.value; }, 0);
+    if (!total) {
+      return '<div class="donut-chart"><div class="donut-title">' + esc(titulo) + '</div><div class="donut-ring" style="background:#EFECE4"><div class="donut-hole">—</div></div></div>';
+    }
+    var acc = 0;
+    var grad = items.map(function (s) {
+      var from = acc / total * 100; acc += s.value; var to = acc / total * 100;
+      return s.color + ' ' + from.toFixed(2) + '% ' + to.toFixed(2) + '%';
+    }).join(', ');
+    var leyenda = items.map(function (s) {
+      var pct = Math.round(s.value / total * 100);
+      return '<div class="donut-leg"><span class="donut-dot" style="background:' + s.color + '"></span><span class="donut-leg-l">' + esc(s.label) + '</span><span class="donut-leg-v">' + pct + '%</span></div>';
+    }).join('');
+    return '<div class="donut-chart"><div class="donut-title">' + esc(titulo) + '</div><div class="donut-ring" style="background:conic-gradient(' + grad + ')"><div class="donut-hole">' + esc(centro) + '</div></div><div class="donut-legend">' + leyenda + '</div></div>';
+  }
   function vHoy() {
     if (window.matchMedia && window.matchMedia("(max-width:640px)").matches) return vHoyApp();
     var en = S.lang === "en";
@@ -7741,6 +7770,12 @@ window.addEventListener("error", function (ev) {
     if (finKeys.length) margin = Math.round(margin / finKeys.length);
     var spend = gastos.reduce(function (n, g) { return n + Number(g.importe || 0); }, 0);
     var spendCur = (gastos[0] && gastos[0].moneda) || (gastosBox.totales && gastosBox.totales[0] && gastosBox.totales[0].moneda) || "AED";
+    var revByCompany = finKeys.map(function (k) { var f = FIN[k] || {}; return { label: emp(k).nom, value: Number((f.ventas || {}).mes || 0) }; });
+    var cashByCompany = finKeys.map(function (k) { var f = FIN[k] || {}; return { label: emp(k).nom, value: Number(f.caja || 0) }; });
+    var spendCat = {};
+    finKeys.forEach(function (k) { (FIN[k].gastos || []).forEach(function (g) { var c = g[0], v = Number(g[1] || 0); spendCat[c] = (spendCat[c] || 0) + v; }); });
+    var spendByCat = Object.keys(spendCat).map(function (c) { return { label: c, value: spendCat[c] }; }).sort(function (a, b) { return b.value - a.value; });
+    var spendDemoTotal = spendByCat.reduce(function (n, s) { return n + s.value; }, 0);
     var next = nextAll[0] || null;
     var first = topTasks[0] || null;
     var kpi = function (label, value, note, icon, tone) {
@@ -7797,6 +7832,11 @@ window.addEventListener("error", function (ev) {
       '<div class="today-money-item"><div class="k">' + (en ? "Gross margin" : "Margen bruto") + '</div><div class="v">' + margin + '%</div><div class="n">' + (en ? "weighted" : "ponderado") + '</div></div>' +
       '<div class="today-money-item"><div class="k">' + (en ? "Spend · Dec" : "Gasto · dic") + '</div><div class="v">' + (spend ? spend.toLocaleString(en ? "en-GB" : "es-ES") + " " + spendCur : "—") + '</div><div class="n">' + gastos.length + (en ? " expenses" : " gastos") + '</div></div></div>' +
       '<div class="today-money-foot">' + (en ? "Finance is demo until ERP and bank are connected." : "Finanzas es demo hasta conectar ERP y banco.") + "</div></section>";
+    var panorama = '<section class="today-card"><div class="today-card-head"><div><div class="today-card-kicker">' + (en ? "Overview" : "Panorama") + '</div><h3>' + (en ? "Key breakdowns" : "Desgloses clave") + '</h3><div class="today-card-sub">' + (en ? "Where revenue, spend and cash sit." : "Dónde están ingresos, gasto y caja.") + '</div></div></div><div class="donut-card-body">' +
+      donutChart(en ? "Revenue by company" : "Ventas por empresa", revByCompany, eur(revMonth)) +
+      donutChart(en ? "Spend by category" : "Gasto por categoría", spendByCat, eur(spendDemoTotal)) +
+      donutChart(en ? "Cash by company" : "Caja por empresa", cashByCompany, eur(cash)) +
+      "</div></section>";
     var heroNext = next
       ? '<div class="today-next-label">' + (en ? "Next meeting" : "Próxima reunión") + '</div><div class="today-next-title">' + esc(next.titulo || "") + '</div><div class="today-next-meta">' + esc(fmtDate(next.fecha)) + " · " + esc(next.hora || "") + (next.lugar ? " · " + esc(next.lugar) : "") + "</div>"
       : '<div class="today-next-empty">' + (en ? "No meetings in the next seven days." : "Sin reuniones en los próximos siete días.") + "</div>";
@@ -7813,6 +7853,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
       kpi(en ? "Inbox" : "Correo", cr.cuenta ? inbox.length : "—", cr.cuenta ? (unread + (en ? " unread" : " sin leer")) : (en ? "not connected" : "sin conectar"), "mail") +
       kpi(en ? "Contracts" : "Contratos", activeContracts.length, expiring.length ? expiring.length + (en ? " expiring" : " vencen") : (en ? "active" : "activos"), "doc") +
       "</div>" +
+      panorama +
       '<div class="today-grid"><div class="today-main">' + agenda + '<section class="today-card"><div class="today-card-head"><div><div class="today-card-kicker">' + (en ? "Execution" : "Ejecución") + '</div><h3>' + (en ? "Priority tasks" : "Tareas prioritarias") + '</h3><div class="today-card-sub">' + overdue.length + (en ? " overdue" : " vencidas") + " · " + todayTasks.length + (en ? " due today" : " vencen hoy") + '</div></div><button class="today-card-link" data-act="sec" data-s="tareas">' + (en ? "All tasks" : "Ver todas") + "</button></div><div class=\"today-card-body\">" + (taskRows || '<div class="today-empty"><b>' + (en ? "No open tasks." : "Sin tareas abiertas.") + '</b><span>' + (en ? "You are clear for now." : "Estás al día.") + "</span></div>") + "</div></section></div>" +
       '<aside class="today-side">' + inboxCard + contractsCard + money + "</aside></div></div>";
   }
