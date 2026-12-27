@@ -9084,6 +9084,74 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
   };
 
 
+  window.__vozEnVivo = function (opts) {
+    opts = opts || {};
+    var tk = null;
+    try { tk = sessionStorage.getItem("wb-token") || sessionStorage.getItem("walberry-token"); } catch (e) {}
+    var API = window.__API || "";
+    fetch(API + "/api/voz-iniciar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk },
+      body: JSON.stringify({ idioma: S.lang || "es" })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      var sid = d.id;
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flujo) {
+        var rec = new MediaRecorder(flujo);
+        var enviados = 0, cadena = Promise.resolve();
+        rec.ondataavailable = function (e) {
+          if (!e.data || !e.data.size) return;
+          var blob = e.data;
+          cadena = cadena.then(function () {
+            return new Promise(function (res) {
+              var fr = new FileReader();
+              fr.onload = function () {
+                fetch(API + "/api/voz-trozo/" + sid, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk },
+                  body: JSON.stringify({ audio: String(fr.result || "") })
+                }).then(function () {}, function () {}).then(function () { res(); });
+              };
+              fr.onerror = function () { res(); };
+              fr.readAsDataURL(blob);
+            });
+          });
+          enviados++;
+        };
+        rec.onstop = function () {
+          flujo.getTracks().forEach(function (t) { t.stop(); });
+          window.__grabVoz = null;
+          if (opts.onEstado) opts.onEstado("fin");
+          if (!enviados) { if (opts.onError) opts.onError(S.lang === "en" ? "Nothing recorded." : "No se grabó nada."); return; }
+          cadena.then(function () {
+            S.mensajes = S.mensajes || {};
+            S.mensajes.asistente = S.mensajes.asistente || [];
+            var idx = S.mensajes.asistente.length;
+            S.mensajes.asistente.push({ de: "bot", t: "…", h: "" });
+            render();
+            if (opts.onListo) opts.onListo();
+            fetch(API + "/api/voz-responder/" + sid, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk },
+              body: "{}"
+            }).then(function (r) {
+              if (!r.ok) return r.json().then(function (d2) { S.mensajes.asistente[idx] = { de: "bot", t: d2.message || ("Error " + r.status), h: "" }; render(); if (opts.onError) opts.onError(d2.message || ("Error " + r.status)); });
+              return window.__vozStream(r, idx);
+            }).catch(function (e) {
+              if (!S.mensajes.asistente[idx] || S.mensajes.asistente[idx].t === "…") { S.mensajes.asistente[idx] = { de: "bot", t: (S.lang === "en" ? "I could not answer: " : "No he podido responder: ") + e.message, h: "" }; render(); }
+              if (opts.onError) opts.onError(e.message);
+            });
+          });
+        };
+        rec.start(2000);
+        window.__grabVoz = { state: "recording", rec: rec };
+        if (opts.onEstado) opts.onEstado("grabando");
+      }).catch(function (e) {
+        var n = (e && e.name) || "";
+        if (opts.onError) opts.onError(n === "NotAllowedError" ? (S.lang === "en" ? "Microphone blocked. Click the padlock in the address bar, allow the microphone and reload." : "Micrófono bloqueado. Toca el candado, permite el micrófono y recarga.") : (S.lang === "en" ? "Could not access the microphone (" + n + ")." : "No se pudo acceder al micrófono (" + n + ")."));
+      });
+    }).catch(function (e) { if (opts.onError) opts.onError(e.message); });
+  };
+
   var ACT = {
     nada: function () { },
 
@@ -9128,57 +9196,18 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
       if (window.__grabVoz && window.__grabVoz.state === "recording") { try { window.__grabVoz.rec.stop(); } catch (e) {} return; }
       if (window.__detenerVoz) window.__detenerVoz();
       if (!navigator.mediaDevices || !window.MediaRecorder) { if (window.aviso) window.aviso(S.lang === "en" ? "This browser cannot record audio." : "Este navegador no permite grabar audio."); return; }
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flujo) {
-        var rec = new MediaRecorder(flujo);
-        var trozos = [];
-        rec.ondataavailable = function (e) { if (e.data && e.data.size) trozos.push(e.data); };
-        rec.onstop = function () {
-          flujo.getTracks().forEach(function (t) { t.stop(); });
-          if (btn) btn.classList.remove("grabando");
-          window.__grabVoz = null;
-          if (!trozos.length) { if (window.aviso) window.aviso(S.lang === "en" ? "Nothing recorded." : "No se grabó nada."); return; }
-          var blob = new Blob(trozos, { type: rec.mimeType || "audio/webm" });
-          var fr = new FileReader();
-          fr.onload = function () {
-            var url = String(fr.result || "");
-            S.mensajes = S.mensajes || {};
-            S.mensajes.asistente = S.mensajes.asistente || [];
-            var idx = S.mensajes.asistente.length;
-            S.mensajes.asistente.push({ de: "bot", t: "…", h: "" });
-            render();
-            var tk = null;
-            try { tk = sessionStorage.getItem("wb-token") || sessionStorage.getItem("walberry-token"); } catch (e) {}
-            fetch((window.__API || "") + "/api/voz-stream", {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk },
-              body: JSON.stringify({ audio: url, idioma: S.lang || "es" })
-            }).then(function (r) {
-              if (!r.ok) return r.json().then(function (d) { S.mensajes.asistente[idx] = { de: "bot", t: d.message || ("Error " + r.status), h: "" }; render(); });
-              return window.__vozStream(r, idx);
-            }).catch(function (e) {
-              if (!S.mensajes.asistente[idx] || S.mensajes.asistente[idx].t === "…") { S.mensajes.asistente[idx] = { de: "bot", t: (S.lang === "en" ? "I could not answer: " : "No he podido responder: ") + e.message, h: "" }; render(); }
-            });
-          };
-          fr.readAsDataURL(blob);
-        };
-        rec.start();
-        window.__grabVoz = { state: "recording", rec: rec };
-        if (btn) btn.classList.add("grabando");
-        if (window.aviso) window.aviso(S.lang === "en" ? "Recording… tap the microphone again to stop." : "Grabando… toca el micrófono otra vez para parar.");
-      }).catch(function (e) {
-        var n = (e && e.name) || "";
-        var m = S.lang === "en"
-          ? (n === "NotAllowedError" ? "Microphone blocked. Click the padlock in the address bar, allow the microphone and reload."
-            : n === "NotFoundError" ? "No microphone found on this device."
-            : "Could not access the microphone (" + n + "). Check browser permissions.")
-          : (n === "NotAllowedError" ? "Micrófono bloqueado. Toca el candado en la barra del navegador, permite el micrófono y recarga."
-            : n === "NotFoundError" ? "No se encontró micrófono en este equipo."
-            : "No se pudo acceder al micrófono (" + n + "). Revisa los permisos del navegador.");
-        if (window.aviso) window.aviso(m);
+      window.__vozEnVivo({
+        onEstado: function (est) {
+          if (est === "grabando") {
+            if (btn) btn.classList.add("grabando");
+            if (window.aviso) window.aviso(S.lang === "en" ? "Recording… tap the microphone again to stop." : "Grabando… toca el micrófono otra vez para parar.");
+          } else if (btn) btn.classList.remove("grabando");
+        },
+        onError: function (m) { if (window.aviso) window.aviso(m); }
       });
     },
 
-    quitar: function (d) { S.pend.splice(parseInt(d.k, 10), 1); render(); },
+        quitar: function (d) { S.pend.splice(parseInt(d.k, 10), 1); render(); },
     enviar: function () {
       if (window.__detenerVoz) window.__detenerVoz();
       var ta = document.getElementById("comp");
@@ -10379,81 +10408,27 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
     if (act === "asis-voz") {
       e.preventDefault();
       var btnV = document.getElementById("asisVoz");
-      if (window.__asisGrab && window.__asisGrab.state === "recording") { window.__asisGrab.stop(); return; }
+      if (window.__grabVoz && window.__grabVoz.state === "recording") { try { window.__grabVoz.rec.stop(); } catch (e) {} return; }
       if (window.__detenerVoz) window.__detenerVoz();
-      if (!navigator.mediaDevices || !(window.AudioContext || window.webkitAudioContext)) {
-        if (window.aviso) window.aviso(S.lang === "en" ? "Voice needs a browser with microphone support." : "La voz necesita micrófono compatible.");
-        return;
-      }
-      navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (flujo) {
-        var ctx = new (window.AudioContext || window.webkitAudioContext)();
-        if (ctx.state === "suspended") ctx.resume();
-        var sr = ctx.sampleRate;
-        var fuente = ctx.createMediaStreamSource(flujo);
-        var proc = ctx.createScriptProcessor(4096, 1, 1);
-        var trozos = [], muestras = 0;
-        proc.onaudioprocess = function (e) {
-          var d = e.inputBuffer.getChannelData(0);
-          trozos.push(new Float32Array(d));
-          muestras += d.length;
-        };
-        fuente.connect(proc); proc.connect(ctx.destination);
-        var ctrl = { state: "recording", stop: function () {
-          if (ctrl.state !== "recording") return;
-          ctrl.state = "stopping";
-          try { proc.onaudioprocess = null; proc.disconnect(); fuente.disconnect(); } catch (e) {}
-          flujo.getTracks().forEach(function (t) { t.stop(); });
-          try { ctx.close(); } catch (e) {}
-          if (btnV) btnV.classList.remove("on");
-          window.__asisGrab = null;
-          // construir WAV 16-bit PCM mono (el servidor remuestrea a 16 kHz)
-          var total = new Float32Array(muestras), pos = 0;
-          trozos.forEach(function (t) { total.set(t, pos); pos += t.length; });
-          trozos = []; muestras = 0;
-          var n = total.length;
-          var buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
-          var w = function (p, t2) { for (var k = 0; k < t2.length; k++) v.setUint8(p + k, t2.charCodeAt(k)); };
-          w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
-          v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-          v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
-          w(36, 'data'); v.setUint32(40, n * 2, true);
-          var o = 44;
-          for (var k2 = 0; k2 < n; k2++) { var x = Math.max(-1, Math.min(1, total[k2])); v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7FFF, true); o += 2; }
-          var bytes = new Uint8Array(buf), bin = '';
-          for (var k3 = 0; k3 < bytes.length; k3 += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(k3, k3 + 8192));
-          var url = 'data:audio/wav;base64,' + btoa(bin);
+      if (!navigator.mediaDevices || !window.MediaRecorder) { if (window.aviso) window.aviso(S.lang === "en" ? "Voice needs a browser with microphone support." : "La voz necesita micrófono compatible."); return; }
+      window.__vozEnVivo({
+        onEstado: function (est) {
           var ta = document.getElementById("asisTxt");
-          if (ta) ta.value = S.lang === "en" ? "Listening…" : "Escuchando…";
-          var tk2 = sessionStorage.getItem("wb-token") || sessionStorage.getItem("walberry-token");
-          S.mensajes = S.mensajes || {};
-          S.mensajes.asistente = S.mensajes.asistente || [];
-          var idx = S.mensajes.asistente.length;
-          S.mensajes.asistente.push({ de: "bot", t: "…", h: "" });
-          render();
-          fetch((window.__API || "") + "/api/voz-stream", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk2 },
-            body: JSON.stringify({ audio: url, idioma: S.lang || "es" })
-          }).then(function (r) {
-            var ta2 = document.getElementById("asisTxt");
-            if (ta2) ta2.value = "";
-            if (!r.ok) return r.json().then(function (d) { S.mensajes.asistente[idx] = { de: "bot", t: d.message || ("Error " + r.status), h: "" }; render(); });
-            return window.__vozStream(r, idx);
-          }).catch(function (e) {
-            var ta3 = document.getElementById("asisTxt");
-            if (ta3) ta3.value = "";
-            if (!S.mensajes.asistente[idx] || S.mensajes.asistente[idx].t === "…") { S.mensajes.asistente[idx] = { de: "bot", t: (S.lang === "en" ? "I could not answer: " : "No he podido responder: ") + e.message, h: "" }; render(); }
-          });
-        }};
-        window.__asisGrab = ctrl;
-        if (btnV) btnV.classList.add("on");
-        if (window.aviso) window.aviso(S.lang === "en" ? "Recording… tap the microphone again to stop." : "Grabando… toca el micrófono otra vez para parar.");
-      }).catch(function () {
-        if (window.aviso) window.aviso(S.lang === "en" ? "Microphone permission denied." : "Permiso de micrófono denegado.");
+          if (est === "grabando") {
+            if (btnV) btnV.classList.add("on");
+            if (ta) ta.value = S.lang === "en" ? "Listening…" : "Escuchando…";
+            if (window.aviso) window.aviso(S.lang === "en" ? "Recording… tap the microphone again to stop." : "Grabando… toca el micrófono otra vez para parar.");
+          } else {
+            if (btnV) btnV.classList.remove("on");
+            if (ta) ta.value = "";
+          }
+        },
+        onError: function (m) { var ta = document.getElementById("asisTxt"); if (ta) ta.value = ""; if (window.aviso) window.aviso(m); }
       });
       return;
     }
-    if (act === "app-menu") { e.preventDefault(); window.__appMas = true; render(); return; }
+
+        if (act === "app-menu") { e.preventDefault(); window.__appMas = true; render(); return; }
     if (act === "app-ir-herr") { e.preventDefault(); S.sec = "herramientas"; render(); return; }
     if (act === "app-ir-red") { e.preventDefault(); S.sec = "conexiones"; render(); return; }
     if (act === "inf-rango") { e.preventDefault(); window.__infRango = el.dataset.r === "mes" ? "mes" : "sem"; render(); return; }
