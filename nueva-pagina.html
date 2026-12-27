@@ -881,6 +881,21 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
 .ai-menu a:hover{color:#C2A26A}
 @media (max-width:1240px){.ai-min{display:none}.ai-min:after{content:""}}
 @media (max-width:720px){.ai-btn{padding:6px 12px 6px 9px;gap:8px}.ai-nom{font-size:12px}.ai-min{font-size:8.5px;letter-spacing:.18em}.ai-menu{right:-6px;width:min(88vw,300px)}}
+/* ---------- hero (diseño del sitio actual) ---------- */
+.hero{position:relative;min-height:clamp(600px,86vh,860px);display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:#0A1A2A}
+.hero .slides{position:absolute;inset:0}
+.hero .slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.8s ease-in-out;will-change:opacity}
+.hero .slides img.is-on{opacity:1}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(95deg,rgba(6,16,26,.86) 0%,rgba(6,16,26,.62) 38%,rgba(6,16,26,.22) 68%,rgba(6,16,26,.10) 100%),linear-gradient(180deg,rgba(6,16,26,.15),rgba(6,16,26,.55))}
+.hero .inner{position:relative;z-index:2;width:100%;padding:96px 0 74px}
+.kicker{font-size:11.5px;letter-spacing:.34em;text-transform:uppercase;color:#A8894F;margin:0 0 26px}
+.hero h1{font-family:inherit;font-weight:400;font-size:clamp(40px,5.4vw,84px);line-height:1.02;letter-spacing:-.015em;margin:0 0 30px;max-width:17ch;color:#fff}
+.hero p{max-width:60ch;font-size:clamp(16px,1.3vw,19px);color:#E2EAF3;margin:0 0 38px}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px}
+.btn-h{display:inline-flex;align-items:center;justify-content:center;padding:14px 28px;border-radius:999px;font-size:14px;font-weight:500;letter-spacing:.02em;text-decoration:none;line-height:1.2;transition:all .25s ease}
+.btn-h-ghost{border:1px solid rgba(255,255,255,.5);color:#fff}
+.btn-h-ghost:hover{border-color:#fff;background:rgba(255,255,255,.1)}
+.scroll{position:absolute;right:6vw;bottom:38px;z-index:2;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#C9D6E4;writing-mode:vertical-rl}
 </style>
 </head>
 <body>
@@ -892,11 +907,10 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
     <button class="burger" aria-expanded="false" aria-controls="nav">Menú</button>
     <nav class="principal" id="nav" aria-label="Main">
       <a href="#quienes">Quiénes somos</a>
-      <a href="#ecosistema">Ecosistema</a>
-      <a href="#gobernanza">Gobernanza</a>
-      <a href="#advisory">Advisory</a>
-      <a href="#direccion">Dirección</a>
-      <a href="#noticias">Noticias</a>
+      <a href="#lineas">Nuestras líneas</a>
+      <a href="#fundador">Dirección</a>
+      <a href="#cartera">Cartera</a>
+      <a href="#servicios">Asesoría</a>
       <a class="cta" href="#contacto">Contacto</a>
     </nav>
     <div class="lang">
@@ -935,50 +949,29 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
 </header>
 
 <main>
-<!-- 1. HERO (Split oficial Walberry + Head corto SEO & Neurolingüística aplicada) -->
-<section class="hero" id="top" style="padding-bottom:0;">
-  <div class="hero-split">
-    <div class="hero-left">
-      <div class="hero-tag" data-i18n="hero_tag">FAMILY OFFICE / HOLDING GROUP · DUBÁI</div>
-      <h1 data-i18n="hero_h1">Patrimonio sólido.<br>Crecimiento sin fronteras.</h1>
-      <p class="hero-sub" data-i18n="hero_sub">
-        Desde Dubái, dirigimos empresas de activos reales y ayudamos a socios seleccionados a escalar entre el Golfo, Reino Unido y Canadá.
-      </p>
-      <div class="btn-row">
-        <a href="#ecosistema" class="btn-primary">
-          <span data-i18n="hero_cta1">Explorar el ecosistema</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
-        </a>
-        <a href="#contacto" class="btn-outline" data-i18n="hero_cta2">Conversemos</a>
-      </div>
-      <div class="hero-foot-meta">WALBERRY HOLDINGS / DUBAI, UAE</div>
+<section class="hero" id="top">
+    <div class="slides" aria-hidden="true">
+      <img class="is-on" src="assets/img/hero-londres.jpg" alt="" width="1759" height="894" fetchpriority="high">
+      <img data-src="assets/img/ciudad-dubai.jpg" alt="" width="2000" height="857">
+      <img data-src="assets/img/ciudad-kuwait.jpg" alt="" width="2000" height="857">
+      <img data-src="assets/img/ciudad-doha.jpg" alt="" width="2000" height="857">
+      <img data-src="assets/img/ciudad-shanghai.jpg" alt="" width="2000" height="857">
+      <img data-src="assets/img/ciudad-santiago.jpg" alt="" width="2000" height="857">
     </div>
-    <div class="hero-right" role="img" aria-label="Skyline de Dubái al atardecer"></div>
-  </div>
-
-  <!-- Banda de autoridad inmediata (Anclaje PNL de certeza) -->
-  <div class="proof-bar">
-    <div class="container proof-grid">
-      <div class="proof-item">
-        <div class="proof-num">40+</div>
-        <div class="proof-label" data-i18n="st_1">Años de legado empresarial familiar (desde 1982)</div>
-      </div>
-      <div class="proof-item">
-        <div class="proof-num">US$2B+</div>
-        <div class="proof-label" data-i18n="st_2">Ventas inmobiliarias comercializadas vía TREG</div>
-      </div>
-      <div class="proof-item">
-        <div class="proof-num">120+</div>
-        <div class="proof-label" data-i18n="st_3">Proyectos en 12 países con promotores globales</div>
-      </div>
-      <div class="proof-item">
-        <div class="proof-num">4 Hubs</div>
-        <div class="proof-label" data-i18n="st_4">EAU · Kuwait · Reino Unido · Canadá</div>
-      </div>
+    <div class="wrap inner">
+      <p class="kicker">Family Office &amp; Holding · Dubái</p>
+      <h1>Un nuevo capítulo. Un legado perdurable.</h1>
+      <p>Walberry Holdings es la nueva marca de TREG Holdings con sede en Dubái, construida sobre más de cuatro décadas de emprendimiento familiar y experiencia internacional en Oriente Medio, el Reino Unido y Canadá.</p>
+      <div class="hero-ctas">
+          <a class="btn-h btn-h-ghost" href="#advisory">Cómo te ayudamos</a>
+          <a class="btn-h btn-h-ghost" href="#ecosistema">Nuestras empresas</a>
+        </div>
     </div>
-  </div>
-</section>
+    <span class="scroll">Desliza</span>
+  </section>
 
 <!-- 2. QUIÉNES SOMOS -->
+<span id="lineas"></span>
 <section class="section-white" id="quienes">
   <div class="container">
     <div class="sec-kicker">
@@ -1022,6 +1015,7 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
 </section>
 
 <!-- 3. ECOSISTEMA / PORTAFOLIO UNIFICADO -->
+<span id="cartera"></span>
 <section class="section-stone" id="ecosistema">
   <div class="container">
     <div class="sec-kicker">
@@ -1198,6 +1192,7 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
 </section>
 
 <!-- 5. WALBERRY ADVISORY & SYNKROO (Banda Verde Esmeralda oficial) -->
+<span id="servicios"></span>
 <section class="section-emerald" id="advisory">
   <div class="container">
     <div class="sec-kicker">
@@ -1279,6 +1274,7 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
 </section>
 
 <!-- 6. DIRECCIÓN -->
+<span id="fundador"></span>
 <section class="section-stone" id="direccion">
   <div class="container">
     <div class="sec-kicker">
@@ -1838,6 +1834,20 @@ function setLang(lang) {
     aiBtn.addEventListener('click',function(e){e.stopPropagation();var ab=!aiMenu.hidden;aiMenu.hidden=ab;aiBtn.setAttribute('aria-expanded',String(!ab));});
     document.addEventListener('click',function(e){if(!aiMenu.hidden&&!aiMenu.contains(e.target)&&e.target!==aiBtn)cerrarAi();});
     document.addEventListener('keydown',function(e){if(e.key==='Escape')cerrarAi();});
+  }
+})();
+</script>
+<script>
+/* Portada: ciudades en desvanecencia lenta */
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.hero .slides img'));
+  var cargar=function(){slides.forEach(function(im){if(im.dataset.src){im.src=im.dataset.src;delete im.dataset.src;}});};
+  if(slides.length>1){
+    if('requestIdleCallback' in window){requestIdleCallback(cargar,{timeout:2500});}else{setTimeout(cargar,800);}
+    var i=0,t=null;
+    var paso=function(){slides[i].classList.remove('is-on');i=(i+1)%slides.length;slides[i].classList.add('is-on');};
+    var arranca=function(){if(t===null&&slides.every(function(im){return im.getAttribute('src');})){t=setInterval(paso,4000);}};
+    var reloj=setInterval(function(){if(slides.every(function(im){return im.getAttribute('src');})){arranca();clearInterval(reloj);}},200);
   }
 })();
 </script>
