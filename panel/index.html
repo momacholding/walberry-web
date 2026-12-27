@@ -7998,7 +7998,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
         '<div class="rp-cab"><span class="punto' + (p.activo ? " on" : "") + '"></span><b>' + esc(p.nombre) + "</b>" +
         '<span class="rp-hace">' + esc(p.activo ? (en ? "online" : "en línea") : haceEN(p.hace)) + "</span></div>" +
         '<div class="rp-sub">' + esc(p.sociedad || "—") + " · " + esc(p.rol || "") + "</div>" +
-        '<div class="rp-accion ' + (p.accion ? "" : "vacia") + '">' + esc(p.accion || (en ? "No recent activity" : "Sin actividad reciente")) + "</div>" +
+        '<div class="rp-accion ' + (p.accion ? "" : "vacia") + '">' + esc(p.accion ? tradAccion(p.accion) : (en ? "No recent activity" : "Sin actividad reciente")) + "</div>" +
         '<div class="rp-datos"><span>' + p.tareasAbiertas + (en ? " open tasks" : " tareas") + '</span><span>' + p.actas + (en ? " minutes" : " actas") + '</span><span>' + p.mensajes + (en ? " queries" : " consultas") + "</span></div></div>";
     }).join("");
     var tareas = trabajos.slice(0, 8).map(function (t) {
@@ -8007,7 +8007,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
         (t.vence ? '<div class="rt-vence">' + (en ? "Due " : "Vence ") + esc(String(t.vence).slice(0, 10)) + "</div>" : "") + "</div>";
     }).join("");
     var movimientos = movs.slice(0, 7).map(function (m) {
-      return '<div class="rm-fila"><span class="punto on"></span><span class="rm-quien">' + esc(m.quien || "Walberry") + '</span><span class="rm-que">' + esc(m.que || "") + '</span><span class="rm-hora">' + esc(m.hace || String(m.t || "").slice(11, 16)) + "</span></div>";
+      return '<div class="rm-fila"><span class="punto on"></span><span class="rm-quien">' + esc(m.quien || "Walberry") + '</span><span class="rm-que">' + esc(tradAccion(m.que || "")) + '</span><span class="rm-hora">' + esc(haceEN(m.hace) || String(m.t || "").slice(11, 16)) + "</span></div>";
     }).join("");
 
     return cab +
@@ -8033,7 +8033,11 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
       "Conectó un data room": "Linked a data room", "Borró una imagen": "Deleted an image", "Cambió su nombre": "Changed their name",
       "Actualizó una tarea": "Updated a task", "Cambió la contraseña": "Changed the password", "Registró un gasto": "Logged an expense" };
     if (m[t]) return m[t];
-    return t.replace(/^Preguntó al asistente: «(.+)»$/, 'Asked the assistant: “$1”');
+    return t.replace(/^Preguntó al asistente: «(.+)»$/, 'Asked the assistant: “$1”')
+      .replace(/^Consulta: «(.+)»$/, 'Query: “$1”')
+      .replace(/^Acta (\d+)?\s*·\s*(.+)$/, 'Minutes $1 · $2')
+      .replace(/^Imagen guardada/, 'Image saved')
+      .replace(/^Documento · /, 'Document · ');
   }
 
   function dibujarRed() {
