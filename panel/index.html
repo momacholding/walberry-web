@@ -8990,7 +8990,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
             var h = document.getElementById("hilo") || document.getElementById("asisHilo");
             if (h) h.scrollTop = h.scrollHeight;
           } else if (d.t === "audio") {
-            if (d.d) { var a = new Audio(d.d); a.play().catch(function () {}); }
+            if (d.d) { var a = new Audio(d.d); window.__vozAudio = a; a.play().catch(function () {}); }
           } else if (d.t === "error") {
             if (!texto) S.mensajes.asistente[idx] = { de: "bot", t: (S.lang === "en" ? "I could not answer: " : "No he podido responder: ") + d.d, h: "" };
             render();
