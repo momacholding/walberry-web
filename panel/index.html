@@ -7215,6 +7215,7 @@ window.addEventListener("error", function (ev) {
         S.mensajes.asistente[hueco] = { de: "bot", t: t, h: en ? "now" : "ahora" };
         calInvalidar();
         render();
+        if (d.respuesta) window.__hablar(d.respuesta);
         setTimeout(function () { var h = document.getElementById("asisHilo"); if (h) h.scrollTop = h.scrollHeight; }, 80);
       })
       .catch(function (e) {
@@ -9002,6 +9003,24 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
     return leer();
   };
 
+  window.__hablar = function (texto) {
+    if (!texto) return;
+    var tk = null;
+    try { tk = sessionStorage.getItem("wb-token") || sessionStorage.getItem("walberry-token"); } catch (e) {}
+    fetch((window.__API || "") + "/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk },
+      body: JSON.stringify({ texto: String(texto).slice(0, 2000), idioma: S.lang || "es" })
+    }).then(function (r) { if (!r.ok) return null; return r.blob(); })
+    .then(function (blob) {
+      if (!blob) return;
+      var url = URL.createObjectURL(blob);
+      var a = new Audio(url);
+      window.__vozAudio = a;
+      a.play().catch(function () {});
+    }).catch(function () {});
+  };
+
   var ACT = {
     nada: function () { },
 
@@ -9149,6 +9168,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
             }
             calInvalidar();
             pinta(t);
+            if (d.respuesta) window.__hablar(d.respuesta);
           }).catch(function (e) {
             pinta((S.lang === "en" ? "I could not answer: " : "No he podido responder: ") + e.message);
           });
