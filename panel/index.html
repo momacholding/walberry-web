@@ -9022,7 +9022,19 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
   };
 
   window.__tocar = function (url) {
-    var a = new Audio(url);
+    var finalUrl = url;
+    if (String(url || "").indexOf("data:") === 0) {
+      var m = String(url).match(/^data:([^;]+);base64,(.+)$/);
+      if (m) {
+        try {
+          var bin = atob(m[2]);
+          var arr = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          finalUrl = URL.createObjectURL(new Blob([arr], { type: m[1] }));
+        } catch (e) {}
+      }
+    }
+    var a = new Audio(finalUrl);
     window.__vozAudio = a;
     var p;
     try { p = a.play(); } catch (e) { p = Promise.reject(e); }
