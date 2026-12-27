@@ -9048,7 +9048,17 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
         window.__grabVoz = { state: "recording", rec: rec };
         if (btn) btn.classList.add("grabando");
         if (window.aviso) window.aviso(S.lang === "en" ? "Recording… tap the microphone again to stop." : "Grabando… toca el micrófono otra vez para parar.");
-      }).catch(function () { if (window.aviso) window.aviso(S.lang === "en" ? "Microphone permission denied." : "Permiso de micrófono denegado."); });
+      }).catch(function (e) {
+        var n = (e && e.name) || "";
+        var m = S.lang === "en"
+          ? (n === "NotAllowedError" ? "Microphone blocked. Click the padlock in the address bar, allow the microphone and reload."
+            : n === "NotFoundError" ? "No microphone found on this device."
+            : "Could not access the microphone (" + n + "). Check browser permissions.")
+          : (n === "NotAllowedError" ? "Micrófono bloqueado. Toca el candado en la barra del navegador, permite el micrófono y recarga."
+            : n === "NotFoundError" ? "No se encontró micrófono en este equipo."
+            : "No se pudo acceder al micrófono (" + n + "). Revisa los permisos del navegador.");
+        if (window.aviso) window.aviso(m);
+      });
     },
 
     quitar: function (d) { S.pend.splice(parseInt(d.k, 10), 1); render(); },
@@ -10205,7 +10215,17 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
           chatxAgregar('audio', (S.lang === "en" ? 'Voice note' : 'Nota de voz'), 'data:audio/wav;base64,' + btoa(bin));
         }};
         if (window.aviso) window.aviso(S.lang === "en" ? "Recording… tap Audio note again to stop." : "Grabando… toca Nota de voz otra vez para parar.");
-      }).catch(function () { if (window.aviso) window.aviso(S.lang === "en" ? "Microphone permission denied." : "Permiso de micrófono denegado."); });
+      }).catch(function (e) {
+        var n = (e && e.name) || "";
+        var m = S.lang === "en"
+          ? (n === "NotAllowedError" ? "Microphone blocked. Click the padlock in the address bar, allow the microphone and reload."
+            : n === "NotFoundError" ? "No microphone found on this device."
+            : "Could not access the microphone (" + n + "). Check browser permissions.")
+          : (n === "NotAllowedError" ? "Micrófono bloqueado. Toca el candado en la barra del navegador, permite el micrófono y recarga."
+            : n === "NotFoundError" ? "No se encontró micrófono en este equipo."
+            : "No se pudo acceder al micrófono (" + n + "). Revisa los permisos del navegador.");
+        if (window.aviso) window.aviso(m);
+      });
       return;
     }
     if (act === "chatteam-adj-quitar") {
