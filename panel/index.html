@@ -9002,7 +9002,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
     clip: function () { var el = document.getElementById("archivo"); if (el) el.click(); },
     camara: function () { var el = document.getElementById("camara"); if (el) { el.value = ""; el.click(); } },
     "voz-asist": function (el) {
-      var btn = el || document.getElementById("wbVoz");
+      var btn = document.getElementById("wbVoz");
       if (window.__grabVoz && window.__grabVoz.state === "recording") { try { window.__grabVoz.rec.stop(); } catch (e) {} return; }
       if (!navigator.mediaDevices || !window.MediaRecorder) { if (window.aviso) window.aviso(S.lang === "en" ? "This browser cannot record audio." : "Este navegador no permite grabar audio."); return; }
       navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flujo) {
