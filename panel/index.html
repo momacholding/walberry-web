@@ -508,6 +508,8 @@ mark{background:#e9f3f0;color:inherit;border-radius:3px;padding:0 2px;box-shadow
 .clip-rec{color:#7B2D3A;border-color:rgba(123,45,58,.35);font-size:15px;line-height:1}
 .clip-rec:hover{background:rgba(123,45,58,.07);color:#7B2D3A}
 .clip-rec[data-grabando="1"]{background:#7B2D3A;color:#F6F3EC;border-color:#7B2D3A}
+.clip svg{width:17px;height:17px}
+.clip.grabando{background:#7B2D3A;color:#F6F3EC;border-color:#7B2D3A}
 @media(max-width:640px){
   #wbParar, #wbMicro { min-height:44px; }
   .composer .clip { width:42px; height:42px; }
@@ -4354,6 +4356,7 @@ window.addEventListener("error", function (ev) {
         '<button class="clip clip-rec" id="wbMicro" data-act="grabar" aria-label="' + (en ? "Record meeting and transcribe" : "Grabar reunión y transcribirla") + '" title="' + (en ? "Record meeting" : "Grabar reunión") + '">●</button>' +
         '<button class="clip" data-act="clip" aria-label="' + (en ? "Attach file" : "Adjuntar archivo") + '" title="' + (en ? "Attach image, video or file" : "Adjuntar imagen, vídeo o archivo") + '">' + ico("clip", 17) + "</button>" +
         '<button class="clip" data-act="camara" aria-label="' + (en ? "Take a photo" : "Hacer una foto") + '" title="' + (en ? "Take a photo with your phone" : "Hacer una foto con el móvil") + '">' + ico("cam", 17) + "</button>" +
+        '<button class="clip" id="wbVoz" data-act="voz-asist" aria-label="' + (en ? "Talk to the assistant" : "Hablar con el asistente") + '" title="' + (en ? "Voice assistant" : "Asistente por voz") + '">' + fic("micro") + "</button>" +
         '<input id="archivo" type="file" multiple hidden accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt">' +
         '<input id="camara" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">' +
         '<div class="comp-campo">' +
@@ -8998,6 +9001,56 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
     chat: function (d) { S.chat = d.c; S.borrador = ""; S.pend = []; S.errAdj = ""; render(); },
     clip: function () { var el = document.getElementById("archivo"); if (el) el.click(); },
     camara: function () { var el = document.getElementById("camara"); if (el) { el.value = ""; el.click(); } },
+    "voz-asist": function (el) {
+      var btn = el || document.getElementById("wbVoz");
+      if (window.__grabVoz && window.__grabVoz.state === "recording") { try { window.__grabVoz.rec.stop(); } catch (e) {} return; }
+      if (!navigator.mediaDevices || !window.MediaRecorder) { if (window.aviso) window.aviso(S.lang === "en" ? "This browser cannot record audio." : "Este navegador no permite grabar audio."); return; }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flujo) {
+        var rec = new MediaRecorder(flujo);
+        var trozos = [];
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) trozos.push(e.data); };
+        rec.onstop = function () {
+          flujo.getTracks().forEach(function (t) { t.stop(); });
+          if (btn) btn.classList.remove("grabando");
+          window.__grabVoz = null;
+          if (!trozos.length) { if (window.aviso) window.aviso(S.lang === "en" ? "Nothing recorded." : "No se grabó nada."); return; }
+          var blob = new Blob(trozos, { type: rec.mimeType || "audio/webm" });
+          var fr = new FileReader();
+          fr.onload = function () {
+            var url = String(fr.result || "");
+            S.mensajes = S.mensajes || {};
+            S.mensajes.asistente = S.mensajes.asistente || [];
+            var idx = S.mensajes.asistente.length;
+            S.mensajes.asistente.push({ de: "bot", t: "…", h: "" });
+            render();
+            var tk = null;
+            try { tk = sessionStorage.getItem("wb-token") || sessionStorage.getItem("walberry-token"); } catch (e) {}
+            fetch((window.__API || "") + "/api/voz", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk },
+              body: JSON.stringify({ audio: url, idioma: S.lang || "es" })
+            }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.message || ("Error " + r.status)); return d; }); })
+            .then(function (d) {
+              if (d.pregunta) S.mensajes.asistente.splice(idx, 0, { de: "yo", t: d.pregunta, h: S.lang === "en" ? "now" : "ahora" });
+              S.mensajes.asistente[idx + (d.pregunta ? 1 : 0)] = { de: "bot", t: d.texto || (S.lang === "en" ? "(no answer)" : "(sin respuesta)"), h: S.lang === "en" ? "now" : "ahora" };
+              render();
+              if (d.audio) { var a = new Audio(d.audio); a.play().catch(function () {}); }
+              var h = document.getElementById("hilo") || document.getElementById("asisHilo");
+              if (h) h.scrollTop = h.scrollHeight;
+            }).catch(function (e) {
+              S.mensajes.asistente[idx] = { de: "bot", t: (S.lang === "en" ? "I could not answer: " : "No he podido responder: ") + e.message, h: "" };
+              render();
+            });
+          };
+          fr.readAsDataURL(blob);
+        };
+        rec.start();
+        window.__grabVoz = { state: "recording", rec: rec };
+        if (btn) btn.classList.add("grabando");
+        if (window.aviso) window.aviso(S.lang === "en" ? "Recording… tap the microphone again to stop." : "Grabando… toca el micrófono otra vez para parar.");
+      }).catch(function () { if (window.aviso) window.aviso(S.lang === "en" ? "Microphone permission denied." : "Permiso de micrófono denegado."); });
+    },
+
     quitar: function (d) { S.pend.splice(parseInt(d.k, 10), 1); render(); },
     enviar: function () {
       var ta = document.getElementById("comp");
