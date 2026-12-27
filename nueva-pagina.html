@@ -909,6 +909,31 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
 
 .brief-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;padding:11px 18px;background:var(--emerald);border:1px solid var(--emerald);border-radius:8px;color:#fff;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;transition:all .25s ease}
 .brief-btn:hover{background:var(--emerald-deep);border-color:var(--emerald-deep)}
+
+/* ---------- Walberry Advisory (recreado, responsive) ---------- */
+.adv-deck{background:#102822;color:#e4c789;overflow:hidden}
+.adv-deck .adv-inner{max-width:1560px;margin:0 auto;padding:76px 5.13% 84px}
+.adv-kick{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#e4c789;margin-bottom:30px}
+.adv-kick .adv-brand{font-weight:700;letter-spacing:.3em}
+.adv-title{font-family:var(--font-head);font-size:clamp(32px,4.8vw,66px);font-weight:600;line-height:1.05;margin:0 0 24px;color:#e4c789;max-width:16ch}
+.adv-sub{font-size:clamp(16px,1.4vw,19px);line-height:1.65;color:#e4c789;opacity:.85;max-width:72ch;margin:0 0 52px}
+.adv-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:44px;border-top:1px solid rgba(228,199,137,.28);padding-top:44px}
+.adv-num{display:block;font-size:13px;letter-spacing:.22em;color:#e4c789;opacity:.55;margin-bottom:16px}
+.adv-col h3{font-family:var(--font-head);font-size:22px;font-weight:600;line-height:1.25;margin:0 0 14px;color:#e4c789}
+.adv-col p{font-size:15px;line-height:1.65;color:#e4c789;opacity:.82;margin:0}
+.adv-synkroo{margin-top:64px;border-top:1px solid rgba(228,199,137,.28);padding-top:46px}
+.syn-kick{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#e4c789;margin-bottom:20px}
+.syn-x{margin:0 8px;opacity:.6}
+.syn-title{font-family:var(--font-head);font-size:clamp(24px,2.8vw,38px);font-weight:600;margin:0 0 16px;color:#e4c789}
+.syn-sub{font-size:15px;line-height:1.65;color:#e4c789;opacity:.85;max-width:72ch;margin:0 0 38px}
+.syn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:30px}
+.syn-item h4{font-family:var(--font-head);font-size:17px;font-weight:600;margin:0 0 10px;color:#e4c789}
+.syn-item p{font-size:14px;line-height:1.6;color:#e4c789;opacity:.78;margin:0}
+.adv-links{display:flex;gap:14px;margin-top:42px;flex-wrap:wrap}
+.adv-links a{display:inline-flex;align-items:center;gap:8px;border:1px solid #e4c789;color:#e4c789;text-decoration:none;padding:13px 24px;font-size:13px;letter-spacing:.05em;border-radius:999px;transition:all .25s ease}
+.adv-links a:hover{background:#e4c789;color:#102822}
+@media(max-width:980px){.adv-cols{grid-template-columns:1fr;gap:28px}.syn-grid{grid-template-columns:1fr 1fr;gap:24px}}
+@media(max-width:620px){.adv-deck .adv-inner{padding:52px 22px 60px}.syn-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1206,13 +1231,58 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
 
 <!-- 5. WALBERRY ADVISORY & SYNKROO (Banda Verde Esmeralda oficial) -->
 <span id="servicios"></span>
-<section class="section-emerald" id="advisory">
-  <div class="container">
-    <div class="sec-kicker">
-      <span>OPERATING PLATFORM / WALBERRY ADVISORY</span>
-      <span>04</span>
+<section class="adv-deck" id="advisory">
+  <div class="adv-inner">
+    <div class="adv-kick">
+      <span>04 / OPERATING PLATFORM</span>
+      <span class="adv-brand">WALBERRY ADVISORY</span>
     </div>
-    <iframe src="walberry-advisory.html" title="Walberry Advisory — presentación interactiva" style="width:100%;height:82vh;min-height:600px;max-height:920px;border:none;border-radius:12px;background:#102822;display:block;" loading="lazy"></iframe>
+    <h2 class="adv-title">Strategy, governance and business intelligence.</h2>
+    <p class="adv-sub">Walberry advises business owners, property developers and family groups on international expansion, corporate governance and technology integration. We work with management teams on specific projects or as ongoing advisers.</p>
+    <div class="adv-cols">
+      <div class="adv-col">
+        <span class="adv-num">01</span>
+        <h3>Market entry and business development</h3>
+        <p>We assess markets and distribution channels across the Gulf, the UK and North America. We identify commercial partners and help clients negotiate agreements.</p>
+      </div>
+      <div class="adv-col">
+        <span class="adv-num">02</span>
+        <h3>Corporate governance, finance and operations</h3>
+        <p>We clarify the responsibilities of boards and management teams. We use budgets, cash flow forecasts and operating results to inform board decisions.</p>
+      </div>
+      <div class="adv-col">
+        <span class="adv-num">03</span>
+        <h3>Technology integration and artificial intelligence</h3>
+        <p>We identify processes suitable for automation, integrate AI into existing systems and work with management to define which decisions require human approval.</p>
+      </div>
+    </div>
+    <div class="adv-synkroo">
+      <div class="syn-kick">WALBERRY <span class="syn-x">×</span> TECHNOLOGY PARTNERSHIP / UNITED ARAB EMIRATES</div>
+      <h3 class="syn-title">Sovereign AI for corporate groups</h3>
+      <p class="syn-sub">As SYNKROO&#8217;s partner in the UAE, Walberry helps groups implement the platform developed by Aradina Technologies in Dubai. Each group retains control of its data and sets its own access rules.</p>
+      <div class="syn-grid">
+        <div class="syn-item">
+          <h4>Collective intelligence</h4>
+          <p>Teams share proven practices while keeping sensitive information within authorised groups.</p>
+        </div>
+        <div class="syn-item">
+          <h4>Group governance</h4>
+          <p>Boards gain a group-wide view while subsidiaries manage their own access rights.</p>
+        </div>
+        <div class="syn-item">
+          <h4>Data sovereignty</h4>
+          <p>Each group decides where to process its data and who can access individual records.</p>
+        </div>
+        <div class="syn-item">
+          <h4>Scenario analysis</h4>
+          <p>Management can compare options and assess risks before committing capital.</p>
+        </div>
+      </div>
+      <div class="adv-links">
+        <a href="https://synkroo.net/" target="_blank" rel="noopener">Visit SYNKROO ↗</a>
+        <a href="synkroo.html" target="_blank" rel="noopener">View interactive presentation →</a>
+      </div>
+    </div>
   </div>
 </section>
 
