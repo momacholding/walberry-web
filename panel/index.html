@@ -7187,6 +7187,7 @@ window.addEventListener("error", function (ev) {
   }
 
   window.__asisEnviar = function (texto) {
+    if (window.__detenerVoz) window.__detenerVoz();
     var en = S.lang === "en";
     var txt = String(texto || "").trim();
     if (!txt) return;
@@ -9039,18 +9040,40 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
     window.__colaAudio.push(finalUrl);
     window.__tocarSiguiente();
   };
+  window.__detenerVoz = function () {
+    if (window.__vozAudio) { try { window.__vozAudio.pause(); } catch (e) {} }
+    window.__colaAudio = [];
+    window.__reproduciendo = false;
+    window.__vozAudio = null;
+    var b = document.getElementById('vozStopBtn');
+    if (b) b.remove();
+  };
   window.__tocarSiguiente = function () {
     if (window.__reproduciendo || !window.__colaAudio.length) return;
     window.__reproduciendo = true;
     var url = window.__colaAudio.shift();
     var a = new Audio(url);
     window.__vozAudio = a;
-    var seguir = function () { window.__reproduciendo = false; window.__tocarSiguiente(); };
+    var stop = document.getElementById('vozStopBtn');
+    if (!stop) {
+      stop = document.createElement('button');
+      stop.id = 'vozStopBtn';
+      stop.textContent = '⏹ ' + (S.lang === 'en' ? 'Stop' : 'Detener');
+      stop.style.cssText = 'position:fixed;bottom:18px;right:18px;z-index:99999;background:#7B2D3A;color:#fff;border:0;border-radius:24px;padding:12px 18px;font-size:14px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)';
+      stop.onclick = function () { window.__detenerVoz(); };
+      document.body.appendChild(stop);
+    }
+    var seguir = function () {
+      window.__reproduciendo = false;
+      if (!window.__colaAudio.length) { var b0 = document.getElementById('vozStopBtn'); if (b0) b0.remove(); }
+      window.__tocarSiguiente();
+    };
     a.onended = seguir;
     a.onerror = seguir;
     var p;
     try { p = a.play(); } catch (e) { p = Promise.reject(e); }
     if (p && p.catch) p.catch(function () {
+      if (stop.parentNode) stop.remove();
       var btn = document.createElement('button');
       btn.textContent = '🔊 ' + (S.lang === 'en' ? 'Play voice' : 'Escuchar voz');
       btn.style.cssText = 'position:fixed;bottom:18px;right:18px;z-index:99999;background:#1F4A3F;color:#fff;border:0;border-radius:24px;padding:12px 18px;font-size:14px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)';
@@ -9103,6 +9126,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
     "voz-asist": function (el) {
       var btn = document.getElementById("wbVoz");
       if (window.__grabVoz && window.__grabVoz.state === "recording") { try { window.__grabVoz.rec.stop(); } catch (e) {} return; }
+      if (window.__detenerVoz) window.__detenerVoz();
       if (!navigator.mediaDevices || !window.MediaRecorder) { if (window.aviso) window.aviso(S.lang === "en" ? "This browser cannot record audio." : "Este navegador no permite grabar audio."); return; }
       navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flujo) {
         var rec = new MediaRecorder(flujo);
@@ -9156,6 +9180,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
 
     quitar: function (d) { S.pend.splice(parseInt(d.k, 10), 1); render(); },
     enviar: function () {
+      if (window.__detenerVoz) window.__detenerVoz();
       var ta = document.getElementById("comp");
       if (!ta) return;
       var txt = ta.value.trim();
@@ -10355,6 +10380,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
       e.preventDefault();
       var btnV = document.getElementById("asisVoz");
       if (window.__asisGrab && window.__asisGrab.state === "recording") { window.__asisGrab.stop(); return; }
+      if (window.__detenerVoz) window.__detenerVoz();
       if (!navigator.mediaDevices || !(window.AudioContext || window.webkitAudioContext)) {
         if (window.aviso) window.aviso(S.lang === "en" ? "Voice needs a browser with microphone support." : "La voz necesita micrófono compatible.");
         return;
