@@ -9021,6 +9021,8 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
     });
   };
 
+  window.__colaAudio = [];
+  window.__reproduciendo = false;
   window.__tocar = function (url) {
     var finalUrl = url;
     if (String(url || "").indexOf("data:") === 0) {
@@ -9034,19 +9036,30 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
         } catch (e) {}
       }
     }
-    var a = new Audio(finalUrl);
+    window.__colaAudio.push(finalUrl);
+    window.__tocarSiguiente();
+  };
+  window.__tocarSiguiente = function () {
+    if (window.__reproduciendo || !window.__colaAudio.length) return;
+    window.__reproduciendo = true;
+    var url = window.__colaAudio.shift();
+    var a = new Audio(url);
     window.__vozAudio = a;
+    var seguir = function () { window.__reproduciendo = false; window.__tocarSiguiente(); };
+    a.onended = seguir;
+    a.onerror = seguir;
     var p;
     try { p = a.play(); } catch (e) { p = Promise.reject(e); }
     if (p && p.catch) p.catch(function () {
       var btn = document.createElement('button');
       btn.textContent = '🔊 ' + (S.lang === 'en' ? 'Play voice' : 'Escuchar voz');
       btn.style.cssText = 'position:fixed;bottom:18px;right:18px;z-index:99999;background:#1F4A3F;color:#fff;border:0;border-radius:24px;padding:12px 18px;font-size:14px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)';
-      btn.onclick = function () { var b = new Audio(url); window.__vozAudio = b; b.play().catch(function () {}); btn.remove(); };
+      btn.onclick = function () { var b = new Audio(url); window.__vozAudio = b; b.onended = seguir; b.onerror = seguir; b.play().catch(function () { seguir(); }); btn.remove(); };
       document.body.appendChild(btn);
       setTimeout(function () { if (btn.parentNode) btn.remove(); }, 45000);
     });
   };
+
 
   var ACT = {
     nada: function () { },
