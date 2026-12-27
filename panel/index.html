@@ -8962,6 +8962,46 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
   }
 
   /* ------------------------------------------------------------------ acciones */
+  window.__vozStream = function (resp, idx) {
+    var reader = resp.body.getReader();
+    var dec = new TextDecoder();
+    var buf = "";
+    var texto = "";
+    function leer() {
+      return reader.read().then(function (r) {
+        if (r.done) return;
+        buf += dec.decode(r.value, { stream: true });
+        var i;
+        while ((i = buf.indexOf("\n")) >= 0) {
+          var linea = buf.slice(0, i).trim();
+          buf = buf.slice(i + 1);
+          if (linea.indexOf("data:") !== 0) continue;
+          var payload = linea.slice(5).trim();
+          var d;
+          try { d = JSON.parse(payload); } catch (e) { continue; }
+          if (d.t === "pregunta" && d.d) {
+            S.mensajes.asistente.splice(idx, 0, { de: "yo", t: d.d, h: S.lang === "en" ? "now" : "ahora" });
+            idx++;
+            render();
+          } else if (d.t === "texto") {
+            texto += d.d;
+            S.mensajes.asistente[idx] = { de: "bot", t: texto, h: S.lang === "en" ? "now" : "ahora" };
+            render();
+            var h = document.getElementById("hilo") || document.getElementById("asisHilo");
+            if (h) h.scrollTop = h.scrollHeight;
+          } else if (d.t === "audio") {
+            if (d.d) { var a = new Audio(d.d); a.play().catch(function () {}); }
+          } else if (d.t === "error") {
+            if (!texto) S.mensajes.asistente[idx] = { de: "bot", t: (S.lang === "en" ? "I could not answer: " : "No he podido responder: ") + d.d, h: "" };
+            render();
+          }
+        }
+        return leer();
+      });
+    }
+    return leer();
+  };
+
   var ACT = {
     nada: function () { },
 
@@ -9025,21 +9065,15 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
             render();
             var tk = null;
             try { tk = sessionStorage.getItem("wb-token") || sessionStorage.getItem("walberry-token"); } catch (e) {}
-            fetch((window.__API || "") + "/api/voz", {
+            fetch((window.__API || "") + "/api/voz-stream", {
               method: "POST",
               headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk },
               body: JSON.stringify({ audio: url, idioma: S.lang || "es" })
-            }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.message || ("Error " + r.status)); return d; }); })
-            .then(function (d) {
-              if (d.pregunta) S.mensajes.asistente.splice(idx, 0, { de: "yo", t: d.pregunta, h: S.lang === "en" ? "now" : "ahora" });
-              S.mensajes.asistente[idx + (d.pregunta ? 1 : 0)] = { de: "bot", t: d.texto || (S.lang === "en" ? "(no answer)" : "(sin respuesta)"), h: S.lang === "en" ? "now" : "ahora" };
-              render();
-              if (d.audio) { var a = new Audio(d.audio); a.play().catch(function () {}); }
-              var h = document.getElementById("hilo") || document.getElementById("asisHilo");
-              if (h) h.scrollTop = h.scrollHeight;
+            }).then(function (r) {
+              if (!r.ok) return r.json().then(function (d) { S.mensajes.asistente[idx] = { de: "bot", t: d.message || ("Error " + r.status), h: "" }; render(); });
+              return window.__vozStream(r, idx);
             }).catch(function (e) {
-              S.mensajes.asistente[idx] = { de: "bot", t: (S.lang === "en" ? "I could not answer: " : "No he podido responder: ") + e.message, h: "" };
-              render();
+              if (!S.mensajes.asistente[idx] || S.mensajes.asistente[idx].t === "…") { S.mensajes.asistente[idx] = { de: "bot", t: (S.lang === "en" ? "I could not answer: " : "No he podido responder: ") + e.message, h: "" }; render(); }
             });
           };
           fr.readAsDataURL(blob);
@@ -10310,24 +10344,19 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
           var idx = S.mensajes.asistente.length;
           S.mensajes.asistente.push({ de: "bot", t: "…", h: "" });
           render();
-          fetch((window.__API || "") + "/api/voz", {
+          fetch((window.__API || "") + "/api/voz-stream", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk2 },
             body: JSON.stringify({ audio: url, idioma: S.lang || "es" })
-          }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.message || ("Error " + r.status)); return d; }); })
-          .then(function (d) {
+          }).then(function (r) {
             var ta2 = document.getElementById("asisTxt");
             if (ta2) ta2.value = "";
-            if (d.pregunta) S.mensajes.asistente.splice(idx, 0, { de: "yo", t: d.pregunta, h: S.lang === "en" ? "now" : "ahora" });
-            S.mensajes.asistente[idx + (d.pregunta ? 1 : 0)] = { de: "bot", t: d.texto || (S.lang === "en" ? "(no answer)" : "(sin respuesta)"), h: S.lang === "en" ? "now" : "ahora" };
-            render();
-            if (d.audio) { var a = new Audio(d.audio); a.play().catch(function () {}); }
-            setTimeout(function () { var h = document.getElementById("asisHilo"); if (h) h.scrollTop = h.scrollHeight; }, 80);
+            if (!r.ok) return r.json().then(function (d) { S.mensajes.asistente[idx] = { de: "bot", t: d.message || ("Error " + r.status), h: "" }; render(); });
+            return window.__vozStream(r, idx);
           }).catch(function (e) {
-            S.mensajes.asistente[idx] = { de: "bot", t: (S.lang === "en" ? "I could not answer: " : "No he podido responder: ") + e.message, h: "" };
             var ta3 = document.getElementById("asisTxt");
             if (ta3) ta3.value = "";
-            render();
+            if (!S.mensajes.asistente[idx] || S.mensajes.asistente[idx].t === "…") { S.mensajes.asistente[idx] = { de: "bot", t: (S.lang === "en" ? "I could not answer: " : "No he podido responder: ") + e.message, h: "" }; render(); }
           });
         }};
         window.__asisGrab = ctrl;
