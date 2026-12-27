@@ -8991,7 +8991,7 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
             var h = document.getElementById("hilo") || document.getElementById("asisHilo");
             if (h) h.scrollTop = h.scrollHeight;
           } else if (d.t === "audio") {
-            if (d.d) { var a = new Audio(d.d); window.__vozAudio = a; a.play().catch(function () {}); }
+            if (d.d) { window.__tocar(d.d); }
           } else if (d.t === "error") {
             if (!texto) S.mensajes.asistente[idx] = { de: "bot", t: (S.lang === "en" ? "I could not answer: " : "No he podido responder: ") + d.d, h: "" };
             render();
@@ -9011,14 +9011,29 @@ return '<div class="today-page"><div class="today-top"><div><h1 class="today-tit
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk },
       body: JSON.stringify({ texto: String(texto).slice(0, 2000), idioma: S.lang || "es" })
-    }).then(function (r) { if (!r.ok) return null; return r.blob(); })
+    }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
     .then(function (blob) {
       if (!blob) return;
       var url = URL.createObjectURL(blob);
-      var a = new Audio(url);
-      window.__vozAudio = a;
-      a.play().catch(function () {});
-    }).catch(function () {});
+      window.__tocar(url);
+    }).catch(function (e) {
+      if (window.aviso) window.aviso((S.lang === 'en' ? 'Could not generate the voice: ' : 'No pude generar la voz: ') + (e && e.message));
+    });
+  };
+
+  window.__tocar = function (url) {
+    var a = new Audio(url);
+    window.__vozAudio = a;
+    var p;
+    try { p = a.play(); } catch (e) { p = Promise.reject(e); }
+    if (p && p.catch) p.catch(function () {
+      var btn = document.createElement('button');
+      btn.textContent = '🔊 ' + (S.lang === 'en' ? 'Play voice' : 'Escuchar voz');
+      btn.style.cssText = 'position:fixed;bottom:18px;right:18px;z-index:99999;background:#1F4A3F;color:#fff;border:0;border-radius:24px;padding:12px 18px;font-size:14px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)';
+      btn.onclick = function () { var b = new Audio(url); window.__vozAudio = b; b.play().catch(function () {}); btn.remove(); };
+      document.body.appendChild(btn);
+      setTimeout(function () { if (btn.parentNode) btn.remove(); }, 45000);
+    });
   };
 
   var ACT = {
