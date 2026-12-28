@@ -982,6 +982,14 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
 .news-results .entry a{font-size:12.5px;color:var(--navy);text-decoration:none;margin-left:8px}
 .news-results .entry a:hover{color:var(--gold)}
 @media(max-width:640px){.news-rail article{flex-basis:82%}.news-foot{flex-direction:column;align-items:flex-start}.news-dialog-head{flex-wrap:wrap}}
+
+/* ---------- Logos de empresas ---------- */
+.company-logo{display:flex;align-items:center;gap:10px;margin-bottom:14px;min-height:36px}
+.company-logo .cm-main{font-family:var(--font-head);font-weight:800;font-size:24px;letter-spacing:.01em;color:var(--navy);line-height:1;text-transform:uppercase}
+.company-logo .cm-be{color:#10222B;letter-spacing:-.01em}
+.company-logo .cm-sub{font-size:10px;font-weight:700;letter-spacing:.32em;color:var(--gold);line-height:1;text-transform:uppercase;align-self:flex-end;padding-bottom:3px;margin-left:2px}
+.company-logo .logo-icon{height:32px;width:32px;flex:none}
+.company-logo .logo-wide{height:30px;width:auto;flex:none}
 </style>
 </head>
 <body>
@@ -1108,7 +1116,7 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
         </div>
         <div class="company-body">
           <div class="company-meta" data-i18n="treg_m">Real Estate Internacional · Reino Unido &amp; CCG</div>
-          <h3>TREG Holdings</h3>
+          <div class="company-logo" aria-label="TREG Holdings"><span class="cm-main">TREG</span><span class="cm-sub">HOLDINGS</span></div>
           <p data-i18n="treg_d">Fundada en 1998 por Walid Al Qaddoumi, ha conectado a desarrolladores globales con compradores del Golfo durante más de dos décadas. Hoy evoluciona desde el Reino Unido combinando gestión de desarrollo y representación estratégica.</p>
           <ul class="bullets">
             <li data-i18n="treg_1">US$2B+ en ventas acumuladas y 123 proyectos comercializados en 12 países</li>
@@ -1129,7 +1137,7 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
         </div>
         <div class="company-body">
           <div class="company-meta" data-i18n="expo_m">Exposiciones &amp; Eventos · CCG &amp; Canadá</div>
-          <h3>Top Expo Group</h3>
+          <div class="company-logo" aria-label="Top Expo Group"><span class="cm-main">TOP&nbsp;EXPO</span><span class="cm-sub">GROUP</span></div>
           <p data-i18n="expo_d">Fundado en 1995, referente histórico en ferias inmobiliarias, conferencias y delegaciones en Kuwait y Toronto. Actualmente en relanzamiento internacional a través de una <em>joint venture</em> en el sector turístico e inmobiliario.</p>
           <ul class="bullets">
             <li data-i18n="expo_1">Ferias de 10,000 a 25,000 visitantes y 60–100+ expositores por edición</li>
@@ -1159,7 +1167,7 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
         </div>
         <div class="company-body">
           <div class="company-meta" data-i18n="be_m">Proptech &amp; Activos Digitales · EAU</div>
-          <h3>BlockEstate</h3>
+          <div class="company-logo" aria-label="BlockEstate"><img src="assets/img/blockestate-logo.svg" alt="" class="logo-icon"><span class="cm-main cm-be">BlockEstate</span></div>
           <p data-i18n="be_d">Fundada por Mauricio Correa, es el primer marketplace inmobiliario de los EAU para compradores con activos digitales. Paga en USDT o BNB, liquida al instante en AED al promotor y registra el título oficial ante el DLD.</p>
           <ul class="bullets">
             <li data-i18n="be_1">Liquidación licenciada USDT / BNB → AED sin exposición cripto para el desarrollador</li>
@@ -1182,7 +1190,7 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
         </div>
         <div class="company-body">
           <div class="company-meta" data-i18n="gb_m">Asesoría Institucional · Kuwait</div>
-          <h3>Gulf Bridge</h3>
+          <div class="company-logo" aria-label="Gulf Bridge"><img src="assets/img/gulfbridge-logo.svg" alt="" class="logo-wide"></div>
           <p data-i18n="gb_d">Cofundada por Sheikh Khaled y Mohammed Qaddoumi, asesora a clientes institucionales en desarrollo comercial, originación de operaciones privadas y preparación para ampliaciones de capital en el Golfo.</p>
           <ul class="bullets">
             <li data-i18n="gb_1">Originación de oportunidades privadas y alianzas institucionales</li>
