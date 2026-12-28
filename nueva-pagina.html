@@ -1055,6 +1055,41 @@ html[dir="rtl"] .nav a, html[dir="rtl"] .principal a{text-align:right}
     opacity: 1 !important; transform: none !important; transition: none !important;
   }
 }
+
+/* ---------- Revelado genérico al navegar ---------- */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.22,.61,.36,1),transform .7s cubic-bezier(.22,.61,.36,1)}
+.rv.rv-in{opacity:1;transform:translateY(0)}
+
+/* stagger de grids */
+.ecosistema .company-card:nth-child(2),.pillars-grid .pillar-card:nth-child(2),.adv-cols .adv-col:nth-child(2),.syn-grid .syn-item:nth-child(2),.leaders-grid .leader-card:nth-child(2){transition-delay:.12s}
+.ecosistema .company-card:nth-child(3),.pillars-grid .pillar-card:nth-child(3),.adv-cols .adv-col:nth-child(3),.syn-grid .syn-item:nth-child(3){transition-delay:.24s}
+.ecosistema .company-card:nth-child(4),.syn-grid .syn-item:nth-child(4){transition-delay:.36s}
+
+/* hero: entrada escalonada al cargar */
+.hero .inner > .rv:nth-child(1){transition-delay:.05s}
+.hero .inner > .rv:nth-child(2){transition-delay:.18s}
+.hero .inner > .rv:nth-child(3){transition-delay:.32s}
+.hero .inner > .rv:nth-child(4){transition-delay:.46s}
+
+/* ---------- Puntos del timeline: pop + pulso ---------- */
+#gobernanza .t-dot{transform:scale(0);transition:transform .55s cubic-bezier(.34,1.56,.64,1)}
+#gobernanza .t-step:nth-child(1) .t-dot{transition-delay:.3s}
+#gobernanza .t-step:nth-child(2) .t-dot{transition-delay:.45s}
+#gobernanza .t-step:nth-child(3) .t-dot{transition-delay:.6s}
+#gobernanza .t-step:nth-child(4) .t-dot{transition-delay:.75s}
+#gobernanza .timeline.revealed .t-dot{transform:scale(1)}
+#gobernanza .t-dot::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--gold);opacity:0;pointer-events:none}
+#gobernanza .timeline.revealed .t-dot::after{animation:tPulse 2.6s ease-out infinite}
+#gobernanza .t-step:nth-child(1) .t-dot::after{animation-delay:1s}
+#gobernanza .t-step:nth-child(2) .t-dot::after{animation-delay:1.25s}
+#gobernanza .t-step:nth-child(3) .t-dot::after{animation-delay:1.5s}
+#gobernanza .t-step:nth-child(4) .t-dot::after{animation-delay:1.75s}
+@keyframes tPulse{0%{transform:scale(.4);opacity:.9}70%,100%{transform:scale(2.1);opacity:0}}
+
+/* accesibilidad */
+@media (prefers-reduced-motion: reduce){
+  .rv,#gobernanza .t-dot,#gobernanza .t-dot::after{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -1099,10 +1134,10 @@ html[dir="rtl"] .nav a, html[dir="rtl"] .principal a{text-align:right}
       <img data-src="assets/img/ciudad-santiago.jpg" alt="" width="2000" height="857">
     </div>
     <div class="wrap inner">
-      <p class="kicker" data-i18n="hero_tag">Family Office &amp; Holding · Dubai</p>
-      <h1 data-i18n="hero_h1">A new chapter.<br>An enduring legacy.</h1>
-      <p data-i18n="hero_sub">Walberry Holdings is the new Dubai-based brand of TREG Holdings, built on more than four decades of family entrepreneurship and international business experience across the Middle East, the UK and Canada.</p>
-      <div class="hero-ctas">
+      <p class="kicker rv" data-i18n="hero_tag">Family Office &amp; Holding · Dubai</p>
+      <h1 class="rv" data-i18n="hero_h1">A new chapter.<br>An enduring legacy.</h1>
+      <p class="rv" data-i18n="hero_sub">Walberry Holdings is the new Dubai-based brand of TREG Holdings, built on more than four decades of family entrepreneurship and international business experience across the Middle East, the UK and Canada.</p>
+      <div class="hero-ctas rv">
           <a class="btn-h btn-h-ghost" href="#advisory" data-i18n="hero_cta1">How we can help</a>
           <a class="btn-h btn-h-ghost" href="#ecosistema" data-i18n="hero_cta2">Our companies</a>
         </div>
@@ -2318,6 +2353,36 @@ setLang(_lang);
     els.forEach(function(el){ io.observe(el); });
   } else {
     els.forEach(reveal);
+  }
+})();
+</script>
+
+
+<script>
+(function(){
+  var sels = [
+    '.sec-kicker',
+    'h2[data-i18n]:not(.video-title)',
+    '.about-grid > div',
+    '.stats-row',
+    '.pillar-card',
+    '.company-card',
+    '.adv-kick', '.adv-hero-text', '.adv-hero-photo', '.adv-col',
+    '.syn-head', '.syn-title', '.syn-item',
+    '.leader-card',
+    '.video-head', '.video-frame'
+  ];
+  document.querySelectorAll(sels.join(',')).forEach(function(el){ el.classList.add('rv'); });
+  var items = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('rv-in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+    items.forEach(function(el){ io.observe(el); });
+  } else {
+    items.forEach(function(el){ el.classList.add('rv-in'); });
   }
 })();
 </script>
