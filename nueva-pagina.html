@@ -1013,6 +1013,48 @@ html[dir="rtl"] .nav a, html[dir="rtl"] .principal a{text-align:right}
 .video-frame{position:relative;border-radius:14px;overflow:hidden;background:#0A1620;box-shadow:0 34px 80px -24px rgba(0,0,0,.55);border:1px solid rgba(228,198,137,.14)}
 .video-el{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
 @media(max-width:640px){.video-intro{padding:52px 0 60px}.video-sub{font-size:15.5px}}
+
+/* ---------- Animación: Gobernanza (timeline + decisiones) ---------- */
+#gobernanza .t-step,
+#gobernanza .gov-panel h3,
+#gobernanza .gov-item,
+#gobernanza .gov-foot {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity .7s cubic-bezier(.22,.61,.36,1), transform .7s cubic-bezier(.22,.61,.36,1);
+}
+#gobernanza .t-step:nth-child(1) { transition-delay: .4s; }
+#gobernanza .t-step:nth-child(2) { transition-delay: .55s; }
+#gobernanza .t-step:nth-child(3) { transition-delay: .7s; }
+#gobernanza .t-step:nth-child(4) { transition-delay: .85s; }
+#gobernanza .gov-item:nth-child(1) { transition-delay: .2s; }
+#gobernanza .gov-item:nth-child(2) { transition-delay: .35s; }
+#gobernanza .gov-item:nth-child(3) { transition-delay: .5s; }
+#gobernanza .gov-foot { transition-delay: .6s; }
+
+/* línea del timeline crece de izquierda a derecha */
+#gobernanza .timeline::before {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1.4s ease .25s;
+}
+
+/* estados revelados */
+#gobernanza .timeline.revealed .t-step,
+#gobernanza .gov-panel.revealed h3,
+#gobernanza .gov-panel.revealed .gov-item,
+#gobernanza .gov-panel.revealed .gov-foot {
+  opacity: 1;
+  transform: translateY(0);
+}
+#gobernanza .timeline.revealed::before { transform: scaleX(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  #gobernanza .t-step, #gobernanza .gov-panel h3, #gobernanza .gov-item, #gobernanza .gov-foot,
+  #gobernanza .timeline::before {
+    opacity: 1 !important; transform: none !important; transition: none !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -2261,5 +2303,24 @@ setLang(_lang);
   q.oninput = draw; kind.onchange = draw;
 })();
 </script>
+
+<script>
+(function(){
+  var els = document.querySelectorAll('#gobernanza .timeline, #gobernanza .gov-panel');
+  if (!els.length) return;
+  var reveal = function(el){ el.classList.add('revealed'); };
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    els.forEach(function(el){ io.observe(el); });
+  } else {
+    els.forEach(reveal);
+  }
+})();
+</script>
+
 </body>
 </html>
