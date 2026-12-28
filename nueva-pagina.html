@@ -910,30 +910,38 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
 .brief-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;padding:11px 18px;background:var(--emerald);border:1px solid var(--emerald);border-radius:8px;color:#fff;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;transition:all .25s ease}
 .brief-btn:hover{background:var(--emerald-deep);border-color:var(--emerald-deep)}
 
-/* ---------- Walberry Advisory (recreado, responsive) ---------- */
-.adv-deck{background:#102822;color:#e4c789;overflow:hidden}
-.adv-deck .adv-inner{max-width:1560px;margin:0 auto;padding:76px 5.13% 84px}
-.adv-kick{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#e4c789;margin-bottom:30px}
-.adv-kick .adv-brand{font-weight:700;letter-spacing:.3em}
-.adv-title{font-family:var(--font-head);font-size:clamp(32px,4.8vw,66px);font-weight:600;line-height:1.05;margin:0 0 24px;color:#e4c789;max-width:16ch}
-.adv-sub{font-size:clamp(16px,1.4vw,19px);line-height:1.65;color:#e4c789;opacity:.85;max-width:72ch;margin:0 0 52px}
-.adv-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:44px;border-top:1px solid rgba(228,199,137,.28);padding-top:44px}
-.adv-num{display:block;font-size:13px;letter-spacing:.22em;color:#e4c789;opacity:.55;margin-bottom:16px}
-.adv-col h3{font-family:var(--font-head);font-size:22px;font-weight:600;line-height:1.25;margin:0 0 14px;color:#e4c789}
-.adv-col p{font-size:15px;line-height:1.65;color:#e4c789;opacity:.82;margin:0}
-.adv-synkroo{margin-top:64px;border-top:1px solid rgba(228,199,137,.28);padding-top:46px}
-.syn-kick{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#e4c789;margin-bottom:20px}
-.syn-x{margin:0 8px;opacity:.6}
-.syn-title{font-family:var(--font-head);font-size:clamp(24px,2.8vw,38px);font-weight:600;margin:0 0 16px;color:#e4c789}
-.syn-sub{font-size:15px;line-height:1.65;color:#e4c789;opacity:.85;max-width:72ch;margin:0 0 38px}
-.syn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:30px}
-.syn-item h4{font-family:var(--font-head);font-size:17px;font-weight:600;margin:0 0 10px;color:#e4c789}
-.syn-item p{font-size:14px;line-height:1.6;color:#e4c789;opacity:.78;margin:0}
-.adv-links{display:flex;gap:14px;margin-top:42px;flex-wrap:wrap}
-.adv-links a{display:inline-flex;align-items:center;gap:8px;border:1px solid #e4c789;color:#e4c789;text-decoration:none;padding:13px 24px;font-size:13px;letter-spacing:.05em;border-radius:999px;transition:all .25s ease}
-.adv-links a:hover{background:#e4c789;color:#102822}
-@media(max-width:980px){.adv-cols{grid-template-columns:1fr;gap:28px}.syn-grid{grid-template-columns:1fr 1fr;gap:24px}}
-@media(max-width:620px){.adv-deck .adv-inner{padding:52px 22px 60px}.syn-grid{grid-template-columns:1fr}}
+/* ---------- Walberry Advisory (copia exacta, responsive) ---------- */
+.adv-deck{color:#E4C689;overflow:hidden;background:#1C362F}
+.adv-deck .adv-inner{max-width:1560px;margin:0 auto;padding:68px 5.13% 0}
+.adv-kick{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:#E4C689;margin-bottom:36px}
+.adv-kick-right{font-weight:700}
+.adv-hero{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;margin-bottom:56px}
+.adv-title{font-family:var(--font-head);font-size:clamp(36px,5.2vw,72px);font-weight:600;line-height:1.02;margin:0 0 26px;color:#FFFDF6}
+.adv-sub{font-size:clamp(15px,1.3vw,18px);line-height:1.66;color:#C6D6CF;max-width:56ch;margin:0}
+.adv-hero-photo img{display:block;width:100%;height:auto;object-fit:cover}
+.adv-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;border-top:1px solid rgba(255,253,246,.14);padding:42px 0 64px}
+.adv-num{display:block;font-size:14px;letter-spacing:.2em;color:#E4C689;margin-bottom:15px}
+.adv-col h3{font-family:var(--font-head);font-size:21px;font-weight:600;line-height:1.25;margin:0 0 13px;color:#FFFDF6}
+.adv-col p{font-size:14.5px;line-height:1.62;color:#C6D6CF;margin:0}
+/* SYNKROO — verde más oscuro */
+.adv-synkroo{background:#0F2821}
+.adv-synkroo .adv-inner{padding-top:58px;padding-bottom:74px}
+.syn-head{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.syn-logos{display:flex;align-items:center;gap:15px}
+.syn-walberry{font-family:var(--font-head);font-size:22px;font-weight:700;letter-spacing:.16em;color:#FFFDF6}
+.syn-x{font-size:24px;color:#E4C689;opacity:.75;line-height:1}
+.syn-synkroo{font-family:var(--font-head);font-size:22px;font-weight:700;letter-spacing:.16em;color:#F0D59A}
+.syn-kick{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#E4C689}
+.syn-title{font-family:var(--font-head);font-size:clamp(24px,2.8vw,38px);font-weight:600;margin:0 0 18px;color:#FFFDF6}
+.syn-sub{font-size:15px;line-height:1.66;color:#C6D6CF;max-width:78ch;margin:0 0 40px}
+.syn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+.syn-item h4{font-family:var(--font-head);font-size:17px;font-weight:600;margin:0 0 10px;color:#FFFDF6}
+.syn-item p{font-size:14px;line-height:1.6;color:#C6D6CF;margin:0}
+.adv-links{display:flex;gap:14px;margin-top:44px;flex-wrap:wrap}
+.adv-links a{display:inline-flex;align-items:center;gap:8px;border:1px solid #E4C689;color:#E4C689;text-decoration:none;padding:13px 24px;font-size:13px;letter-spacing:.05em;border-radius:999px;transition:all .25s ease}
+.adv-links a:hover{background:#E4C689;color:#0F2821}
+@media(max-width:980px){.adv-hero{grid-template-columns:1fr;gap:34px}.adv-cols{grid-template-columns:1fr;gap:28px}.syn-grid{grid-template-columns:1fr 1fr;gap:24px}}
+@media(max-width:620px){.adv-deck .adv-inner{padding-left:22px;padding-right:22px}.adv-cols{padding-bottom:48px}.syn-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1232,13 +1240,20 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
 <!-- 5. WALBERRY ADVISORY & SYNKROO (Banda Verde Esmeralda oficial) -->
 <span id="servicios"></span>
 <section class="adv-deck" id="advisory">
-  <div class="adv-inner">
+  <div class="adv-inner adv-top-part">
     <div class="adv-kick">
       <span>04 / OPERATING PLATFORM</span>
-      <span class="adv-brand">WALBERRY ADVISORY</span>
+      <span class="adv-kick-right">WALBERRY ADVISORY</span>
     </div>
-    <h2 class="adv-title">Strategy, governance and business intelligence.</h2>
-    <p class="adv-sub">Walberry advises business owners, property developers and family groups on international expansion, corporate governance and technology integration. We work with management teams on specific projects or as ongoing advisers.</p>
+    <div class="adv-hero">
+      <div class="adv-hero-text">
+        <h2 class="adv-title">Strategy, governance and business intelligence.</h2>
+        <p class="adv-sub">Walberry advises business owners, property developers and family groups on international expansion, corporate governance and technology integration. We work with management teams on specific projects or as ongoing advisers.</p>
+      </div>
+      <div class="adv-hero-photo">
+        <img src="assets/img/advisory-photo.jpg" alt="Boardroom meeting table" loading="lazy">
+      </div>
+    </div>
     <div class="adv-cols">
       <div class="adv-col">
         <span class="adv-num">01</span>
@@ -1256,8 +1271,17 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
         <p>We identify processes suitable for automation, integrate AI into existing systems and work with management to define which decisions require human approval.</p>
       </div>
     </div>
-    <div class="adv-synkroo">
-      <div class="syn-kick">WALBERRY <span class="syn-x">×</span> TECHNOLOGY PARTNERSHIP / UNITED ARAB EMIRATES</div>
+  </div>
+  <div class="adv-synkroo">
+    <div class="adv-inner">
+      <div class="syn-head">
+        <div class="syn-logos">
+          <span class="syn-walberry">WALBERRY</span>
+          <span class="syn-x">&times;</span>
+          <span class="syn-synkroo">SYNKROO</span>
+        </div>
+        <span class="syn-kick">TECHNOLOGY PARTNERSHIP / UNITED ARAB EMIRATES</span>
+      </div>
       <h3 class="syn-title">Sovereign AI for corporate groups</h3>
       <p class="syn-sub">As SYNKROO&#8217;s partner in the UAE, Walberry helps groups implement the platform developed by Aradina Technologies in Dubai. Each group retains control of its data and sets its own access rules.</p>
       <div class="syn-grid">
@@ -1279,8 +1303,8 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
         </div>
       </div>
       <div class="adv-links">
-        <a href="https://synkroo.net/" target="_blank" rel="noopener">Visit SYNKROO ↗</a>
-        <a href="synkroo.html" target="_blank" rel="noopener">View interactive presentation →</a>
+        <a href="https://synkroo.net/" target="_blank" rel="noopener">Visit SYNKROO &#8599;</a>
+        <a href="synkroo.html" target="_blank" rel="noopener">View interactive presentation &rarr;</a>
       </div>
     </div>
   </div>
