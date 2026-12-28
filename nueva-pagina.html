@@ -1581,20 +1581,23 @@ document.getElementById('contactForm').addEventListener('submit', e => {
   document.getElementById('formOk').style.display = 'block';
 });
 
+const _cover = sel => { const el = document.querySelector(sel); return el ? el.src : ''; };
 const COVER_MAP = {
-  dubai: document.querySelector('#noticias .news-card:nth-child(1) img').src,
-  london: document.querySelector('#noticias .news-card:nth-child(2) img').src,
-  toronto: document.querySelector('#noticias .news-card:nth-child(3) img').src,
-  boardroom: document.querySelector('#noticias .news-card:nth-child(4) img').src,
-  reception: document.querySelector('#quienes .photo-box img').src
+  dubai: _cover('#noticias .news-card:nth-child(1) img'),
+  london: _cover('#noticias .news-card:nth-child(2) img'),
+  toronto: _cover('#noticias .news-card:nth-child(3) img'),
+  boardroom: _cover('#noticias .news-card:nth-child(4) img'),
+  reception: _cover('#quienes .photo-box img')
 };
 
 function toggleNewsPanel() {
-  document.getElementById('newsAddForm').classList.toggle('open');
+  const f = document.getElementById('newsAddForm');
+  if (f) f.classList.toggle('open');
 }
 
 function renderCustomNews(item) {
   const grid = document.getElementById('newsGrid');
+  if (!grid) return;
   let host = item.url;
   try { host = new URL(item.url).hostname.replace(/^www[.]/, ''); } catch(e) {}
   const cover = item.img || COVER_MAP[item.preset] || COVER_MAP.dubai;
@@ -1623,7 +1626,8 @@ try {
   JSON.parse(localStorage.getItem('walberry_unified_news') || '[]').forEach(renderCustomNews);
 } catch(e) {}
 
-document.getElementById('newsAddForm').addEventListener('submit', function(e) {
+const _newsAddForm = document.getElementById('newsAddForm');
+if (_newsAddForm) _newsAddForm.addEventListener('submit', function(e) {
   e.preventDefault();
   const item = {
     url: document.getElementById('nUrl').value.trim(),
