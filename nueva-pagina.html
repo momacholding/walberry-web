@@ -994,7 +994,7 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
 .stats-row{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);margin-top:38px;padding-top:26px}
 .stat{text-align:center;border-left:1px solid var(--rule);padding:4px 14px}
 .stat:first-child{border-left:0}
-.stat-num{font-family:var(--font-head);font-size:clamp(28px,3vw,42px);font-weight:700;color:var(--navy);display:block;line-height:1;letter-spacing:-.01em}
+.stat-num{font-family:var(--font-head);font-size:clamp(46px,5vw,72px);font-weight:700;color:var(--navy);display:block;line-height:1;letter-spacing:-.02em}
 .stat-label{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:block;margin-top:10px;line-height:1.5}
 @media(max-width:720px){.stats-row{grid-template-columns:1fr 1fr;gap:0}.stat{border-left:0;border-top:1px solid var(--rule);padding:20px 10px}.stat:nth-child(-n+2){border-top:0}}
 
@@ -1224,10 +1224,10 @@ body::after{
       </div>
     </div>
     <div class="stats-row">
-      <div class="stat"><span class="stat-num">40+</span><span class="stat-label" data-i18n="st_lbl_1">Years of family legacy</span></div>
-      <div class="stat"><span class="stat-num">US$2B+</span><span class="stat-label" data-i18n="st_lbl_2">Accumulated sales</span></div>
-      <div class="stat"><span class="stat-num">123</span><span class="stat-label" data-i18n="st_lbl_3">Projects in 12 countries</span></div>
-      <div class="stat"><span class="stat-num">60&#8211;100+</span><span class="stat-label" data-i18n="st_lbl_4">Exhibitors per fair</span></div>
+      <div class="stat"><span class="stat-num" data-count="40" data-suffix="+">40+</span><span class="stat-label" data-i18n="st_lbl_1">Years of family legacy</span></div>
+      <div class="stat"><span class="stat-num" data-count="2" data-prefix="US$" data-suffix="B+">US$2B+</span><span class="stat-label" data-i18n="st_lbl_2">Accumulated sales</span></div>
+      <div class="stat"><span class="stat-num" data-count="123">123</span><span class="stat-label" data-i18n="st_lbl_3">Projects in 12 countries</span></div>
+      <div class="stat"><span class="stat-num" data-count="60" data-suffix="&#8211;100+">60&#8211;100+</span><span class="stat-label" data-i18n="st_lbl_4">Exhibitors per fair</span></div>
     </div>
   </div>
 </section>
@@ -2425,6 +2425,42 @@ setLang(_lang);
     items.forEach(function(el){ io.observe(el); });
   } else {
     items.forEach(function(el){ el.classList.add('rv-in'); });
+  }
+})();
+</script>
+
+
+<script>
+(function(){
+  function countUp(el){
+    var target = parseInt(el.getAttribute('data-count'), 10);
+    if (isNaN(target)) return;
+    var prefix = el.getAttribute('data-prefix') || '';
+    var suffix = el.getAttribute('data-suffix') || '';
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { el.textContent = prefix + target + suffix; return; }
+    var dur = 1800, start = null;
+    function step(ts){
+      if (start === null) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3); /* easeOutCubic */
+      var val = Math.round(target * eased);
+      el.textContent = prefix + val + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var stats = document.querySelectorAll('.stat-num[data-count]');
+  if (!stats.length) return;
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { countUp(e.target); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.4 });
+    stats.forEach(function(el){ io.observe(el); });
+  } else {
+    stats.forEach(function(el){ el.textContent = (el.getAttribute('data-prefix')||'') + el.getAttribute('data-count') + (el.getAttribute('data-suffix')||''); });
   }
 })();
 </script>
