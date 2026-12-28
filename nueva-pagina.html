@@ -990,6 +990,14 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
 .company-logo .cm-sub{font-size:10px;font-weight:700;letter-spacing:.32em;color:var(--gold);line-height:1;text-transform:uppercase;align-self:flex-end;padding-bottom:3px;margin-left:2px}
 .company-logo .logo-icon{height:32px;width:32px;flex:none}
 .company-logo .logo-wide{height:30px;width:auto;flex:none}
+
+/* ---------- Fila de números (stats) ---------- */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);margin-top:38px;padding-top:26px}
+.stat{text-align:center;border-left:1px solid var(--rule);padding:4px 14px}
+.stat:first-child{border-left:0}
+.stat-num{font-family:var(--font-head);font-size:clamp(28px,3vw,42px);font-weight:700;color:var(--navy);display:block;line-height:1;letter-spacing:-.01em}
+.stat-label{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:block;margin-top:10px;line-height:1.5}
+@media(max-width:720px){.stats-row{grid-template-columns:1fr 1fr;gap:0}.stat{border-left:0;border-top:1px solid var(--rule);padding:20px 10px}.stat:nth-child(-n+2){border-top:0}}
 </style>
 </head>
 <body>
@@ -1088,6 +1096,13 @@ nav.principal a.cta:hover{background:#C2A26A;color:#08131F;border-color:#C2A26A}
       </div>
     </div>
   </div>
+
+    <div class="stats-row">
+      <div class="stat"><span class="stat-num">40+</span><span class="stat-label">Years of family legacy</span></div>
+      <div class="stat"><span class="stat-num">US$2B+</span><span class="stat-label">Accumulated sales</span></div>
+      <div class="stat"><span class="stat-num">123</span><span class="stat-label">Projects in 12 countries</span></div>
+      <div class="stat"><span class="stat-num">60&#8211;100+</span><span class="stat-label">Exhibitors per fair</span></div>
+    </div>
 </section>
 
 <!-- 3. ECOSISTEMA / PORTAFOLIO UNIFICADO -->
