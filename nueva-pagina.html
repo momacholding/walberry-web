@@ -15,11 +15,11 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://walberryholdings.com/" />
 <meta property="og:site_name" content="Walberry Holdings" />
-<meta property="og:title" content="Walberry Holdings | Patrimonio sólido. Crecimiento sin fronteras." />
-<meta property="og:description" content="Family Office y Holding en Dubái con más de 40 años de trayectoria en el Golfo, Reino Unido y Canadá. Activos reales, gobernanza y crecimiento estratégico." />
+<meta property="og:title" content="Walberry Holdings | Family Office &amp; Holding Group in Dubai" />
+<meta property="og:description" content="Dubai-based Family Office and private holding group with a 40+ year legacy. International real estate (TREG), exhibitions (Top Expo), proptech (BlockEstate), institutional advisory and sovereign AI (SYNKROO)." />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Walberry Holdings | Family Office &amp; Holding Group · Dubai" />
-<meta name="twitter:description" content="Patrimonio sólido. Crecimiento sin fronteras. Activos reales, alianzas internacionales y plataforma operativa desde Dubái." />
+<meta name="twitter:description" content="Dubai-based Family Office and private holding group with a 40+ year legacy across the GCC, the UK and Canada." />
 
 <!-- Schema.org JSON-LD -->
 <script type="application/ld+json">
@@ -38,7 +38,7 @@
   },
   "founder": [
     { "@type": "Person", "name": "Walid Al Qaddoumi", "jobTitle": "Founder & Chairman" },
-    { "@type": "Person", "name": "Mohammed Qaddoumi", "jobTitle": "Chief Executive Officer" }
+    { "@type": "Person", "name": "Mohammed Qaddoumi", "jobTitle": "Managing Director & Chief Executive Officer (CEO)" }
   ],
   "subOrganization": [
     { "@type": "Organization", "name": "TREG Holdings", "url": "https://tregholdings.com/" },
@@ -1741,26 +1741,34 @@ function toggleNewsPanel() {
   if (f) f.classList.toggle('open');
 }
 
+function escHtml(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function safeUrl(u){var x=String(u||"").replace(/"/g,"&quot;");return /^https?:\/\//i.test(x)?x:"#";}
 function renderCustomNews(item) {
   const grid = document.getElementById('newsGrid');
   if (!grid) return;
-  let host = item.url;
+  let host = '';
   try { host = new URL(item.url).hostname.replace(/^www[.]/, ''); } catch(e) {}
-  const cover = item.img || COVER_MAP[item.preset] || COVER_MAP.dubai;
+  const url = safeUrl(item.url);
+  const cover = safeUrl(item.img || COVER_MAP[item.preset] || COVER_MAP.dubai);
+  const title = escHtml(item.title);
+  const desc = escHtml(item.desc);
+  const source = escHtml(item.source || 'News');
+  const date = escHtml(item.date || '2026');
+  const hostEsc = escHtml(host);
   const art = document.createElement('article');
   art.className = 'news-card';
   art.innerHTML = `
-    <a href="${item.url}" target="_blank" rel="noopener" class="news-cover">
-      <img src="${cover}" alt="${item.title}" onerror="this.src=COVER_MAP.dubai">
-      <span class="badge">${item.source || 'News'}</span>
+    <a href="${url}" target="_blank" rel="noopener" class="news-cover">
+      <img src="${cover}" alt="${title}" loading="lazy">
+      <span class="badge">${source}</span>
     </a>
     <div class="news-body">
-      <div class="news-meta">${item.date || '2026'} · ${host}</div>
-      <h3>${item.title}</h3>
-      <p>${item.desc || ''}</p>
+      <div class="news-meta">${date} · ${hostEsc}</div>
+      <h3>${title}</h3>
+      <p>${desc}</p>
       <div class="news-foot">
-        <span class="news-host">${host}</span>
-        <a href="${item.url}" target="_blank" rel="noopener" class="ext-link">
+        <span class="news-host">${hostEsc}</span>
+        <a href="${url}" target="_blank" rel="noopener" class="ext-link">
           <span>${document.documentElement.lang === 'en' ? 'Open link' : 'Abrir enlace'}</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
         </a>
       </div>
