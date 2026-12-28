@@ -635,12 +635,12 @@
     border-radius: 3px;
     padding: 28px;
     display: grid;
-    grid-template-columns: 148px 1fr;
+    grid-template-columns: 220px 1fr;
     gap: 24px;
     align-items: start;
   }
   .leader-card img {
-    width: 148px; height: 198px;
+    width: 220px; height: 290px;
     object-fit: cover;
     object-position: top center;
     border-radius: 2px;
@@ -840,6 +840,7 @@
     .timeline::before { display: none; }
     .proof-item { border-right: none; border-bottom: 1px solid var(--rule-dark); }
     .leader-card { grid-template-columns: 1fr; }
+    .leader-card img { width: 100%; height: auto; max-height: 360px; }
   }
 
 /* ---------- header (diseño del sitio actual) ---------- */
