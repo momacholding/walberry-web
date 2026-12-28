@@ -1013,12 +1013,12 @@ html[dir="rtl"] .nav a, html[dir="rtl"] .principal a{text-align:right}
     <a href="#top" aria-label="Walberry, home"><img src="assets/img/logo-blanco.png" alt="Walberry — Holding Group" width="1573" height="333" fetchpriority="high"></a>
     <button class="burger" aria-expanded="false" aria-controls="nav">Menú</button>
     <nav class="principal" id="nav" aria-label="Main">
-      <a href="#quienes">Who we are</a>
-      <a href="#lineas">Our businesses</a>
-      <a href="#fundador">Leadership</a>
-      <a href="#cartera">Portfolio</a>
-      <a href="#servicios">Advisory</a>
-      <a class="cta" href="#contacto">Contact</a>
+      <a href="#quienes" data-i18n="hnav_about">Who we are</a>
+      <a href="#lineas" data-i18n="hnav_biz">Our businesses</a>
+      <a href="#fundador" data-i18n="hnav_lead">Leadership</a>
+      <a href="#cartera" data-i18n="hnav_port">Portfolio</a>
+      <a href="#servicios" data-i18n="hnav_adv">Advisory</a>
+      <a class="cta" href="#contacto" data-i18n="hnav_contact">Contact</a>
     </nav>
     <div class="lang">
       <button class="lang-btn" id="langBtn" aria-expanded="false" aria-controls="langMenu" aria-label="Language">
@@ -1047,15 +1047,15 @@ html[dir="rtl"] .nav a, html[dir="rtl"] .principal a{text-align:right}
       <img data-src="assets/img/ciudad-santiago.jpg" alt="" width="2000" height="857">
     </div>
     <div class="wrap inner">
-      <p class="kicker">Family Office &amp; Holding · Dubai</p>
-      <h1>A new chapter.<br>An enduring legacy.</h1>
-      <p>Walberry Holdings is the new Dubai-based brand of TREG Holdings, built on more than four decades of family entrepreneurship and international business experience across the Middle East, the UK and Canada.</p>
+      <p class="kicker" data-i18n="hero_tag">Family Office &amp; Holding · Dubai</p>
+      <h1 data-i18n="hero_h1">A new chapter.<br>An enduring legacy.</h1>
+      <p data-i18n="hero_sub">Walberry Holdings is the new Dubai-based brand of TREG Holdings, built on more than four decades of family entrepreneurship and international business experience across the Middle East, the UK and Canada.</p>
       <div class="hero-ctas">
-          <a class="btn-h btn-h-ghost" href="#advisory">How we can help</a>
-          <a class="btn-h btn-h-ghost" href="#ecosistema">Our companies</a>
+          <a class="btn-h btn-h-ghost" href="#advisory" data-i18n="hero_cta1">How we can help</a>
+          <a class="btn-h btn-h-ghost" href="#ecosistema" data-i18n="hero_cta2">Our companies</a>
         </div>
     </div>
-    <span class="scroll">Scroll</span>
+    <span class="scroll" data-i18n="hero_scroll">Scroll</span>
   </section>
 
 <!-- 2. QUIÉNES SOMOS -->
@@ -1100,10 +1100,10 @@ html[dir="rtl"] .nav a, html[dir="rtl"] .principal a{text-align:right}
       </div>
     </div>
     <div class="stats-row">
-      <div class="stat"><span class="stat-num">40+</span><span class="stat-label">Years of family legacy</span></div>
-      <div class="stat"><span class="stat-num">US$2B+</span><span class="stat-label">Accumulated sales</span></div>
-      <div class="stat"><span class="stat-num">123</span><span class="stat-label">Projects in 12 countries</span></div>
-      <div class="stat"><span class="stat-num">60&#8211;100+</span><span class="stat-label">Exhibitors per fair</span></div>
+      <div class="stat"><span class="stat-num">40+</span><span class="stat-label" data-i18n="st_lbl_1">Years of family legacy</span></div>
+      <div class="stat"><span class="stat-num">US$2B+</span><span class="stat-label" data-i18n="st_lbl_2">Accumulated sales</span></div>
+      <div class="stat"><span class="stat-num">123</span><span class="stat-label" data-i18n="st_lbl_3">Projects in 12 countries</span></div>
+      <div class="stat"><span class="stat-num">60&#8211;100+</span><span class="stat-label" data-i18n="st_lbl_4">Exhibitors per fair</span></div>
     </div>
   </div>
 </section>
@@ -2111,6 +2111,13 @@ const RU = {
 };
 const LANGS = { en: EN, es: ES, ar: AR, zh: ZH, ru: RU };
 const LANG_LABELS = { en: 'EN', es: 'ES', ar: 'AR', zh: 'ZH', ru: 'RU' };
+
+/* Claves de header, hero y stats (añadidas/actualizadas) */
+Object.assign(EN, { hnav_about: "Who we are", hnav_biz: "Our businesses", hnav_lead: "Leadership", hnav_port: "Portfolio", hnav_adv: "Advisory", hnav_contact: "Contact", hero_tag: "Family Office & Holding · Dubai", hero_h1: "A new chapter.<br>An enduring legacy.", hero_sub: "Walberry Holdings is the new Dubai-based brand of TREG Holdings, built on more than four decades of family entrepreneurship and international business experience across the Middle East, the UK and Canada.", hero_cta1: "How we can help", hero_cta2: "Our companies", hero_scroll: "Scroll", st_lbl_1: "Years of family legacy", st_lbl_2: "Accumulated sales", st_lbl_3: "Projects in 12 countries", st_lbl_4: "Exhibitors per fair" });
+Object.assign(ES, { hnav_about: "Quiénes somos", hnav_biz: "Nuestros negocios", hnav_lead: "Dirección", hnav_port: "Portafolio", hnav_adv: "Advisory", hnav_contact: "Contacto", hero_tag: "Family Office y Holding · Dubái", hero_h1: "Un nuevo capítulo.<br>Un legado perdurable.", hero_sub: "Walberry Holdings es la nueva marca con sede en Dubái de TREG Holdings, construida sobre más de cuatro décadas de emprendimiento familiar y experiencia internacional en Oriente Medio, el Reino Unido y Canadá.", hero_cta1: "Cómo podemos ayudar", hero_cta2: "Nuestras empresas", hero_scroll: "Desliza", st_lbl_1: "Años de legado familiar", st_lbl_2: "Ventas acumuladas", st_lbl_3: "Proyectos en 12 países", st_lbl_4: "Expositores por feria" });
+Object.assign(AR, { hnav_about: "من نحن", hnav_biz: "أعمالنا", hnav_lead: "القيادة", hnav_port: "المحفظة", hnav_adv: "الاستشارات", hnav_contact: "اتصل بنا", hero_tag: "مكتب عائلي وقابضة · دبي", hero_h1: "فصل جديد.<br>إرثٌ خالد.", hero_sub: "Walberry Holdings هي العلامة الجديدة لـ TREG Holdings ومقرها دبي، بُنيت على أكثر من أربعة عقود من ريادة الأعمال العائلية والخبرة الدولية في الشرق الأوسط والمملكة المتحدة وكندا.", hero_cta1: "كيف يمكننا المساعدة", hero_cta2: "شركاتنا", hero_scroll: "مرّر", st_lbl_1: "سنوات من الإرث العائلي", st_lbl_2: "مبيعات متراكمة", st_lbl_3: "مشاريع في 12 دولة", st_lbl_4: "عارض لكل معرض" });
+Object.assign(ZH, { hnav_about: "关于我们", hnav_biz: "我们的业务", hnav_lead: "领导团队", hnav_port: "投资组合", hnav_adv: "咨询", hnav_contact: "联系", hero_tag: "家族办公室与控股 · 迪拜", hero_h1: "崭新篇章。<br>历久弥新的传承。", hero_sub: "Walberry Holdings 是 TREG Holdings 旗下的迪拜新品牌，建立在四十多年家族创业以及中东、英国和加拿大国际商业经验的基础之上。", hero_cta1: "我们如何提供帮助", hero_cta2: "旗下公司", hero_scroll: "向下滚动", st_lbl_1: "家族传承岁月", st_lbl_2: "累计销售额", st_lbl_3: "12 个国家的项目", st_lbl_4: "每家展会的参展商" });
+Object.assign(RU, { hnav_about: "О нас", hnav_biz: "Наш бизнес", hnav_lead: "Руководство", hnav_port: "Портфель", hnav_adv: "Консалтинг", hnav_contact: "Контакты", hero_tag: "Family Office и холдинг · Дубай", hero_h1: "Новая глава.<br>Непреходящее наследие.", hero_sub: "Walberry Holdings — новый бренд TREG Holdings со штаб-квартирой в Дубае, основанный на более чем четырёх десятилетиях семейного предпринимательства и международного делового опыта на Ближнем Востоке, в Великобритании и Канаде.", hero_cta1: "Чем мы можем помочь", hero_cta2: "Наши компании", hero_scroll: "Прокрутить", st_lbl_1: "Лет семейного наследия", st_lbl_2: "Совокупные продажи", st_lbl_3: "Проектов в 12 странах", st_lbl_4: "Экспонентов на выставку" });
 const LANG_TITLES = {
   en: 'Walberry Holdings | Family Office & Holding Group in Dubai',
   es: 'Walberry Holdings | Family Office y Holding Group en Dubái',
