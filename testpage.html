@@ -1,0 +1,1807 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://api.walberryholdings.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.walberryholdings.com; media-src 'self' blob:; form-action 'self' https://api.walberryholdings.com">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walberry | Family Office Holding Group</title>
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="assets/favicon-512.png" sizes="512x512" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png">
+<meta name="theme-color" content="#08131F">
+<meta name="description" content="Walberry is a family office holding group based in Dubai: family capital, wholly owned companies and marketing, advisory and product development services for businesses.">
+<link rel="canonical" href="https://walberryholdings.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Walberry | Family Office Holding Group">
+<meta property="og:description" content="A family office holding group based in Dubai: family capital, wholly owned companies and marketing, advisory and product development services.">
+<meta property="og:url" content="https://walberryholdings.com/">
+<meta property="og:image" content="https://walberryholdings.com/assets/img/logo-blanco.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* Tipografía del sistema Mubadala: Interstate (latino) y DinarOne (árabe).
+   Los archivos con licencia se colocan en /fonts y la página los usará automáticamente.
+   Sin ellos, cae a la alternativa más cercana disponible. */
+
+:root{--verde:#1F4A3F;--azul:#112A46;--oro:#A8894F;--vino:#7B2D3A;--medio:#2D5F8B;--arena:#D9C3A5;--marfil:#F6F3EC;--grafito:#171717;--apoyo:#2D5F8B;--tinta:#171717;--gris:#5C6674;--linea:rgba(255,255,255,.16);
+--sans:"Interstate","Inter","Helvetica Neue",Arial,"Noto Sans",system-ui,sans-serif;--serif:var(--sans);--arabe:"DinarOne","GE Dinar One","Noto Naskh Arabic",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--marfil);color:var(--tinta);font-family:var(--sans);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1200px,100% - 96px);margin-inline:auto}
+:focus-visible{outline:3px solid #8FB6D6;outline-offset:3px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;color:var(--azul);padding:12px 18px;z-index:99}
+
+/* ---------- header ---------- */
+header{position:relative;z-index:30;padding:20px 0;background:#08131F;border-bottom:1px solid rgba(255,255,255,.10)}
+header .bar{display:flex;align-items:center;justify-content:space-between;gap:40px}
+header img{height:42px;width:auto}
+nav.principal{display:flex;align-items:center;gap:36px}
+nav.principal a{color:#E9EFF6;font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;padding:6px 0;border-bottom:1px solid transparent}
+nav.principal a:hover{opacity:1;border-bottom-color:#fff}
+nav.principal a.cta{border:1px solid rgba(233,239,246,.45);padding:11px 20px;border-radius:2px;letter-spacing:.12em}
+nav.principal a.cta:hover{background:var(--oro);color:#08131F;border-color:var(--oro)}
+.burger{display:none;background:none;border:1px solid rgba(233,239,246,.45);color:#E9EFF6;padding:10px 14px;border-radius:2px;font:inherit;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:clamp(600px,86vh,860px);display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:var(--azul)}
+.hero .slides{position:absolute;inset:0}
+.hero .slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.8s ease-in-out;will-change:opacity}
+.hero .slides img.is-on{opacity:1}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(95deg,rgba(6,16,26,.86) 0%,rgba(6,16,26,.62) 38%,rgba(6,16,26,.22) 68%,rgba(6,16,26,.10) 100%),linear-gradient(180deg,rgba(6,16,26,.15),rgba(6,16,26,.55))}
+.hero .inner{position:relative;z-index:2;width:100%;padding:96px 0 74px}
+.kicker{font-size:11.5px;letter-spacing:.34em;text-transform:uppercase;color:#A8894F;margin:0 0 26px}
+.hero h1{font-family:var(--sans);font-weight:400;font-size:clamp(40px,5.4vw,84px);line-height:1.02;letter-spacing:-.015em;margin:0 0 30px;max-width:17ch;color:#fff}
+.hero p{max-width:60ch;font-size:clamp(16px,1.3vw,19px);color:#E2EAF3;margin:0 0 38px}
+.flecha{display:inline-flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#fff;border-bottom:1px solid rgba(255,255,255,.55);padding-bottom:8px}
+.flecha:hover{border-bottom-color:#fff}
+.flecha svg{width:22px;height:10px}
+.scroll{position:absolute;right:6vw;bottom:38px;z-index:2;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#C9D6E4;writing-mode:vertical-rl}
+
+/* ---------- banda de pilares ---------- */
+.pilares{background:var(--verde);color:#fff;padding:74px 0 82px;border-top:1px solid rgba(255,255,255,.08)}
+.pilares .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:56px}
+.pilares h3{font-family:var(--sans);font-weight:400;font-size:clamp(26px,2.6vw,38px);margin:0 0 10px;color:#fff}
+.pilares p{margin:0;font-size:15px;color:#BFCDDB;max-width:32ch}
+.pilares .num{display:block;font-size:11px;letter-spacing:.28em;color:#A8894F;margin-bottom:18px}
+
+/* ---------- quiénes somos ---------- */
+.quienes{padding:110px 0}
+.quienes .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,5vw,80px);align-items:center}
+h2{font-family:var(--sans);font-weight:400;font-size:clamp(30px,3.4vw,50px);line-height:1.1;letter-spacing:-.015em;margin:0 0 24px;color:var(--azul);max-width:16ch}
+.quienes p{font-size:17.5px;color:#3F4A57;margin:0 0 18px;max-width:56ch}
+.foto{margin:0;position:relative;overflow:hidden}
+.foto img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.foto figcaption{position:absolute;left:0;bottom:0;background:rgba(16,27,39,.86);color:#DCE5EE;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;padding:9px 14px}
+
+/* ---------- líneas ---------- */
+.lineas{background:var(--azul);color:#fff;padding:104px 0 112px}
+.lineas .head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:46px}
+.lineas h2{color:#fff;margin:0}
+.lineas .head p{margin:0;max-width:44ch;color:#AFBECF;font-size:15.5px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.tile{position:relative;overflow:hidden;display:block;min-height:430px;color:#fff}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.tile:hover img{transform:scale(1.05)}
+.tile:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,18,30,.05) 30%,rgba(8,18,30,.9) 100%)}
+.tile .txt{position:absolute;left:0;right:0;bottom:0;padding:22px 20px;z-index:2}
+.tile .n{font-size:10.5px;letter-spacing:.26em;color:#A8894F}
+.tile h3{font-family:var(--sans);font-weight:500;font-size:20px;margin:10px 0 6px;line-height:1.15}
+.tile p{font-size:13px;color:#C6D3E0;margin:0 0 14px}
+.tile .mas{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.5);padding-bottom:4px}
+.proto{font-size:9px;letter-spacing:.14em;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:2px 7px;margin-left:8px;vertical-align:1px;color:#D6E2EE}
+.nota{color:#93A6BA;font-size:12.5px;margin:26px 0 0}
+
+/* ---------- servicios ---------- */
+.serv{position:relative;overflow:hidden;background:var(--medio);color:#fff;padding:104px 0}
+.serv>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.18}
+.serv:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(45,95,139,.94),rgba(45,95,139,.72))}
+.serv .wrap{position:relative;z-index:2}
+.serv h2{color:#fff}
+.serv .dos{display:grid;grid-template-columns:1fr 1fr;gap:70px;margin-top:44px}
+.serv h3{font-family:var(--sans);font-weight:500;font-size:25px;margin:0 0 10px;color:#fff}
+.serv p{color:#E8EFF6;font-size:15.5px;margin:0 0 22px;max-width:44ch}
+.serv .flecha{font-size:12px}
+
+/* ---------- footer ---------- */
+.cartera{background:var(--arena)}
+footer{background:var(--grafito);color:#A9B7C6;padding:70px 0 46px;font-size:14px}
+footer .cols{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:48px}
+footer .marca{font-family:var(--sans);font-size:20px;letter-spacing:.16em;color:#fff;margin:0}
+footer .desc{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7E8FA1;margin:8px 0 0}
+footer h4{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7E8FA1;margin:0 0 14px;font-weight:600}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+footer a:hover{color:#fff}
+footer .legal{margin-top:54px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:12px;color:#7E8FA1}
+
+@media (max-width:1080px){
+ .pilares .grid{grid-template-columns:1fr;gap:34px}
+ .quienes .split{grid-template-columns:1fr;gap:40px}
+ .tiles{grid-template-columns:repeat(2,1fr)}
+ .tile{min-height:320px}
+ .serv .dos{grid-template-columns:1fr;gap:40px}
+ footer .cols{grid-template-columns:1fr 1fr;gap:34px}
+ nav.principal{display:none}
+ .burger{display:inline-block}
+ nav.principal.abierto{display:flex;position:absolute;left:0;right:0;top:100%;background:#08131F;border-bottom:1px solid rgba(255,255,255,.12);flex-direction:column;align-items:flex-start;gap:0;padding:10px 6vw 22px}
+ nav.principal.abierto a{padding:14px 0;width:100%}
+ .scroll{display:none}
+}
+@media (max-width:900px){.wrap{width:100% - 44px}}
+@media (max-width:720px){
+ .hero{min-height:0}.hero .inner{padding:130px 0 54px}
+ .tiles{grid-template-columns:1fr}
+ .tile{min-height:300px}
+ .quienes{padding:70px 0}
+ .lineas,.serv{padding:70px 0}
+ .foto img{aspect-ratio:4/3;height:auto}
+ footer .cols{grid-template-columns:1fr}
+ .pilares{padding:54px 0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* fundador + vídeo + cartera */
+.fundador{padding:110px 0;background:#fff;border-top:1px solid rgba(17,42,70,.08)}
+.fundador .split{display:grid;grid-template-columns:380px 1fr;gap:72px;align-items:center}
+.fundador figure{margin:0}
+.fundador img{width:100%;height:480px;object-fit:cover}
+.fundador .role{font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--vino);margin:0 0 10px}
+.fundador h2{margin:0 0 18px}
+.fundador .quote{font-family:var(--sans);font-size:clamp(20px,1.9vw,26px);line-height:1.4;color:var(--azul);margin:0 0 20px;max-width:34ch}
+.fundador p{color:#4A5563;margin:0;max-width:52ch}
+.pendiente{display:inline-block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--vino);border:1px dashed rgba(123,45,58,.45);padding:6px 10px;margin-top:22px}
+.video{background:var(--grafito);color:#fff;padding:96px 0}
+.video h2{color:#fff;margin:0 0 12px}
+.video p.sub{color:#A9B8C8;margin:0 0 40px;max-width:60ch;font-size:15.5px}
+.player-video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border:0}
+.player img{width:100%;height:100%;object-fit:cover;opacity:.75}
+.player .play{position:absolute;inset:0;display:grid;place-items:center}
+.player .play span{width:84px;height:84px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);display:grid;place-items:center;backdrop-filter:blur(2px)}
+.player .play svg{width:22px;height:26px;margin-left:4px}
+.player .tag{position:absolute;left:20px;bottom:18px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#D5E0EB}
+.cartera{padding:104px 0;background:var(--marfil)}
+.cartera .head{max-width:60ch;margin-bottom:44px}
+.slots{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.slot{aspect-ratio:3/2;border:1px dashed rgba(17,42,70,.3);background:rgba(246,243,236,.35);display:grid;place-items:center;color:#7C8794;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;text-align:center;padding:10px}
+@media (max-width:1080px){.fundador .split{grid-template-columns:1fr;gap:36px}.fundador img{height:420px}.slots{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:900px){.wrap{width:100% - 44px}}
+@media (max-width:720px){.fundador img{height:380px}.slots{grid-template-columns:repeat(2,1fr)}.video{padding:64px 0}}
+
+
+/* ---------- sistema de espaciado ---------- */
+:root{--gutter:clamp(26px,6.5vw,120px);--sec:clamp(72px,8.5vw,132px);--hueco:clamp(40px,4.5vw,72px)}
+.wrap{width:calc(100% - var(--gutter)*2);max-width:1160px;margin-inline:auto}
+header{padding:22px 0}
+header .bar{gap:56px}
+nav.principal{gap:44px}
+.hero{min-height:clamp(620px,82vh,780px)}
+.hero .inner{padding:120px 0 96px 0}
+.hero .wrap.inner{padding-left:clamp(0px,5.5vw,96px);padding-right:clamp(0px,5.5vw,96px)}
+.hero h1{max-width:13ch;margin:0 0 34px}
+.hero p{max-width:48ch;margin:0 0 44px}
+.kicker{margin:0 0 30px}
+.pilares{padding:var(--sec) 0}
+.pilares .grid{gap:clamp(40px,4vw,72px)}
+.pilares p{max-width:30ch;margin-top:14px}
+.quienes{padding:var(--sec) 0}
+.quienes .split{gap:clamp(48px,6vw,96px)}
+.quienes p{max-width:54ch;margin:0 0 20px}
+.quienes h2{margin-bottom:28px}
+.lineas{padding:var(--sec) 0 calc(var(--sec) + 8px)}
+.lineas .head{margin-bottom:56px;gap:56px}
+.tiles{gap:clamp(14px,1.4vw,22px)}
+.tile{min-height:440px}
+.tile .txt{padding:26px 24px}
+.serv{padding:var(--sec) 0}
+.serv .dos{margin-top:56px;gap:clamp(48px,6vw,96px)}
+.serv h2{margin-bottom:8px}
+.fundador{padding:var(--sec) 0}
+.fundador .split{grid-template-columns:400px 1fr;gap:clamp(48px,6vw,88px)}
+.video{padding:var(--sec) 0}
+.video p.sub{margin-bottom:48px}
+.cartera{padding:var(--sec) 0}
+.cartera .head{margin-bottom:52px}
+.slots{gap:clamp(16px,1.6vw,24px)}
+footer{padding:88px 0 52px}
+footer .cols{gap:clamp(36px,4vw,64px)}
+footer .legal{margin-top:64px;padding-top:26px}
+h2{margin-bottom:26px}
+@media (max-width:900px){
+  :root{--gutter:28px;--sec:clamp(56px,7vw,88px)}
+  .wrap{width:100% - 56px}
+  .hero .inner{padding:96px 0 72px}
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  .tile{min-height:330px}
+}
+@media (max-width:720px){
+  :root{--gutter:24px;--sec:64px}
+  .wrap{width:calc(100% - 48px)}
+  .pilares p,.quienes p,.hero p{max-width:none}
+  .tile{min-height:280px}
+  .tile .txt{padding:20px 18px}
+  footer .cols{gap:32px}
+}
+
+
+.cartera{background:var(--arena)}
+.cartera .nota{color:#5B4C3A}
+.cartera h2{color:var(--azul)}
+.serv .flecha{color:#fff}
+
+/* ===================== uso editorial del color ===================== */
+body{color:var(--grafito)}
+/* pilares: sin banda, con filetes de oro */
+.pilares{background:var(--marfil);color:var(--azul);border-top:1px solid rgba(17,42,70,.10);border-bottom:1px solid rgba(17,42,70,.10)}
+.pilares .grid>div{border-top:1px solid var(--oro);padding-top:24px}
+.pilares .num{color:var(--oro);margin-bottom:14px}
+.pilares h3{color:var(--verde)}
+.pilares p{color:#46505C}
+/* líneas: blancas, el color lo ponen las fotos y los rótulos */
+.lineas{background:#FCFAF5;color:var(--azul)}
+.lineas h2{color:var(--azul)}
+.lineas .head p{color:#46505C}
+.tile:after{background:linear-gradient(180deg,rgba(252,250,245,0) 42%,rgba(252,250,245,.97) 100%)}
+.tile .txt{color:var(--azul)}
+.tile .n{color:var(--oro)}
+.tile h3{color:var(--verde)}
+.tile p{color:#46505C}
+.tile .mas{color:var(--vino);border-bottom:1px solid rgba(123,45,58,.6)}
+.tile .proto{color:var(--vino);border-color:rgba(123,45,58,.35)}
+.tile:hover .mas{border-bottom-color:var(--vino)}
+.lineas .nota{color:#6C7683}
+/* servicios: sin foto de fondo, dos columnas con filete */
+.serv{background:var(--marfil);color:var(--azul)}
+.serv>img{display:none}
+.serv:after{display:none}
+.serv h2,.serv h3{color:var(--azul)}
+.serv p{color:#46505C}
+.serv .dos>div{border-top:2px solid var(--verde);padding-top:26px}
+.serv .dos>div:nth-child(2){border-top-color:var(--vino)}
+/* fundador */
+.fundador{background:#FCFAF5}
+.fundador .quote{color:var(--verde)}
+.fundador p{color:#46505C}
+/* cartera: arena solo en las fichas, no en la sección */
+.cartera{background:var(--marfil)}
+.slot{background:rgba(217,195,165,.32);border:1px dashed rgba(168,137,79,.55);color:#6E5F49}
+/* enlaces: color en el texto, no en bloques */
+.quienes .flecha,.serv .flecha{color:var(--azul);border-color:var(--vino)}
+.quienes .flecha:hover,.serv .flecha:hover{border-color:var(--azul)}
+.hero .flecha{border-color:var(--oro);color:#fff}
+.hero .flecha:hover{border-color:#fff}
+/* pie */
+footer{background:var(--grafito)}
+footer h4{color:var(--oro)}
+footer a:hover{color:#fff}
+footer .marca{color:var(--marfil)}
+/* títulos con acento */
+h2{color:var(--azul)}
+.quienes h2{color:var(--azul)}
+.pilares h3,.tile h3{letter-spacing:-.01em}
+/* línea de oro bajo el antetítulo del hero */
+.hero .inner:before{content:"";display:block;width:56px;height:2px;background:var(--oro);margin-bottom:22px}
+
+
+/* tarjetas de línea: foto arriba, texto sobre blanco (legibilidad) */
+.tile{display:flex;flex-direction:column;background:#fff;border:1px solid rgba(17,42,70,.10);min-height:0;overflow:hidden}
+.tile img{position:static;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;transition:transform .6s ease}
+.tile:hover img{transform:scale(1.04)}
+.tile:after{display:none}
+.tile .txt{position:static;padding:22px 20px 24px;display:flex;flex-direction:column;flex:1;color:var(--azul)}
+.tile .n{color:var(--oro);font-size:10.5px;letter-spacing:.26em}
+.tile h3{color:var(--verde);font-size:19px;line-height:1.2;margin:8px 0 8px;font-weight:500}
+.tile p{color:#46505C;font-size:13.5px;line-height:1.5;margin:0 0 18px}
+.tile .mas{margin-top:auto;align-self:flex-start;color:var(--vino);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;border-bottom:1px solid rgba(123,45,58,.55);padding-bottom:4px}
+.tile .proto{color:var(--vino);border-color:rgba(123,45,58,.35)}
+@media (max-width:720px){.tile img{aspect-ratio:5/4}.tile .txt{padding:18px 16px 20px}}
+
+
+/* socios en «Donde invertimos» */
+.slot-logo{background:#fff;border:1px solid rgba(17,42,70,.14);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;padding:22px 18px;text-align:center}
+.slot-logo svg{height:44px;width:auto;max-width:100%;color:var(--azul)}
+.slot-logo img{max-height:46px;max-width:86%;width:auto;height:auto}
+.slot-logo .nombre{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:#5C6674;line-height:1.5}
+.slot-logo:hover{border-color:var(--oro)}
+
+
+/* cinco compañías en una fila */
+.slots{grid-template-columns:repeat(5,1fr)}
+.slot-texto{display:flex;align-items:center;justify-content:center;text-align:center;
+  background:#fff;border:1px solid rgba(17,42,70,.14);padding:22px 18px}
+.slot-texto span{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--azul);
+  line-height:1.5;font-weight:500}
+.slot-texto:hover{border-color:var(--oro)}
+@media (max-width:1080px){.slots{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:720px){.slots{grid-template-columns:repeat(2,1fr)}}
+
+
+/* tres servicios en la sección */
+.serv .dos{grid-template-columns:repeat(3,1fr);gap:clamp(32px,3.4vw,56px)}
+.serv .dos>div:nth-child(3){border-top-color:var(--oro)}
+.serv h2{max-width:20ch}
+@media (max-width:1080px){.serv .dos{grid-template-columns:1fr 1fr}}
+@media (max-width:720px){.serv .dos{grid-template-columns:1fr}}
+
+
+.slot-logo .sector{font-size:10.5px;color:#7C8794;letter-spacing:.04em;margin-top:-8px}
+
+/* botón Walberry AI-OS */
+.ai{position:relative}
+.ai-btn{display:flex;align-items:center;gap:10px;background:transparent;border:1px solid rgba(233,239,246,.28);
+  border-radius:999px;padding:7px 15px 7px 11px;color:#E9EFF6;cursor:pointer;font:inherit;
+  transition:border-color .25s ease,background .25s ease}
+.ai-btn:hover{border-color:var(--oro);background:rgba(168,137,79,.10)}
+.ai-btn:focus-visible{outline:2px solid var(--oro);outline-offset:3px}
+.berries{width:32px;height:23px;flex:none}
+.ai-txt{display:flex;flex-direction:row;align-items:center;gap:9px;line-height:1;white-space:nowrap}
+.ai-min{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#A8894F}
+.ai-min:after{content:"·";margin-left:9px;color:rgba(255,255,255,.45)}
+.ai-nom{font-size:13px;letter-spacing:.02em}
+.ai-menu{position:absolute;right:0;top:calc(100% + 10px);width:290px;background:#0E1A28;
+  border:1px solid rgba(255,255,255,.14);padding:20px 20px 16px;z-index:40;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.ai-menu[hidden]{display:none}
+.ai-h{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--oro);margin:0 0 10px}
+.ai-d{font-size:13.5px;line-height:1.5;color:#B9C6D4;margin:0 0 16px}
+.ai-menu a{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#E9EFF6;
+  padding:10px 0;border-top:1px solid rgba(255,255,255,.10)}
+.ai-menu a:hover{color:var(--oro)}
+@media (max-width:720px){
+  .ai-btn{padding:6px 12px 6px 9px;gap:8px}
+  .ai-nom{font-size:12px}
+  .ai-min{font-size:8.5px;letter-spacing:.18em}
+  .ai-menu{right:-6px;width:min(88vw,300px)}
+}
+
+
+@media (max-width:1240px){header .bar{gap:28px}nav.principal{gap:26px}.ai-min{display:none}.ai-min:after{content:""}}
+
+
+/* navegación en una sola línea */
+nav.principal{gap:20px;flex-wrap:nowrap}
+nav.principal a{white-space:nowrap;font-size:11.5px;letter-spacing:.1em}
+nav.principal a.cta{padding:10px 15px}
+header .bar{gap:32px}
+header img{height:40px}
+@media (max-width:1240px){nav.principal{gap:16px}nav.principal a{font-size:11px;letter-spacing:.08em}}
+
+
+/* cabecera a sangre: el botón queda junto a la esquina */
+header .bar{width:calc(100% - 56px);max-width:none;margin-inline:auto}
+/* selector de idioma */
+.lang{position:relative}
+.lang-btn{display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(233,239,246,.22);
+  border-radius:999px;padding:8px 12px;color:#E9EFF6;cursor:pointer;font:inherit;font-size:11.5px;letter-spacing:.12em}
+.lang-btn:hover{border-color:var(--oro)}
+.lang-btn:focus-visible{outline:2px solid var(--oro);outline-offset:3px}
+.globo{width:15px;height:15px;opacity:.8}
+.caret{width:9px;height:6px;opacity:.7}
+.lang-menu{position:absolute;right:0;top:calc(100% + 10px);min-width:170px;background:#0E1A28;
+  border:1px solid rgba(255,255,255,.14);padding:8px;z-index:40;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.lang-menu[hidden]{display:none}
+.lang-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:#E9EFF6;
+  font:inherit;font-size:13px;padding:9px 12px;cursor:pointer;border-radius:2px}
+.lang-menu button:hover{background:rgba(168,137,79,.14);color:#fff}
+.lang-menu button[aria-current="true"]{color:var(--oro)}
+.lang-menu button[aria-current="true"]:after{content:" ·";}
+@media (max-width:900px){header .bar{width:calc(100% - 32px)}}
+@media (max-width:720px){.lang-btn{padding:7px 10px;font-size:11px}.globo{display:none}}
+/* árabe */
+[dir="rtl"] body,[dir="rtl"] p,[dir="rtl"] h1,[dir="rtl"] h2,[dir="rtl"] h3,[dir="rtl"] .txt,[dir="rtl"] .tile .txt{text-align:right}
+[dir="rtl"] .hero .wrap.inner{padding-left:0;padding-right:clamp(0px,5.5vw,96px);margin-left:calc(max(clamp(26px,6.5vw,120px),(100vw - 1160px)/2) * -0.10)}
+[dir="rtl"] .flecha svg,[dir="rtl"] .serv .flecha svg{transform:scaleX(-1)}
+[dir="rtl"] .lang-menu button,[dir="rtl"] footer ul,[dir="rtl"] .slot-texto span{text-align:right}
+[dir="rtl"] .hero .flecha{flex-direction:row-reverse}
+
+
+/* redes sociales (sin enlace todavía) */
+.social{display:flex;gap:12px;margin-top:24px}
+.soc{width:38px;height:38px;border:1px solid rgba(255,255,255,.20);border-radius:50%;
+  display:grid;place-items:center;color:#B9C6D4;transition:border-color .25s ease,color .25s ease}
+.soc svg{width:18px;height:18px}
+.soc:hover{border-color:var(--oro);color:#fff}
+
+
+/* ---- cabecera: una sola fila, sin desbordes ---- */
+header{padding:16px 0}
+header .bar{width:100%;max-width:none;margin:0;padding-inline:clamp(16px,2vw,28px);
+  display:flex;align-items:center;gap:clamp(10px,1.1vw,18px);justify-content:flex-start;flex-wrap:nowrap}
+header .bar>a{flex:0 0 auto}
+header img{height:clamp(32px,2.9vw,40px)}
+nav.principal{margin-left:auto;display:flex;align-items:center;gap:clamp(10px,1.1vw,20px);flex:0 1 auto;min-width:0}
+nav.principal a{white-space:nowrap;font-size:clamp(9.6px,0.78vw,11.5px);letter-spacing:.08em}
+nav.principal a.cta{padding:8px 12px}
+.lang,.ai{flex:0 0 auto}
+.ai-btn{padding:6px 12px 6px 9px;gap:8px}
+.berries{width:28px;height:20px}
+.ai-nom{font-size:clamp(11px,0.85vw,12.5px)}
+.ai-min{font-size:8.5px;letter-spacing:.16em}
+@media (max-width:1120px){.ai-min{display:none}.ai-min:after{content:""}}
+
+
+/* el logo arranca alineado con el texto y un 20% más adentro */
+header .bar{--borde:max(clamp(26px,6.5vw,120px), (100vw - 1160px)/2);
+  padding-left:calc(var(--borde)*1.08);
+  padding-right:calc(clamp(16px,2vw,28px) + var(--borde)*0.12)}
+@media (max-width:900px){header .bar{--borde:24px;padding-left:calc(var(--borde)*1.08);
+  padding-right:calc(16px + var(--borde)*0.12)}}
+
+
+/* ---- contacto ---- */
+.contacto{background:var(--marfil);padding:var(--sec) 0}
+.contacto-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(32px,5vw,84px);align-items:start}
+.contacto-txt h2{max-width:14ch;margin-bottom:20px}
+.lead-c{color:#46505C;font-size:16.5px;max-width:44ch;margin:0 0 26px}
+.dato{display:flex;gap:14px;align-items:baseline;margin:0 0 12px;font-size:15px;color:var(--azul)}
+.dato span{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--oro);min-width:86px}
+.dato a{border-bottom:1px solid rgba(17,42,70,.35);padding-bottom:2px}
+.dato a:hover{border-color:var(--azul)}
+.form-c{background:#fff;border:1px solid rgba(17,42,70,.12);padding:clamp(22px,2.6vw,34px)}
+.fila2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-c .campo{margin-bottom:16px}
+.form-c label{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#4A5563;margin-bottom:7px}
+.form-c label em{font-style:normal;color:#8A94A0;letter-spacing:.06em;text-transform:none}
+.form-c input,.form-c select,.form-c textarea{width:100%;padding:11px 13px;border:1px solid rgba(17,42,70,.22);
+ background:#fff;font:inherit;font-size:15px;color:#1B2530;border-radius:2px}
+.form-c textarea{min-height:118px;resize:vertical}
+.form-c input:focus,.form-c select:focus,.form-c textarea:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 3px rgba(45,95,139,.15)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:#5C6674;margin:4px 0 18px;letter-spacing:0;text-transform:none}
+.check input{width:16px;height:16px;margin-top:3px;accent-color:#112A46}
+.btn-c{width:100%;padding:13px 18px;background:var(--azul);color:var(--marfil);border:0;border-radius:2px;
+ font:inherit;font-size:12px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:background .25s ease}
+.btn-c:hover{background:var(--verde)}
+.btn-c[disabled]{opacity:.55;cursor:not-allowed}
+.msg-c{margin:16px 0 0;padding:12px 14px;font-size:14px;border-left:3px solid var(--verde);background:rgba(31,74,63,.07);color:#24423A}
+.msg-c.err{border-color:var(--vino);background:rgba(123,45,58,.07);color:#5B2230}
+.msg-c a{color:var(--vino);text-decoration:underline}
+.nota-c{font-size:11.5px;color:#8A94A0;margin:14px 0 0;line-height:1.5}
+@media (max-width:900px){
+ .contacto-grid{grid-template-columns:1fr}
+ .fila2{grid-template-columns:1fr}
+ .dato{flex-direction:column;gap:2px}
+}
+
+
+/* ============================================================
+   RESPONSIVE — capa final, manda sobre todo lo anterior
+   ============================================================ */
+img,svg,video,figure{max-width:100%}
+.slot,.tiles>*,.pilares .grid>*,.dos>*,.contacto-grid>*,.slots>*{min-width:0}
+
+/* ---- ≤1080: la cabecera pasa a menú desplegable ---- */
+@media (max-width:1080px){
+  header .bar{gap:10px;justify-content:flex-start}
+  header .bar > a{margin-right:auto}
+  header .bar > a img{width:clamp(112px,17vw,148px)}
+  header nav.principal{display:none}
+  header nav.principal.abierto{
+    display:flex;position:absolute;left:0;right:0;top:100%;
+    flex-direction:column;align-items:stretch;gap:0;
+    padding:6px clamp(16px,5vw,30px) 20px;
+    background:#08131F;border-bottom:1px solid rgba(255,255,255,.14);
+    box-shadow:0 26px 44px rgba(0,0,0,.5);z-index:60}
+  header nav.principal.abierto a{padding:16px 0;width:100%;border-bottom:1px solid rgba(255,255,255,.08)}
+  header nav.principal.abierto a.cta{border:1px solid rgba(233,239,246,.45);margin:16px 0 0;padding:14px;text-align:center}
+  .burger{display:inline-block;min-height:44px;padding:10px 13px}
+  .lang-btn{padding:8px 10px}
+}
+
+/* ---- ≤900: secciones a una columna ---- */
+@media (max-width:900px){
+  .pilares{padding:64px 0 68px}
+  .pilares .grid{grid-template-columns:1fr;gap:34px}
+  .quienes{padding:70px 0}
+  .quienes .split{grid-template-columns:1fr;gap:34px}
+  .dos{grid-template-columns:1fr;gap:30px}
+  .serv .dos{grid-template-columns:1fr;gap:34px}
+  .fundador{padding:70px 0}
+  .fundador .split{grid-template-columns:1fr;gap:30px}
+  .fundador img{height:auto;aspect-ratio:4/5;max-height:540px}
+  .video{padding:70px 0}
+  .cartera .slots{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .contacto-grid{grid-template-columns:1fr;gap:34px}
+  footer .cols{grid-template-columns:1fr 1fr;gap:34px}
+  .ai-btn .ai-txt,.ai-btn .ai-nom{display:none}
+  .ai-btn{padding:9px 11px}
+  .hero h1{font-size:clamp(34px,7.4vw,60px)}
+}
+
+/* ---- ≤720: móvil ---- */
+@media (max-width:720px){
+  :root{--sec:clamp(56px,9vw,72px)}
+  .hero{min-height:0;padding-top:20px;padding-bottom:44px}
+  .hero .scroll{display:none}
+  .hero h1{font-size:clamp(29px,8.4vw,44px);line-height:1.07}
+  .hero p{font-size:15.5px;line-height:1.55}
+  .hero .wrap.inner{padding-left:0;padding-right:0;margin-left:0}
+  h2,.serv h2,.contacto-txt h2{font-size:clamp(26px,6.6vw,36px)}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .tile{min-height:260px}
+  .tile .txt{padding:16px 14px}
+  .tile h3{font-size:17px}
+  .tile p{font-size:13px}
+  .fila2{grid-template-columns:1fr;gap:0}
+  .form-c{padding:20px}
+  .form-c input,.form-c select,.form-c textarea{font-size:16px}
+  .ai-menu{left:auto;right:0;width:min(300px,calc(100vw - 28px))}
+  .contacto{padding:var(--sec) 0}
+  footer .cols{gap:30px}
+  .legal{flex-direction:column;align-items:flex-start;gap:10px}
+}
+
+/* ---- ≤520: teléfono estrecho ---- */
+@media (max-width:520px){
+  header .bar > a img{width:104px}
+  .burger{padding:9px 11px;font-size:11px}
+  .ai-btn{padding:8px 9px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cartera .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .slot{aspect-ratio:4/3}
+  footer .cols{grid-template-columns:1fr;gap:26px}
+  .dato{flex-direction:column;gap:3px}
+  .btn-c{width:100%}
+}
+
+
+/* ---- ≤380: muy estrecho ---- */
+@media (max-width:380px){
+  header .bar{gap:6px}
+  header .bar > a img{width:96px}
+  .burger{padding:8px 9px;font-size:10.5px;letter-spacing:.1em}
+  .lang-btn{padding:7px 8px;font-size:10.5px;gap:5px}
+  .ai-btn{padding:7px 8px}
+}
+
+
+/* ---- ≤380: muy estrecho ---- */
+@media (max-width:380px){
+  header .bar{gap:6px}
+  header .bar > a img{width:96px}
+  .burger{padding:8px 9px;font-size:10.5px;letter-spacing:.1em}
+  .lang-btn{padding:7px 8px;font-size:10.5px;gap:5px}
+  .ai-btn{padding:7px 8px}
+}
+
+/* objetivos táctiles mínimos en móvil */
+@media (max-width:1080px){
+  .lang-btn,.ai-btn{min-height:44px}
+  .burger{min-height:44px}
+  header nav.principal.abierto a{min-height:48px;display:flex;align-items:center}
+}
+
+/* ---- ≤400: una sola columna en las tarjetas ---- */
+
+/* ---- tarjetas de líneas: columnas explícitas ---- */
+@media (max-width:1080px){
+  .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:720px){
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* texto de las tarjetas fluido en pantallas pequeñas */
+@media (max-width:560px){
+  .tile{padding:0}
+  .tile .txt{padding:14px 12px}
+  .tile h3{font-size:clamp(14px,4.3vw,17px);line-height:1.2}
+  .tile p{font-size:clamp(11.5px,3.2vw,13px);line-height:1.4}
+  .tile .n{font-size:9.5px}
+  .tile .mas{font-size:11px}
+}
+
+/* enlaces del pie: área táctil cómoda */
+@media (max-width:900px){
+  footer ul{gap:2px}
+  footer li a,footer .dato a,footer .legal a{display:inline-block;padding:8px 0;min-height:36px;line-height:1.4}
+}
+
+/* Timeline / roadmap */
+.timeline{position:relative;margin-top:46px}
+.timeline .track{position:absolute;top:7px;left:0;right:0;height:2px;background:linear-gradient(90deg,#A8894F,#C9AD72 60%,rgba(201,173,114,.28))}
+.timeline .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;position:relative}
+.timeline .dot{width:15px;height:15px;border-radius:50%;background:#A8894F;border:3px solid #FCFAF5;box-shadow:0 0 0 2px #A8894F;margin-bottom:20px}
+.timeline .yr{font-size:13px;letter-spacing:.16em;color:#A8894F;font-weight:600;margin:0 0 8px}
+.timeline .tx{font-size:13.5px;line-height:1.55;color:#1F2B38;margin:0}
+@media(max-width:820px){.timeline .track{display:none}.timeline .grid{grid-template-columns:1fr;gap:26px}.timeline .item{position:relative;padding-left:26px;border-left:2px solid rgba(168,137,79,.35)}.timeline .dot{position:absolute;left:-9px;top:0;margin:0}}
+
+/* Tarjetas de empresas (cartera) */
+.empresas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:24px}
+.empresa .ico{width:42px;height:42px;border-radius:11px;background:rgba(17,42,70,.07);display:grid;place-items:center;color:var(--azul);margin-bottom:14px}
+.empresa .ico svg{width:22px;height:22px}
+.empresa{display:flex;flex-direction:column;background:#fff;border:1px solid rgba(17,42,70,.1);border-radius:16px;padding:28px 20px 22px;box-shadow:0 2px 8px rgba(17,42,70,.05);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.empresa:hover{transform:translateY(-5px);box-shadow:0 18px 40px rgba(17,42,70,.12);border-color:rgba(168,137,79,.5)}
+.empresa .logo{height:64px;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+.empresa .logo img{max-height:56px;max-width:100%;width:auto;height:auto}
+.empresa h3{margin:0 0 6px;font-size:19px;color:#112A46;line-height:1.25}
+.empresa .cat{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:#A8894F;margin:0 0 14px;line-height:1.5;min-height:2.6em}
+.empresa .desc{font-size:13.5px;line-height:1.6;color:#4A5563;margin:0;flex:1}
+
+
+
+/* servicios: listas y alineación */
+.serv .dos>div{display:flex;flex-direction:column}
+.serv .dos h3{min-height:3.3em}
+.serv .dos p{flex:1}
+.serv .dos ul{list-style:none;padding:0;margin:18px 0 0}
+.serv .dos li{color:#46505C;font-size:14px;line-height:1.6;padding:0 0 9px 20px;position:relative;margin:0}
+.serv .dos li:before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--oro)}
+
+/* botones hero: píldora sólida + ghost */
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px}
+.btn-h{display:inline-flex;align-items:center;justify-content:center;padding:14px 28px;border-radius:999px;font-size:14px;font-weight:500;letter-spacing:.02em;text-decoration:none;line-height:1.2;transition:all .25s ease}
+.btn-h-solid{background:var(--oro);color:#08131F}
+.btn-h-solid:hover{background:#C9AD72}
+.btn-h-ghost{border:1px solid rgba(255,255,255,.5);color:#fff}
+.btn-h-ghost:hover{border-color:#fff;background:rgba(255,255,255,.1)}
+
+/* pilares: rediseño — números grandes como ancla visual */
+.pilares .grid{gap:clamp(44px,5vw,76px);align-items:start}
+.pilares .grid>div{border-top:none;padding-top:28px}
+.pilares .num{display:block;font-size:clamp(46px,4.8vw,64px);font-weight:300;letter-spacing:0;line-height:1;color:var(--azul);margin-bottom:20px}
+.pilares h3{font-size:clamp(21px,1.9vw,26px);font-weight:500;color:var(--verde);margin:0 0 12px;line-height:1.2}
+.pilares p{font-size:15px;line-height:1.65;color:#46505C;max-width:34ch;margin:0}
+
+.quienes .foto img{border-radius:14px}
+
+.btn-h-outline{border:1px solid var(--azul);color:var(--azul)}
+.btn-h-outline:hover{background:var(--azul);color:#fff}
+
+/* textura sutil de grano sobre el fondo */
+
+
+.pilares,.quienes,.lineas,.fundador,.cartera,.serv,.contacto{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40 8L72 40L40 72L8 40Z' fill='none' stroke='%23112A46' stroke-opacity='0.05' stroke-width='0.8'/%3E%3C/svg%3E")}
+
+a.empresa{color:inherit;text-decoration:none}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+
+<header>
+  <div class="wrap bar">
+    <a href="#top" aria-label="Walberry, home"><img src="assets/img/logo-blanco.png" alt="Walberry — Holding Group" width="1573" height="333" fetchpriority="high"></a>
+    <button class="burger" aria-expanded="false" aria-controls="nav">Menú</button>
+    <nav class="principal" id="nav" aria-label="Main">
+      <a href="#quienes">Quiénes somos</a>
+      <a href="#lineas">Nuestras líneas</a>
+      <a href="#fundador">Dirección</a>
+      <a href="#cartera">Cartera</a>
+      <a href="#servicios">Asesoría</a>
+      <a class="cta" href="#contacto">Contacto</a>
+    </nav>
+    <div class="lang">
+      <button class="lang-btn" id="langBtn" aria-expanded="false" aria-controls="langMenu" aria-label="Language">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="globo"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.4"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18" stroke="currentColor" stroke-width="1.2"/></svg>
+        <span id="langNow">EN</span>
+        <svg viewBox="0 0 10 6" fill="none" aria-hidden="true" class="caret"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.3"/></svg>
+      </button>
+      <div class="lang-menu" id="langMenu" hidden>
+        <button data-lang="en" aria-current="true">English</button>
+        <button data-lang="es">Español</button>
+        <button data-lang="ar">العربية</button>
+        <button data-lang="zh">中文</button>
+        <button data-lang="ru">Русский</button>
+      </div>
+    </div>
+    <div class="ai">
+      <button class="ai-btn" id="aiBtn" aria-expanded="false" aria-controls="aiMenu" aria-label="Menú Walberry AI-OS">
+        <svg class="berries" viewBox="0 0 34 24" aria-hidden="true">
+          <path d="M17 10 C15.5 6 18 3 21.5 3.6" stroke="#2E6B58" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <path d="M17 10 C20 7 24.5 7.6 25.4 10.6 C22.4 12.6 18 11.8 17 10 Z" fill="#2E6B58"/>
+          <circle cx="12" cy="15.5" r="6.3" fill="#8E2A33"/>
+          <circle cx="22" cy="17.2" r="5.2" fill="#7B2D3A"/>
+          <circle cx="9.8" cy="13.2" r="1.5" fill="#FFFFFF" opacity=".26"/>
+          <circle cx="20.4" cy="15.4" r="1.2" fill="#FFFFFF" opacity=".20"/>
+        </svg>
+        <span class="ai-txt"><span class="ai-min">Menú</span><span class="ai-nom">Walberry AI-OS</span></span>
+      </button>
+      <div class="ai-menu" id="aiMenu" hidden>
+        <p class="ai-h">Walberry AI-OS</p>
+        <p class="ai-d">El sistema interno del grupo: cartera, documentos y decisiones en un solo lugar.</p>
+        <a href="https://panel.walberryholdings.com/">Abrir el panel</a>
+        <a href="mailto:info@walberryholdings.com">Solicitar acceso</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="slides" aria-hidden="true">
+      <img class="is-on" src="assets/img/hero-londres.jpg" alt="" width="1759" height="894" fetchpriority="high">
+      <img data-src="assets/img/ciudad-dubai.jpg" alt="" width="2000" height="857">
+      <img data-src="assets/img/ciudad-kuwait.jpg" alt="" width="2000" height="857">
+      <img data-src="assets/img/ciudad-doha.jpg" alt="" width="2000" height="857">
+      <img data-src="assets/img/ciudad-shanghai.jpg" alt="" width="2000" height="857">
+      <img data-src="assets/img/ciudad-santiago.jpg" alt="" width="2000" height="857">
+    </div>
+    <div class="wrap inner">
+      <p class="kicker">Family Office &amp; Holding · Dubái</p>
+      <h1>Un nuevo capítulo. Un legado perdurable.</h1>
+      <p>Walberry Holdings es la nueva marca de TREG Holdings con sede en Dubái, construida sobre más de cuatro décadas de emprendimiento familiar y experiencia internacional en Oriente Medio, el Reino Unido y Canadá.</p>
+      <div class="hero-ctas">
+          <a class="btn-h btn-h-ghost" href="#servicios">Cómo te ayudamos</a>
+          <a class="btn-h btn-h-ghost" href="#cartera">Nuestras empresas</a>
+        </div>
+    </div>
+    <span class="scroll">Desliza</span>
+  </section>
+
+  <section class="pilares">
+    <div class="wrap grid">
+      <div><span class="num">01</span><h3>Propiedad</h3><p>Reunir los intereses empresariales y adoptar un enfoque de family office para la propiedad y la continuidad entre generaciones.</p></div>
+      <div><span class="num">02</span><h3>Asesoría</h3><p>Ayudar a los equipos directivos a clarificar cómo operan, construir una línea comercial y planificar el crecimiento.</p></div>
+      <div><span class="num">03</span><h3>Portafolio</h3><p>Cada negocio tiene su propio foco operativo, del desarrollo y los eventos a la tecnología inmobiliaria, la asesoría institucional y las materias primas.</p></div>
+    </div>
+  </section>
+
+  <section class="quienes" id="quienes">
+    <div class="wrap split">
+      <div>
+        <p class="kicker">Acerca de Walberry</p>
+        <h2>Una familia. Una visión. Valor para generaciones.</h2>
+        <p>Con sede en Dubái, Walberry reúne la gestión del patrimonio familiar, el gobierno corporativo y las inversiones estratégicas en los sectores inmobiliario, tecnológico, de eventos y de negocios emergentes. El grupo también ofrece servicios de asesoría empresarial, marketing y desarrollo a socios externos seleccionados.</p>
+        <p>Arraigada en nuestra herencia e impulsada por la siguiente generación, Walberry representa la evolución de nuestro negocio familiar hacia un grupo holding internacional y diversificado.</p>
+        <p style="margin-top:32px"><a class="btn-h btn-h-outline" href="#lineas">Cómo se organiza Walberry</a></p>
+      </div>
+      <figure class="foto">
+        <img src="assets/img/quienes.jpg" alt="Walberry Holdings" loading="lazy" width="1400" height="927">
+        <figcaption>Walberry Holdings</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="lineas" id="lineas">
+    <div class="wrap">
+      <div class="head">
+        <h2>Nuestras líneas</h2>
+      </div>
+      <div class="tiles">
+        <div class="tile"><img src="assets/img/linea-family-office.jpg" alt="Padre e hijo revisando documentos en un despacho" loading="lazy" width="900" height="1125"><div class="txt"><span class="n">01</span><h3>Family Office</h3><p>Planificación patrimonial, gobierno familiar y continuidad entre generaciones.</p></div></div>
+        <div class="tile"><img src="assets/img/linea-holding.jpg" alt="Reunión del consejo en una sala con vistas a la ciudad" loading="lazy" width="900" height="1125"><div class="txt"><span class="n">02</span><h3>Holding Company</h3><p>Dirección de las sociedades: estrategia, capital y control.</p></div></div>
+        <div class="tile"><img src="assets/img/linea-development.jpg" alt="Dos socios revisando planos y maquetas de un proyecto en una oficina con vistas a la ciudad" loading="lazy" width="900" height="1125"><div class="txt"><span class="n">03</span><h3>Business Development</h3><p>Mercado, encaje y primeros números antes de invertir.</p></div></div>
+        <div class="tile"><img src="assets/img/linea-marketing.jpg" alt="Sesión de trabajo de marketing: dos personas revisando paletas de color y pruebas de diseño" loading="lazy" width="900" height="1125"><div class="txt"><span class="n">04</span><h3>Marketing</h3><p>Marca, posicionamiento y comunicación, dentro y fuera del grupo.</p></div></div>
+        <div class="tile"><img src="assets/img/linea-advisory.jpg?v=20261209" alt="Reunión de Business Advisory en Dubái: presentación de un plan maestro ante un comité, con el skyline al fondo" loading="lazy" width="900" height="1125"><div class="txt"><span class="n">05</span><h3>Business Advisory</h3><p>Alternativas, riesgos y próximos pasos para decidir.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+
+    <section class="fundador" id="fundador">
+    <div class="wrap">
+      <div class="head"><h2>Dirección</h2></div>
+    </div>
+    <div class="wrap split">
+      <figure><img src="assets/img/walid-al-qaddoumi.jpg" alt="Walid Al Qaddoumi, Founder & Chairman of Walberry" loading="lazy"></figure>
+      <div>
+        <p class="role">Founder &amp; Chairman</p>
+        <h2>Walid Al Qaddoumi</h2>
+        <p>Con más de cuatro décadas de experiencia emprendedora, Walid Al Qaddoumi ha construido una cartera internacional diversificada que abarca medios, exposiciones, contratación, desarrollo inmobiliario e inversiones privadas.</p>
+        <p>Desde que inició su carrera en 1982, ha fundado y dirigido negocios en el CCG, el Reino Unido y Canadá, estableciendo alianzas estratégicas y conectando el capital regional con oportunidades de inversión internacionales.</p>
+        <p>Como Founder &amp; Chairman, Walid marca la dirección estratégica y la supervisión a largo plazo, apoyado en décadas de experiencia construyendo empresas, desarrollando activos y cultivando relaciones internacionales. Su visión es preservar el legado emprendedor de la familia, fortalecer su presencia global y crear valor duradero para las próximas generaciones.</p>
+      </div>
+    </div>
+    <div class="wrap split" style="margin-top:80px">
+      <figure><img src="assets/img/mohammed-al-qaddoumi.jpg" alt="Mohammed Qaddoumi, Chief Executive Officer of Walberry" loading="lazy"></figure>
+      <div>
+        <p class="role">Chief Executive Officer</p>
+        <h2>Mohammed Qaddoumi</h2>
+        <p>Sobre la base de un legado empresarial familiar de más de tres décadas, Mohammed Qaddoumi aporta experiencia internacional en desarrollo inmobiliario, estructuración de inversiones, gestión de activos y desarrollo estratégico de negocio.</p>
+        <p>Desempeñó un papel clave en la expansión del negocio familiar a Canadá, estableciendo alianzas estratégicas y conectando a inversores de Oriente Medio con oportunidades de inversión en Norteamérica.</p>
+        <p>Como CEO de Walberry Holdings, Mohammed lidera la estrategia corporativa del grupo, supervisa sus intereses empresariales e impulsa la expansión internacional. Su visión es preservar el legado emprendedor de la familia mientras construye un grupo diversificado y con visión de futuro que genere valor duradero para las próximas generaciones.</p>
+      </div>
+    </div>
+  </section>
+
+<section class="video" id="video">
+    <div class="wrap">
+      <h2>Walberry Holdings, en dos minutos</h2>
+      <p class="sub">Un recorrido por la actividad inmobiliaria internacional del grupo, que conecta a promotores con compradores del Golfo.</p>
+      <video class="player-video" controls playsinline preload="metadata" poster="assets/video/poster.jpg" width="1024" height="576">
+        <source src="assets/video/walberry.mp4" type="video/mp4">
+        Tu navegador no reproduce vídeo. <a href="assets/video/walberry.mp4">Descarga el vídeo</a>.
+      </video>
+    </div>
+  </section>
+
+  <section class="cartera" id="cartera">
+    <div class="wrap">
+      <div class="head">
+        <h2>Dónde invertimos.</h2>
+        <p class="lead" style="color:#4A5563">Participaciones en propiedad total y en gestión compartida, en los sectores inmobiliario, de eventos, tecnológico, de asesoría y de materias primas.</p>
+      </div>
+            <p class="kicker" style="margin:28px 0 14px">Propiedad 100%</p>
+      <div class="empresas">
+        <a class="empresa" href="https://tregholdings.com/" target="_blank" rel="noopener"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg></span><div class="logo"><svg style="max-height:52px;width:auto" viewBox="0 0 258.86 61.12" role="img" aria-label="TREG, Top Real Estate Group"><path fill="currentColor" d="M17.53 60.27L17.53 4.70L0.00 4.70L0.00 0.43L39.92 0.43L39.92 4.70L21.80 4.70L21.80 60.27L17.53 60.27ZM142.62 60.27L142.62 0.43L177.42 0.43L177.42 4.70L146.90 4.70L146.90 27.27L172.54 27.27L172.54 31.55L146.90 31.55L146.90 55.99L177.07 55.99L177.07 60.27L142.62 60.27ZM232.44 61.12C228.00 61.12 223.88 60.37 220.09 58.86C216.30 57.35 212.99 55.24 210.17 52.53C207.35 49.83 205.16 46.61 203.59 42.87C202.02 39.14 201.24 35.05 201.24 30.60C201.24 26.16 202.01 22.07 203.55 18.34C205.09 14.60 207.22 11.37 209.96 8.63C212.69 5.90 215.91 3.78 219.62 2.27C223.32 0.76 227.31 0.00 231.59 0.00C234.61 0.00 237.60 0.44 240.56 1.32C243.53 2.21 246.23 3.41 248.69 4.92C251.13 6.43 253.07 8.15 254.50 10.09L251.59 13.08C250.11 11.37 248.27 9.86 246.08 8.55C243.88 7.24 241.53 6.20 239.02 5.43C236.52 4.66 234.09 4.27 231.76 4.27C226.86 4.27 222.44 5.42 218.51 7.69C214.57 9.97 211.47 13.09 209.19 17.05C206.91 21.02 205.77 25.53 205.77 30.60C205.77 35.68 206.95 40.19 209.32 44.15C211.68 48.12 214.89 51.22 218.93 53.47C222.98 55.73 227.54 56.85 232.61 56.85C236.89 56.85 240.68 56.02 243.98 54.37C247.29 52.72 249.88 50.48 251.76 47.66C253.64 44.84 254.58 41.63 254.58 38.04L254.58 36.16L232.53 36.16L232.53 31.89L258.60 31.89C258.66 32.35 258.71 33.10 258.77 34.15C258.83 35.21 258.86 36.13 258.86 36.93C258.86 41.60 257.69 45.77 255.35 49.41C253.02 53.06 249.85 55.92 245.86 58.00C241.87 60.09 237.40 61.12 232.44 61.12ZM94.04 34.96C97.75 34.00 100.74 32.06 103.02 29.15C105.30 26.25 106.44 22.69 106.44 18.47C106.44 15.05 105.64 11.98 104.04 9.28C102.45 6.57 100.27 4.42 97.50 2.82C94.74 1.23 91.59 0.43 88.06 0.43L71.24 0.43L71.24 4.70L87.80 4.70C90.54 4.70 92.97 5.30 95.11 6.50C97.25 7.69 98.91 9.35 100.11 11.46C101.31 13.57 101.91 15.96 101.91 18.64C101.91 22.34 100.74 25.39 98.40 27.78C96.06 30.18 93.07 31.38 89.42 31.38L71.24 31.38L71.24 35.65L88.91 35.65L89.51 35.65L103.79 60.27L108.75 60.27L94.04 34.96Z"/></svg></div><h3>TREG Holdings</h3><p class="cat">Gestión de desarrollo · Reino Unido</p><p class="desc">Fundada por Walid Al Qaddoumi en 1998, la empresa familiar se centra hoy en la gestión de desarrollo inmobiliario, con siete proyectos activos en el Reino Unido.</p></a>
+        <a class="empresa" href="assets/TopExpo-Company-Profile.pdf" target="_blank" rel="noopener"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18M8 15h.01M12 15h.01M16 15h.01"/></svg></span><div class="logo"><img src="assets/socios/topexpo.svg" alt="Top Expo Group" loading="lazy"></div><h3>Top Expo Group</h3><p class="cat">Eventos · Relanzamiento mediante joint venture</p><p class="desc">Fundado por Walid Al Qaddoumi en 1995, Top Expo organiza exposiciones, conferencias, seminarios y delegaciones. Su relanzamiento se impulsa con una joint venture del sector turístico.</p></a>
+      </div>
+      <p class="kicker" style="margin:28px 0 14px">Participaciones y gestión</p>
+      <div class="empresas">
+        <a class="empresa" href="https://gulfbridge.com.kw/" target="_blank" rel="noopener"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="m15.5 8.5-2.5 6-5-2.5 2.5-6z"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></span><div class="logo"><img src="assets/socios/gulfbridge.svg" alt="Gulf Bridge" loading="lazy"></div><h3>Gulf Bridge</h3><p class="cat">Asesoría institucional · Kuwait</p><p class="desc">Cofundada por Sheikh Khaled y Mohammed, Gulf Bridge ayuda a clientes institucionales a desarrollar sus negocios, originar operaciones y preparar ampliaciones de capital.</p></a>
+        <a class="empresa" href="https://blockestate.ae/" target="_blank" rel="noopener"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7l8.7 5 8.7-5M12 22V12"/></svg></span><div class="logo"><img src="assets/socios/blockestate.svg" alt="BlockEstate" loading="lazy"></div><h3>Block Estate</h3><p class="cat">Tecnología inmobiliaria · Plataforma líder de pagos con activos digitales</p><p class="desc">Fundada por Mauricio Correa, Block Estate construye tecnología para tenedores de activos digitales que exploran compras inmobiliarias y oportunidades de inversión.</p></a>
+      </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <section class="serv" id="servicios">
+    <img src="assets/img/ph-hero.jpg" alt="" aria-hidden="true">
+    <div class="wrap">
+      <h2>Cómo ayudamos.</h2>
+      <p style="max-width:64ch;margin:0">Trabaja con nosotros en un proyecto definido o de forma continua.</p>
+      <div class="dos">
+        <div>
+          <h3>Business Advisory</h3>
+          <p>Definir las estructuras, los derechos de decisión y las rutinas operativas que ayudan a tu equipo a ejecutar de forma consistente.</p>
+          <ul>
+            <li>Estructura corporativa y gobierno</li>
+            <li>Roles, responsabilidades y delegación</li>
+            <li>Procedimientos operativos y medidas de rendimiento</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Business Development, Marketing y PR</h3>
+          <p>Clarificar cómo presentas el negocio, llegar a los clientes y socios adecuados, y convertir el interés en oportunidades.</p>
+          <ul>
+            <li>Estrategia de entrada a mercados y comercial</li>
+            <li>Posicionamiento, outreach y relaciones públicas</li>
+            <li>Generación de leads, alianzas y reporting de pipeline</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Planificación financiera y RRHH</h3>
+          <p>Planificar caja, presupuestos y personal para tomar decisiones operativas informadas a medida que el negocio crece.</p>
+          <ul>
+            <li>Presupuestos y previsiones de caja</li>
+            <li>Reporting de gestión y planificación</li>
+            <li>Planificación de plantilla, diseño de roles y procesos de RRHH</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+  <section class="contacto" id="contacto">
+    <div class="wrap">
+      <div class="contacto-grid">
+        <div class="contacto-txt">
+          <p class="kicker">Contacto</p>
+          <h2>Iniciemos una conversación.</h2>
+          <p class="lead-c">Cuéntanos sobre tu negocio y en qué estás trabajando. Para encargos de asesoría y posibles alianzas, escribe a Walberry directamente.</p>
+          <p class="dato"><span>Correo</span><a href="mailto:info@walberryholdings.com">info@walberryholdings.com</a></p>
+          <p class="dato"><span>Base</span>Dubái, Emiratos Árabes Unidos</p>
+          <p class="dato"><span>Respuesta</span>En dos días laborables</p>
+        </div>
+
+        <form class="form-c" id="formContacto" novalidate>
+          <div class="fila2">
+            <div class="campo">
+              <label for="c-nombre">Nombre</label>
+              <input id="c-nombre" name="nombre" type="text" autocomplete="name" required>
+            </div>
+            <div class="campo">
+              <label for="c-email">Correo</label>
+              <input id="c-email" name="email" type="email" autocomplete="email" required placeholder="nombre@empresa.com">
+            </div>
+          </div>
+          <div class="fila2">
+            <div class="campo">
+              <label for="c-empresa">Empresa <em>(opcional)</em></label>
+              <input id="c-empresa" name="empresa" type="text" autocomplete="organization">
+            </div>
+            <div class="campo">
+              <label for="c-tema">Motivo</label>
+              <select id="c-tema" name="tema" required>
+                <option value="">Elige una opción</option>
+                <option>Información del grupo</option>
+                <option>Business Development, Marketing y PR</option>
+                <option>Business Advisory</option>
+                <option>Planificación financiera y RRHH</option>
+                <option>Inversión y cartera</option>
+                <option>Otro</option>
+              </select>
+            </div>
+          </div>
+          <div class="campo">
+            <label for="c-mensaje">Mensaje</label>
+            <textarea id="c-mensaje" name="mensaje" required maxlength="1200" placeholder="Cuéntanos brevemente qué necesitas."></textarea>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="c-priv" required>
+            <span>He leído y acepto que Walberry use estos datos para responderme.</span>
+          </label>
+          <button class="btn-c" type="submit" id="btnContacto">Enviar mensaje</button>
+          <p class="msg-c" id="msgContacto" role="status" aria-live="polite" hidden></p>
+          <p class="nota-c">Tus datos no se usan para enviarte comunicaciones comerciales ni se ceden a terceros.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <p class="marca">WALBERRY</p>
+        <p class="desc">Family Office Holding Group · Dubái</p>
+        <div class="social" aria-label="Redes sociales">
+          <span class="soc" title="Instagram" role="img" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2" stroke="currentColor" stroke-width="1.5"/>
+              <circle cx="12" cy="12" r="4.1" stroke="currentColor" stroke-width="1.5"/>
+              <circle cx="17.1" cy="6.9" r="1.15" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="soc" title="LinkedIn" role="img" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h3.96V21H3V9.75Zm6.5 0h3.8v1.54h.05c.53-.95 1.83-1.95 3.76-1.95 4.02 0 4.76 2.5 4.76 5.75V21h-3.96v-5.2c0-1.24-.02-2.84-1.77-2.84-1.77 0-2.04 1.33-2.04 2.75V21H9.5V9.75Z"/>
+            </svg>
+          </span>
+        </div>
+      </div>
+      <div><h4>El grupo</h4><ul><li><a href="#quienes">Quiénes somos</a></li><li><a href="#lineas">Nuestras líneas</a></li></ul></div>
+      <div><h4>Servicios</h4><ul><li><a href="#servicios">Business Advisory</a></li><li><a href="#servicios">Business Development, Marketing y PR</a></li><li><a href="#servicios">Planificación financiera y RRHH</a></li></ul></div>
+      <div><h4>Contacto</h4><ul><li><a href="mailto:info@walberryholdings.com">info@walberryholdings.com</a></li><li><a href="#contacto">Formulario</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© Walberry. Todos los derechos reservados.</span><span><a href="mailto:info@walberryholdings.com">info@walberryholdings.com</a></span></div>
+  </div>
+</footer>
+
+<script>
+const b=document.querySelector('.burger'),n=document.getElementById('nav');
+b.addEventListener('click',()=>{const o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!o));n.classList.toggle('abierto',!o)});
+
+/* Portada: ciudades en desvanecencia lenta */
+const slides=[...document.querySelectorAll('.hero .slides img')];
+const cargar=()=>slides.forEach(im=>{if(im.dataset.src){im.src=im.dataset.src;delete im.dataset.src}});
+if(slides.length>1){
+  window.addEventListener('load',()=>{ if('requestIdleCallback' in window) requestIdleCallback(cargar,{timeout:2500}); else setTimeout(cargar,800); },{once:true});
+  const lento=!!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if(!lento){
+    let i=0, t=null;
+    const paso=()=>{ slides[i].classList.remove('is-on'); i=(i+1)%slides.length; slides[i].classList.add('is-on'); };
+    const arranca=()=>{ if(t===null && slides.every(im=>im.getAttribute('src'))) t=setInterval(paso,4000); };
+    const reloj=setInterval(()=>{ if(slides.every(im=>im.getAttribute('src'))){arranca();clearInterval(reloj);} },200);
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden){ clearInterval(t); t=null; } else if(slides.every(im=>im.getAttribute('src'))) arranca();
+    });
+  }
+}
+
+/* menú Walberry AI-OS */
+const aiBtn=document.getElementById('aiBtn'), aiMenu=document.getElementById('aiMenu');
+if(aiBtn&&aiMenu){
+  const cerrar=()=>{aiMenu.hidden=true;aiBtn.setAttribute('aria-expanded','false');};
+  aiBtn.addEventListener('click',e=>{e.stopPropagation();
+    const abierto=!aiMenu.hidden; aiMenu.hidden=abierto; aiBtn.setAttribute('aria-expanded',String(!abierto));});
+  document.addEventListener('click',e=>{ if(!aiMenu.hidden && !aiMenu.contains(e.target) && e.target!==aiBtn) cerrar(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') cerrar(); });
+}
+
+
+</script>
+<script>
+window.WALBERRY_I18N={
+"Ir al contenido": {
+"en": "Skip to content",
+"ar": "تخطَّ إلى المحتوى",
+"zh": "跳至内容",
+"ru": "Перейти к содержимому"
+},
+"Menú": {
+"en": "Menu",
+"ar": "القائمة",
+"zh": "菜单",
+"ru": "Меню"
+},
+"Quiénes somos": {
+"en": "Who we are",
+"ar": "من نحن",
+"zh": "关于我们",
+"ru": "О нас"
+},
+"Nuestras líneas": {
+"en": "Our business lines",
+"ar": "خطوط أعمالنا",
+"zh": "业务板块",
+"ru": "Наши направления"
+},
+"Fundador": {
+"en": "Founder",
+"ar": "المؤسس",
+"zh": "创始人",
+"ru": "Основатель"
+},
+"Cartera": {
+"en": "Portfolio",
+"ar": "المحفظة",
+"zh": "投资组合",
+"ru": "Портфель"
+},
+"Contacto": {
+"en": "Contact",
+"ar": "اتصل بنا",
+"zh": "联系我们",
+"ru": "Контакты"
+},
+"El sistema interno del grupo: cartera, documentos y decisiones en un solo lugar.": {
+"en": "The group's internal system: portfolio, documents and decisions in one place.",
+"ar": "النظام الداخلي للمجموعة: المحفظة والوثائق والقرارات في مكان واحد.",
+"zh": "集团内部系统：投资组合、文件与决策，集中一处。",
+"ru": "Внутренняя система группы: портфель, документы и решения в одном месте."
+},
+"Abrir el panel": {
+"en": "Open the panel",
+"ar": "فتح اللوحة",
+"zh": "打开面板",
+"ru": "Открыть панель"
+},
+"Solicitar acceso": {
+"en": "Request access",
+"ar": "طلب الوصول",
+"zh": "申请访问",
+"ru": "Запросить доступ"
+},
+"Family Office Holding Group · Dubái": {
+"en": "Family Office Holding Group · Dubai",
+"ar": "Family Office Holding Group · دبي",
+"zh": "Family Office Holding Group · 迪拜",
+"ru": "Family Office Holding Group · Дубай"
+},
+"Una visión de largo plazo para el patrimonio y los negocios.": {
+"en": "A long-term view for wealth and business.",
+"ar": "رؤية طويلة الأجل للثروة والأعمال.",
+"zh": "着眼长远的财富与事业愿景。",
+"ru": "Долгосрочный взгляд на капитал и бизнес."
+},
+"Desde Dubái, Walberry reúne la gestión del patrimonio familiar, la dirección de sus sociedades y el desarrollo de nuevos negocios. El grupo participa en inmuebles, tecnología y eventos, y trabaja con empresas externas en marketing, asesoría y desarrollo de producto.": {
+"en": "Based in Dubai, Walberry brings together family wealth management, the direction of its companies and the development of new businesses. The group invests in real estate, technology and events, and works with external companies on marketing, advisory and product development.",
+"ar": "من دبي، تجمع Walberry إدارة ثروة الأسرة، وإدارة شركاتها، وتطوير أعمال جديدة. تستثمر المجموعة في العقارات والتقنية والفعاليات، وتعمل مع شركات خارجية في التسويق والاستشارات وتطوير المنتجات.",
+"zh": "Walberry 总部位于迪拜，统筹家族财富管理、旗下公司治理与新业务拓展。集团投资于房地产、科技与会展，并为外部企业提供营销、咨询与产品开发服务。",
+"ru": "Walberry работает из Дубая и объединяет управление семейным капиталом, руководство своими компаниями и развитие новых направлений. Группа инвестирует в недвижимость, технологии и выставочную деятельность, а также оказывает внешним компаниям услуги в маркетинге, консалтинге и разработке продукта."
+},
+"Conoce Walberry": {
+"en": "Discover Walberry",
+"ar": "تعرّف على Walberry",
+"zh": "了解 Walberry",
+"ru": "Узнать о Walberry"
+},
+"Desliza": {
+"en": "Scroll",
+"ar": "مرّر",
+"zh": "向下滚动",
+"ru": "Прокрутите"
+},
+"Patrimonio": {
+"en": "Wealth",
+"ar": "الثروة",
+"zh": "财富",
+"ru": "Капитал"
+},
+"Planificación y continuidad: el patrimonio se ordena para pasar de una generación a la siguiente.": {
+"en": "Planning and continuity: wealth is structured to pass from one generation to the next.",
+"ar": "التخطيط والاستمرارية: تُنظَّم الثروة لتنتقل من جيل إلى آخر.",
+"zh": "规划与传承：让财富有序地传给下一代。",
+"ru": "Планирование и преемственность: капитал выстроен так, чтобы перейти к следующему поколению."
+},
+"Sociedades": {
+"en": "Companies",
+"ar": "الشركات",
+"zh": "旗下公司",
+"ru": "Компании"
+},
+"Gobierno y control: cada sociedad con su equipo, bajo una dirección común.": {
+"en": "Governance and control: each company keeps its own team under one direction.",
+"ar": "الحوكمة والرقابة: لكل شركة فريقها، تحت إدارة واحدة.",
+"zh": "治理与管控：各公司保留自身团队，统一受集团领导。",
+"ru": "Управление и контроль: у каждой компании своя команда при едином руководстве."
+},
+"Nuevos negocios": {
+"en": "New business",
+"ar": "أعمال جديدة",
+"zh": "新业务",
+"ru": "Новые направления"
+},
+"Crecimiento: la iniciativa se evalúa antes de comprometer capital.": {
+"en": "Growth: a venture is assessed before capital is committed.",
+"ar": "النمو: تُقيَّم المبادرة قبل الالتزام برأس المال.",
+"zh": "增长：先评估项目，再投入资本。",
+"ru": "Рост: инициатива оценивается до вложения капитала."
+},
+"Patrimonio y empresa, bajo una dirección común.": {
+"en": "Wealth and business, under one direction.",
+"ar": "الثروة والأعمال تحت إدارة واحدة.",
+"zh": "财富与事业，统一领导。",
+"ru": "Капитал и бизнес под единым руководством."
+},
+"Walberry opera a la vez como family office y como holding. Como family office, ordena el patrimonio y su continuidad. Como holding, fija la estrategia, asigna capital y sigue el desempeño de cada sociedad.": {
+"en": "Walberry operates both as a family office and as a holding company. As a family office, it organises the family's wealth and its continuity. As a holding, it sets strategy, allocates capital and monitors the performance of each company.",
+"ar": "تعمل Walberry كمكتب عائلي وشركة قابضة في الوقت نفسه. كمكتب عائلي، تنظّم ثروة الأسرة واستمراريتها. وكشركة قابضة، تحدد الاستراتيجية وتوزع رأس المال وتتابع أداء كل شركة.",
+"zh": "Walberry 兼具家族办公室与控股公司双重角色：作为家族办公室，梳理家族财富与传承；作为控股公司，制定战略、配置资本并监督各公司业绩。",
+"ru": "Walberry одновременно является family office и холдингом. Как family office он упорядочивает семейный капитал и его преемственность. Как холдинг — определяет стратегию, распределяет капитал и следит за результатами каждой компании."
+},
+"El grupo tiene su base en Dubái y participa en inmuebles, tecnología y eventos. Dos de sus sociedades, TREG y BlockEstate, trabajan en el mercado inmobiliario; Top Expo Group, en ferias y exposiciones.": {
+"en": "The group is based in Dubai and invests in real estate, technology and events. Two of its companies, TREG and BlockEstate, work in real estate; Top Expo Group, in trade fairs and exhibitions.",
+"ar": "تتخذ المجموعة من دبي مقراً لها وتستثمر في العقارات والتقنية والفعاليات. تعمل شركتان من شركاتها، TREG وBlockEstate، في القطاع العقاري، وTop Expo Group في المعارض.",
+"zh": "集团总部位于迪拜，投资于房地产、科技与会展。旗下 TREG 与 BlockEstate 从事房地产业务，Top Expo Group 从事展会业务。",
+"ru": "Группа базируется в Дубае и инвестирует в недвижимость, технологии и выставочную деятельность. Две её компании — TREG и BlockEstate — работают на рынке недвижимости, Top Expo Group — в сфере выставок."
+},
+"Cómo se organiza Walberry": {
+"en": "How Walberry is organised",
+"ar": "تعرّف على هيكل Walberry",
+"zh": "了解 Walberry 的组织架构",
+"ru": "Как устроена Walberry"
+},
+"Padre e hijo · Kuwait": {
+"en": "Father and son · Kuwait",
+"ar": "الأب والابن · الكويت",
+"zh": "父子 · 科威特",
+"ru": "Отец и сын · Кувейт"
+},
+"Explorar": {
+"en": "Explore",
+"ar": "استكشف",
+"zh": "探索",
+"ru": "Подробнее"
+},
+"Prototipo": {
+"en": "Prototype",
+"ar": "نموذج أولي",
+"zh": "原型",
+"ru": "Прототип"
+},
+"Planificación patrimonial, gobierno familiar y continuidad entre generaciones.": {
+"en": "Estate planning, family governance and continuity across generations.",
+"ar": "تخطيط الميراث وحوكمة الأسرة والاستمرارية بين الأجيال.",
+"zh": "财富规划、家族治理与跨代传承。",
+"ru": "Планирование капитала, семейное управление и преемственность поколений."
+},
+"Dirección de las sociedades: estrategia, capital y control.": {
+"en": "Stewardship of the companies: strategy, capital and control.",
+"ar": "إدارة الشركات: الاستراتيجية ورأس المال والرقابة.",
+"zh": "公司治理：战略、资本与管控。",
+"ru": "Управление компаниями: стратегия, капитал и контроль."
+},
+"Mercado, encaje y primeros números antes de invertir.": {
+"en": "Market, fit and first numbers before investing.",
+"ar": "السوق والملاءمة والأرقام الأولى قبل الاستثمار.",
+"zh": "市场、契合度与初始数据，先于投资。",
+"ru": "Рынок, соответствие и первые расчёты до инвестирования."
+},
+"Marca, posicionamiento y comunicación, dentro y fuera del grupo.": {
+"en": "Brand, positioning and communication, inside and outside the group.",
+"ar": "العلامة والتموضع والاتصال، داخل المجموعة وخارجها.",
+"zh": "品牌、定位与传播，服务集团内外。",
+"ru": "Бренд, позиционирование и коммуникации — внутри группы и вовне."
+},
+"Alternativas, riesgos y próximos pasos para decidir.": {
+"en": "Options, risks and next steps for a decision.",
+"ar": "البدائل والمخاطر والخطوات التالية للقرار.",
+"zh": "备选方案、风险与决策的下一步。",
+"ru": "Альтернативы, риски и следующие шаги для решения."
+},
+"Fundador y Director": {
+"en": "Founder & Director",
+"ar": "المؤسس والمدير",
+"zh": "创始人兼董事",
+"ru": "Основатель и директор"
+},
+"El grupo se sostiene en tres decisiones: qué conservar, qué construir y quién responde por cada una.": {
+"en": "A group rests on three decisions: what to keep, what to build and who answers for each.",
+"ar": "تقوم المجموعة على ثلاثة قرارات: ما يُحفظ، وما يُبنى، ومن يتحمل مسؤولية كل منهما.",
+"zh": "集团的根基是三个决定：保留什么、建设什么，以及由谁负责。",
+"ru": "Группа держится на трёх решениях: что сохранить, что построить и кто отвечает за каждое."
+},
+"Como fundador y director, dirige la estrategia del grupo y la relación entre sus sociedades. La continuidad familiar forma parte del diseño: la siguiente generación se forma dentro del grupo, en la operación y en las decisiones de inversión.": {
+"en": "As founder and director he leads the group's strategy and the relationship between its companies. Family continuity is part of the design: the next generation is trained inside the group, in operations and in investment decisions.",
+"ar": "بصفته المؤسس والمدير، يقود استراتيجية المجموعة والعلاقة بين شركاتها. الاستمرارية العائلية جزء من التصميم: يتدرّب الجيل التالي داخل المجموعة، في التشغيل وقرارات الاستثمار.",
+"zh": "作为创始人兼董事，他主导集团战略及各公司之间的关系。家族传承是设计的一部分：下一代在集团内部、在运营与投资决策中成长。",
+"ru": "Как основатель и директор он определяет стратегию группы и отношения между её компаниями. Преемственность заложена в саму модель: следующее поколение растёт внутри группы — в операционной работе и в инвестиционных решениях."
+},
+"Walberry Holdings, en dos minutos": {
+"en": "Walberry Holdings, in two minutes",
+"ar": "Walberry في دقيقتين",
+"zh": "两分钟了解 Walberry",
+"ru": "Walberry за две минуты"
+},
+"Un recorrido por la actividad inmobiliaria internacional del grupo, que conecta a promotores con compradores del Golfo.": {
+"en": "A look at the group's international real estate activity, connecting developers with buyers across the Gulf.",
+"ar": "تعريف بالمجموعة: كيف تُنظَّم، وماذا يفعل كل خط، وكيف تعمل مع الشركات الخارجية.",
+"zh": "集团简介：组织架构、各板块职能，以及如何与外部企业合作。",
+"ru": "Представление группы: как она устроена, чем занимается каждое направление и как работает с внешними компаниями."
+},
+"Tu navegador no reproduce vídeo.": {
+"en": "Your browser cannot play this video.",
+"ar": "متصفحك لا يشغّل الفيديو.",
+"zh": "您的浏览器无法播放视频。",
+"ru": "Ваш браузер не воспроизводит видео."
+},
+"Descarga el vídeo": {
+"en": "Download the video",
+"ar": "تنزيل الفيديو",
+"zh": "下载视频",
+"ru": "Скачать видео"
+},
+"Donde invertimos": {
+"en": "Where we invest",
+"ar": "أين نستثمر",
+"zh": "投资领域",
+"ru": "Где мы инвестируем"
+},
+"El grupo participa en compañías de sectores distintos con una lógica común: activos reales, equipos propios y recorrido de largo plazo.": {
+"en": "The group holds companies in different sectors with a common logic: real assets, their own teams and a long-term horizon.",
+"ar": "تشارك المجموعة في شركات من قطاعات مختلفة بمنطق واحد: أصول حقيقية وفرق خاصة وأفق طويل الأجل.",
+"zh": "集团投资于不同行业的公司，遵循同一逻辑：真实资产、自有团队与长期视角。",
+"ru": "Группа участвует в компаниях разных секторов с общей логикой: реальные активы, собственные команды и долгий горизонт."
+},
+"Real estate internacional": {
+"en": "International real estate",
+"ar": "عقارات دولية",
+"zh": "国际房地产",
+"ru": "Международная недвижимость"
+},
+"Real estate digital · EAU": {
+"en": "Digital real estate · UAE",
+"ar": "عقارات رقمية · الإمارات",
+"zh": "数字房地产 · 阿联酋",
+"ru": "Цифровая недвижимость · ОАЭ"
+},
+"Cinco compañías confirmadas. El sector y el papel de Walberry en cada una se publicarán cuando estén aprobados.": {
+"en": "Five companies confirmed. Each one's sector and Walberry's role will be published once approved.",
+"ar": "خمس شركات مؤكدة. سيُنشر قطاع كل شركة ودور Walberry فيها بعد الاعتماد.",
+"zh": "已确认五家公司。各公司所属行业及 Walberry 的角色将在获批后公布。",
+"ru": "Подтверждены пять компаний. Сектор каждой и роль Walberry будут опубликованы после утверждения."
+},
+"Marketing, asesoría y tecnología.": {
+"en": "Marketing, advisory and technology.",
+"ar": "التسويق والاستشارات والتقنية.",
+"zh": "营销、咨询与科技。",
+"ru": "Маркетинг, консалтинг и технологии."
+},
+"Posicionamiento, mensaje y comunicación en tus canales: qué dices, a quién y dónde.": {
+"en": "Positioning, message and communication across your channels: what you say, to whom and where.",
+"ar": "التموضع والرسالة والاتصال عبر قنواتك: ماذا تقول، ولمن، وأين.",
+"zh": "定位、信息与渠道传播：说什么、对谁说、在哪里说。",
+"ru": "Позиционирование, сообщение и коммуникации в ваших каналах: что, кому и где."
+},
+"Conoce Marketing": {
+"en": "Discover Marketing",
+"ar": "تعرّف على التسويق",
+"zh": "了解营销",
+"ru": "Подробнее о маркетинге"
+},
+"Cuando hay que elegir entre crecer, ajustar o esperar: alternativas, riesgos y próximos pasos.": {
+"en": "When the choice is between growing, adjusting or waiting: options, risks and next steps.",
+"ar": "عند الاختيار بين النمو أو التعديل أو الانتظار: البدائل والمخاطر والخطوات التالية.",
+"zh": "在增长、调整或等待之间做选择时：备选方案、风险与下一步。",
+"ru": "Когда нужно выбрать между ростом, корректировкой или ожиданием: альтернативы, риски и следующие шаги."
+},
+"Conoce Business Advisory": {
+"en": "Discover Business Advisory",
+"ar": "تعرّف على الاستشارات",
+"zh": "了解商业咨询",
+"ru": "Подробнее о консалтинге"
+},
+"Del requisito al producto: alcance, arquitectura y primeras entregas.": {
+"en": "From requirement to product: scope, architecture and first releases.",
+"ar": "من المتطلب إلى المنتج: النطاق والهندسة والإصدارات الأولى.",
+"zh": "从需求到产品：范围、架构与首批交付。",
+"ru": "От требования к продукту: объём, архитектура и первые релизы."
+},
+"Conoce Technology Development": {
+"en": "Discover Technology Development",
+"ar": "تعرّف على تطوير التقنية",
+"zh": "了解技术开发",
+"ru": "Подробнее о разработке"
+},
+"El grupo": {
+"en": "The group",
+"ar": "المجموعة",
+"zh": "集团",
+"ru": "Группа"
+},
+"Servicios": {
+"en": "Services",
+"ar": "الخدمات",
+"zh": "服务",
+"ru": "Услуги"
+},
+"Formulario": {
+"en": "Form",
+"ar": "نموذج",
+"zh": "表单",
+"ru": "Форма"
+},
+"© Walberry. Todos los derechos reservados.": {
+"en": "© Walberry. All rights reserved.",
+"ar": "© Walberry. جميع الحقوق محفوظة.",
+"zh": "© Walberry. 版权所有。",
+"ru": "© Walberry. Все права защищены."
+},
+"Holding privado y asesoría empresarial · Dubái": {
+"en": "Private holding & business advisory · Dubai",
+"ar": "شركة قابضة خاصة واستشارات أعمال · دبي",
+"zh": "私人控股与商业咨询 · 迪拜",
+"ru": "Частный холдинг и бизнес-консалтинг · Дубай"
+},
+"Pensado para el largo plazo.": {
+"en": "Built for the long term.",
+"ar": "مصمَّم للمدى الطويل.",
+"zh": "为长远而建。",
+"ru": "Построено на долгую перспективу."
+},
+"Walberry reúne los intereses empresariales de Mohammed Qaddoumi y ayuda a propietarios a estructurar, hacer crecer y dirigir sus compañías.": {
+"en": "Walberry brings Mohammed Qaddoumi's business interests together and helps owners structure, grow and run their companies.",
+"ar": "تجمع والبيري المصالح التجارية لمحمد القدومي وتساعد المُلّاك على هيكلة شركاتهم وتنميتها وإدارتها.",
+"zh": "Walberry 汇集 Mohammed Qaddoumi 的商业利益，并帮助企业主构建、发展和经营他们的公司。",
+"ru": "Walberry объединяет деловые интересы Мохаммеда Аль-Каддуми и помогает владельцам структурировать, развивать и управлять своими компаниями."
+},
+"Cómo te ayudamos": {
+"en": "How we can help",
+"ar": "كيف نساعدك",
+"zh": "我们如何帮助你",
+"ru": "Как мы можем помочь"
+},
+"Nuestras empresas": {
+"en": "Our companies",
+"ar": "شركاتنا",
+"zh": "我们的公司",
+"ru": "Наши компании"
+},
+"Propiedad": {
+"en": "Ownership",
+"ar": "الملكية",
+"zh": "所有权",
+"ru": "Владение"
+},
+"Reunir los intereses empresariales y adoptar un enfoque de family office para la propiedad y la continuidad entre generaciones.": {
+"en": "Bring business interests together and take a family office approach to ownership and continuity across generations.",
+"ar": "جمع المصالح التجارية واعتماد نهج مكتب عائلي للملكية والاستمرارية عبر الأجيال.",
+"zh": "汇聚商业利益，以家族办公室的方式处理所有权与代际延续。",
+"ru": "Объединить деловые интересы и применять подход семейного офиса к владению и преемственности между поколениями."
+},
+"Asesoría": {
+"en": "Advisory",
+"ar": "الاستشارات",
+"zh": "咨询",
+"ru": "Консалтинг"
+},
+"Ayudar a los equipos directivos a clarificar cómo operan, construir una línea comercial y planificar el crecimiento.": {
+"en": "Help leadership teams clarify how they operate, build a commercial pipeline and plan for growth.",
+"ar": "مساعدة فرق الإدارة على توضيح طريقة عملها وبناء مسار تجاري والتخطيط للنمو.",
+"zh": "帮助管理团队厘清运营方式、建立商业渠道并规划增长。",
+"ru": "Помогать руководящим командам прояснить, как они работают, выстроить коммерческий конвейер и планировать рост."
+},
+"Portafolio": {
+"en": "Portfolio",
+"ar": "المحفظة",
+"zh": "投资组合",
+"ru": "Портфель"
+},
+"Cada negocio tiene su propio foco operativo, del desarrollo y los eventos a la tecnología inmobiliaria, la asesoría institucional y las materias primas.": {
+"en": "Each business has its own operating focus, from development and events to property technology, institutional advisory and commodities.",
+"ar": "لكل عمل تركيزه التشغيلي الخاص، من التطوير والفعاليات إلى التقنية العقارية والاستشارات المؤسسية والسلع.",
+"zh": "每项业务都有自己的经营重点，涵盖开发、活动、房地产科技、机构咨询与大宗商品。",
+"ru": "У каждого бизнеса свой операционный фокус — от девелопмента и мероприятий до профтех-недвижимости, институционального консалтинга и сырьевых товаров."
+},
+"Un hogar para los intereses empresariales y la asesoría.": {
+"en": "A home for business interests and advisory.",
+"ar": "موطنٌ للمصالح التجارية والاستشارات.",
+"zh": "商业利益与咨询的家园。",
+"ru": "Дом для деловых интересов и консалтинга."
+},
+"Walberry es una compañía privada de los Emiratos Árabes Unidos fundada por Mohammed Qaddoumi. Es el hogar corporativo de los intereses que aporta al holding a lo largo del tiempo y de la asesoría que lidera para propietarios de negocios, equipos directivos y socios.": {
+"en": "Walberry is a privately owned UAE company founded by Mohammed Qaddoumi. It is the corporate home for the interests he brings into the holding over time and the advisory work he leads for business owners, management teams and partners.",
+"ar": "والبيري شركة خاصة في الإمارات العربية المتحدة أسّسها محمد القدومي. وهي الموطن المؤسسي للمصالح التي يضمّها إلى الشركة القابضة على مرّ الوقت، وللاستشارات التي يقودها لصالح ملاك الأعمال وفرق الإدارة والشركاء.",
+"zh": "Walberry 是一家位于阿联酋的私人公司，由 Mohammed Qaddoumi 创立。它是他长期纳入控股公司的各项利益的企业总部，也是他为业主、管理团队和合作伙伴提供的咨询服务的中心。",
+"ru": "Walberry — частная компания из ОАЭ, основанная Мохаммедом Аль-Каддуми. Это корпоративный дом для интересов, которые он со временем вносит в холдинг, и для консалтинга, который он ведёт для владельцев бизнеса, управленческих команд и партнёров."
+},
+"El grupo tiene su base en Dubái. Como holding, fija la estrategia, asigna capital y sigue el desempeño de cada sociedad; como asesor, ayuda a propietarios y equipos a estructurar, hacer crecer y dirigir sus negocios.": {
+"en": "The group is based in Dubai. As a holding company it sets strategy, allocates capital and tracks the performance of each business; as an advisor it helps owners and teams structure, grow and run their companies.",
+"ar": "تتخذ المجموعة من دبي مقراً لها. بوصفها شركة قابضة تحدد الاستراتيجية وتوزّع رأس المال وتتابع أداء كل شركة؛ وبوصفها مستشاراً تساعد المُلّاك والفرق على هيكلة أعمالهم وتنميتها وإدارتها.",
+"zh": "集团总部位于迪拜。作为控股公司，它制定战略、配置资本并跟踪每家公司的业绩；作为顾问，它帮助业主和团队构建、发展和经营业务。",
+"ru": "Группа базируется в Дубае. Как холдинг она определяет стратегию, распределяет капитал и отслеживает результаты каждой компании; как консультант — помогает владельцам и командам структурировать, развивать и управлять бизнесом."
+},
+"Fundador y Director": {
+"en": "Founder & Director"
+},
+"De una generación a la siguiente.": {
+"en": "From one generation to the next.",
+"ar": "من جيلٍ إلى الجيل التالي.",
+"zh": "代代相传。",
+"ru": "От одного поколения к следующему."
+},
+"Walid Al Qaddoumi comenzó en el mundo de los eventos en 1993 y fundó Top Expo Group en 1995. En 1998 fundó Top Real Estate Group, conectando a promotores internacionales con compradores del Golfo. Mohammed trabajó en las empresas familiares en ventas y desarrollo de negocio entre 2010 y 2017. Fundó Walberry para construir sobre esa experiencia y planificar la continuidad entre generaciones.": {
+"en": "Walid Al Qaddoumi began his work in events in 1993 and founded Top Expo Group in 1995. He founded Top Real Estate Group in 1998, connecting international developers with buyers in the Gulf. Mohammed worked across the family businesses in sales and business development from 2010 to 2017. He founded Walberry to build on that experience and plan for continuity across generations.",
+"ar": "بدأ وليد القدومي عمله في مجال الفعاليات عام 1993 وأسّس توب إكسبو جروب عام 1995. وفي عام 1998 أسّس توب ريل إستيت جروب، رابطاً المطوّرين الدوليين بالمشترين في الخليج. عمل محمد في الشركات العائلية في المبيعات وتطوير الأعمال بين 2010 و2017، وأسّس والبيري للبناء على تلك الخبرة والتخطيط للاستمرارية عبر الأجيال.",
+"zh": "Walid Al Qaddoumi 于 1993 年进入会展行业，并于 1995 年创立 Top Expo Group。1998 年他创立 Top Real Estate Group，连接国际开发商与海湾地区的买家。2010 至 2017 年间，Mohammed 在家族企业中从事销售与业务开发，随后创立 Walberry，在此经验基础上规划代际延续。",
+"ru": "Валид Аль-Кадуми начал работу в сфере мероприятий в 1993 году и основал Top Expo Group в 1995 году. В 1998 году он основал Top Real Estate Group, связывая международных застройщиков с покупателями в Персидском заливе. Мохаммед работал в семейных компаниях в продажах и развитии бизнеса с 2010 по 2017 год и основал Walberry, чтобы опереться на этот опыт и планировать преемственность поколений."
+},
+"Comienza en el mundo de los eventos.": {
+"en": "Begins his work in events.",
+"ar": "بدايته في عالم الفعاليات.",
+"zh": "进入会展行业。",
+"ru": "Начинает работу в сфере мероприятий."
+},
+"Funda Top Expo Group.": {
+"en": "Founds Top Expo Group.",
+"ar": "يؤسّس توب إكسبو جروب.",
+"zh": "创立 Top Expo Group。",
+"ru": "Основывает Top Expo Group."
+},
+"Funda Top Real Estate Group.": {
+"en": "Founds Top Real Estate Group.",
+"ar": "يؤسّس توب ريل إستيت جروب.",
+"zh": "创立 Top Real Estate Group。",
+"ru": "Основывает Top Real Estate Group."
+},
+"Top Expo acuerda con Cityscape (Informa) dos ferias inmobiliarias en Kuwait.": {
+"en": "Top Expo reaches an agreement with Informa's Cityscape covering two flagship Kuwait property shows.",
+"ar": "تتوصّل توب إكسبو إلى اتفاق مع سيتي سكيب (إنفورما) على معرضين عقاريين رئيسيين في الكويت.",
+"zh": "Top Expo 与 Cityscape（Informa）就科威特两场旗舰房地产展会达成协议。",
+"ru": "Top Expo достигает соглашения с Cityscape (Informa) о двух флагманских выставках недвижимости в Кувейте."
+},
+"Mohammed organiza el Canadian International Real Estate Marketplace en Toronto. Top Expo pausa operaciones.": {
+"en": "Mohammed organises the Canadian International Real Estate Marketplace in Toronto. Top Expo pauses operations after the show.",
+"ar": "ينظّم محمد سوق العقارات الكندي الدولي في تورونتو. وتعلّق توب إكسبو عملياتها بعد المعرض.",
+"zh": "Mohammed 在多伦多举办加拿大国际房地产交易会。Top Expo 随后暂停运营。",
+"ru": "Мохаммед организует Канадский международный рынок недвижимости в Торонто. После выставки Top Expo приостанавливает работу."
+},
+"Top Expo se relanza mediante una nueva joint venture del sector turístico.": {
+"en": "Top Expo is relaunching through a new tourism-sector joint venture.",
+"ar": "تُعيد توب إكسبو إطلاق أعمالها عبر مشروع مشترك جديد في قطاع السياحة.",
+"zh": "Top Expo 通过旅游行业的新合资企业重启。",
+"ru": "Top Expo перезапускается через новое совместное предприятие в туристическом секторе."
+},
+"Hoy": {
+"en": "Today",
+"ar": "اليوم",
+"zh": "今天",
+"ru": "Сегодня"
+},
+"Nuestras empresas.": {
+"en": "Our businesses.",
+"ar": "شركاتنا.",
+"zh": "我们的公司。",
+"ru": "Наши компании."
+},
+"Los intereses empresariales de Mohammed abarcan la gestión de desarrollo, los eventos, la tecnología inmobiliaria, la asesoría institucional y las materias primas. Cada negocio tiene su propio foco operativo.": {
+"en": "Mohammed's business interests span development management, events, property technology, institutional advisory and commodities. Each business has its own operating focus.",
+"ar": "تشمل المصالح التجارية لمحمد إدارة التطوير والفعاليات والتقنية العقارية والاستشارات المؤسسية والسلع. ولكل عمل تركيزه التشغيلي الخاص.",
+"zh": "Mohammed 的商业利益涵盖开发管理、会展、房地产科技、机构咨询与大宗商品。每项业务都有自己的经营重点。",
+"ru": "Деловые интересы Мохаммеда охватывают управление девелопментом, мероприятия, профтех-недвижимость, институциональный консалтинг и сырьевые товары. У каждого бизнеса свой операционный фокус."
+},
+"Gestión de desarrollo · Reino Unido": {
+"en": "Development management · United Kingdom",
+"ar": "إدارة التطوير · المملكة المتحدة",
+"zh": "开发管理 · 英国",
+"ru": "Управление девелопментом · Великобритания"
+},
+"Fundada por Walid Al Qaddoumi en 1998, la empresa familiar se centra hoy en la gestión de desarrollo inmobiliario, con siete proyectos activos en el Reino Unido.": {
+"en": "Founded by Walid Al Qaddoumi in 1998, the family business now focuses on real estate development management, with seven active projects in the UK.",
+"ar": "أسّسها وليد القدومي عام 1998، وتركّز الشركة العائلية اليوم على إدارة التطوير العقاري، مع سبعة مشاريع نشطة في المملكة المتحدة.",
+"zh": "由 Walid Al Qaddoumi 于 1998 年创立，这家家族企业如今专注于房地产开发管理，在英国有七个在建项目。",
+"ru": "Основанная Валидом Аль-Кадуми в 1998 году, семейная компания сегодня сосредоточена на управлении девелопментом недвижимости, с семью активными проектами в Великобритании."
+},
+"Eventos · Relanzamiento mediante joint venture": {
+"en": "Events · Relaunching through a joint venture",
+"ar": "الفعاليات · إعادة إطلاق عبر مشروع مشترك",
+"zh": "会展 · 通过合资企业重启",
+"ru": "Мероприятия · Перезапуск через совместное предприятие"
+},
+"Fundado por Walid Al Qaddoumi en 1995, Top Expo organiza exposiciones, conferencias, seminarios y delegaciones. Su relanzamiento se impulsa con una joint venture del sector turístico.": {
+"en": "Founded by Walid Al Qaddoumi in 1995, Top Expo organises exhibitions, conferences, seminars and delegations. Its relaunch is powered by a tourism-sector joint venture.",
+"ar": "أسّسها وليد القدومي عام 1995، تنظّم توب إكسبو المعارض والمؤتمرات والندوات والوفود. وتُعزَّز إعادة إطلاقها بمشروع مشترك في قطاع السياحة.",
+"zh": "由 Walid Al Qaddoumi 于 1995 年创立，Top Expo 组织展览、会议、研讨会和代表团活动。其重启由旅游行业的合资企业推动。",
+"ru": "Основанная Валидом Аль-Кадуми в 1995 году, Top Expo организует выставки, конференции, семинары и делегации. Её перезапуск обеспечивается совместным предприятием в туристическом секторе."
+},
+"Tecnología inmobiliaria · Plataforma líder de pagos con activos digitales": {
+"en": "Property technology · Leading platform for digital asset payments",
+"ar": "التقنية العقارية · منصة رائدة لمدفوعات الأصول الرقمية",
+"zh": "房地产科技 · 领先的数字资产支付平台",
+"ru": "Профтех-недвижимость · Ведущая платформа платежей цифровыми активами"
+},
+"Fundada por Mauricio Correa, Block Estate construye tecnología para tenedores de activos digitales que exploran compras inmobiliarias y oportunidades de inversión.": {
+"en": "Founded by Mauricio Correa, Block Estate builds technology for digital-asset holders exploring real estate purchases and investment opportunities.",
+"ar": "أسّسها ماوريسيو كوريّا، تبني بلوك إستيت تقنيةً لحاملي الأصول الرقمية الذين يستكشفون شراء العقارات وفرص الاستثمار.",
+"zh": "由 Mauricio Correa 创立，Block Estate 为探索房地产购买与投资机会的数字资产持有者构建技术。",
+"ru": "Основанная Маурисио Корреа, Block Estate создаёт технологии для держателей цифровых активов, изучающих покупку недвижимости и инвестиционные возможности."
+},
+"Asesoría institucional · Kuwait": {
+"en": "Institutional advisory · Kuwait",
+"ar": "الاستشارات المؤسسية · الكويت",
+"zh": "机构咨询 · 科威特",
+"ru": "Институциональный консалтинг · Кувейт"
+},
+"Cofundada por Sheikh Khaled y Mohammed, Gulf Bridge ayuda a clientes institucionales a desarrollar sus negocios, originar operaciones y preparar ampliaciones de capital.": {
+"en": "Co-founded by Sheikh Khaled and Mohammed, Gulf Bridge helps institutional clients develop their businesses, source deals and prepare for equity raises.",
+"ar": "شارك في تأسيسها الشيخ خالد ومحمد، تساعد جلف بريدج العملاء المؤسسيين على تطوير أعمالهم وتوليد الصفقات والتحضير لزيادة رأس المال.",
+"zh": "由 Sheikh Khaled 与 Mohammed 共同创立，Gulf Bridge 帮助机构客户发展业务、促成交易并筹备增资。",
+"ru": "Совместно основанная шейхом Халедом и Мохаммедом, Gulf Bridge помогает институциональным клиентам развивать бизнес, привлекать сделки и готовиться к увеличению капитала."
+},
+"Commodities trading": {
+"en": "Commodities trading",
+"ar": "تجارة السلع",
+"zh": "大宗商品交易",
+"ru": "Торговля сырьевыми товарами"
+},
+"Cómo ayudamos.": {
+"en": "How we help.",
+"ar": "كيف نساعدك.",
+"zh": "我们如何提供帮助。",
+"ru": "Как мы помогаем."
+},
+"Trabaja con nosotros en un proyecto definido o de forma continua.": {
+"en": "Work with us on a defined project or on an ongoing basis.",
+"ar": "اعمل معنا في مشروع محدد أو بشكل مستمر.",
+"zh": "与我们在一个明确的项目中合作，或以持续的方式进行。",
+"ru": "Работайте с нами над конкретным проектом или на постоянной основе."
+},
+"Definir las estructuras, los derechos de decisión y las rutinas operativas que ayudan a tu equipo a ejecutar de forma consistente.": {
+"en": "Set up the structures, decision rights and operating routines that help your team execute consistently.",
+"ar": "تحديد الهياكل وحقوق اتخاذ القرار وروتينات التشغيل التي تساعد فريقك على التنفيذ بشكل متسق.",
+"zh": "确定帮助你的团队一致执行的结构、决策权与运营惯例。",
+"ru": "Определить структуры, права принятия решений и операционные процедуры, помогающие вашей команде последовательно исполнять задачи."
+},
+"Estructura corporativa y gobierno": {
+"en": "Corporate structure and governance",
+"ar": "الهيكل المؤسسي والحوكمة",
+"zh": "公司结构与治理",
+"ru": "Корпоративная структура и управление"
+},
+"Roles, responsabilidades y delegación": {
+"en": "Roles, responsibilities and delegation",
+"ar": "الأدوار والمسؤوليات والتفويض",
+"zh": "角色、职责与授权",
+"ru": "Роли, обязанности и делегирование"
+},
+"Procedimientos operativos y medidas de rendimiento": {
+"en": "Operating procedures and performance measures",
+"ar": "إجراءات التشغيل ومقاييس الأداء",
+"zh": "运营流程与绩效指标",
+"ru": "Операционные процедуры и показатели эффективности"
+},
+"Business Development, Marketing y PR": {
+"en": "Business Development, Marketing & PR",
+"ar": "تطوير الأعمال والتسويق والعلاقات العامة",
+"zh": "业务开发、营销与公关",
+"ru": "Развитие бизнеса, маркетинг и PR"
+},
+"Clarificar cómo presentas el negocio, llegar a los clientes y socios adecuados, y convertir el interés en oportunidades.": {
+"en": "Clarify how you present the business, reach the right customers and partners, and turn interest into opportunities.",
+"ar": "توضيح طريقة تقديم عملك والوصول إلى العملاء والشركاء المناسبين وتحويل الاهتمام إلى فرص.",
+"zh": "厘清如何呈现业务、触达合适的客户与合作伙伴，并将兴趣转化为机会。",
+"ru": "Прояснить, как вы представляете бизнес, как выйти на нужных клиентов и партнёров и превратить интерес в возможности."
+},
+"Estrategia de entrada a mercados y comercial": {
+"en": "Market-entry and commercial strategy",
+"ar": "استراتيجية دخول الأسواق والاستراتيجية التجارية",
+"zh": "市场进入与商业战略",
+"ru": "Стратегия выхода на рынки и коммерческая стратегия"
+},
+"Posicionamiento, outreach y relaciones públicas": {
+"en": "Positioning, outreach and public relations",
+"ar": "التموضع والتواصل والعلاقات العامة",
+"zh": "定位、外联与公共关系",
+"ru": "Позиционирование, аутрич и связи с общественностью"
+},
+"Generación de leads, alianzas y reporting de pipeline": {
+"en": "Lead generation, partnerships and pipeline reporting",
+"ar": "توليد العملاء المحتملين والشراكات وتقارير خط الأنابيب",
+"zh": "线索生成、合作与管道报告",
+"ru": "Генерация лидов, партнёрства и отчётность по воронке"
+},
+"Planificación financiera y RRHH": {
+"en": "Financial Planning & HR Support",
+"ar": "التخطيط المالي والموارد البشرية",
+"zh": "财务规划与人力资源",
+"ru": "Финансовое планирование и HR"
+},
+"Planificar caja, presupuestos y personal para tomar decisiones operativas informadas a medida que el negocio crece.": {
+"en": "Plan cash, budgets and staffing so you can make informed operating decisions as the business grows.",
+"ar": "تخطيط النقد والميزانيات والموظفين لاتخاذ قرارات تشغيلية مدروسة مع نمو الأعمال.",
+"zh": "规划现金、预算与人员，以便在业务增长时做出明智的运营决策。",
+"ru": "Планировать денежные средства, бюджеты и персонал, чтобы принимать обоснованные операционные решения по мере роста бизнеса."
+},
+"Presupuestos y previsiones de caja": {
+"en": "Business budgets and cash-flow forecasts",
+"ar": "ميزانيات الأعمال وتوقعات التدفق النقدي",
+"zh": "业务预算与现金流预测",
+"ru": "Бюджеты и прогнозы денежных потоков"
+},
+"Reporting de gestión y planificación": {
+"en": "Management reporting and planning",
+"ar": "تقارير الإدارة والتخطيط",
+"zh": "管理报告与规划",
+"ru": "Управленческая отчётность и планирование"
+},
+"Planificación de plantilla, diseño de roles y procesos de RRHH": {
+"en": "Workforce planning, role design and HR processes",
+"ar": "تخطيط القوى العاملة وتصميم الأدوار وعمليات الموارد البشرية",
+"zh": "人力规划、岗位设计与人力资源流程",
+"ru": "Планирование штата, дизайн ролей и HR-процессы"
+},
+"Iniciemos una conversación.": {
+"en": "Start a conversation.",
+"ar": "لنبدأ محادثة.",
+"zh": "让我们开始一段对话。",
+"ru": "Начнём разговор."
+},
+"Cuéntanos sobre tu negocio y en qué estás trabajando. Para encargos de asesoría y posibles alianzas, escribe a Walberry directamente.": {
+"en": "Tell us about your business and what you're working on. For advisory engagements and potential partnerships, email Walberry directly.",
+"ar": "أخبرنا عن عملك وما تعمل عليه. بخصوص مهام الاستشارات والشراكات المحتملة، راسل والبيري مباشرة.",
+"zh": "告诉我们你的业务和正在推进的事情。如需咨询合作或探讨可能的联盟，请直接联系 Walberry。",
+"ru": "Расскажите о вашем бизнесе и о том, над чем вы работаете. По вопросам консалтинга и возможных партнёрств пишите напрямую в Walberry."
+},
+"Acerca de Walberry": {
+"en": "About Walberry",
+"ar": "عن والبيري",
+"zh": "关于 Walberry",
+"ru": "О Walberry"
+},
+"Dirección": {
+"en": "Management",
+"ar": "الإدارة",
+"zh": "管理层",
+"ru": "Руководство"
+},
+"Family Office & Holding · Dubái": {
+"en": "Family Office & Holding Group · Dubai",
+"ar": "المكتب العائلي والمجموعة القابضة · دبي",
+"zh": "家族办公室与控股集团 · 迪拜",
+"ru": "Семейный офис и холдинговая группа · Дубай"
+},
+"Un nuevo capítulo. Un legado perdurable.": {
+"en": "A New Chapter. An Enduring Legacy.",
+"ar": "فصل جديد. إرث باقٍ.",
+"zh": "新的篇章。传承永续。",
+"ru": "Новая глава. Наследие на века."
+},
+"Walberry Holdings es la nueva marca de TREG Holdings con sede en Dubái, construida sobre más de cuatro décadas de emprendimiento familiar y experiencia internacional en Oriente Medio, el Reino Unido y Canadá.": {
+"en": "Walberry Holdings is the new Dubai-based brand of TREG Holdings, building on more than four decades of family entrepreneurship and international business experience across the Middle East, the United Kingdom and Canada.",
+"ar": "والبيري القابضة هي العلامة الجديدة لمجموعة TREG القابضة ومقرها دبي، وتقوم على أكثر من أربعة عقود من ريادة الأعمال العائلية والخبرة الدولية في الشرق الأوسط والمملكة المتحدة وكندا.",
+"zh": "Walberry Holdings 是 TREG Holdings 在迪拜的全新品牌，建立在四十余年家族创业以及中东、英国和加拿大的国际商业经验之上。",
+"ru": "Walberry Holdings — новый бренд TREG Holdings со штаб-квартирой в Дубае, опирающийся на более чем четыре десятилетия семейного предпринимательства и международного делового опыта на Ближнем Востоке, в Великобритании и Канаде."
+},
+"Una familia. Una visión. Valor para generaciones.": {
+"en": "One Family. One Vision. Generations of Value.",
+"ar": "عائلة واحدة. رؤية واحدة. قيمة لأجيال.",
+"zh": "一个家族。一个愿景。世代价值。",
+"ru": "Одна семья. Одно видение. Ценность для поколений."
+},
+"Con sede en Dubái, Walberry reúne la gestión del patrimonio familiar, el gobierno corporativo y las inversiones estratégicas en los sectores inmobiliario, tecnológico, de eventos y de negocios emergentes. El grupo también ofrece servicios de asesoría empresarial, marketing y desarrollo a socios externos seleccionados.": {
+"en": "Headquartered in Dubai, Walberry brings together family wealth management, corporate governance and strategic investments across real estate, technology, events and emerging business sectors. The group also provides business advisory, marketing and development services to selected external partners.",
+"ar": "يقع مقر والبيري في دبي، وتجمع بين إدارة الثروة العائلية وحوكمة الشركات والاستثمارات الاستراتيجية في قطاعات العقارات والتقنية والفعاليات والأعمال الناشئة. كما تقدم المجموعة خدمات الاستشارات التجارية والتسويق والتطوير لشركاء خارجيين مختارين.",
+"zh": "Walberry 总部位于迪拜，汇集家族财富管理、公司治理以及房地产、科技、活动和新兴行业的战略投资。集团还为选定的外部合作伙伴提供商业咨询、营销和开发服务。",
+"ru": "Со штаб-квартирой в Дубае, Walberry объединяет управление семейным капиталом, корпоративное управление и стратегические инвестиции в сферах недвижимости, технологий, мероприятий и новых отраслей. Группа также предоставляет услуги бизнес-консалтинга, маркетинга и развития избранным внешним партнёрам."
+},
+"Arraigada en nuestra herencia e impulsada por la siguiente generación, Walberry representa la evolución de nuestro negocio familiar hacia un grupo holding internacional y diversificado.": {
+"en": "Rooted in our heritage and driven by the next generation, Walberry represents the evolution of our family business into a diversified international holding group.",
+"ar": "انطلاقاً من إرثنا العائلي وبقيادة الجيل القادم، تمثل والبيري تطور أعمالنا العائلية إلى مجموعة قابضة دولية متنوعة.",
+"zh": "扎根于我们的传承，并由下一代推动，Walberry 代表着家族企业向多元化国际控股集团的演进。",
+"ru": "Опираясь на наше наследие и движимая следующим поколением, Walberry представляет собой эволюцию нашего семейного бизнеса в диверсифицированную международную холдинговую группу."
+},
+"Director Ejecutivo": {
+"en": "Chief Executive Officer",
+"ar": "الرئيس التنفيذي",
+"zh": "首席执行官",
+"ru": "Главный исполнительный директор"
+},
+"Con más de cuatro décadas de experiencia emprendedora, Walid Al Qaddoumi ha construido una cartera internacional diversificada que abarca medios, exposiciones, contratación, desarrollo inmobiliario e inversiones privadas.": {
+"en": "With more than four decades of entrepreneurial experience, Walid Al Qaddoumi has built a diversified international business portfolio spanning media, exhibitions, contracting, real estate development and private investments.",
+"ar": "بفضل خبرة ريادية تتجاوز أربعة عقود، بنى وليد القدومي محفظة أعمال دولية متنوعة تشمل الإعلام والمعارض والمقاولات والتطوير العقاري والاستثمارات الخاصة.",
+"zh": "凭借四十余年的创业经验，Walid Al Qaddoumi 建立了一个多元化的国际业务组合，涵盖媒体、展览、承包、房地产开发和私人投资。",
+"ru": "Обладая более чем четырёхдесятилетним предпринимательским опытом, Валид Аль-Каддуми построил диверсифицированный международный бизнес-портфель, охватывающий медиа, выставки, подрядные работы, девелопмент недвижимости и частные инвестиции."
+},
+"Desde que inició su carrera en 1982, ha fundado y dirigido negocios en el CCG, el Reino Unido y Canadá, estableciendo alianzas estratégicas y conectando el capital regional con oportunidades de inversión internacionales.": {
+"en": "Since beginning his career in 1982, he has founded and led businesses across the GCC, the United Kingdom and Canada, establishing strategic partnerships and connecting regional capital with international investment opportunities.",
+"ar": "منذ أن بدأ مسيرته عام 1982، أسّس وقاد أعمالاً في دول مجلس التعاون الخليجي والمملكة المتحدة وكندا، مؤسساً شراكات استراتيجية ورابطاً رأس المال الإقليمي بفرص استثمارية دولية.",
+"zh": "自1982年开启职业生涯以来，他在海湾合作委员会国家、英国和加拿大创立并领导企业，建立战略合作伙伴关系，并将区域资本与国际投资机会相连。",
+"ru": "Начав карьеру в 1982 году, он основал и возглавил предприятия в странах ССАГПЗ, Великобритании и Канаде, выстраивая стратегические партнёрства и соединяя региональный капитал с международными инвестиционными возможностями."
+},
+"Como Founder &amp; Chairman, Walid marca la dirección estratégica y la supervisión a largo plazo, apoyado en décadas de experiencia construyendo empresas, desarrollando activos y cultivando relaciones internacionales. Su visión es preservar el legado emprendedor de la familia, fortalecer su presencia global y crear valor duradero para las próximas generaciones.": {
+"en": "As Founder & Chairman, Walid provides strategic direction and long-term oversight, drawing on decades of experience in building businesses, developing assets and cultivating international relationships. His vision is to preserve the family's entrepreneurial heritage, strengthen its global presence and create enduring value for future generations.",
+"ar": "بصفته المؤسس ورئيس المجموعة، يحدد وليد التوجه الاستراتيجي ويشرف على المدى الطويل، مستنداً إلى عقود من الخبرة في بناء الأعمال وتطوير الأصول وتنمية العلاقات الدولية. وتتمثل رؤيته في الحفاظ على الإرث الريادي للعائلة، وتعزيز حضورها العالمي، وخلق قيمة دائمة للأجيال القادمة.",
+"zh": "作为创始人兼主席，Walid 凭借数十年在建立企业、开发资产和培育国际关系方面的经验，提供战略方向和长期监督。他的愿景是传承家族的创业遗产，增强其全球影响力，并为后代创造持久价值。",
+"ru": "Как основатель и председатель, Валид определяет стратегическое направление и осуществляет долгосрочный надзор, опираясь на десятилетия опыта в построении бизнеса, развитии активов и укреплении международных связей. Его видение — сохранить предпринимательское наследие семьи, укрепить её глобальное присутствие и создать непреходящую ценность для будущих поколений."
+},
+"Sobre la base de un legado empresarial familiar de más de tres décadas, Mohammed Qaddoumi aporta experiencia internacional en desarrollo inmobiliario, estructuración de inversiones, gestión de activos y desarrollo estratégico de negocio.": {
+"en": "Building on a family business legacy spanning more than three decades, Mohammed Qaddoumi brings international experience in real estate development, investment structuring, asset management and strategic business development.",
+"ar": "انطلاقاً من إرث عائلي في الأعمال يمتد لأكثر من ثلاثة عقود، يجلب محمد القدومي خبرة دولية في التطوير العقاري وهيكلة الاستثمارات وإدارة الأصول وتطوير الأعمال الاستراتيجي.",
+"zh": "基于三十余年的家族企业传承，Mohammed Qaddoumi 在房地产开发、投资结构设计、资产管理和战略业务发展方面拥有国际经验。",
+"ru": "Опираясь на семейное деловое наследие, насчитывающее более трёх десятилетий, Мохаммад Аль-Каддуми обладает международным опытом в девелопменте недвижимости, структурировании инвестиций, управлении активами и стратегическом развитии бизнеса."
+},
+"Desempeñó un papel clave en la expansión del negocio familiar a Canadá, estableciendo alianzas estratégicas y conectando a inversores de Oriente Medio con oportunidades de inversión en Norteamérica.": {
+"en": "He played a pivotal role in expanding the family's business into Canada, establishing strategic partnerships and connecting Middle Eastern investors with North American investment opportunities.",
+"ar": "لعب دوراً محورياً في توسيع أعمال العائلة إلى كندا، مؤسساً شراكات استراتيجية ورابطاً مستثمرين من الشرق الأوسط بفرص استثمارية في أمريكا الشمالية.",
+"zh": "他在将家族业务拓展至加拿大方面发挥了关键作用，建立战略合作伙伴关系，并将中东投资者与北美投资机会相连。",
+"ru": "Он сыграл ключевую роль в расширении семейного бизнеса в Канаде, выстраивая стратегические партнёрства и соединяя ближневосточных инвесторов с североамериканскими инвестиционными возможностями."
+},
+"Como CEO de Walberry Holdings, Mohammed lidera la estrategia corporativa del grupo, supervisa sus intereses empresariales e impulsa la expansión internacional. Su visión es preservar el legado emprendedor de la familia mientras construye un grupo diversificado y con visión de futuro que genere valor duradero para las próximas generaciones.": {
+"en": "As CEO of Walberry Holdings, Mohammed leads the group's corporate strategy, oversees its business interests and drives international expansion. His vision is to preserve the family's entrepreneurial legacy while building a diversified, forward-looking group that creates lasting value for generations to come.",
+"ar": "بصفته الرئيس التنفيذي لمجموعة Walberry Holdings، يقود محمد الاستراتيجية المؤسسية للمجموعة، ويشرف على مصالحها التجارية، ويدفع التوسع الدولي. وتتمثل رؤيته في الحفاظ على الإرث الريادي للعائلة مع بناء مجموعة متنوعة تتطلع إلى المستقبل وتخلق قيمة دائمة للأجيال القادمة.",
+"zh": "作为 Walberry Holdings 的首席执行官，Mohammed 领导集团的战略，监督其商业利益并推动国际扩张。他的愿景是在传承家族创业遗产的同时，打造一个多元化、面向未来的集团，为后代创造持久价值。",
+"ru": "Как генеральный директор Walberry Holdings, Мохаммад руководит корпоративной стратегией группы, курирует её бизнес-интересы и продвигает международную экспансию. Его видение — сохранить предпринимательское наследие семьи, одновременно создавая диверсифицированную, устремлённую в будущее группу, приносящую непреходящую ценность будущим поколениям."
+},
+"Dónde invertimos.": {
+"en": "Where we invest",
+"ar": "أين نستثمر",
+"zh": "投资领域",
+"ru": "Куда мы инвестируем"
+},
+"Participaciones en propiedad total y en gestión compartida, en los sectores inmobiliario, de eventos, tecnológico, de asesoría y de materias primas.": {
+"en": "Holdings in full ownership and in shared management, across real estate, events, technology, advisory and commodities.",
+"ar": "حصص في الملكية الكاملة وفي الإدارة المشتركة، في قطاعات العقارات والفعاليات والتقنية والاستشارات والسلع الأساسية.",
+"zh": "涵盖房地产、活动、科技、咨询和大宗商品领域的全资持股与共同管理。",
+"ru": "Участие в полной собственности и в совместном управлении — в сферах недвижимости, мероприятий, технологий, консалтинга и сырьевых товаров."
+},
+"Propiedad 100%": {
+"en": "Owned 100%",
+"ar": "ملكية 100%",
+"zh": "100% 持有",
+"ru": "100% собственность"
+},
+"Participaciones y gestión": {
+"en": "Shares & Management",
+"ar": "حصص وإدارة",
+"zh": "持股与管理",
+"ru": "Доли и управление"
+},
+};
+
+</script>
+<script src="assets/i18n.js"></script>
+<script>
+/* contacto */
+const fC=document.getElementById('formContacto'), mC=document.getElementById('msgContacto');
+const esForm=()=>{try{return localStorage.getItem('walberry-lang')==='es'}catch(e){return false}};
+const T=(a,b)=>{const l=(document.documentElement&&document.documentElement.lang)||'en';if(l==='es')return a;if(l!=='en'&&window.WALBERRY_I18N&&window.WALBERRY_I18N[a]&&window.WALBERRY_I18N[a][l])return window.WALBERRY_I18N[a][l];return b;};
+if(fC){
+  const avisoC=(t,err=false)=>{mC.innerHTML=t;mC.classList.toggle('err',err);mC.hidden=false;};
+  fC.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const d={nombre:document.getElementById('c-nombre').value.trim(),
+             email:document.getElementById('c-email').value.trim(),
+             empresa:document.getElementById('c-empresa').value.trim(),
+             tema:document.getElementById('c-tema').value,
+             mensaje:document.getElementById('c-mensaje').value.trim()};
+    const priv=document.getElementById('c-priv').checked;
+    if(d.nombre.length<2) return avisoC(T('Escribe tu nombre.','Please enter your name.'),true);
+    if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(d.email)) return avisoC(T('Revisa el correo.','Please check your email.'),true);
+    if(!d.tema) return avisoC(T('Elige un motivo.','Please choose a subject.'),true);
+    if(d.mensaje.length<10) return avisoC(T('Cuéntanos algo más en el mensaje.','Tell us a little more in the message.'),true);
+    if(!priv) return avisoC(T('Necesitamos tu consentimiento para responderte.','We need your consent to reply.'),true);
+    const b=document.getElementById('btnContacto'); b.disabled=true; b.textContent=T('Enviando…','Sending…');
+    try{
+      const API=(location.hostname==='localhost'||location.hostname==='127.0.0.1')
+        ? 'http://localhost:8787' : 'https://api.walberryholdings.com';
+      const asunto=encodeURIComponent(T('Contacto web · ','Website enquiry · ')+d.tema);
+      const cuerpo=encodeURIComponent(`${T('Nombre','Name')}: ${d.nombre}\n${T('Correo','Email')}: ${d.email}\n${T('Empresa','Company')}: ${d.empresa||'—'}\n${T('Motivo','Subject')}: ${d.tema}\n\n${d.mensaje}`);
+      const porCorreo=()=>{
+        avisoC(T('Te hemos preparado el mensaje en tu correo: solo falta enviarlo. Si no se abre, ','We have prepared the message in your email app: just send it. If it does not open, ')+'<a href="mailto:info@walberryholdings.com?subject='+asunto+'&body='+cuerpo+'">'+T('pulsa aquí','click here')+'</a>.');
+        setTimeout(()=>{ location.href='mailto:info@walberryholdings.com?subject='+asunto+'&body='+cuerpo; },400);
+      };
+      let enviado=false;
+      if(API){
+        try{
+          const r=await fetch(API+'/api/contacto',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+          if(!r.ok) throw new Error('servicio');
+          enviado=true;
+        }catch(_){ enviado=false; }
+      }
+      if(enviado){ avisoC(T('Mensaje enviado. Te responderemos a ','Message sent. We will reply to ')+d.email+T(' en dos días laborables.',' within two business days.')); fC.reset(); }
+      else porCorreo();
+    }catch(err){ avisoC(err.message,true); }
+    finally{ b.disabled=false; b.textContent=T('Enviar mensaje','Send message'); }
+  });
+}
+
+</script>
+</body>
+</html>
