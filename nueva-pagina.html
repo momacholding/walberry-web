@@ -1129,6 +1129,19 @@ body::after{
 }
 .soc-btn svg { width: 17px; height: 17px; }
 .soc-btn:hover { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+
+.treg-projects{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:30px}
+.treg-proj{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);border-radius:10px;overflow:hidden}
+.treg-proj img{width:100%;height:150px;object-fit:cover;display:block}
+.treg-proj .tp-body{padding:14px 16px 16px}
+.treg-proj h4{color:#FFFDF6;font-family:var(--font-head);font-size:16px;margin:0 0 10px;letter-spacing:.01em}
+.treg-proj dl{margin:0}
+.treg-proj .tp-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:11.5px}
+.treg-proj .tp-row:last-child{border-bottom:0}
+.treg-proj .tp-row dt{color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.04em;font-size:9.5px;font-weight:600}
+.treg-proj .tp-row dd{color:#E4C689;font-weight:700;margin:0;text-align:right;white-space:nowrap}
+@media(max-width:980px){.treg-projects{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.treg-projects{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1393,10 +1406,62 @@ body::after{
         <img src="assets/img/treg-westminster.jpg" alt="Westminster and the London Eye at dusk" loading="lazy">
       </div>
       <div class="treg-body">
-        <h3 class="treg-title">Seven UK projects.<br><span class="adv-gold">One development programme.</span></h3>
-        <p class="treg-label">PROPERTY DEVELOPMENT MANAGEMENT</p>
-        <p class="treg-text">TREG Holdings manages seven active property developments across the UK. By coordinating milestones and funding needs across the portfolio, TREG gives owners a clear view of what needs attention, when capital is required and which decisions rest with them.</p>
+        <h3 class="treg-title">About TREG</h3>
+        <p class="treg-label">REAL ESTATE DEVELOPMENT &amp; PRIVATE INVESTMENT FAMILY OFFICE</p>
+        <p class="treg-text">Top Real Estate Group (TREG) is a leading real estate development and private investment family office with development projects across the entire Gulf Cooperation Council (GCC), Canada, the USA, Turkey and the UK. We are an industry-leading company specialising in the management of real estate portfolios, dedicated to maximising returns for investors through a sophisticated approach that encompasses comprehensive deal origination, strategic property acquisition and expert asset management.</p>
       </div>
+
+    <div class="treg-projects">
+      <article class="treg-proj">
+          <img src="assets/img/treg-caddington.jpg" alt="Caddington" loading="lazy">
+          <div class="tp-body">
+            <h4>Caddington</h4>
+            <dl><div class="tp-row"><dt>Total Investors</dt><dd>95</dd></div><div class="tp-row"><dt>Type of Investment</dt><dd>Limited Partnership</dd></div><div class="tp-row"><dt>Site Size</dt><dd>56.5 Acres</dd></div><div class="tp-row"><dt>Site Cost</dt><dd>£5.5MM</dd></div><div class="tp-row"><dt>Estimated Exit</dt><dd>£25–35MM</dd></div><div class="tp-row"><dt>Planning Period</dt><dd>2–5 Years</dd></div><div class="tp-row"><dt>JV Developer</dt><dd>Taylor Wimpey UK Limited</dd></div></dl>
+          </div>
+        </article>
+      <article class="treg-proj">
+          <img src="assets/img/treg-thorpe.jpg" alt="Thorpe" loading="lazy">
+          <div class="tp-body">
+            <h4>Thorpe</h4>
+            <dl><div class="tp-row"><dt>Total Investors</dt><dd>42</dd></div><div class="tp-row"><dt>Type of Investment</dt><dd>Limited Partnership</dd></div><div class="tp-row"><dt>Site Size</dt><dd>30.36 Acres</dd></div><div class="tp-row"><dt>Site Cost</dt><dd>£4MM</dd></div><div class="tp-row"><dt>Estimated Exit</dt><dd>£20–25MM</dd></div><div class="tp-row"><dt>Planning Period</dt><dd>2–5 Years</dd></div><div class="tp-row"><dt>JV Developer</dt><dd>Taylor Wimpey UK Limited</dd></div></dl>
+          </div>
+        </article>
+      <article class="treg-proj">
+          <img src="assets/img/treg-effingham.jpg" alt="Effingham" loading="lazy">
+          <div class="tp-body">
+            <h4>Effingham</h4>
+            <dl><div class="tp-row"><dt>Total Investors</dt><dd>50</dd></div><div class="tp-row"><dt>Type of Investment</dt><dd>Limited Partnership</dd></div><div class="tp-row"><dt>Site Size</dt><dd>25 Acres</dd></div><div class="tp-row"><dt>Site Cost</dt><dd>£2.3MM</dd></div><div class="tp-row"><dt>Estimated Exit</dt><dd>—</dd></div><div class="tp-row"><dt>Planning Period</dt><dd>2–5 Years</dd></div><div class="tp-row"><dt>JV Developer</dt><dd>Taylor Wimpey UK Limited</dd></div></dl>
+          </div>
+        </article>
+      <article class="treg-proj">
+          <img src="assets/img/treg-gerrards.jpg" alt="Gerrards Cross" loading="lazy">
+          <div class="tp-body">
+            <h4>Gerrards Cross</h4>
+            <dl><div class="tp-row"><dt>Total Investors</dt><dd>67</dd></div><div class="tp-row"><dt>Type of Investment</dt><dd>Limited Partnership</dd></div><div class="tp-row"><dt>Site Size</dt><dd>21 Acres</dd></div><div class="tp-row"><dt>Site Cost</dt><dd>£2.3MM</dd></div><div class="tp-row"><dt>Estimated Exit</dt><dd>£15–20MM</dd></div><div class="tp-row"><dt>Planning Period</dt><dd>2–5 Years</dd></div><div class="tp-row"><dt>JV Developer</dt><dd>Under Process</dd></div></dl>
+          </div>
+        </article>
+      <article class="treg-proj">
+          <img src="assets/img/treg-stalbans.jpg" alt="St Albans" loading="lazy">
+          <div class="tp-body">
+            <h4>St Albans</h4>
+            <dl><div class="tp-row"><dt>Total Investors</dt><dd>540</dd></div><div class="tp-row"><dt>Type of Investment</dt><dd>Limited Partnership</dd></div><div class="tp-row"><dt>Site Size</dt><dd>200 Acres</dd></div><div class="tp-row"><dt>Site Cost</dt><dd>£6.6MM</dd></div><div class="tp-row"><dt>Estimated Exit</dt><dd>£50–60MM</dd></div><div class="tp-row"><dt>Planning Period</dt><dd>4–7 Years</dd></div><div class="tp-row"><dt>JV Developer</dt><dd>Under Process</dd></div></dl>
+          </div>
+        </article>
+      <article class="treg-proj">
+          <img src="assets/img/treg-ripley.jpg" alt="Ripley" loading="lazy">
+          <div class="tp-body">
+            <h4>Ripley</h4>
+            <dl><div class="tp-row"><dt>Total Investors</dt><dd>140</dd></div><div class="tp-row"><dt>Type of Investment</dt><dd>Limited Partnership</dd></div><div class="tp-row"><dt>Site Size</dt><dd>42 Acres</dd></div><div class="tp-row"><dt>Site Cost</dt><dd>£2.85MM</dd></div><div class="tp-row"><dt>Estimated Exit</dt><dd>£20–25MM</dd></div><div class="tp-row"><dt>Planning Period</dt><dd>2–5 Years</dd></div><div class="tp-row"><dt>JV Developer</dt><dd>Under Process</dd></div></dl>
+          </div>
+        </article>
+      <article class="treg-proj">
+          <img src="assets/img/treg-toddington.jpg" alt="Toddington" loading="lazy">
+          <div class="tp-body">
+            <h4>Toddington</h4>
+            <dl><div class="tp-row"><dt>Total Investors</dt><dd>61</dd></div><div class="tp-row"><dt>Type of Investment</dt><dd>Limited Partnership</dd></div><div class="tp-row"><dt>Site Size</dt><dd>13.8 Acres</dd></div><div class="tp-row"><dt>Site Cost</dt><dd>£1.9MM</dd></div><div class="tp-row"><dt>Estimated Exit</dt><dd>£8–10MM</dd></div><div class="tp-row"><dt>Planning Period</dt><dd>2–5 Years</dd></div><div class="tp-row"><dt>JV Developer</dt><dd>Under Process</dd></div></dl>
+          </div>
+        </article>
+    </div>
     </div>
   </div>
 
