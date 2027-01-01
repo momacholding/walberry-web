@@ -3157,30 +3157,12 @@ window.addEventListener("error", function (ev) {
   ];
 
   var FINANZAS = {
-    walberry: { ventas: { hoy: 0, mes: 96, anio: 1180 }, pe: 80, nomina: 96, caja: 1450, margen: 34,
-      serie: [78, 84, 92, 88, 95, 102, 98, 91, 104, 110, 106, 96],
-      cuentas: [["Banco Norte", "ES91 •••• 4821", 980, "EUR"], ["Banco Sur", "ES76 •••• 1190", 470, "EUR"]],
-      gastos: [["Personal", 96], ["Estructura", 22], ["Tecnología", 14], ["Otros", 9]] },
-    topexpo: { ventas: { hoy: 12.4, mes: 420, anio: 4800 }, pe: 310, nomina: 180, caja: 610, margen: 22,
-      serie: [280, 310, 390, 420, 460, 510, 480, 350, 400, 440, 470, 420],
-      cuentas: [["Banco Norte", "ES91 •••• 7720", 410, "EUR"], ["Banco Sur", "ES76 •••• 3345", 200, "EUR"]],
-      gastos: [["Personal", 180], ["Recintos", 96], ["Marketing", 54], ["Otros", 32]] },
-    blockestate: { ventas: { hoy: 8.2, mes: 268, anio: 3100 }, pe: 240, nomina: 140, caja: 380, margen: 18,
-      serie: [190, 210, 240, 252, 268, 280, 240, 210, 250, 262, 275, 268],
-      cuentas: [["Banco Norte", "ES91 •••• 5512", 240, "EUR"], ["Banco Sur", "ES76 •••• 9081", 140, "EUR"]],
-      gastos: [["Personal", 140], ["Activos", 68], ["Comercial", 26], ["Otros", 18]] },
-    talloak: { ventas: { hoy: 0, mes: 96, anio: 1400 }, pe: 110, nomina: 78, caja: 220, margen: 31,
-      serie: [88, 92, 96, 104, 110, 118, 96, 84, 92, 100, 104, 96],
-      cuentas: [["Banco Norte", "ES91 •••• 2204", 160, "EUR"], ["Caja", "—", 60, "EUR"]],
-      gastos: [["Personal", 78], ["Legal", 24], ["Oficina", 12], ["Otros", 8]] },
-    gulfbridge: { ventas: { hoy: 2.1, mes: 74, anio: 860 }, pe: 60, nomina: 41, caja: 150, margen: 27,
-      serie: [52, 56, 61, 58, 64, 70, 66, 60, 68, 72, 76, 74],
-      cuentas: [["Banco Lisboa", "PT50 •••• 1180", 110, "EUR"], ["Banco Norte", "ES91 •••• 6640", 40, "EUR"]],
-      gastos: [["Personal", 41], ["Viajes", 12], ["Oficina", 7], ["Otros", 5]] },
-    blackfield: { ventas: { hoy: 6.8, mes: 190, anio: 2200 }, pe: 175, nomina: 210, caja: 95, margen: 9,
-      serie: [160, 168, 175, 182, 188, 195, 190, 178, 184, 192, 196, 190],
-      cuentas: [["Banco Norte", "ES91 •••• 8830", 70, "EUR"], ["Banco Sur", "ES76 •••• 4412", 25, "EUR"]],
-      gastos: [["Personal", 210], ["Licencias", 42], ["Oficina", 18], ["Otros", 14]] }
+    walberry: { ventas: { hoy: 0, mes: 0, anio: 0 }, pe: 0, nomina: 0, caja: 0, margen: 0, serie: [0,0,0,0,0,0,0,0,0,0,0,0], cuentas: [], gastos: [] },
+    topexpo: { ventas: { hoy: 0, mes: 0, anio: 0 }, pe: 0, nomina: 0, caja: 0, margen: 0, serie: [0,0,0,0,0,0,0,0,0,0,0,0], cuentas: [], gastos: [] },
+    blockestate: { ventas: { hoy: 0, mes: 0, anio: 0 }, pe: 0, nomina: 0, caja: 0, margen: 0, serie: [0,0,0,0,0,0,0,0,0,0,0,0], cuentas: [], gastos: [] },
+    talloak: { ventas: { hoy: 0, mes: 0, anio: 0 }, pe: 0, nomina: 0, caja: 0, margen: 0, serie: [0,0,0,0,0,0,0,0,0,0,0,0], cuentas: [], gastos: [] },
+    gulfbridge: { ventas: { hoy: 0, mes: 0, anio: 0 }, pe: 0, nomina: 0, caja: 0, margen: 0, serie: [0,0,0,0,0,0,0,0,0,0,0,0], cuentas: [], gastos: [] },
+    blackfield: { ventas: { hoy: 0, mes: 0, anio: 0 }, pe: 0, nomina: 0, caja: 0, margen: 0, serie: [0,0,0,0,0,0,0,0,0,0,0,0], cuentas: [], gastos: [] },
   };
 
   var DOCS = {
@@ -3205,7 +3187,7 @@ window.addEventListener("error", function (ev) {
     { id: "documentos", nom: "Documentos", desc: "Contratos, presentaciones e informes por empresa.",
       estado: "conectada", agentes: 8, nota: "Solo lectura en la maqueta; no hay carpeta real." },
     { id: "finanzas", nom: "Finanzas", desc: "Ventas, punto de equilibrio y tesorería por empresa.",
-      estado: "conectada", agentes: 3, nota: "Solo lectura de las cuentas de su ámbito." },
+      estado: "sin conectar", agentes: 3, nota: "Solo lectura de las cuentas de su ámbito." },
     { id: "diseno", nom: "Diseño", desc: "Piezas, plantillas y archivos de marca.",
       estado: "conectada", agentes: 2, nota: "Solo lectura de archivos compartidos; no publica nada." },
     { id: "legal", nom: "Legal", desc: "Contratos, cláusulas y versiones firmadas.",
@@ -3307,15 +3289,15 @@ window.addEventListener("error", function (ev) {
 
   /* de dónde sale cada cifra y con qué frecuencia se refresca */
   var FUENTES = [
-    ["Ventas hoy", "ERP · facturación", "webhook + cada 15 min", "hace 3 min", "conectada"],
-    ["Ventas del mes", "ERP · facturación", "cada noche, 03:00", "hoy 03:04", "conectada"],
-    ["Ventas del año", "ERP · contabilidad", "cierre mensual", "5 dic", "conectada"],
-    ["Punto de equilibrio", "Calculado con costes fijos y margen", "mensual, tras el cierre", "5 dic", "derivado"],
-    ["Nómina", "Sistema de personal", "mensual, día de pago", "30 nov", "conectada"],
-    ["Caja", "Open banking (PSD2)", "cada 6 horas", "hace 2 h", "conectada"],
-    ["Margen bruto", "ERP · coste de ventas", "mensual", "5 dic", "provisional"],
-    ["Equipo", "RRHH", "al cambiar la plantilla", "hace 6 días", "conectada"],
-    ["Cuentas bancarias", "Open banking (PSD2)", "diaria, 06:00", "hoy 06:02", "conectada"]
+    ["Ventas hoy", "ERP · facturación", "webhook + cada 15 min", "—", "sin conectar"],
+    ["Ventas del mes", "ERP · facturación", "cada noche, 03:00", "—", "sin conectar"],
+    ["Ventas del año", "ERP · contabilidad", "cierre mensual", "—", "sin conectar"],
+    ["Punto de equilibrio", "Calculado con costes fijos y margen", "mensual, tras el cierre", "—", "sin conectar"],
+    ["Nómina", "Sistema de personal", "mensual, día de pago", "—", "sin conectar"],
+    ["Caja", "Open banking (PSD2)", "cada 6 horas", "—", "sin conectar"],
+    ["Margen bruto", "ERP · coste de ventas", "mensual", "—", "sin conectar"],
+    ["Equipo", "RRHH", "al cambiar la plantilla", "—", "sin conectar"],
+    ["Cuentas bancarias", "Open banking (PSD2)", "diaria, 06:00", "—", "sin conectar"]
   ];
 
   /* conectores: catálogo único, estado por empresa */
@@ -6096,7 +6078,7 @@ window.addEventListener("error", function (ev) {
     if (!f || !f.serie) return secHead(en ? 'Finance' : 'Finanzas', en ? 'Finance' : 'Finanzas') +
       '<div class="card" style="text-align:center;padding:36px;color:#6B7280"><b>' + (en ? 'No financial data yet.' : 'Aún no hay datos financieros.') + '</b>' +
       '<p style="margin:8px 0 0">' + (en ? 'Add income and expenses to see the dashboard.' : 'Cargá ingresos y gastos para ver el panel.') + '</p></div>';
-    var max = Math.max.apply(null, f.serie);
+    var max = Math.max.apply(null, f.serie) || 1;
     var barras = f.serie.map(function (v, i) {
       var h = Math.round(v / max * 100);
       return '<div class="b' + (i === 11 ? " hoy" : "") + '" style="height:' + Math.max(4, h) + '%" title="' +
